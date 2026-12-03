@@ -11,13 +11,13 @@ Deux amis, un écran, une tier list d'openings d'anime construite ensemble sur d
 **Objectifs**
 - L'écran de partie de la maquette K, fidèlement : carte vidéo glissable en entier, fantôme qui rétrécit à la taille d'une case au-dessus d'un tier, emplacement de dépôt visible, reclassement des cases, annulation, lecteur flottant, barre de lecture libre, extrait et complet avec chacun sa position.
 - Un catalogue qui grandit par vagues (environ 200, puis 500 et plus) sans jamais perdre ce qui est déjà classé.
-- Des pages accueil, tier list complète, paramètres et critères.
+- Des pages accueil (avec une intro en diaporama), paramètres et critères. Pas de page « tier list complète » : l'écran de partie montre déjà tout le tableau. *(modifié le 2026-12-03, étape 3)*
 - Desktop et mobile au même niveau de finition.
 
 **Non-objectifs (pour cette version)**
 - Comptes, serveur, synchronisation entre appareils (l'export/import JSON suffit).
 - Endings, OST, mode mixte : à prévoir dans le modèle de données, mais pas d'interface.
-- Contenu de la page critères : fourni plus tard par l'utilisateur.
+- Texte de chaque critère : fourni plus tard par l'utilisateur. Les titres et les médias des 5 critères sont fixés. *(modifié le 2026-12-03, étape 3)*
 
 **Anti-objectifs : même si tout marche, ce serait raté si…**
 - …on voit les prochains openings (le suspense est cassé) ;
@@ -62,7 +62,7 @@ opening-tierlist/
 
 ### 5.1 Stack de l'app
 - Vite, React 19, TypeScript en mode strict.
-- React Router (mode librairie), routes `/`, `/partie`, `/tier-list`, `/parametres`, `/criteres`.
+- React Router (mode librairie), routes `/`, `/intro`, `/partie`, `/parametres`, `/criteres`. Pas de `/tier-list`. *(modifié le 2026-12-03, étape 3)*
 - @dnd-kit (core + sortable) : `DragOverlay` pour le fantôme, capteurs pointeur, tactile et clavier.
 - Dexie 4 + `dexie-react-hooks` pour la persistance, Zustand pour l'état éphémère (lecteur, glisser en cours, toast).
 - CSS natif : variables tirées de `DESIGN.md`, CSS Modules, `@layer`. Pas de framework UI.
@@ -95,9 +95,9 @@ L'identifiant est stable d'une version du catalogue à l'autre. C'est lui qui ga
 - `placements` : `{ themeId, tier, order }`. L'ordre au sein d'un tier est une clé fractionnaire, pour pouvoir insérer entre deux cases sans tout renuméroter.
 - `history` : journal des actions (classer, déplacer, passer), qui sert au bouton Annuler et à l'historique.
 - `skipped` : openings passés, qui reviennent plus tard dans la file.
-- `settings` : durée de l'extrait, vagues actives, son, noms des deux joueurs, etc.
+- `settings` : durée de l'extrait (15, 20, 25 ou 30 s, 25 par défaut) et version au lancement (Intro, Extrait ou Complet, Extrait par défaut). Vagues actives, son et joueurs viendront plus tard. *(modifié le 2026-12-03, étape 3)*
 - `highlightOverrides` : corrections « moment fort ici » faites en jeu.
-- Export/import : un seul JSON versionné (`schemaVersion`) contenant tout ce qui précède.
+- Export/import : un seul JSON versionné (`schemaVersion: 1`) contenant tout ce qui précède, plus les tiers. L'import remplace tout, après validation du fichier. *(modifié le 2026-12-03, étape 3)*
 
 ### 5.4 File d'attente
 - Les candidats sont les thèmes des vagues actives qui ne sont pas encore classés.
@@ -114,12 +114,18 @@ L'identifiant est stable d'une version du catalogue à l'autre. C'est lui qui ga
 - **Réécoute** : cliquer un opening déjà classé le charge dans le lecteur principal (bandeau « Réécoute · classé en X », « Retour à la partie »). On peut le déplacer depuis là. L'opening en cours reprend où il était.
 - « Moment fort ici » : enregistre une correction locale, qui pourra être exportée pour alimenter la curation.
 
-### 5.6 Pages
-- **Accueil** : reprendre la partie (avec l'opening en cours flouté pour garder la surprise), progression (classés / disponibles, vague courante), aperçu compact de la tier list, accès aux paramètres et aux critères. Au premier lancement : courte présentation, puis le nom des deux joueurs (facultatif).
-- **Partie** : la maquette K.
-- **Tier list** : vue complète en plein écran, glisser pour reclasser, recherche ou filtre par anime, export en image PNG pour partager.
-- **Paramètres** : durée de l'extrait, vagues actives, joueurs et « vu par » (import MAL pour l'un, cases à cocher pour l'autre), son au démarrage, export/import, réinitialisation (avec confirmation).
-- **Critères** : page de texte, contenu à venir. On prévoit l'emplacement et un rendu Markdown simple.
+### 5.6 Pages *(modifié le 2026-12-03, étape 3)*
+- **Accueil** (maquette `mockups/l-diapo.html`) : sans en-tête ni menu en haut à droite. Une carte centrée avec le titre « Tier list Openings », puis un menu centré : « Commencer la Tierlist » (bouton principal), « Critères », « Paramètres ». Dessous, « N classés » (masqué à 0).
+- **Pop-up « Avez-vous déjà joué avant ? »** : « Commencer la Tierlist » l'ouvre. Deux grands choix illustrés : « Je n'ai jamais joué » (GIF Squid Game, joueurs qui célèbrent) mène à l'intro ; « J'ai déjà joué à ce jeu avant » (GIF de Gi-hun, ce texte écrit par-dessus) mène à la partie.
+- **Intro** (`/intro`) : diaporama de 7 diapositives, toutes avec la même transition « tombe et rebondit » (keyframes `rebond` de la maquette L) ; en mouvement réduit, un fondu court. ←/→, clic, points, « Précédent »/« Suivant », `Échap` et « Passer l'intro » (les deux mènent à la partie).
+  1. « Tier list Openings », puces : « 5 tiers : S, A, B, C, D, réglables. », « Les openings arrivent de manière aléatoire. », « Il peut y avoir plusieurs openings d'un même anime. », « Environ 500 openings prévus. », « Quelques critères de notation existent, mais peuvent être omis si nécessaire. »
+  2. à 6. Les 5 critères, chacun avec son média : 1. La musicalité, 2. Les émotions, 3. Le trigger, l'intro, 4. Le visuel, 5. La cohérence avec son anime.
+  7. « C'est parti !! 🥳🥳🤪 », puis la partie.
+- **Médias** : distants, rien n'est téléchargé dans le dépôt. GIF Tenor, extrait YouTube muet en boucle (La musicalité), webm AnimeThemes muet en boucle (Le visuel). Les URL vivent dans un seul module de données, pour pouvoir les changer. Si un média ne charge pas, un cadre neutre avec une légende reste à sa place.
+- **Partie** : la maquette K. Le nom « Openings » en haut à gauche ramène à l'accueil.
+- **Paramètres** (maquette `mockups/o-pages.html`) : durée de l'extrait, version au lancement, « Revoir l'intro », « Modifier les tiers » (ouvre la partie en mode édition des tiers), export/import JSON, « Tout effacer » (vide la tier list et la progression, garde tiers et réglages ; toast « Tier list effacée » avec « Annuler »).
+- **Critères** (maquette O) : « Quelques critères de notation. Facultatifs. », puis les 5 critères avec les mêmes médias que l'intro. Le texte de chaque critère viendra plus tard.
+- **Reportés** (pas dans l'étape 3, il manque les données ou la demande) : vagues actives, joueurs et « vu par », import MAL, son au démarrage, page tier list complète (recherche, filtre), export PNG, « Moment fort ici », date de la dernière partie.
 
 ### 5.7 Pipeline (`pipeline/`, Node + TypeScript, lancé avec `tsx`)
 1. **Récupération** : animes AniList par popularité (paginé), thèmes et vidéos AnimeThemes (limite d'environ 90 requêtes par minute, avec cache disque), liste MAL de l'utilisateur via Jikan.
@@ -132,7 +138,7 @@ L'identifiant est stable d'une version du catalogue à l'autre. C'est lui qui ga
 ## 6. Découpage en étapes (ordre proposé)
 1. Socle de l'app : écran de partie fidèle à K avec un mini catalogue écrit à la main (les 6 OP des maquettes), persistance, annulation, reprise.
 2. Pipeline v1 : vague 1 (environ 200 OP), vignettes, moment fort par défaut + curation.
-3. Pages accueil, tier list complète, paramètres, critères (vide).
+3. Pages accueil (pop-up et intro), paramètres, critères. *(modifié le 2026-12-03, étape 3)*
 4. Déploiement GitHub Pages + PWA.
 5. Pipeline v2 : détection automatique du moment fort, vues YouTube, vagues suivantes.
 
@@ -176,3 +182,8 @@ Toutes les décisions de cette section sont des choix de Claude. Les cas marqué
 - Le fantôme calcule la taille d'une case avec 16 px par rem alors que la racine fait 15 px : il doit faire exactement la taille d'une case et du trou de dépôt.
 - Classer au clavier (1 à 5) doit passer par le même chemin que le glisser : même position dans le tier, toast et Annuler.
 - La légende des cases (0,66 rem) et le compteur des tiers (0,7 rem à 60 % d'opacité) sont trop petits : plancher à 0,75 rem, contraste AA.
+
+**Tranché par l'utilisateur (étape 3, pages)** *(ajouté le 2026-12-03)*
+- Accueil, pop-up et intro : maquette L ; Paramètres et Critères : maquette O. Voir 5.6.
+- Pas de page « Tier list » séparée ni de bouton vers elle.
+- Les textes affichés sont seulement ceux fixés en 5.6 et dans les maquettes approuvées : français fonctionnel, sans slogan.
