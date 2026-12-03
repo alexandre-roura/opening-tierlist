@@ -1,0 +1,111 @@
+import type { QueueState, SkipEntry } from "../domain/queue";
+import { isTierColor, MAX_TIERS, type TierDef } from "../domain/tiers";
+import { db, type HighlightOverride, type HistoryEntry, type Placement, type SettingRow } from "./db";
+
+export const BACKUP_SCHEMA = 1;
+
+export type Backup = {
+  app: "opening-tierlist";
+  schemaVersion: 1;
+  exportedAt: string;
+  tiers: TierDef[];
+  placements: Placement[];
+  history: HistoryEntry[];
+  skipped: SkipEntry[];
+  queue: QueueState | null;
+  settings: SettingRow[];
+  highlightOverrides: HighlightOverride[];
+};
+
+const ALL_TABLES = () => [
+  db.tiers,
+  db.placements,
+  db.history,
+  db.skipped,
+  db.meta,
+  db.settings,
+  db.highlightOverrides,
+];
+
+/** Every table, read in one transaction. */
+export function exportBackup(now = new Date()): Promise<Backup> {
+  return db.transaction("r", ALL_TABLES(), async () => ({
+    app: "opening-tierlist" as const,
+    schemaVersion: BACKUP_SCHEMA as 1,
+    exportedAt: now.toISOString(),
+    tiers: await db.tiers.toArray(),
+    placements: await db.placements.toArray(),
+    history: await db.history.toArray(),
+    skipped: await db.skipped.toArray(),
+    queue: (await db.meta.get("queue"))?.value ?? null,
+    settings: await db.settings.toArray(),
+    highlightOverrides: await db.highlightOverrides.toArray(),
+  }));
+}
+
+/** `opening-tierlist-YYYY-MM-DD.json`, local date. */
+export function backupFileName(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `opening-tierlist-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+}
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+const isStr = (v: unknown): v is string => typeof v === "string";
+
+function isTier(v: unknown): v is TierDef {
+  return (
+    isObj(v) && isStr(v.id) && isStr(v.label) && isStr(v.order) && isStr(v.color) && isTierColor(v.color)
+  );
+}
+
+function isPlacement(v: unknown, tierIds: Set<string>): v is Placement {
+  if (!isObj(v) || !isStr(v.themeId) || !isStr(v.tier) || !isStr(v.order) || !tierIds.has(v.tier))
+    return false;
+  const s = v.snapshot;
+  return isObj(s) && isStr(s.song) && isStr(s.anime) && isStr(s.thumb);
+}
+
+/** The backup in `text`, or null when it is not one this app can restore. */
+export function parseBackup(text: string): Backup | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isObj(data) || data.app !== "opening-tierlist" || data.schemaVersion !== BACKUP_SCHEMA) return null;
+  const { tiers, placements, history, skipped, settings, highlightOverrides } = data;
+  if (![tiers, placements, history, skipped, settings, highlightOverrides].every(Array.isArray)) return null;
+  const tierList = tiers as unknown[];
+  if (tierList.length === 0 || tierList.length > MAX_TIERS || !tierList.every(isTier)) return null;
+  const ids = new Set(tierList.map((t) => t.id));
+  if (!(placements as unknown[]).every((p) => isPlacement(p, ids))) return null;
+  return data as Backup;
+}
+
+/** Replaces every table with the backup's rows, in one transaction. */
+export function restoreBackup(b: Backup): Promise<void> {
+  return db.transaction("rw", ALL_TABLES(), async () => {
+    await Promise.all(ALL_TABLES().map((t) => t.clear()));
+    await db.tiers.bulkPut(b.tiers);
+    await db.placements.bulkPut(b.placements);
+    await db.history.bulkPut(b.history);
+    await db.skipped.bulkPut(b.skipped);
+    if (b.queue !== null) await db.meta.put({ key: "queue", value: b.queue });
+    await db.settings.bulkPut(b.settings);
+    await db.highlightOverrides.bulkPut(b.highlightOverrides);
+  });
+}
+
+/**
+ * Clears the tier list and the progress: placements, history, skipped openings, queue. Tiers, settings and highlight
+ * overrides stay. Snapshot and clearing share one transaction; resolves to the state before, for « Annuler ».
+ */
+export function wipeProgress(): Promise<Backup> {
+  return db.transaction("rw", ALL_TABLES(), async () => {
+    const before = await exportBackup();
+    await Promise.all([db.placements.clear(), db.history.clear(), db.skipped.clear(), db.meta.clear()]);
+    return before;
+  });
+}

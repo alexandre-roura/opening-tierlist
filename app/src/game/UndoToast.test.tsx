@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useUi } from "../state/ui";
-import { UndoToast } from "./UndoToast";
+import { LONG_TOAST_MS, UndoToast } from "./UndoToast";
 
 const undoLast = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock("./commands", () => ({ undoLast }));
@@ -90,5 +90,35 @@ describe("UndoToast", () => {
     act(() => useUi.getState().showToast("Annulé", false));
     expect(screen.getByRole("status")).toHaveTextContent("Annulé");
     expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+  });
+
+  it("custom action", () => {
+    const onUndo = vi.fn(() => Promise.resolve());
+    render(<UndoToast />);
+    act(() => useUi.getState().showActionToast("Tier list effacée", onUndo, LONG_TOAST_MS));
+    expect(screen.getByRole("status")).toHaveTextContent("Tier list effacée");
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(undoLast).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).not.toHaveTextContent("Tier list effacée");
+  });
+
+  it("custom duration", () => {
+    vi.useFakeTimers();
+    render(<UndoToast />);
+    act(() => useUi.getState().showActionToast("Tier list effacée", () => Promise.resolve(), 8000));
+    act(() => vi.advanceTimersByTime(3500));
+    expect(screen.getByRole("status")).toHaveTextContent("Tier list effacée");
+    act(() => vi.advanceTimersByTime(4500));
+    expect(screen.getByRole("status")).not.toHaveTextContent("Tier list effacée");
+  });
+
+  it("a plain toast after an action toast uses 3.5s and undoLast", () => {
+    vi.useFakeTimers();
+    render(<UndoToast />);
+    act(() => useUi.getState().showActionToast("Tier list effacée", () => Promise.resolve(), 8000));
+    act(() => useUi.getState().showToast("« Gurenge » en S"));
+    act(() => vi.advanceTimersByTime(3500));
+    expect(screen.getByRole("status")).not.toHaveTextContent("Gurenge");
   });
 });

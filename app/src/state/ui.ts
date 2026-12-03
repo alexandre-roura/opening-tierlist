@@ -20,13 +20,22 @@ export type Resume = {
   playing: boolean;
 };
 
+/** `onUndo` replaces the game's undo for « Annuler »; `ms` replaces the default duration. */
+export type Toast = {
+  id: number;
+  text: string;
+  undoable: boolean;
+  onUndo?: () => Promise<void>;
+  ms?: number;
+};
+
 type UiState = {
   mode: Mode;
   /** Last position of each version, restored when coming back to it. */
   positions: Partial<Record<Mode, number>>;
   playing: boolean;
   videoError: boolean;
-  toast: { id: number; text: string; undoable: boolean } | null;
+  toast: Toast | null;
   drag: DragInfo | null;
   /** Tile that just landed (arrival animation); cleared after FRESH_MS. */
   freshId: string | null;
@@ -38,6 +47,8 @@ type UiState = {
   returning: Resume | null;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;
+  /** Undoable toast whose « Annuler » runs `onUndo`, shown `ms` milliseconds. */
+  showActionToast(text: string, onUndo: () => Promise<void>, ms: number): void;
   clearToast(): void;
   setDrag(d: DragInfo | null): void;
   markFresh(themeId: string): void;
@@ -73,6 +84,8 @@ export const useUi = create<UiState>((set, get) => ({
   ...initialUiState,
   setMode: (mode) => set({ mode }),
   showToast: (text, undoable = true) => set({ toast: { id: Date.now() + ++toastCounter, text, undoable } }),
+  showActionToast: (text, onUndo, ms) =>
+    set({ toast: { id: Date.now() + ++toastCounter, text, undoable: true, onUndo, ms } }),
   clearToast: () => set({ toast: null }),
   setDrag: (drag) => set({ drag }),
   setEditingTiers: (editingTiers) => set({ editingTiers }),

@@ -4,12 +4,14 @@ import { undoLast } from "./commands";
 import styles from "./UndoToast.module.css";
 
 export const TOAST_MS = 3500;
+/** Heavy actions (wipe, import): longer to change one's mind. */
+export const LONG_TOAST_MS = 8000;
 
-/** Inverted toast after each rank, move or skip, with « Annuler ». The live region stays mounted. */
+/** Inverted toast after each rank, move or skip (or a heavier action with its own undo), with « Annuler ». The live region stays mounted. */
 export function UndoToast() {
   const toast = useUi((s) => s.toast);
   const clearToast = useUi((s) => s.clearToast);
-  // Hovered or holding the focus (on « Annuler »): the toast stays; it gets a full 3.5s again once left.
+  // Hovered or holding the focus (on « Annuler »): the toast stays; it gets its full duration again once left.
   const [hovered, setHovered] = useState(false);
   // Keyed by toast id: a new toast replaces the focused one without any blur event.
   const [focusedId, setFocusedId] = useState<number | null>(null);
@@ -20,7 +22,7 @@ export function UndoToast() {
     if (!toast || held) return;
     const timer = setTimeout(() => {
       if (useUi.getState().toast?.id === toast.id) clearToast();
-    }, TOAST_MS);
+    }, toast.ms ?? TOAST_MS);
     return () => clearTimeout(timer);
   }, [toast, clearToast, held]);
 
@@ -50,7 +52,7 @@ export function UndoToast() {
               type="button"
               onClick={() => {
                 clearToast();
-                void undoLast();
+                void (toast.onUndo ? toast.onUndo() : undoLast());
               }}
             >
               Annuler
