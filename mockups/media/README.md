@@ -1,6 +1,6 @@
 # Médias des maquettes
 
-Les maquettes `l-diapo.html`, `m-karaoke.html`, `n-autocollant.html` et `o-pages.html` cherchent ces fichiers ici, dans `mockups/media/`. Tant qu'un fichier manque, un cadre neutre avec une légende s'affiche à sa place. Aucun fichier n'est fourni : déposez les vôtres avec exactement ces noms.
+Les maquettes `l-diapo.html`, `m-karaoke.html` et `o-pages.html` cherchent ces fichiers ici, dans `mockups/media/`. Tant qu'un fichier manque, un cadre neutre avec une légende s'affiche à sa place. Aucun fichier n'est fourni : déposez les vôtres avec exactement ces noms.
 
 | Fichier | Contenu attendu | Où | Format conseillé |
 |---|---|---|---|

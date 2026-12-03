@@ -34,7 +34,7 @@
   .primary:active { transform: scale(.98); }
 
   /* En-tête + menu */
-  .wrap { max-width: 1320px; margin: 0 auto; padding: 1rem clamp(1rem, 3vw, 2rem) 3rem; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 1rem clamp(1rem, 3vw, 2rem) 3rem; min-height: 100dvh; display: grid; }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   .top b { font-weight: 700; }
   .menu { display: flex; gap: .35rem; }
@@ -47,6 +47,8 @@
   .titleslide h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; }
   .titleslide .sub { color: var(--mute); font-size: 1.1rem; margin-bottom: 1.75rem; }
   .titleslide h1 { margin-bottom: 1.75rem; }
+  .homemenu { display: grid; gap: .5rem; width: min(100%, 18rem); }
+  .homemenu .tool { min-height: 2.75rem; font-size: .9rem; }
   .titleslide .resume { margin-top: 1rem; color: var(--mute); font-size: .875rem; font-variant-numeric: tabular-nums; }
   .titleslide .resume a { color: var(--fg); text-underline-offset: 3px; }
   .homefoot { display: flex; justify-content: center; gap: 1.25rem; color: var(--mute); font-size: .75rem; font-variant-numeric: tabular-nums; }
@@ -179,20 +181,15 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <b>Openings</b>
-    <nav class="menu" aria-label="Menu principal">
-      <a href="k-tiermaker.html">Partie</a>
-      <a href="k-tiermaker.html">Tier list</a>
-      <a href="o-pages.html#criteres">Critères</a>
-      <a href="o-pages.html#parametres">Paramètres</a>
-    </nav>
-  </header>
-
   <main class="home">
     <section class="titleslide" aria-labelledby="ttl">
       <h1 id="ttl">Tier list d'openings</h1>
-      <button class="primary" id="start">Commencer la Tierlist</button>
+      <nav class="homemenu" aria-label="Menu principal">
+        <button class="primary" id="start">Commencer la Tierlist</button>
+        <a class="tool" href="k-tiermaker.html">Tier list</a>
+        <a class="tool" href="o-pages.html#criteres">Critères</a>
+        <a class="tool" href="o-pages.html#parametres">Paramètres</a>
+      </nav>
       <p class="resume">42 classés</p>
     </section>
   </main>
@@ -220,10 +217,13 @@
   <div class="stage" id="stage">
     <div class="deck" id="deck">
       <article class="slide" data-tr="fondu" data-name="Fondu">
-        <h2>C'est une tier list d'openings</h2>
+        <h2>Tier list d'openings</h2>
         <div class="body solo"><ul class="bul">
-          <li>Il y a des critères.</li>
-          <li class="sub">Mais on peut également s'en battre les couilles.</li>
+          <li>5 tiers : S, A, B, C, D, réglables.</li>
+          <li>Les openings arrivent de manière aléatoire.</li>
+          <li>Il peut y avoir plusieurs openings d'un même anime.</li>
+          <li>Environ 500 openings prévus.</li>
+          <li>Quelques critères de notation existent, mais peuvent être omis si nécessaire.</li>
         </ul></div>
       </article>
       <article class="slide" data-tr="volet" data-name="Volet">
