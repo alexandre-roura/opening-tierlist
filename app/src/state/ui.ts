@@ -11,7 +11,8 @@ export type DragInfo = {
 
 type UiState = {
   mode: Mode;
-  clipPos: number | null;
+  /** Last position of each version, restored when coming back to it. */
+  positions: Partial<Record<Mode, number>>;
   playing: boolean;
   videoError: boolean;
   toast: { id: number; text: string; undoable: boolean } | null;
@@ -35,7 +36,7 @@ let freshTimer: ReturnType<typeof setTimeout> | undefined;
 
 export const initialUiState = {
   mode: "clip",
-  clipPos: null,
+  positions: {},
   playing: false,
   videoError: false,
   toast: null,

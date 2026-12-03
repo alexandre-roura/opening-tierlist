@@ -57,7 +57,7 @@ const byId = new Map(["cur", "a", "b", "c"].map((i) => [i, theme(i)]));
 const onToggle = vi.fn();
 function WithShortcuts({ placements }: { placements: Placement[] }) {
   useShortcuts(
-    { onRank: () => {}, onToggle, onMode: () => {}, onSkip: () => {}, onUndo: () => {} },
+    { onRank: () => {}, onToggle, onMode: () => {}, onIntro: () => {}, onSkip: () => {}, onUndo: () => {} },
     DEFAULT_TIERS,
   );
   return (

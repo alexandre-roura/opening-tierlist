@@ -25,6 +25,14 @@ describe("tierFromKey", () => {
     expect(tierFromKey("z", tiers)).toBeNull();
   });
 
+  it("F and I are player keys: never a tier letter", () => {
+    const tiers = [def("t1", "F", "a0"), def("t2", "I", "a1"), def("t3", "x", "a2")];
+    expect(tierFromKey("f", tiers)).toBeNull();
+    expect(tierFromKey("I", tiers)).toBeNull();
+    expect(tierFromKey("x", tiers)).toBe("t3");
+    expect(tierFromKey("2", tiers)).toBe("t2");
+  });
+
   it("digits go up to 9", () => {
     const tiers = Array.from({ length: 10 }, (_, i) => def(`t${i}`, `L${i}`, `a${i}`));
     expect(tierFromKey("9", tiers)).toBe("t8");

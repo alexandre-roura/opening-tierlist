@@ -1,6 +1,6 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import type { Theme } from "../catalog/types";
-import { clipRange, fromFrac, type Mode, type Range, resumeClipAt, shouldLoop } from "../player/clip";
+import { clipRange, fromFrac, type Mode, type Range, resumeAt, shouldLoop } from "../player/clip";
 import { useUi } from "../state/ui";
 
 const finiteOrUndefined = (d: number) => (Number.isFinite(d) ? d : undefined);
@@ -40,7 +40,7 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
     const onTime = () => {
       const t = v.currentTime;
       const range = rangeNow(useUi.getState().mode);
-      if (useUi.getState().mode === "clip" && shouldLoop(prev.current, t, range)) v.currentTime = range[0];
+      if (useUi.getState().mode !== "full" && shouldLoop(prev.current, t, range)) v.currentTime = range[0];
       prev.current = v.currentTime;
       setTime(v.currentTime);
     };
@@ -70,7 +70,7 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
     const v = video.current;
     const th = themeRef.current;
     if (!v || !th) return;
-    useUi.setState({ videoError: false, clipPos: null });
+    useUi.setState({ videoError: false, positions: {} });
     setDuration(undefined);
     setTime(0);
     startAt.current = useUi.getState().mode === "clip" ? th.highlight.start : 0;
@@ -127,9 +127,10 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
         return;
       }
       const t = v.currentTime;
-      if (ui.mode === "clip") useUi.setState({ clipPos: t });
-      if (m === "clip") {
-        const next = resumeClipAt(t, useUi.getState().clipPos, rangeNow("clip"));
+      const positions = { ...ui.positions, [ui.mode]: t };
+      useUi.setState({ positions });
+      if (m !== "full") {
+        const next = resumeAt(t, positions[m], rangeNow(m));
         v.currentTime = next;
         prev.current = next;
         setTime(next);

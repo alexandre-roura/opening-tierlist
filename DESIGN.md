@@ -300,12 +300,12 @@ Les rangées du tableau sont séparées par une bande de 2px couleur papier, pas
 ## Components
 
 ### Boutons d'outils
-Discrets, au contour fin, pour les actions du lecteur (Lecture/Pause, Extrait/Complet, Passer).
+Discrets, au contour fin, pour les actions du lecteur (Lecture/Pause, Passer, et le groupe de versions Intro / Extrait / Complet).
 - **Shape :** coins doux (6px), hauteur minimale 2.5rem pour le doigt.
 - **Default :** fond transparent, filet de 1px, texte encre en Label (600, 0.8rem).
 - **Hover :** seule la bordure passe au gris discret.
 - **Focus :** anneau encre de 2px, décalé de 2px.
-- **Disposition :** grille de trois colonnes égales, écart 0.35rem ; deux colonnes dans le lecteur flottant.
+- **Disposition :** grille de deux colonnes égales (Lecture/Pause, Passer), écart 0.35rem ; le groupe « Version » occupe sa propre rangée, trois boutons segmentés (filet partagé, coins extérieurs de 6px), le bouton pressé en fond encre et texte papier (`aria-pressed`). Pas de groupe dans le lecteur flottant.
 
 ### Carte du lecteur (composant signature)
 La carte entière (vidéo, titre, boutons) est la chose qu'on attrape.

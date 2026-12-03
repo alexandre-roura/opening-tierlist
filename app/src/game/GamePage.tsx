@@ -54,6 +54,7 @@ export function GamePage() {
       },
       onToggle: () => controls.current?.toggle(),
       onMode: () => controls.current?.switchMode(),
+      onIntro: () => controls.current?.selectIntro(),
       onSkip: skip,
       onUndo: () => {
         undoLast().catch(console.error);

@@ -6,6 +6,7 @@ export type ShortcutHandlers = {
   onRank(tier: Tier): void;
   onToggle(): void;
   onMode(): void;
+  onIntro(): void;
   onSkip(): void;
   onUndo(): void;
 };
@@ -23,7 +24,7 @@ export const focusFromKeyboard = (): boolean => keyboardFocus;
 
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
- * label (see tierFromKey), Space play/pause, F clip/full, → skip, Ctrl/Cmd+Z undo. While the tiers are being
+ * label (see tierFromKey), Space play/pause, I intro, F clip/full, → skip, Ctrl/Cmd+Z undo. While the tiers are being
  * edited, ranking and skipping keys are off.
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
@@ -77,6 +78,10 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
       if (e.repeat) return;
       if (e.key === "f" || e.key === "F") {
         h.onMode();
+        return;
+      }
+      if (e.key === "i" || e.key === "I") {
+        h.onIntro();
         return;
       }
       if (editing) return;

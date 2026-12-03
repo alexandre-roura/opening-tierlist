@@ -140,16 +140,29 @@ test.describe("desktop", { tag: "@desktop" }, () => {
       .poll(async () => Number(await slider.getAttribute("aria-valuenow")))
       .toBeGreaterThanOrEqual(12);
 
-    await card(page).getByRole("button", { name: "Extrait" }).click();
-    await expect(card(page).getByRole("button", { name: "Complet" })).toBeVisible();
-    await card(page).getByRole("button", { name: "Complet" }).click();
-    await expect(card(page).getByRole("button", { name: "Extrait" })).toBeVisible();
+    const version = card(page).getByRole("group", { name: "Version" });
+    await expect(version.getByRole("button", { name: "Extrait" })).toHaveAttribute("aria-pressed", "true");
+    await version.getByRole("button", { name: "Complet" }).click();
+    await expect(version.getByRole("button", { name: "Complet" })).toHaveAttribute("aria-pressed", "true");
+    await version.getByRole("button", { name: "Extrait" }).click();
+    await expect(version.getByRole("button", { name: "Extrait" })).toHaveAttribute("aria-pressed", "true");
 
     await expect(slider).toHaveAttribute("aria-valuemax", "25");
     const now = Number(await slider.getAttribute("aria-valuenow"));
     expect(now).toBeGreaterThanOrEqual(12);
     expect(now).toBeLessThanOrEqual(25);
     await expect(slider.locator("xpath=preceding-sibling::span[1]")).not.toHaveText("0:00");
+  });
+
+  test("intro button plays 0:00–0:10", async ({ page }) => {
+    await setup(page);
+    const video = card(page).locator("video");
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(1);
+    await card(page).getByRole("button", { name: "Intro" }).click();
+    const slider = page.getByRole("slider");
+    await expect(slider).toHaveAttribute("aria-valuemin", "0");
+    await expect(slider).toHaveAttribute("aria-valuemax", "10");
+    await expect(slider.locator("xpath=preceding-sibling::span[1]")).toHaveText(/^0:0/);
   });
 
   test("unavailable video still lets you skip", async ({ page }) => {

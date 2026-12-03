@@ -1,8 +1,11 @@
-export type Mode = "clip" | "full";
+export type Mode = "intro" | "clip" | "full";
+export const INTRO_LEN = 10;
 export type Range = [number, number];
 
 export function clipRange(mode: Mode, start: number, clipLen: number, duration: number | undefined): Range {
   if (mode === "full") return [0, duration ?? 0];
+  if (mode === "intro")
+    return [0, duration !== undefined && duration > 0 ? Math.min(INTRO_LEN, duration) : INTRO_LEN];
   if (duration === undefined || duration <= 0) return [start, start + clipLen];
   if (start + clipLen > duration) return [Math.max(0, duration - clipLen), duration];
   return [start, start + clipLen];
@@ -26,8 +29,8 @@ export function fromFrac(f: number, range: Range): number {
   return a + clamp01(f) * (b - a);
 }
 
-/** Returning to clip mode: keep t if inside the window, else resume where the clip stopped. */
-export function resumeClipAt(t: number, savedClipPos: number | null, range: Range): number {
+/** Returning to a version: keep t if inside its window, else resume where that version stopped. */
+export function resumeAt(t: number, saved: number | undefined, range: Range): number {
   const [a, b] = range;
-  return t >= a && t <= b ? t : (savedClipPos ?? a);
+  return t >= a && t <= b ? t : (saved ?? a);
 }

@@ -5,8 +5,14 @@ import styles from "./PlayerCard.module.css";
 import { SeekBar } from "./SeekBar";
 import { usePlayer } from "./usePlayer";
 
-/** What the page drives from the keyboard: Space and F. */
-export type PlayerControls = { toggle(): void; switchMode(): void };
+/** What the page drives from the keyboard: Space, F and I. */
+export type PlayerControls = { toggle(): void; switchMode(): void; selectIntro(): void };
+
+const VERSIONS = [
+  ["intro", "Intro"],
+  ["clip", "Extrait"],
+  ["full", "Complet"],
+] as const;
 
 type Props = {
   theme: Theme;
@@ -23,12 +29,15 @@ export function PlayerCard({ theme, onSkip, clipLen = 25, floating = false, cont
   const mode = useUi((s) => s.mode);
   const playing = useUi((s) => s.playing);
   const videoError = useUi((s) => s.videoError);
-  const clip = mode === "clip";
 
   const { toggle, setMode } = player;
   useImperativeHandle(
     controls,
-    () => ({ toggle, switchMode: () => setMode(useUi.getState().mode === "clip" ? "full" : "clip") }),
+    () => ({
+      toggle,
+      switchMode: () => setMode(useUi.getState().mode === "clip" ? "full" : "clip"),
+      selectIntro: () => setMode("intro"),
+    }),
     [toggle, setMode],
   );
 
@@ -63,14 +72,19 @@ export function PlayerCard({ theme, onSkip, clipLen = 25, floating = false, cont
           <button type="button" onClick={toggle}>
             {playing ? "Pause" : "Lecture"}
           </button>
-          {!floating && (
-            <button type="button" onClick={() => setMode(clip ? "full" : "clip")}>
-              {clip ? "Extrait" : "Complet"}
-            </button>
-          )}
           <button type="button" onClick={onSkip}>
             Passer
           </button>
+          {!floating && (
+            // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would bring its own box and legend
+            <div className={styles.versions} role="group" aria-label="Version">
+              {VERSIONS.map(([m, label]) => (
+                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </article>

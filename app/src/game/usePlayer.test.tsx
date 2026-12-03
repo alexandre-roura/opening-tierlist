@@ -31,7 +31,7 @@ const reject = (name: string) => () => Promise.reject(Object.assign(new Error(na
 const flush = () => act(async () => {});
 
 beforeEach(() => {
-  useUi.setState({ mode: "clip", clipPos: null, playing: false, videoError: false });
+  useUi.setState({ mode: "clip", positions: {}, playing: false, videoError: false });
 });
 
 describe("usePlayer", () => {
@@ -80,6 +80,45 @@ describe("usePlayer", () => {
       video.dispatchEvent(new Event("timeupdate"));
     });
     expect(video.currentTime).toBe(30);
+  });
+
+  it("intro loops at 10s", async () => {
+    const { video, hook } = setup(() => Promise.resolve());
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    act(() => hook.result.current.setMode("intro"));
+    expect(video.currentTime).toBe(0);
+    act(() => {
+      video.currentTime = 9.9;
+      video.dispatchEvent(new Event("timeupdate"));
+    });
+    act(() => {
+      video.currentTime = 10.2;
+      video.dispatchEvent(new Event("timeupdate"));
+    });
+    expect(video.currentTime).toBe(0);
+  });
+
+  it("each mode keeps its position", async () => {
+    const { video, hook } = setup(() => Promise.resolve());
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    act(() => hook.result.current.setMode("intro"));
+    act(() => {
+      video.currentTime = 4;
+    });
+    act(() => hook.result.current.setMode("clip"));
+    expect(video.currentTime).toBe(30);
+    act(() => hook.result.current.setMode("full"));
+    act(() => {
+      video.currentTime = 65;
+    });
+    act(() => hook.result.current.setMode("intro"));
+    expect(video.currentTime).toBe(4);
   });
 
   it("mode switch keeps per-mode position", async () => {

@@ -53,12 +53,13 @@ export function isTierColor(color: string): color is TierColor {
 
 /**
  * Keyboard shortcut → tier id. `1`–`9` pick the tier at that position (tiers sorted by order); a letter only
- * ranks when exactly one tier's label is that letter (case ignored).
+ * ranks when exactly one tier's label is that letter (case ignored). F and I belong to the player.
  */
 export function tierFromKey(key: string, tiers: readonly TierDef[]): Tier | null {
   if (/^[1-9]$/.test(key)) return tiers[Number(key) - 1]?.id ?? null;
   if (key.length !== 1) return null;
   const lower = key.toLowerCase();
+  if (lower === "f" || lower === "i") return null;
   const matches = tiers.filter((t) => t.label.toLowerCase() === lower);
   return matches.length === 1 ? (matches[0]?.id ?? null) : null;
 }

@@ -5,7 +5,14 @@ import { useUi } from "../state/ui";
 import { type ShortcutHandlers, useShortcuts } from "./useShortcuts";
 
 function handlers(): ShortcutHandlers {
-  return { onRank: vi.fn(), onToggle: vi.fn(), onMode: vi.fn(), onSkip: vi.fn(), onUndo: vi.fn() };
+  return {
+    onRank: vi.fn(),
+    onToggle: vi.fn(),
+    onMode: vi.fn(),
+    onIntro: vi.fn(),
+    onSkip: vi.fn(),
+    onUndo: vi.fn(),
+  };
 }
 
 function Harness({
@@ -54,6 +61,17 @@ describe("shortcuts", () => {
     expect(h.onToggle).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(h.onSkip).toHaveBeenCalledTimes(1);
+  });
+
+  it('"i" selects intro, F still toggles mode', () => {
+    const h = handlers();
+    render(<Harness h={h} />);
+    fireEvent.keyDown(window, { key: "i" });
+    expect(h.onIntro).toHaveBeenCalledTimes(1);
+    expect(h.onMode).not.toHaveBeenCalled();
+    expect(h.onRank).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "I" });
+    expect(h.onIntro).toHaveBeenCalledTimes(2);
   });
 
   it("digits and letters follow the current tiers (renamed, reordered)", () => {
@@ -174,6 +192,8 @@ describe("shortcuts", () => {
     fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     expect(h.onToggle).toHaveBeenCalledTimes(1);
     expect(h.onMode).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(window, { key: "i" });
+    expect(h.onIntro).toHaveBeenCalledTimes(1);
     expect(h.onUndo).toHaveBeenCalledTimes(1);
   });
 
@@ -190,12 +210,13 @@ describe("shortcuts", () => {
     );
     const radio = getByTestId("radio");
     fireEvent.pointerDown(radio);
-    for (const key of [" ", "ArrowRight", "1", "f"]) {
+    for (const key of [" ", "ArrowRight", "1", "f", "i"]) {
       expect(fireEvent.keyDown(radio, { key })).toBe(true);
     }
     expect(h.onToggle).not.toHaveBeenCalled();
     expect(h.onSkip).not.toHaveBeenCalled();
     expect(h.onRank).not.toHaveBeenCalled();
     expect(h.onMode).not.toHaveBeenCalled();
+    expect(h.onIntro).not.toHaveBeenCalled();
   });
 });

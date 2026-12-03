@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
@@ -22,7 +22,7 @@ const theme: Theme = {
 beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
-  useUi.setState({ mode: "clip", clipPos: null, playing: false, videoError: false });
+  useUi.setState({ mode: "clip", positions: {}, playing: false, videoError: false });
 });
 
 describe("PlayerCard", () => {
@@ -44,13 +44,18 @@ describe("PlayerCard", () => {
     expect(onSkip).toHaveBeenCalledOnce();
   });
 
-  it("toggle label", async () => {
+  it("version group", async () => {
     render(<PlayerCard theme={theme} onSkip={() => {}} />);
-    const btn = screen.getByRole("button", { name: "Extrait" });
-    expect(btn).not.toHaveAttribute("aria-pressed");
-    await userEvent.click(btn);
-    expect(screen.getByRole("button", { name: "Complet" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Extrait" })).toBeNull();
+    const group = screen.getByRole("group", { name: "Version" });
+    const buttons = within(group).getAllByRole("button");
+    expect(buttons.map((b) => b.textContent)).toEqual(["Intro", "Extrait", "Complet"]);
+    const pressed = () =>
+      buttons.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent);
+    expect(pressed()).toEqual(["Extrait"]);
+    await userEvent.click(screen.getByRole("button", { name: "Intro" }));
+    expect(pressed()).toEqual(["Intro"]);
+    await userEvent.click(screen.getByRole("button", { name: "Complet" }));
+    expect(pressed()).toEqual(["Complet"]);
   });
 
   it("keeps the same video element when theme changes", () => {

@@ -1,4 +1,4 @@
-import { clipRange, fromFrac, resumeClipAt, shouldLoop, toFrac } from "./clip";
+import { clipRange, fromFrac, resumeAt, shouldLoop, toFrac } from "./clip";
 
 describe("clipRange", () => {
   it("clip window", () => {
@@ -10,6 +10,11 @@ describe("clipRange", () => {
   });
   it("without known duration", () => {
     expect(clipRange("clip", 36, 25, undefined)).toEqual([36, 61]);
+  });
+  it("intro", () => {
+    expect(clipRange("intro", 36, 25, 90)).toEqual([0, 10]);
+    expect(clipRange("intro", 0, 25, 6)).toEqual([0, 6]);
+    expect(clipRange("intro", 36, 25, undefined)).toEqual([0, 10]);
   });
   it("full", () => {
     expect(clipRange("full", 36, 25, 90)).toEqual([0, 90]);
@@ -29,17 +34,17 @@ describe("shouldLoop", () => {
   });
 });
 
-describe("resumeClipAt", () => {
+describe("resumeAt", () => {
   it("returns the saved position when outside the range", () => {
-    expect(resumeClipAt(65, 14, [0, 25])).toBe(14);
+    expect(resumeAt(65, 14, [0, 25])).toBe(14);
   });
   it("falls back to range start", () => {
-    expect(resumeClipAt(65, null, [8, 33])).toBe(8);
+    expect(resumeAt(65, undefined, [8, 33])).toBe(8);
   });
   it("keeps t when inside (inclusive)", () => {
-    expect(resumeClipAt(15, 14, [0, 25])).toBe(15);
-    expect(resumeClipAt(0, 14, [0, 25])).toBe(0);
-    expect(resumeClipAt(25, 14, [0, 25])).toBe(25);
+    expect(resumeAt(15, 14, [0, 25])).toBe(15);
+    expect(resumeAt(0, 14, [0, 25])).toBe(0);
+    expect(resumeAt(25, 14, [0, 25])).toBe(25);
   });
 });
 

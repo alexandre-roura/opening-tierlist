@@ -47,7 +47,7 @@ beforeEach(async () => {
   setCatalog(loadCatalog(fixture));
   useUi.setState({
     mode: "clip",
-    clipPos: null,
+    positions: {},
     playing: false,
     videoError: false,
     toast: null,
