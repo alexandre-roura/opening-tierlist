@@ -1,0 +1,93 @@
+import { useEffect, useRef, useState } from "react";
+import styles from "./MediaFrame.module.css";
+import { type Media, youtubeEmbedUrl } from "./media";
+import { loadYouTubeApi } from "./youtube";
+
+type Props = { media: Media | null; active: boolean; className?: string };
+
+/**
+ * A `--color-row` frame with the media over it. No visible caption: the label is the frame's
+ * accessible name. On error the media is removed and the empty frame stays. `active={false}`
+ * renders no media, so a slideshow only loads the visible slide.
+ */
+export function MediaFrame({ media, active, className }: Props) {
+  const [failedFor, setFailedFor] = useState<Media | null>(null);
+  const cls = className ? `${styles.frame} ${className}` : styles.frame;
+  if (!media) return <div className={cls} aria-hidden="true" />;
+  const failed = failedFor === media;
+  const fail = () => setFailedFor(media);
+  return (
+    <div className={cls} role="img" aria-label={media.label} title={media.label}>
+      {active && !failed && media.kind === "image" && (
+        <img className={styles.media} src={media.src} alt="" loading="lazy" onError={fail} />
+      )}
+      {active && !failed && media.kind === "video" && <LoopVideo media={media} onError={fail} />}
+      {active && media.kind === "youtube" && <LoopYouTube media={media} />}
+    </div>
+  );
+}
+
+function LoopVideo({ media, onError }: { media: Extract<Media, { kind: "video" }>; onError: () => void }) {
+  const { start, end } = media;
+  const restart = (v: HTMLVideoElement) => {
+    v.currentTime = start;
+    v.play().catch(() => {});
+  };
+  return (
+    <video
+      className={styles.media}
+      src={media.src}
+      muted
+      autoPlay
+      playsInline
+      onLoadedMetadata={(e) => restart(e.currentTarget)}
+      onTimeUpdate={(e) => {
+        const t = e.currentTarget.currentTime;
+        if (t >= end || t < start - 1) restart(e.currentTarget);
+      }}
+      onEnded={(e) => restart(e.currentTarget)}
+      onError={onError}
+    />
+  );
+}
+
+function LoopYouTube({ media }: { media: Extract<Media, { kind: "youtube" }> }) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const { start } = media;
+  useEffect(() => {
+    let cancelled = false;
+    loadYouTubeApi().then((YT) => {
+      const el = ref.current;
+      if (cancelled || !el) return;
+      // Attached to the iframe React renders (not a placeholder the API would replace), so
+      // unmounting needs no destroy(): React removes the iframe itself.
+      new YT.Player(el, {
+        events: {
+          onReady: (e) => {
+            e.target.mute();
+            e.target.playVideo();
+          },
+          onStateChange: (e) => {
+            if (e.data !== YT.PlayerState.ENDED) return;
+            e.target.seekTo(start, true);
+            e.target.playVideo();
+          },
+        },
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [start]);
+  return (
+    <iframe
+      ref={ref}
+      className={styles.media}
+      src={youtubeEmbedUrl(media)}
+      title={media.label}
+      loading="lazy"
+      allow="autoplay; encrypted-media"
+      tabIndex={-1}
+    />
+  );
+}
