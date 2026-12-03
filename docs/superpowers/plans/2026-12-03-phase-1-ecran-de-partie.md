@@ -442,7 +442,7 @@ Demandé par l'utilisateur, pour tester. Ce bouton n'existe qu'en dev (`import.m
 
 **Files :**
 - Create : `app/src/dev/DevReset.tsx` (+ test)
-- Modify : `app/src/App.tsx` (rendu seulement si `import.meta.env.DEV`)
+- Modify : `app/src/App.tsx` (rendu seulement si `import.meta.env.DEV` ; corriger aussi le nom « Openings » de l'en-tête à 1rem/700 selon DESIGN.md « Title », relevé à la tâche 10)
 
 **Interfaces et comportement :**
 - `resetLocalData(): Promise<void>` : `db.delete()`, puis `db.open()`, puis `useUi` remis à son état initial.
@@ -456,6 +456,82 @@ Demandé par l'utilisateur, pour tester. Ce bouton n'existe qu'en dev (`import.m
 - [ ] **Step 3 : Implémenter.**
 - [ ] **Step 4 :** PASS. `npm run build` ne doit pas contenir la chaîne « Réinitialiser (dev) » (`grep -r` sur `dist/`).
 - [ ] **Step 5 : Commit** `feat(dev): reset local data button in dev builds`.
+
+---
+
+### Task 14 : Tiers dynamiques (données, palette, compteur retiré)
+
+Demandé par l'utilisateur : pouvoir renommer, ajouter, réordonner et supprimer des tiers, et retirer le compteur sous les lettres. Cette tâche couvre le modèle de données et le rendu. L'interface d'édition est la tâche 15.
+
+**Files :**
+- Modify : `app/src/domain/tiers.ts` (+ test), `app/src/db/db.ts`, `app/src/db/actions.ts` (+ test), `app/src/db/hooks.ts`, `app/src/board/*`, `app/src/game/commands.ts`, `app/src/game/useShortcuts.ts`, `app/src/game/DndBoard.tsx`, `app/src/game/GamePage.tsx`, `app/src/styles/tokens.css`, `DESIGN.md`, `.impeccable/design.json` ; tests et e2e touchés en conséquence
+
+**Interfaces :**
+- `type TierColor = "red" | "orange" | "yellow" | "green" | "blue" | "violet" | "pink" | "teal" | "lime" | "grey"`. Les tokens `--tier-red` à `--tier-grey` reprennent les cinq pastels de DESIGN.md (red = S, orange = A, yellow = B, green = C, blue = D) plus cinq nouveaux pastels de même luminosité et de même chroma : violet `oklch(0.78 0.10 300)`, pink `oklch(0.82 0.10 350)`, teal `oklch(0.84 0.09 190)`, lime `oklch(0.88 0.12 120)`, grey `oklch(0.86 0.01 90)`. Contraste AA avec `--tier-ink` vérifié pour chacun. DESIGN.md est mis à jour (front matter + section Colors).
+- `type TierDef = { id: string; label: string; color: TierColor; order: string }`. `Tier` devient `string`, c'est-à-dire l'id d'un tier.
+- Dexie `version(2)` : table `tiers: "id"`, avec un `upgrade` qui crée S, A, B, C et D (id = label = la lettre, couleurs dans l'ordre, clés `keyAt`). Les placements existants restent valides, puisque leur `tier` est l'id de la lettre.
+- Hooks et actions :
+  - `useTiers(): TierDef[]` (trié par `order`).
+  - `addTier(label, color): Promise<string>` (refusé au-delà de 10 tiers).
+  - `renameTier(id, label)` (1 à 12 caractères, espaces retirés aux bords).
+  - `recolorTier(id, color)`.
+  - `moveTier(id, index)`.
+  - `deleteTier(id): Promise<void>` : les cases passent à la fin du tier suivant, ou du précédent si c'était le dernier. Refusé s'il ne reste qu'un tier. Une entrée d'historique `kind: "tier-delete"` garde le tier et les placements d'avant, et `undo` restaure les deux.
+- `tierFromKey(key, tiers)` : les chiffres de `1` à `9` donnent le tier à cette position. Une lettre ne classe que si un seul tier a exactement ce libellé (casse ignorée).
+- Board : les rangées viennent de `tiers` (prop), la couleur de chaque case de tier vient de `--tier-{color}`, et **le compteur est retiré**. Les libellés longs passent à 1rem (au-delà de 2 caractères) et vont à la ligne dans la colonne de tier. `aria-label` : « Classer en {label} ».
+- Toasts : `« {song} » en {label}`, `« {song} » déplacé en {label}`, `Tier « {label} » supprimé`.
+
+- [ ] **Step 1 : Tests qui échouent.**
+  - migration v1 → v2 : un placement en A survit et `tiers` contient S, A, B, C, D ;
+  - `deleteTier` déplace les cases vers le tier suivant, et vers le précédent pour le dernier ;
+  - `deleteTier` puis `undo` restaure le tier et les placements ;
+  - le dernier tier ne peut pas être supprimé ;
+  - 10 tiers au maximum ;
+  - `renameTier` refuse un libellé vide ;
+  - `tierFromKey` avec des libellés renommés ;
+  - le Board n'a plus de compteur et un tier ajouté s'affiche avec sa couleur.
+- [ ] **Step 2 :** FAIL.
+- [ ] **Step 3 : Implémenter.**
+- [ ] **Step 4 :** PASS (unit + e2e existants adaptés).
+- [ ] **Step 5 : Commit** `feat(tiers): dynamic tiers with palette, drop tier counter`.
+
+---
+
+### Task 15 : Mode « Modifier les tiers »
+
+**Files :**
+- Create : `app/src/board/TierEditor.tsx` (+ css, + test)
+- Modify : `app/src/game/GamePage.tsx`, `app/src/game/DndBoard.tsx`, `app/src/game/useShortcuts.ts`, `app/e2e/game.spec.ts`
+
+**Comportement :**
+- Un bouton d'outils « Modifier les tiers » à droite du titre « Tier list ». Il devient « Terminé » en mode édition (et `Échap` sort aussi du mode).
+- En édition, chaque case de tier devient :
+  - un champ texte (le libellé) ;
+  - une pastille de couleur qui ouvre une petite palette des 10 pastels (`role="radiogroup"`) ;
+  - les boutons « Monter » et « Descendre » ;
+  - le bouton « Supprimer ».
+  - Un bouton « + Ajouter un tier » apparaît sous le tableau : libellé « Nouveau », première couleur non utilisée, focus sur son champ.
+- En édition :
+  - le glisser est désactivé ;
+  - cliquer une lettre ne classe pas ;
+  - les raccourcis de classement sont coupés ;
+  - les cases d'opening restent visibles.
+- Un libellé vide reprend l'ancien quand on quitte le champ.
+- Supprimer affiche le toast « Tier « X » supprimé » avec Annuler.
+- Respect de DESIGN.md : boutons d'outils, champs à filet de 1px et coins de 6px, focus encre. Les champs et la palette sont des éléments « non décidés » de DESIGN.md : on les garde au plus sobre, puis on documente le choix dans DESIGN.md.
+
+- [ ] **Step 1 : Tests qui échouent.**
+  - entrer en édition, puis renommer « S » en « GOAT » : la rangée affiche « GOAT » et `aria-label` vaut « Classer en GOAT » hors édition ;
+  - ajouter un tier : la nouvelle rangée apparaît en bas ;
+  - Monter / Descendre change l'ordre ;
+  - changer la couleur ;
+  - supprimer un tier qui a des cases, puis Annuler ;
+  - « 1 » ne classe pas en mode édition ;
+  - e2e `desktop › rename and add a tier then rank into it`.
+- [ ] **Step 2 :** FAIL.
+- [ ] **Step 3 : Implémenter.**
+- [ ] **Step 4 :** PASS.
+- [ ] **Step 5 : Commit** `feat(tiers): edit mode to rename, add, reorder, recolor and delete tiers`.
 
 ---
 

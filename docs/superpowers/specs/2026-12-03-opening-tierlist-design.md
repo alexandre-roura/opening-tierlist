@@ -164,6 +164,10 @@ Toutes les décisions de cette section sont des choix de Claude. Les cas marqué
 - Plafond par franchise : `max(1, round(1.2 × √(nombre d'OP)))`, puis on garde les plus vus. One Piece (environ 26 OP) en garde environ 6, Naruto Shippuden (20) environ 5.
 - Mélange : environ 50 % d'animes vus par au moins un des deux, 50 % d'animes populaires non vus.
 
+**Tranché par l'utilisateur (ajouts en cours de construction)**
+- Tiers dynamiques : mode « Modifier les tiers » (renommer, ajouter jusqu'à 10, réordonner, couleur parmi 10 pastels, supprimer). Les openings d'un tier supprimé vont au tier du dessous (au-dessus si c'était le dernier), et la suppression s'annule. Le compteur sous les lettres est retiré. Les chiffres 1 à 9 classent par position.
+- Version Intro (0:00–0:10), réécoute d'un opening classé dans le lecteur principal, bouton de réinitialisation en dev.
+
 **Tranché par l'utilisateur**
 - Glisser sur téléphone : **appui long**. Au doigt, le glisser démarre après environ 250 ms d'appui sur la carte, et un glissement rapide fait défiler la page. À la souris, le glisser démarre après 6 px de mouvement, comme dans K. Toucher la lettre d'un tier classe aussi.
 - Visibilité : **dépôt public `alexandre-roura/opening-tierlist` + GitHub Pages**. Le catalogue, les vignettes et le pseudo MAL sont publics. La progression reste sur l'appareil.

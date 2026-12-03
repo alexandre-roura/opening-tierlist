@@ -36,6 +36,7 @@ Contrairement à TierMaker, où l'on glisse des images, ici on écoute et on reg
 - Lecteur : trois versions, Intro (les 10 premières secondes, comme le démarrage d'un blind test), Extrait (moment fort) et Complet, avec une barre de lecture classique. Chaque version garde sa position.
 - Réécoute : on peut revoir et réécouter un opening déjà classé dans le lecteur principal, puis revenir à la partie.
 - Catalogue : les OP les plus populaires (AniList/MAL et vues YouTube), mélangés avec ceux qu'ils ont vus. L'un a un compte MAL, l'autre non (sélection à la main). Des séries qu'aucun des deux n'a vues entrent aussi. Les séries longues (Naruto, One Piece) peuvent garder bien plus de 3 OP, mais pas forcément tous : la popularité de chaque OP décide. Un fichier de curation à la main permet d'ajouter, d'exclure et de corriger.
+- Tiers modifiables : on peut renommer, ajouter (jusqu'à 10), réordonner, recolorer (palette pastel) et supprimer des tiers. Les openings d'un tier supprimé passent au tier suivant, avec Annuler.
 - Tier list façon TierMaker : une couleur par tier, une image par opening, tout visible d'un coup. On classe et on reclasse par glisser-déposer : toute la carte de l'opening se glisse, et elle rétrécit à la taille d'une case au-dessus d'un tier.
 - Les badges « vu par » ont peu d'importance.
 - 100 % local (navigateur), pas de comptes. Export/import JSON pour sauvegarder ou changer d'appareil.
