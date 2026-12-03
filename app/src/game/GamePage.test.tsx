@@ -92,6 +92,18 @@ describe("GamePage", () => {
     await waitFor(async () => expect(await currentTitle()).toBe(title));
   });
 
+  it("renders the tiers from the database: an added tier is a row and gets a digit", async () => {
+    await db.tiers.update("S", { label: "Dieu" });
+    await db.tiers.put({ id: "t-new", label: "Pépites", color: "violet", order: "a9" });
+    const { container } = render(<GamePage />);
+    const title = await currentTitle();
+    expect(screen.getByRole("button", { name: "Classer en Pépites" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Classer en Dieu" })).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: "6" });
+    expect(await screen.findByText(`« ${title} » en Pépites`)).toBeInTheDocument();
+    await waitFor(() => expect(tilesOf(container, "t-new")).toHaveLength(1));
+  });
+
   it("empty queue", async () => {
     await db.placements.bulkPut(
       IDS.map((id, i) => ({

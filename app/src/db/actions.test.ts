@@ -1,8 +1,21 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
-import { ensureCurrent, move, rank, setCatalog, skip, undo } from "./actions";
-import { db, HISTORY_LIMIT } from "./db";
+import {
+  addTier,
+  deleteTier,
+  ensureCurrent,
+  MAX_TIERS,
+  move,
+  moveTier,
+  rank,
+  recolorTier,
+  renameTier,
+  setCatalog,
+  skip,
+  undo,
+} from "./actions";
+import { db, HISTORY_LIMIT, type PlacementEntry } from "./db";
 
 function theme(id: string, franchise = id): Theme {
   return {
@@ -178,7 +191,7 @@ describe("ensureCurrent", () => {
   it("clears history when migrating, re-keying the placement", async () => {
     const snapshot = { song: "s", anime: "a", thumb: "t" };
     await db.placements.put({ themeId: "old-id", tier: "A", order: "a0", snapshot });
-    await db.history.add({
+    const entry: PlacementEntry = {
       at: 1,
       kind: "move",
       themeId: "old-id",
@@ -186,7 +199,8 @@ describe("ensureCurrent", () => {
       after: null,
       queueBefore: { seed: 1, draws: 0, current: null, lastFranchise: null },
       skippedBefore: null,
-    });
+    };
+    await db.history.add(entry);
     await ensureCurrent();
     expect(await db.history.count()).toBe(0);
     expect((await db.placements.get("T00-OP1"))?.tier).toBe("A");
@@ -258,5 +272,115 @@ describe("hardening", () => {
     await move(a, "B", 0);
     await undo();
     expect(await db.skipped.get(a)).toEqual({ themeId: a, atRanked: 0 });
+  });
+});
+
+const sortedTiers = async () => (await db.tiers.toArray()).sort((a, b) => (a.order < b.order ? -1 : 1));
+const idsIn = async (tier: string) =>
+  (await db.placements.where("tier").equals(tier).toArray())
+    .sort((a, b) => (a.order < b.order ? -1 : 1))
+    .map((p) => p.themeId);
+
+describe("tiers", () => {
+  it("starts with S, A, B, C, D", async () => {
+    expect((await sortedTiers()).map((t) => t.id)).toEqual(["S", "A", "B", "C", "D"]);
+  });
+
+  it("addTier appends a tier at the end and returns its id", async () => {
+    const id = await addTier("E", "violet");
+    const tiers = await sortedTiers();
+    expect(tiers.map((t) => t.id)).toEqual(["S", "A", "B", "C", "D", id]);
+    expect(tiers[5]).toMatchObject({ label: "E", color: "violet" });
+    expect(["S", "A", "B", "C", "D"]).not.toContain(id);
+  });
+
+  it("10 tiers at most", async () => {
+    for (let i = 0; i < MAX_TIERS - 5; i++) await addTier(`T${i}`, "grey");
+    expect(await db.tiers.count()).toBe(10);
+    await expect(addTier("Trop", "grey")).rejects.toThrow();
+    expect(await db.tiers.count()).toBe(10);
+  });
+
+  it("renameTier trims, refuses an empty or too long label", async () => {
+    await renameTier("S", "  Dieu  ");
+    expect((await db.tiers.get("S"))?.label).toBe("Dieu");
+    await expect(renameTier("S", "   ")).rejects.toThrow();
+    await expect(renameTier("S", "")).rejects.toThrow();
+    await expect(renameTier("S", "x".repeat(13))).rejects.toThrow();
+    await renameTier("S", "x".repeat(12));
+    expect((await db.tiers.get("S"))?.label).toBe("x".repeat(12));
+    await expect(addTier(" ", "grey")).rejects.toThrow();
+  });
+
+  it("recolorTier and moveTier are direct edits, not in history", async () => {
+    await recolorTier("A", "teal");
+    expect((await db.tiers.get("A"))?.color).toBe("teal");
+    await moveTier("D", 0);
+    expect((await sortedTiers()).map((t) => t.id)).toEqual(["D", "S", "A", "B", "C"]);
+    await moveTier("D", 4);
+    expect((await sortedTiers()).map((t) => t.id)).toEqual(["S", "A", "B", "C", "D"]);
+    await moveTier("S", 2);
+    expect((await sortedTiers()).map((t) => t.id)).toEqual(["A", "B", "S", "C", "D"]);
+    expect(await db.history.count()).toBe(0);
+  });
+
+  it("deleteTier moves its tiles to the end of the next tier", async () => {
+    const a = (await ensureCurrent()) as string;
+    await rank(a, "A");
+    const b = (await ensureCurrent()) as string;
+    await rank(b, "A");
+    const c = (await ensureCurrent()) as string;
+    await rank(c, "B");
+    await deleteTier("A");
+    expect(await db.tiers.get("A")).toBeUndefined();
+    expect(await idsIn("B")).toEqual([c, a, b]);
+  });
+
+  it("deleteTier of the last tier moves its tiles to the end of the previous one", async () => {
+    const a = (await ensureCurrent()) as string;
+    await rank(a, "D");
+    const c = (await ensureCurrent()) as string;
+    await rank(c, "C");
+    await deleteTier("D");
+    expect(await idsIn("C")).toEqual([c, a]);
+  });
+
+  it("deleteTier then undo restores the tier and the placements", async () => {
+    const a = (await ensureCurrent()) as string;
+    await rank(a, "A");
+    const b = (await ensureCurrent()) as string;
+    await rank(b, "B");
+    await renameTier("A", "Top");
+    const before = { ...(await state()), tiers: await sortedTiers() };
+    await deleteTier("A");
+    const h = await db.history.orderBy("id").last();
+    expect(h?.kind).toBe("tier-delete");
+    const undone = await undo();
+    expect(undone?.kind).toBe("tier-delete");
+    expect({ ...(await state()), tiers: await sortedTiers() }).toEqual(before);
+    // the next undo is the rank of b
+    await undo();
+    expect(await db.placements.get(b)).toBeUndefined();
+  });
+
+  it("the last remaining tier cannot be deleted", async () => {
+    for (const id of ["S", "A", "B", "C"]) await deleteTier(id);
+    await expect(deleteTier("D")).rejects.toThrow();
+    expect((await db.tiers.toArray()).map((t) => t.id)).toEqual(["D"]);
+  });
+
+  it("rank or move into a deleted tier throws and writes nothing", async () => {
+    const a = (await ensureCurrent()) as string;
+    await rank(a, "A");
+    await deleteTier("B");
+    const before = await state();
+    await expect(move(a, "B", 0)).rejects.toThrow();
+    const b = (await ensureCurrent()) as string;
+    await expect(rank(b, "B")).rejects.toThrow();
+    expect(await state()).toEqual(before);
+  });
+
+  it("deleteTier of an unknown tier throws", async () => {
+    await expect(deleteTier("nope")).rejects.toThrow();
   });
 });

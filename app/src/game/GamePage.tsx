@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ensureCurrent, getCatalog } from "../db/actions";
-import { usePlacements, useQueueState } from "../db/hooks";
+import { usePlacements, useQueueState, useTiers } from "../db/hooks";
 import { rankCurrent, skipCurrent, undoLast } from "./commands";
 import { DndBoard } from "./DndBoard";
 import styles from "./GamePage.module.css";
@@ -16,6 +16,7 @@ export function GamePage() {
   const [synced, setSynced] = useState(false);
   const queue = useQueueState();
   const placements = usePlacements();
+  const tiers = useTiers();
   const controls = useRef<PlayerControls>(null);
 
   useEffect(() => {
@@ -40,23 +41,27 @@ export function GamePage() {
     if (current) skipCurrent(current.id).catch(console.error);
   };
 
-  useShortcuts({
-    onRank: (tier) => {
-      if (current) rankCurrent(tier, undefined, current.id).catch(console.error);
+  useShortcuts(
+    {
+      onRank: (tier) => {
+        if (current) rankCurrent(tier, undefined, current.id).catch(console.error);
+      },
+      onToggle: () => controls.current?.toggle(),
+      onMode: () => controls.current?.switchMode(),
+      onSkip: skip,
+      onUndo: () => {
+        undoLast().catch(console.error);
+      },
     },
-    onToggle: () => controls.current?.toggle(),
-    onMode: () => controls.current?.switchMode(),
-    onSkip: skip,
-    onUndo: () => {
-      undoLast().catch(console.error);
-    },
-  });
+    tiers ?? [],
+  );
 
-  if (!synced || placements === undefined) return null;
+  if (!synced || placements === undefined || tiers === undefined) return null;
 
   return (
     <main>
       <DndBoard
+        tiers={tiers}
         current={current}
         placements={placements}
         byId={byId}

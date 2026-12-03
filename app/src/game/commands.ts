@@ -1,4 +1,4 @@
-import { getCatalog, move, rank, skip, undo } from "../db/actions";
+import { deleteTier, getCatalog, move, rank, skip, undo } from "../db/actions";
 import { db } from "../db/db";
 import type { Tier } from "../domain/tiers";
 import { useUi } from "../state/ui";
@@ -23,6 +23,10 @@ async function songOf(themeId: string): Promise<string> {
   return (await db.placements.get(themeId))?.snapshot.song ?? themeId;
 }
 
+async function labelOf(tier: Tier): Promise<string> {
+  return (await db.tiers.get(tier))?.label ?? tier;
+}
+
 const ui = () => useUi.getState();
 
 /**
@@ -35,9 +39,10 @@ export function rankCurrent(tier: Tier, index?: number, expectedId?: string): Pr
     const id = await currentId();
     if (!id || (expectedId !== undefined && id !== expectedId)) return false;
     const song = await songOf(id);
+    const label = await labelOf(tier);
     await rank(id, tier, index);
     ui().markFresh(id);
-    ui().showToast(`« ${song} » en ${tier}`);
+    ui().showToast(`« ${song} » en ${label}`);
     return true;
   });
 }
@@ -45,9 +50,10 @@ export function rankCurrent(tier: Tier, index?: number, expectedId?: string): Pr
 export function moveTile(themeId: string, tier: Tier, index: number): Promise<boolean> {
   return serial(async () => {
     const song = await songOf(themeId);
+    const label = await labelOf(tier);
     await move(themeId, tier, index);
     ui().markFresh(themeId);
-    ui().showToast(`« ${song} » déplacé en ${tier}`);
+    ui().showToast(`« ${song} » déplacé en ${label}`);
     return true;
   });
 }
@@ -61,6 +67,15 @@ export function skipCurrent(expectedId?: string): Promise<boolean> {
     await skip(id);
     ui().showToast(`« ${song} » passé`);
     return true;
+  });
+}
+
+/** Deletes a tier (its tiles go to a neighbour) with an undoable toast. */
+export function removeTier(tier: Tier): Promise<void> {
+  return serial(async () => {
+    const label = await labelOf(tier);
+    await deleteTier(tier);
+    ui().showToast(`Tier « ${label} » supprimé`);
   });
 }
 

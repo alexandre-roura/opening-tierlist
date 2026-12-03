@@ -1,9 +1,11 @@
 import { loadCatalog, resolveId } from "../catalog/catalog";
 import type { Theme } from "../catalog/types";
-import { keyAt } from "../domain/order";
+import { byOrder, keyAt } from "../domain/order";
 import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
-import type { Tier } from "../domain/tiers";
+import { cleanLabel, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
 import { db, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
+
+export { MAX_TIERS };
 
 let catalog = loadCatalog();
 
@@ -15,7 +17,7 @@ export function getCatalog(): ReturnType<typeof loadCatalog> {
   return catalog;
 }
 
-const tables = () => [db.placements, db.history, db.skipped, db.meta];
+const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers];
 
 function snapshotOf(t: Theme): Snapshot {
   return { song: t.song.title, anime: t.anime.titleFr ?? t.anime.title, thumb: t.thumb };
@@ -38,7 +40,10 @@ async function draw(state: QueueState): Promise<string | null> {
   });
 }
 
-async function pushHistory(entry: Omit<HistoryEntry, "id" | "at">): Promise<void> {
+// Omit distributed over the union, so each kind keeps its own fields.
+type NewEntry<E = HistoryEntry> = E extends HistoryEntry ? Omit<E, "id" | "at"> : never;
+
+async function pushHistory(entry: NewEntry): Promise<void> {
   await db.history.add({ ...entry, at: Date.now() });
   const excess = (await db.history.count()) - HISTORY_LIMIT;
   if (excess > 0) {
@@ -47,12 +52,20 @@ async function pushHistory(entry: Omit<HistoryEntry, "id" | "at">): Promise<void
   }
 }
 
+async function sortedTiers(): Promise<TierDef[]> {
+  return (await db.tiers.toArray()).sort(byOrder);
+}
+
+async function assertTier(tier: Tier): Promise<void> {
+  if (!(await db.tiers.get(tier))) throw new Error(`unknown tier: ${tier}`);
+}
+
 async function orderedKeys(tier: Tier, excluding: string): Promise<string[]> {
   const rows = await db.placements.where("tier").equals(tier).toArray();
   return rows
     .filter((p) => p.themeId !== excluding)
-    .map((p) => p.order)
-    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    .sort(byOrder)
+    .map((p) => p.order);
 }
 
 function newSeed(): number {
@@ -103,6 +116,7 @@ export function ensureCurrent(): Promise<string | null> {
 
 export function rank(themeId: string, tier: Tier, index?: number): Promise<void> {
   return db.transaction("rw", tables(), async () => {
+    await assertTier(tier);
     const queueBefore = await readQueue();
     const before = (await db.placements.get(themeId)) ?? null;
     const skippedBefore = (await db.skipped.get(themeId)) ?? null;
@@ -126,6 +140,7 @@ export function rank(themeId: string, tier: Tier, index?: number): Promise<void>
 
 export function move(themeId: string, tier: Tier, index: number): Promise<void> {
   return db.transaction("rw", tables(), async () => {
+    await assertTier(tier);
     const queueBefore = await readQueue();
     const before = await db.placements.get(themeId);
     if (!before) return;
@@ -163,16 +178,98 @@ export function undo(): Promise<HistoryEntry | null> {
   return db.transaction("rw", tables(), async () => {
     const last = await db.history.orderBy("id").last();
     if (!last) return null;
-    if (last.kind !== "skip") {
-      if (last.before) await db.placements.put(last.before);
-      else await db.placements.delete(last.themeId);
+    if (last.kind === "tier-delete") {
+      const keys = (await sortedTiers()).map((t) => t.order);
+      // A tier added or moved since may have taken the key: slot the restored tier right after it.
+      const i = keys.indexOf(last.tier.order);
+      const order = i === -1 ? last.tier.order : keyAt(keys, i + 1);
+      await db.tiers.put({ ...last.tier, order });
+      await db.placements.bulkPut(last.moved);
+    } else {
+      if (last.kind !== "skip") {
+        if (last.before) await db.placements.put(last.before);
+        else await db.placements.delete(last.themeId);
+      }
+      if (last.kind !== "move") {
+        if (last.skippedBefore) await db.skipped.put(last.skippedBefore);
+        else await db.skipped.delete(last.themeId);
+      }
+      await db.meta.put({ key: "queue", value: last.queueBefore });
     }
-    if (last.kind !== "move") {
-      if (last.skippedBefore) await db.skipped.put(last.skippedBefore);
-      else await db.skipped.delete(last.themeId);
-    }
-    await db.meta.put({ key: "queue", value: last.queueBefore });
     await db.history.delete(last.id as number);
     return last;
+  });
+}
+
+// --- Tiers: add, rename, recolor and reorder are direct edits; only a deletion is undoable. ----------------
+
+function validLabel(label: string): string {
+  const clean = cleanLabel(label);
+  if (clean === null) throw new Error(`invalid tier label: "${label}"`);
+  return clean;
+}
+
+function newTierId(): string {
+  return `t-${crypto.getRandomValues(new Uint32Array(2)).join("-")}`;
+}
+
+/** Appends a tier; resolves to its id. Refused past MAX_TIERS. */
+export async function addTier(label: string, color: TierColor): Promise<string> {
+  const clean = validLabel(label);
+  return db.transaction("rw", db.tiers, async () => {
+    const tiers = await sortedTiers();
+    if (tiers.length >= MAX_TIERS) throw new Error(`at most ${MAX_TIERS} tiers`);
+    const id = newTierId();
+    const order = keyAt(
+      tiers.map((t) => t.order),
+      tiers.length,
+    );
+    await db.tiers.add({ id, label: clean, color, order });
+    return id;
+  });
+}
+
+/** Renames a tier: 1 to 12 characters once trimmed. */
+export async function renameTier(id: Tier, label: string): Promise<void> {
+  const clean = validLabel(label);
+  if ((await db.tiers.update(id, { label: clean })) === 0) throw new Error(`unknown tier: ${id}`);
+}
+
+export async function recolorTier(id: Tier, color: TierColor): Promise<void> {
+  if ((await db.tiers.update(id, { color })) === 0) throw new Error(`unknown tier: ${id}`);
+}
+
+/** Moves a tier to `index` among the others. */
+export function moveTier(id: Tier, index: number): Promise<void> {
+  return db.transaction("rw", db.tiers, async () => {
+    const tiers = await sortedTiers();
+    if (!tiers.some((t) => t.id === id)) throw new Error(`unknown tier: ${id}`);
+    const others = tiers.filter((t) => t.id !== id).map((t) => t.order);
+    await db.tiers.update(id, { order: keyAt(others, index) });
+  });
+}
+
+/**
+ * Deletes a tier; its tiles go to the end of the next tier (the previous one if it was the last), in order.
+ * Refused when it is the only tier. Undoable: the history keeps the tier and its placements as they were.
+ */
+export function deleteTier(id: Tier): Promise<void> {
+  return db.transaction("rw", tables(), async () => {
+    const tiers = await sortedTiers();
+    const i = tiers.findIndex((t) => t.id === id);
+    const tier = tiers[i];
+    if (!tier) throw new Error(`unknown tier: ${id}`);
+    const target = tiers[i + 1] ?? tiers[i - 1];
+    if (!target) throw new Error("cannot delete the only tier");
+    const moved = (await db.placements.where("tier").equals(id).toArray()).sort(byOrder);
+    const keys = await orderedKeys(target.id, "");
+    const after = moved.map((p) => {
+      const order = keyAt(keys, keys.length);
+      keys.push(order);
+      return { ...p, tier: target.id, order };
+    });
+    await db.placements.bulkPut(after);
+    await db.tiers.delete(id);
+    await pushHistory({ kind: "tier-delete", tier, moved });
   });
 }

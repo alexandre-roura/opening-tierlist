@@ -10,11 +10,16 @@ colors:
   ink: "oklch(0.2 0.005 90)"
   mute: "oklch(0.5 0.006 90)"
   tier-ink: "oklch(0.2 0.02 60)"
-  tier-s: "oklch(0.74 0.14 22)"
-  tier-a: "oklch(0.81 0.13 60)"
-  tier-b: "oklch(0.89 0.13 98)"
-  tier-c: "oklch(0.85 0.13 145)"
-  tier-d: "oklch(0.80 0.09 235)"
+  tier-red: "oklch(0.74 0.14 22)"
+  tier-orange: "oklch(0.81 0.13 60)"
+  tier-yellow: "oklch(0.89 0.13 98)"
+  tier-green: "oklch(0.85 0.13 145)"
+  tier-blue: "oklch(0.80 0.09 235)"
+  tier-violet: "oklch(0.78 0.10 300)"
+  tier-pink: "oklch(0.82 0.10 350)"
+  tier-teal: "oklch(0.84 0.09 190)"
+  tier-lime: "oklch(0.88 0.12 120)"
+  tier-grey: "oklch(0.86 0.01 90)"
   screen: "#000000"
 typography:
   headline:
@@ -107,28 +112,53 @@ components:
   board:
     backgroundColor: "{colors.row}"
     rounded: "{rounded.surface}"
-  tier-label-s:
-    backgroundColor: "{colors.tier-s}"
+  tier-label-red:
+    backgroundColor: "{colors.tier-red}"
     textColor: "{colors.tier-ink}"
     typography: "{typography.tier-letter}"
     width: "{spacing.tier-col}"
-  tier-label-a:
-    backgroundColor: "{colors.tier-a}"
+  tier-label-orange:
+    backgroundColor: "{colors.tier-orange}"
     textColor: "{colors.tier-ink}"
     typography: "{typography.tier-letter}"
     width: "{spacing.tier-col}"
-  tier-label-b:
-    backgroundColor: "{colors.tier-b}"
+  tier-label-yellow:
+    backgroundColor: "{colors.tier-yellow}"
     textColor: "{colors.tier-ink}"
     typography: "{typography.tier-letter}"
     width: "{spacing.tier-col}"
-  tier-label-c:
-    backgroundColor: "{colors.tier-c}"
+  tier-label-green:
+    backgroundColor: "{colors.tier-green}"
     textColor: "{colors.tier-ink}"
     typography: "{typography.tier-letter}"
     width: "{spacing.tier-col}"
-  tier-label-d:
-    backgroundColor: "{colors.tier-d}"
+  tier-label-blue:
+    backgroundColor: "{colors.tier-blue}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tier-label-violet:
+    backgroundColor: "{colors.tier-violet}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tier-label-pink:
+    backgroundColor: "{colors.tier-pink}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tier-label-teal:
+    backgroundColor: "{colors.tier-teal}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tier-label-lime:
+    backgroundColor: "{colors.tier-lime}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tier-label-grey:
+    backgroundColor: "{colors.tier-grey}"
     textColor: "{colors.tier-ink}"
     typography: "{typography.tier-letter}"
     width: "{spacing.tier-col}"
@@ -163,24 +193,25 @@ Le geste principal est physique : on attrape toute la carte de l'opening et on l
 **Key Characteristics:**
 - Fond papier chaud neutre, cartes blanches, filets de 1px, encre presque noire.
 - Une seule famille : Hanken Grotesk, de 400 à 700.
-- La couleur est réservée aux cinq cases de tier (S, A, B, C, D).
+- La couleur est réservée aux cases de tier (dix pastels ; S, A, B, C, D par défaut).
 - Plat au repos ; ombre seulement pour ce qui flotte.
 - Cases d'opening carrées, à bords francs, image plein cadre avec voile bas et titre.
 - Tout fonctionne au doigt comme à la souris ; même composants, tailles réduites sur mobile.
 
 ## Colors
 
-Une palette neutre chaude (teinte 90, chroma quasi nul) et cinq pastels de tier ; rien d'autre.
+Une palette neutre chaude (teinte 90, chroma quasi nul) et dix pastels de tier ; rien d'autre.
 
 ### Primary
-Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'encre et par les cinq couleurs de tier, qui sont des repères de rang, pas une identité.
+Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'encre et par les dix couleurs de tier, qui sont des repères de rang, pas une identité. Chaque tier porte l'une des dix (au choix de l'utilisateur) ; les tiers par défaut S, A, B, C, D prennent les cinq premières, dans l'ordre.
 
-- **Rouge S** (`tier-s`) : case du tier S uniquement.
-- **Orange A** (`tier-a`) : case du tier A uniquement.
-- **Jaune B** (`tier-b`) : case du tier B uniquement.
-- **Vert C** (`tier-c`) : case du tier C uniquement.
-- **Bleu D** (`tier-d`) : case du tier D uniquement.
-- **Encre de tier** (`tier-ink`) : la lettre et le compteur posés sur une case de tier. Un brun-noir légèrement chaud qui reste lisible sur les cinq pastels.
+- **Rouge** (`tier-red`) : S par défaut.
+- **Orange** (`tier-orange`) : A par défaut.
+- **Jaune** (`tier-yellow`) : B par défaut.
+- **Vert** (`tier-green`) : C par défaut.
+- **Bleu** (`tier-blue`) : D par défaut.
+- **Violet** (`tier-violet`), **Rose** (`tier-pink`), **Turquoise** (`tier-teal`), **Citron vert** (`tier-lime`), **Gris** (`tier-grey`) : pour les tiers ajoutés ou recolorés. Même famille de clarté et de chroma que les cinq premiers (le gris est quasi neutre, pour un tier « à part »).
+- **Encre de tier** (`tier-ink`) : le libellé posé sur une case de tier. Un brun-noir légèrement chaud qui reste lisible sur les dix pastels (contraste de 7.4:1 sur le rouge à 13.1:1 sur le jaune, vérifié par un test sur `tokens.css`).
 
 ### Neutral
 - **Papier chaud** (`paper`) : fond de page, séparateurs de 2px entre les rangées du tableau, texte du toast.
@@ -193,7 +224,7 @@ Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'e
 - **Écran** (`screen`) : fond noir de la vidéo et du fantôme de glisser.
 
 ### Named Rules
-**La règle de la couleur aux tiers.** Les cinq pastels n'apparaissent que sur les cases de tier (et, plus tard, partout où un rang est désigné : un badge « S » doit prendre la couleur S). Aucun bouton, lien, état ou fond ne prend une couleur de tier pour décorer.
+**La règle de la couleur aux tiers.** Les dix pastels n'apparaissent que sur les cases de tier (et, plus tard, partout où un rang est désigné : un badge de rang doit prendre la couleur de son tier). Aucun bouton, lien, état ou fond ne prend une couleur de tier pour décorer.
 
 **La règle du neutre chaud.** Toutes les surfaces neutres restent sur la teinte 90 avec un chroma de 0,002 à 0,006. Pas de gris bleuté, pas de blanc pur en surface.
 
@@ -205,7 +236,7 @@ Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'e
 
 ### Hierarchy
 - **Headline** (700, 1.75rem, interlignage 1.1, approche -0.02em) : le titre de la chanson en cours dans le lecteur. Le seul grand texte de l'écran. Passe à 1rem dans le lecteur flottant.
-- **Lettre de tier** (700, 1.75rem ; 1.35rem sur mobile) : S, A, B, C, D dans les cases de tier.
+- **Lettre de tier** (700, 1.75rem ; 1.35rem sur mobile) : le libellé dans les cases de tier (S, A, B, C, D par défaut). Un libellé de plus de 2 caractères passe à 1rem et va à la ligne dans la colonne.
 - **Title** (700, 1rem) : titres de section (« Tier list ») et nom de l'app dans l'en-tête.
 - **Body** (400, 15px, interlignage 1.45) : base de tout le document. La taille racine est 15px, donc `1rem` = 15px dans ce système.
 - **Body small** (400, 0.85 à 0.9rem) : artiste, métadonnées, compteur, message du toast. Chiffres tabulaires pour les compteurs.
@@ -280,7 +311,8 @@ Comme dans un lecteur ordinaire.
 
 ### Tableau de tiers (composant signature)
 - **Contenant :** fond rangée, filet de 1px, coins de 10px, débordement coupé.
-- **Case de tier :** fond pastel du tier, lettre en Lettre de tier, encre de tier ; compteur du tier en bas de la case (0.7rem, 600, chiffres tabulaires). C'est un bouton : cliquer classe l'opening en cours dans ce tier. Survol : luminosité +4 %.
+- **Rangées :** une par tier, dans l'ordre choisi (S à D par défaut, 10 au plus).
+- **Case de tier :** fond pastel du tier, libellé en Lettre de tier, encre de tier ; pas de compteur. C'est un bouton : cliquer classe l'opening en cours dans ce tier. Survol : luminosité +4 %.
 - **Rangée survolée pendant un glisser :** fond rangée survolée (transition 0.15s).
 - **Rangée vide :** la bande grise nue, à la hauteur d'une case. C'est le seul état vide livré.
 
@@ -318,8 +350,8 @@ Non décidé (ne pas inventer sans validation) : un bouton principal plein (l'in
 ## Do's and Don'ts
 
 ### Do:
-- **Do** réserver les cinq pastels de tier aux cases de tier et à tout ce qui désigne un rang.
-- **Do** poser les lettres et compteurs de tier en encre de tier, jamais en blanc.
+- **Do** réserver les dix pastels de tier aux cases de tier et à tout ce qui désigne un rang.
+- **Do** poser les libellés de tier en encre de tier, jamais en blanc.
 - **Do** garder les surfaces sur la teinte 90 : papier `paper`, cartes `card`, filets `hairline` de 1px.
 - **Do** garder les cases d'opening carrées, sans rayon, bord à bord, image plein cadre avec voile bas.
 - **Do** rendre toute la carte de l'opening attrapable, avec un seuil de 6px avant le glisser.

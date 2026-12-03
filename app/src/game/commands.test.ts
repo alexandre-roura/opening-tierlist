@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
-import { ensureCurrent, setCatalog } from "../db/actions";
+import { ensureCurrent, renameTier, setCatalog } from "../db/actions";
 import { db } from "../db/db";
 import { useUi } from "../state/ui";
-import { moveTile, rankCurrent, skipCurrent, undoLast } from "./commands";
+import { moveTile, rankCurrent, removeTier, skipCurrent, undoLast } from "./commands";
 
 function theme(id: string): Theme {
   return {
@@ -89,5 +89,26 @@ describe("commands", () => {
     expect(await db.placements.count()).toBe(0);
     expect(await db.skipped.count()).toBe(0);
     expect(toast()).toBeNull();
+  });
+
+  it("toasts use the tier label, not its id", async () => {
+    const cur = (await ensureCurrent()) as string;
+    await renameTier("S", "Dieu");
+    await renameTier("C", "Bof");
+    await rankCurrent("S");
+    expect(toast()?.text).toBe(`« Song ${cur} » en Dieu`);
+    await moveTile(cur, "C", 0);
+    expect(toast()?.text).toBe(`« Song ${cur} » déplacé en Bof`);
+  });
+
+  it("removeTier deletes the tier with an undoable toast; undo brings it back", async () => {
+    await ensureCurrent();
+    await renameTier("B", "Moyen");
+    await removeTier("B");
+    expect(await db.tiers.get("B")).toBeUndefined();
+    expect(toast()?.text).toBe("Tier « Moyen » supprimé");
+    expect(toast()?.undoable).toBe(true);
+    await undoLast();
+    expect((await db.tiers.get("B"))?.label).toBe("Moyen");
   });
 });

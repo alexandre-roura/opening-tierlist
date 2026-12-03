@@ -1,13 +1,22 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_TIERS, type TierDef } from "../domain/tiers";
 import { type ShortcutHandlers, useShortcuts } from "./useShortcuts";
 
 function handlers(): ShortcutHandlers {
   return { onRank: vi.fn(), onToggle: vi.fn(), onMode: vi.fn(), onSkip: vi.fn(), onUndo: vi.fn() };
 }
 
-function Harness({ h, onOwnKey }: { h: ShortcutHandlers; onOwnKey?: () => void }) {
-  useShortcuts(h);
+function Harness({
+  h,
+  onOwnKey,
+  tiers = DEFAULT_TIERS,
+}: {
+  h: ShortcutHandlers;
+  onOwnKey?: () => void;
+  tiers?: readonly TierDef[];
+}) {
+  useShortcuts(h, tiers);
   return (
     <div>
       <div role="slider" aria-valuenow={0} tabIndex={0} data-testid="slider" />
@@ -40,6 +49,19 @@ describe("shortcuts", () => {
     expect(h.onToggle).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(h.onSkip).toHaveBeenCalledTimes(1);
+  });
+
+  it("digits and letters follow the current tiers (renamed, reordered)", () => {
+    const h = handlers();
+    const { rerender } = render(<Harness h={h} />);
+    const renamed = [...DEFAULT_TIERS].reverse().map((t) => (t.id === "S" ? { ...t, label: "Dieu" } : t));
+    rerender(<Harness h={h} tiers={renamed} />);
+    fireEvent.keyDown(window, { key: "1" });
+    expect(h.onRank).toHaveBeenLastCalledWith("D");
+    fireEvent.keyDown(window, { key: "s" });
+    expect(h.onRank).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(window, { key: "a" });
+    expect(h.onRank).toHaveBeenLastCalledWith("A");
   });
 
   it("Ctrl+Z undoes", () => {

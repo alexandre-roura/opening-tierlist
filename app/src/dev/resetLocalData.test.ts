@@ -31,3 +31,12 @@ describe("resetLocalData", () => {
     expect(useUi.getState().playing).toBe(false);
   });
 });
+
+describe("resetLocalData and tiers", () => {
+  it("leaves the five default tiers", async () => {
+    await db.tiers.clear();
+    await db.tiers.put({ id: "x", label: "X", color: "grey", order: "a0" });
+    await resetLocalData();
+    expect((await db.tiers.toArray()).map((t) => t.id).sort()).toEqual(["A", "B", "C", "D", "S"]);
+  });
+});

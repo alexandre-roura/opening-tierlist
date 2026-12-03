@@ -33,7 +33,7 @@ import { Board } from "../board/Board";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import { insertionIndex, type Point, tilePx } from "../domain/insertion";
-import { TIERS, type Tier } from "../domain/tiers";
+import type { Tier, TierDef } from "../domain/tiers";
 import { type DragInfo, useUi } from "../state/ui";
 import { moveTile, rankCurrent } from "./commands";
 import styles from "./DndBoard.module.css";
@@ -95,8 +95,6 @@ export class GuardedKeyboardSensor extends KeyboardSensor {
 
 const reducedMotion = () =>
   typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const isTier = (id: unknown): id is Tier => (TIERS as readonly unknown[]).includes(id);
 
 type Ghost = {
   kind: DragInfo["kind"];
@@ -165,6 +163,8 @@ function DraggableCard({
 // --- DndBoard -----------------------------------------------------------------------------------------------
 
 type Props = {
+  /** Board rows, sorted by `order`. */
+  tiers: readonly TierDef[];
   current: Theme | null;
   placements: Placement[];
   byId: Map<string, Theme>;
@@ -177,7 +177,7 @@ type Props = {
 };
 
 /** The player card and the board in one DndContext: drag the card (or a tile) onto a row to rank (or move) it. */
-export function DndBoard({ current, placements, byId, onSkip, empty, heading, controls }: Props) {
+export function DndBoard({ tiers, current, placements, byId, onSkip, empty, heading, controls }: Props) {
   const drag = useUi((s) => s.drag);
   const freshId = useUi((s) => s.freshId);
   const setDrag = useUi((s) => s.setDrag);
@@ -193,8 +193,10 @@ export function DndBoard({ current, placements, byId, onSkip, empty, heading, co
   const tile = useRef(82.5);
   const raf = useRef(0);
   const placementsRef = useRef(placements);
+  const tiersRef = useRef(tiers);
   useLayoutEffect(() => {
     placementsRef.current = placements;
+    tiersRef.current = tiers;
   });
   // A committed drop waiting for its tile to show up in `placements` before the ghost and hole go away.
   const settle = useRef<{ themeId: string; tier: Tier; index: number; done: () => void } | null>(null);
@@ -313,7 +315,7 @@ export function DndBoard({ current, placements, byId, onSkip, empty, heading, co
     const d = useUi.getState().drag;
     if (!d) return;
     const overId = over?.id;
-    const tier = isTier(overId) ? overId : null;
+    const tier = tiersRef.current.some((t) => t.id === overId) ? String(overId) : null;
     let index: number | null = null;
     const zone = tier && boardRef.current?.querySelector(`[data-tier="${tier}"] [data-tiles]`);
     if (tier && zone && point.current) {
@@ -389,11 +391,12 @@ export function DndBoard({ current, placements, byId, onSkip, empty, heading, co
 
   const name = (id: string | number) =>
     id === CARD_ID ? (current?.song.title ?? "") : (byId.get(String(id))?.song.title ?? String(id));
+  const label = (id: string | number) => tiers.find((t) => t.id === id)?.label ?? String(id);
   const announcements: Announcements = {
     onDragStart: ({ active }) => `« ${name(active.id)} » saisi.`,
-    onDragOver: ({ over }) => (over ? `Au-dessus du tier ${over.id}.` : "Hors du tableau."),
+    onDragOver: ({ over }) => (over ? `Au-dessus du tier ${label(over.id)}.` : "Hors du tableau."),
     onDragEnd: ({ active, over }) =>
-      over ? `« ${name(active.id)} » déposé en ${over.id}.` : `« ${name(active.id)} » reposé.`,
+      over ? `« ${name(active.id)} » déposé en ${label(over.id)}.` : `« ${name(active.id)} » reposé.`,
     onDragCancel: ({ active }) => `Glisser de « ${name(active.id)} » annulé.`,
   };
 
@@ -425,6 +428,7 @@ export function DndBoard({ current, placements, byId, onSkip, empty, heading, co
       <div ref={boardRef}>
         <Board
           dnd
+          tiers={tiers}
           placements={placements}
           byId={byId}
           onLabel={current ? (tier) => rankOnScreen(tier) : undefined}

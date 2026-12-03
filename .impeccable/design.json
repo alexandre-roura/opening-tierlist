@@ -124,9 +124,9 @@
           "oklch(0.95 0.02 60)"
         ]
       },
-      "tier-s": {
+      "tier-red": {
         "role": "primary",
-        "displayName": "Rouge S",
+        "displayName": "Rouge",
         "canonical": "oklch(0.74 0.14 22)",
         "tonalRamp": [
           "oklch(0.15 0.14 22)",
@@ -139,9 +139,9 @@
           "oklch(0.95 0.14 22)"
         ]
       },
-      "tier-a": {
+      "tier-orange": {
         "role": "primary",
-        "displayName": "Orange A",
+        "displayName": "Orange",
         "canonical": "oklch(0.81 0.13 60)",
         "tonalRamp": [
           "oklch(0.15 0.13 60)",
@@ -154,9 +154,9 @@
           "oklch(0.95 0.13 60)"
         ]
       },
-      "tier-b": {
+      "tier-yellow": {
         "role": "primary",
-        "displayName": "Jaune B",
+        "displayName": "Jaune",
         "canonical": "oklch(0.89 0.13 98)",
         "tonalRamp": [
           "oklch(0.15 0.13 98)",
@@ -169,9 +169,9 @@
           "oklch(0.95 0.13 98)"
         ]
       },
-      "tier-c": {
+      "tier-green": {
         "role": "primary",
-        "displayName": "Vert C",
+        "displayName": "Vert",
         "canonical": "oklch(0.85 0.13 145)",
         "tonalRamp": [
           "oklch(0.15 0.13 145)",
@@ -184,9 +184,9 @@
           "oklch(0.95 0.13 145)"
         ]
       },
-      "tier-d": {
+      "tier-blue": {
         "role": "primary",
-        "displayName": "Bleu D",
+        "displayName": "Bleu",
         "canonical": "oklch(0.80 0.09 235)",
         "tonalRamp": [
           "oklch(0.15 0.09 235)",
@@ -197,6 +197,81 @@
           "oklch(0.75 0.09 235)",
           "oklch(0.87 0.09 235)",
           "oklch(0.95 0.09 235)"
+        ]
+      },
+      "tier-violet": {
+        "role": "primary",
+        "displayName": "Violet",
+        "canonical": "oklch(0.78 0.10 300)",
+        "tonalRamp": [
+          "oklch(0.15 0.10 300)",
+          "oklch(0.27 0.10 300)",
+          "oklch(0.39 0.10 300)",
+          "oklch(0.51 0.10 300)",
+          "oklch(0.63 0.10 300)",
+          "oklch(0.75 0.10 300)",
+          "oklch(0.87 0.10 300)",
+          "oklch(0.95 0.10 300)"
+        ]
+      },
+      "tier-pink": {
+        "role": "primary",
+        "displayName": "Rose",
+        "canonical": "oklch(0.82 0.10 350)",
+        "tonalRamp": [
+          "oklch(0.15 0.10 350)",
+          "oklch(0.27 0.10 350)",
+          "oklch(0.39 0.10 350)",
+          "oklch(0.51 0.10 350)",
+          "oklch(0.63 0.10 350)",
+          "oklch(0.75 0.10 350)",
+          "oklch(0.87 0.10 350)",
+          "oklch(0.95 0.10 350)"
+        ]
+      },
+      "tier-teal": {
+        "role": "primary",
+        "displayName": "Turquoise",
+        "canonical": "oklch(0.84 0.09 190)",
+        "tonalRamp": [
+          "oklch(0.15 0.09 190)",
+          "oklch(0.27 0.09 190)",
+          "oklch(0.39 0.09 190)",
+          "oklch(0.51 0.09 190)",
+          "oklch(0.63 0.09 190)",
+          "oklch(0.75 0.09 190)",
+          "oklch(0.87 0.09 190)",
+          "oklch(0.95 0.09 190)"
+        ]
+      },
+      "tier-lime": {
+        "role": "primary",
+        "displayName": "Citron vert",
+        "canonical": "oklch(0.88 0.12 120)",
+        "tonalRamp": [
+          "oklch(0.15 0.12 120)",
+          "oklch(0.27 0.12 120)",
+          "oklch(0.39 0.12 120)",
+          "oklch(0.51 0.12 120)",
+          "oklch(0.63 0.12 120)",
+          "oklch(0.75 0.12 120)",
+          "oklch(0.87 0.12 120)",
+          "oklch(0.95 0.12 120)"
+        ]
+      },
+      "tier-grey": {
+        "role": "primary",
+        "displayName": "Gris",
+        "canonical": "oklch(0.86 0.01 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.01 90)",
+          "oklch(0.27 0.01 90)",
+          "oklch(0.39 0.01 90)",
+          "oklch(0.51 0.01 90)",
+          "oklch(0.63 0.01 90)",
+          "oklch(0.75 0.01 90)",
+          "oklch(0.87 0.01 90)",
+          "oklch(0.95 0.01 90)"
         ]
       },
       "screen": {
@@ -222,7 +297,7 @@
       },
       "tier-letter": {
         "displayName": "Lettre de tier",
-        "purpose": "S, A, B, C, D dans les cases de tier ; 1.35rem sur mobile."
+        "purpose": "Libellé de tier (S, A, B, C, D par défaut) dans les cases de tier ; 1.35rem sur mobile. Au-delà de 2 caractères : 1rem, sur plusieurs lignes dans la colonne."
       },
       "title": {
         "displayName": "Title",
@@ -331,9 +406,9 @@
       "name": "Tableau de tiers",
       "kind": "custom",
       "refersTo": "board",
-      "description": "Rangées S à D : case de tier pastel cliquable, puis cases d'opening carrées bord à bord.",
-      "html": "<section class=\"ds-board\"><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.74 0.14 22)\">S<small>2</small></button><div class=\"ds-tiles\"><div class=\"ds-tile\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>Tank!</span></div><div class=\"ds-tile\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>again</span></div></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.81 0.13 60)\">A<small>1</small></button><div class=\"ds-tiles\"><div class=\"ds-tile\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>Idol</span></div></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.89 0.13 98)\">B<small>0</small></button><div class=\"ds-tiles\"></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.85 0.13 145)\">C<small>0</small></button><div class=\"ds-tiles\"></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.80 0.09 235)\">D<small>0</small></button><div class=\"ds-tiles\"></div></div></section>",
-      "css": ".ds-board{font-family:'Hanken Grotesk',system-ui,sans-serif;width:24rem;border:1px solid oklch(0.89 0.004 90);border-radius:10px;overflow:hidden;background:oklch(0.93 0.004 90)}.ds-row{display:grid;grid-template-columns:5.5rem 1fr;min-height:calc(5.5rem + 2px);border-bottom:2px solid oklch(0.965 0.003 90)}.ds-row:last-child{border-bottom:0}.ds-row:hover .ds-tiles{background:oklch(0.9 0.006 90)}.ds-label{font-family:'Hanken Grotesk',system-ui,sans-serif;border:0;display:grid;place-items:center;font-size:26px;font-weight:700;color:oklch(0.2 0.02 60);position:relative;cursor:pointer}.ds-label:hover{filter:brightness(1.04)}.ds-label:focus-visible{outline:2px solid oklch(0.2 0.005 90);outline-offset:-2px}.ds-label small{position:absolute;bottom:.3rem;font-size:10.5px;font-weight:600;opacity:.6;font-variant-numeric:tabular-nums}.ds-tiles{display:flex;flex-wrap:wrap;transition:background .15s}.ds-tile{width:5.5rem;height:5.5rem;position:relative;overflow:hidden;background:oklch(0.85 0 0);flex:none}.ds-tile img{width:100%;height:100%;object-fit:cover;display:block}.ds-tile span{position:absolute;inset:auto 0 0 0;padding:.9rem .3rem .25rem;background:linear-gradient(transparent,oklch(0 0 0 / .78));color:#fff;font-size:11px;font-weight:600;line-height:1.15}"
+      "description": "Une rangée par tier (S à D par défaut, 10 au plus) : case de tier pastel cliquable portant le libellé, puis cases d'opening carrées bord à bord. Pas de compteur.",
+      "html": "<section class=\"ds-board\"><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.74 0.14 22)\">S</button><div class=\"ds-tiles\"><div class=\"ds-tile\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>Tank!</span></div><div class=\"ds-tile\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>again</span></div></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.81 0.13 60)\">A</button><div class=\"ds-tiles\"><div class=\"ds-tile\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>Idol</span></div></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.89 0.13 98)\">B</button><div class=\"ds-tiles\"></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.85 0.13 145)\">C</button><div class=\"ds-tiles\"></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.80 0.09 235)\">D</button><div class=\"ds-tiles\"></div></div></section>",
+      "css": ".ds-board{font-family:'Hanken Grotesk',system-ui,sans-serif;width:24rem;border:1px solid oklch(0.89 0.004 90);border-radius:10px;overflow:hidden;background:oklch(0.93 0.004 90)}.ds-row{display:grid;grid-template-columns:5.5rem 1fr;min-height:calc(5.5rem + 2px);border-bottom:2px solid oklch(0.965 0.003 90)}.ds-row:last-child{border-bottom:0}.ds-row:hover .ds-tiles{background:oklch(0.9 0.006 90)}.ds-label{font-family:'Hanken Grotesk',system-ui,sans-serif;border:0;display:grid;place-items:center;font-size:26px;font-weight:700;color:oklch(0.2 0.02 60);position:relative;cursor:pointer}.ds-label:hover{filter:brightness(1.04)}.ds-label:focus-visible{outline:2px solid oklch(0.2 0.005 90);outline-offset:-2px}.ds-tiles{display:flex;flex-wrap:wrap;transition:background .15s}.ds-tile{width:5.5rem;height:5.5rem;position:relative;overflow:hidden;background:oklch(0.85 0 0);flex:none}.ds-tile img{width:100%;height:100%;object-fit:cover;display:block}.ds-tile span{position:absolute;inset:auto 0 0 0;padding:.9rem .3rem .25rem;background:linear-gradient(transparent,oklch(0 0 0 / .78));color:#fff;font-size:11px;font-weight:600;line-height:1.15}"
     },
     {
       "name": "Case d'opening et trou de dépôt",
@@ -358,7 +433,7 @@
     "keyCharacteristics": [
       "Fond papier chaud neutre, cartes blanches, filets de 1px, encre presque noire.",
       "Une seule famille : Hanken Grotesk, de 400 à 700.",
-      "La couleur est réservée aux cinq cases de tier (S, A, B, C, D).",
+      "La couleur est réservée aux cases de tier (dix pastels au choix ; S, A, B, C, D par défaut en rouge, orange, jaune, vert, bleu).",
       "Plat au repos ; ombre seulement pour ce qui flotte.",
       "Cases d'opening carrées, à bords francs, image plein cadre avec voile bas et titre.",
       "Tout fonctionne au doigt comme à la souris ; même composants, tailles réduites sur mobile."
@@ -366,7 +441,7 @@
     "rules": [
       {
         "name": "La règle de la couleur aux tiers",
-        "body": "Les cinq pastels n'apparaissent que sur les cases de tier (et, plus tard, partout où un rang est désigné : un badge « S » doit prendre la couleur S). Aucun bouton, lien, état ou fond ne prend une couleur de tier pour décorer.",
+        "body": "Les dix pastels n'apparaissent que sur les cases de tier (et, plus tard, partout où un rang est désigné : un badge de rang doit prendre la couleur de son tier). Aucun bouton, lien, état ou fond ne prend une couleur de tier pour décorer.",
         "section": "colors"
       },
       {
@@ -396,8 +471,8 @@
       }
     ],
     "dos": [
-      "**Do** réserver les cinq pastels de tier aux cases de tier et à tout ce qui désigne un rang.",
-      "**Do** poser les lettres et compteurs de tier en encre de tier, jamais en blanc.",
+      "**Do** réserver les dix pastels de tier aux cases de tier et à tout ce qui désigne un rang.",
+      "**Do** poser les libellés de tier en encre de tier, jamais en blanc.",
       "**Do** garder les surfaces sur la teinte 90 : papier `paper`, cartes `card`, filets `hairline` de 1px.",
       "**Do** garder les cases d'opening carrées, sans rayon, bord à bord, image plein cadre avec voile bas.",
       "**Do** rendre toute la carte de l'opening attrapable, avec un seuil de 6px avant le glisser.",

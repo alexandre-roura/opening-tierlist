@@ -1,8 +1,50 @@
-export const TIERS = ["S", "A", "B", "C", "D"] as const;
-export type Tier = (typeof TIERS)[number];
+import { keyAt } from "./order";
 
-export function tierFromKey(key: string): Tier | null {
-  if (/^[1-5]$/.test(key)) return TIERS[Number(key) - 1] ?? null;
-  const upper = key.toUpperCase();
-  return (TIERS as readonly string[]).includes(upper) ? (upper as Tier) : null;
+export const TIER_COLORS = [
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "blue",
+  "violet",
+  "pink",
+  "teal",
+  "lime",
+  "grey",
+] as const;
+export type TierColor = (typeof TIER_COLORS)[number];
+
+/** A tier's id: stable across renames. The default tiers use their letter as id. */
+export type Tier = string;
+export type TierDef = { id: Tier; label: string; color: TierColor; order: string };
+
+export const MAX_TIERS = 10;
+export const MAX_LABEL = 12;
+
+/** Seed only (fresh install, v1 → v2 migration): everything else reads the tiers from the database. */
+export const DEFAULT_TIERS: readonly TierDef[] = (() => {
+  const keys: string[] = [];
+  return (["S", "A", "B", "C", "D"] as const).map((letter, i) => {
+    const order = keyAt(keys, keys.length);
+    keys.push(order);
+    return { id: letter, label: letter, color: TIER_COLORS[i] as TierColor, order };
+  });
+})();
+
+/** Trimmed label, or null when empty or longer than MAX_LABEL. */
+export function cleanLabel(label: string): string | null {
+  const trimmed = label.trim();
+  return trimmed.length >= 1 && trimmed.length <= MAX_LABEL ? trimmed : null;
+}
+
+/**
+ * Keyboard shortcut → tier id. `1`–`9` pick the tier at that position (tiers sorted by order); a letter only
+ * ranks when exactly one tier's label is that letter (case ignored).
+ */
+export function tierFromKey(key: string, tiers: readonly TierDef[]): Tier | null {
+  if (/^[1-9]$/.test(key)) return tiers[Number(key) - 1]?.id ?? null;
+  if (key.length !== 1) return null;
+  const lower = key.toLowerCase();
+  const matches = tiers.filter((t) => t.label.toLowerCase() === lower);
+  return matches.length === 1 ? (matches[0]?.id ?? null) : null;
 }

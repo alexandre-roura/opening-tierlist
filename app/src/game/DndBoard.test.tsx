@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
-import type { Tier } from "../domain/tiers";
+import { DEFAULT_TIERS, type Tier } from "../domain/tiers";
 import { useUi } from "../state/ui";
 import { DndBoard, DROP_MS, SETTLE_MS } from "./DndBoard";
 import { useShortcuts } from "./useShortcuts";
@@ -53,8 +53,13 @@ const byId = new Map(["cur", "a", "b", "c"].map((i) => [i, theme(i)]));
 
 const onToggle = vi.fn();
 function WithShortcuts({ placements }: { placements: Placement[] }) {
-  useShortcuts({ onRank: () => {}, onToggle, onMode: () => {}, onSkip: () => {}, onUndo: () => {} });
-  return <DndBoard current={current} placements={placements} byId={byId} onSkip={() => {}} />;
+  useShortcuts(
+    { onRank: () => {}, onToggle, onMode: () => {}, onSkip: () => {}, onUndo: () => {} },
+    DEFAULT_TIERS,
+  );
+  return (
+    <DndBoard tiers={DEFAULT_TIERS} current={current} placements={placements} byId={byId} onSkip={() => {}} />
+  );
 }
 function setup(placements = ps) {
   return render(<WithShortcuts placements={placements} />);

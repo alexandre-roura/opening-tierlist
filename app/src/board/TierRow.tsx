@@ -1,13 +1,12 @@
 import { useDroppable } from "@dnd-kit/core";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
-import type { Tier } from "../domain/tiers";
+import type { Tier, TierDef } from "../domain/tiers";
 import styles from "./Board.module.css";
 import { Tile } from "./Tile";
 
 type Props = {
-  tier: Tier;
-  count: number;
+  tier: TierDef;
   placements: Placement[];
   byId: Map<string, Theme>;
   onLabel?: (tier: Tier) => void;
@@ -17,18 +16,8 @@ type Props = {
   dnd?: boolean;
 };
 
-export function TierRow({
-  tier,
-  count,
-  placements,
-  byId,
-  onLabel,
-  holeIndex,
-  hiddenId,
-  freshId,
-  dnd,
-}: Props) {
-  const { setNodeRef, isOver } = useDroppable({ id: tier, disabled: !dnd });
+export function TierRow({ tier, placements, byId, onLabel, holeIndex, hiddenId, freshId, dnd }: Props) {
+  const { setNodeRef, isOver } = useDroppable({ id: tier.id, disabled: !dnd });
   const tile = (p: Placement) => (
     <Tile
       key={p.themeId}
@@ -50,30 +39,26 @@ export function TierRow({
   }
   const hidden = placements.find((p) => p.themeId === hiddenId);
   if (hidden) children.push(tile(hidden));
-  const inner = (
-    <>
-      <span className={styles.letter}>{tier}</span>
-      <small className={styles.count}>{count}</small>
-    </>
-  );
+  // Up to two characters keep the big tier letter; longer labels drop to 1rem and wrap in the column.
+  const labelClass = tier.label.length > 2 ? `${styles.label} ${styles.long}` : styles.label;
   return (
     <div
       ref={dnd ? setNodeRef : undefined}
       className={isOver ? `${styles.row} ${styles.over}` : styles.row}
-      data-tier={tier}
-      style={{ "--c": `var(--color-tier-${tier.toLowerCase()})` } as React.CSSProperties}
+      data-tier={tier.id}
+      style={{ "--c": `var(--tier-${tier.color})` } as React.CSSProperties}
     >
       {onLabel ? (
         <button
           type="button"
-          className={styles.label}
-          aria-label={`Classer en ${tier}`}
-          onClick={() => onLabel(tier)}
+          className={labelClass}
+          aria-label={`Classer en ${tier.label}`}
+          onClick={() => onLabel(tier.id)}
         >
-          {inner}
+          {tier.label}
         </button>
       ) : (
-        <div className={styles.label}>{inner}</div>
+        <div className={labelClass}>{tier.label}</div>
       )}
       <div className={styles.tiles} data-tiles>
         {children}

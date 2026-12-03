@@ -1,12 +1,45 @@
-import { tierFromKey } from "./tiers";
+import { DEFAULT_TIERS, type TierDef, tierFromKey } from "./tiers";
+
+const def = (id: string, label: string, order: string): TierDef => ({ id, label, color: "red", order });
 
 describe("tierFromKey", () => {
-  it("maps digits and letters", () => {
-    expect(tierFromKey("3")).toBe("B");
-    expect(tierFromKey("a")).toBe("A");
-    expect(tierFromKey("S")).toBe("S");
-    expect(tierFromKey("5")).toBe("D");
-    expect(tierFromKey("x")).toBeNull();
-    expect(tierFromKey("6")).toBeNull();
+  it("maps digits and letters on the default tiers", () => {
+    expect(tierFromKey("3", DEFAULT_TIERS)).toBe("B");
+    expect(tierFromKey("a", DEFAULT_TIERS)).toBe("A");
+    expect(tierFromKey("S", DEFAULT_TIERS)).toBe("S");
+    expect(tierFromKey("5", DEFAULT_TIERS)).toBe("D");
+    expect(tierFromKey("x", DEFAULT_TIERS)).toBeNull();
+    expect(tierFromKey("6", DEFAULT_TIERS)).toBeNull();
+  });
+
+  it("digits follow position; letters match a unique label, case ignored", () => {
+    const tiers = [def("S", "God", "a0"), def("A", "a", "a1"), def("t1", "Z", "a2"), def("B", "z", "a3")];
+    expect(tierFromKey("1", tiers)).toBe("S");
+    expect(tierFromKey("3", tiers)).toBe("t1");
+    expect(tierFromKey("5", tiers)).toBeNull();
+    expect(tierFromKey("A", tiers)).toBe("A");
+    // "s" no longer names a tier once S is renamed
+    expect(tierFromKey("s", tiers)).toBeNull();
+    expect(tierFromKey("g", tiers)).toBeNull();
+    // two tiers labelled z/Z: ambiguous, no letter shortcut
+    expect(tierFromKey("z", tiers)).toBeNull();
+  });
+
+  it("digits go up to 9", () => {
+    const tiers = Array.from({ length: 10 }, (_, i) => def(`t${i}`, `L${i}`, `a${i}`));
+    expect(tierFromKey("9", tiers)).toBe("t8");
+    expect(tierFromKey("0", tiers)).toBeNull();
+  });
+
+  it("DEFAULT_TIERS: S A B C D, coloured red → blue, ordered", () => {
+    expect(DEFAULT_TIERS.map((t) => [t.id, t.label, t.color])).toEqual([
+      ["S", "S", "red"],
+      ["A", "A", "orange"],
+      ["B", "B", "yellow"],
+      ["C", "C", "green"],
+      ["D", "D", "blue"],
+    ]);
+    const orders = DEFAULT_TIERS.map((t) => t.order);
+    expect([...orders].sort()).toEqual(orders);
   });
 });

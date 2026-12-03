@@ -21,23 +21,24 @@
     background: var(--c);
     display: grid;
     place-items: center;
-    position: relative;
     color: var(--color-tier-ink);
     font-size: 1.75rem;
     font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Labels longer than two characters: body size, wrapping inside the tier column. */
+  .label.long {
+    font-size: 1rem;
+    line-height: 1.15;
+    padding: 0.35rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 
   button.label:hover {
     filter: brightness(1.04);
-  }
-
-  .count {
-    position: absolute;
-    bottom: 0.3rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-tier-ink);
   }
 
   .tiles {
@@ -123,6 +124,10 @@
   @media (max-width: 860px) {
     .label {
       font-size: 1.35rem;
+    }
+
+    .label.long {
+      padding: 0.25rem;
     }
   }
 

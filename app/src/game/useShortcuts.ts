@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { type Tier, tierFromKey } from "../domain/tiers";
+import { type Tier, type TierDef, tierFromKey } from "../domain/tiers";
 import { useUi } from "../state/ui";
 
 export type ShortcutHandlers = {
@@ -19,11 +19,16 @@ let keyboardFocus = false;
 /** Like :focus-visible (which jsdom lacks): true after Tab, false after any pointer press. */
 export const focusFromKeyboard = (): boolean => keyboardFocus;
 
-/** Global keyboard shortcuts: 1–5 / S A B C D rank, Space play/pause, F clip/full, → skip, Ctrl/Cmd+Z undo. */
-export function useShortcuts(handlers: ShortcutHandlers): void {
+/**
+ * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
+ * label (see tierFromKey), Space play/pause, F clip/full, → skip, Ctrl/Cmd+Z undo.
+ */
+export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
   const ref = useRef(handlers);
+  const tiersRef = useRef(tiers);
   useLayoutEffect(() => {
     ref.current = handlers;
+    tiersRef.current = tiers;
   });
 
   useEffect(() => {
@@ -69,7 +74,7 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
         h.onMode();
         return;
       }
-      const tier = tierFromKey(e.key);
+      const tier = tierFromKey(e.key, tiersRef.current);
       if (tier) {
         e.preventDefault();
         h.onRank(tier);

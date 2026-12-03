@@ -7,11 +7,17 @@
   --color-ink: oklch(0.2 0.005 90);
   --color-mute: oklch(0.5 0.006 90);
   --color-tier-ink: oklch(0.2 0.02 60);
-  --color-tier-s: oklch(0.74 0.14 22);
-  --color-tier-a: oklch(0.81 0.13 60);
-  --color-tier-b: oklch(0.89 0.13 98);
-  --color-tier-c: oklch(0.85 0.13 145);
-  --color-tier-d: oklch(0.8 0.09 235);
+  /* Tier palette: a tier's colour is one of these ten, picked by name (TierColor). Tier cells only. */
+  --tier-red: oklch(0.74 0.14 22);
+  --tier-orange: oklch(0.81 0.13 60);
+  --tier-yellow: oklch(0.89 0.13 98);
+  --tier-green: oklch(0.85 0.13 145);
+  --tier-blue: oklch(0.8 0.09 235);
+  --tier-violet: oklch(0.78 0.1 300);
+  --tier-pink: oklch(0.82 0.1 350);
+  --tier-teal: oklch(0.84 0.09 190);
+  --tier-lime: oklch(0.88 0.12 120);
+  --tier-grey: oklch(0.86 0.01 90);
   --color-screen: #000000;
   --color-tile-fallback: oklch(0.85 0.004 90);
   --color-veil: oklch(0 0 0 / 0.78);

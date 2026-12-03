@@ -1,10 +1,11 @@
-import Dexie, { type EntityTable } from "dexie";
+import Dexie, { type EntityTable, type Table } from "dexie";
 import type { QueueState, SkipEntry } from "../domain/queue";
-import type { Tier } from "../domain/tiers";
+import { DEFAULT_TIERS, type Tier, type TierDef } from "../domain/tiers";
 
 export type Snapshot = { song: string; anime: string; thumb: string };
 export type Placement = { themeId: string; tier: Tier; order: string; snapshot: Snapshot };
-export type HistoryEntry = {
+/** Undo of a rank, a move or a skip: one theme's placement, skip entry and the queue before it. */
+export type PlacementEntry = {
   id?: number;
   at: number;
   kind: "rank" | "move" | "skip";
@@ -14,11 +15,34 @@ export type HistoryEntry = {
   queueBefore: QueueState;
   skippedBefore: SkipEntry | null;
 };
+/** Undo of a tier deletion: the deleted tier and the placements it held, as they were before. */
+export type TierDeleteEntry = {
+  id?: number;
+  at: number;
+  kind: "tier-delete";
+  tier: TierDef;
+  moved: Placement[];
+};
+export type HistoryEntry = PlacementEntry | TierDeleteEntry;
 export type MetaRow = { key: string; value: QueueState };
 export type SettingRow = { key: string; value: unknown };
 export type HighlightOverride = { themeId: string; start: number };
 
 export const HISTORY_LIMIT = 30;
+
+const V1 = {
+  placements: "themeId, tier",
+  history: "++id",
+  skipped: "themeId",
+  meta: "key",
+  settings: "key",
+  highlightOverrides: "themeId",
+};
+
+/** The one seeding path: v1 → v2 upgrade and fresh install (populate) both land here. */
+function seedTiers(tiers: Table<TierDef, string>): Promise<string> {
+  return tiers.bulkPut(DEFAULT_TIERS.map((t) => ({ ...t })));
+}
 
 export class TierDB extends Dexie {
   placements!: EntityTable<Placement, "themeId">;
@@ -27,17 +51,17 @@ export class TierDB extends Dexie {
   meta!: EntityTable<MetaRow, "key">;
   settings!: EntityTable<SettingRow, "key">;
   highlightOverrides!: EntityTable<HighlightOverride, "themeId">;
+  tiers!: EntityTable<TierDef, "id">;
 
-  constructor() {
-    super("opening-tierlist");
-    this.version(1).stores({
-      placements: "themeId, tier",
-      history: "++id",
-      skipped: "themeId",
-      meta: "key",
-      settings: "key",
-      highlightOverrides: "themeId",
-    });
+  constructor(name = "opening-tierlist") {
+    super(name);
+    this.version(1).stores(V1);
+    // Existing placements stay valid: their `tier` is the letter, which is the default tiers' id.
+    this.version(2)
+      .stores({ ...V1, tiers: "id" })
+      .upgrade((tx) => seedTiers(tx.table("tiers")));
+    // Dexie runs `upgrade` only on an existing database; a new one (first visit, dev reset) is populated.
+    this.on("populate", (tx) => seedTiers(tx.table("tiers")));
   }
 }
 
