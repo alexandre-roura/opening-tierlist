@@ -1,0 +1,30 @@
+@layer components {
+  .shell {
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: 1rem clamp(1rem, 3vw, 2rem) 6rem;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
+    margin-bottom: var(--space-base);
+  }
+
+  .brand {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .counter {
+    color: var(--color-mute);
+    font-size: 0.875rem;
+    font-feature-settings: "tnum" 1;
+  }
+}

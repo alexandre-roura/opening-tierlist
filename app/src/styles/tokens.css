@@ -1,0 +1,44 @@
+:root {
+  --color-paper: oklch(0.965 0.003 90);
+  --color-card: oklch(0.995 0.002 90);
+  --color-row: oklch(0.93 0.004 90);
+  --color-row-over: oklch(0.9 0.006 90);
+  --color-hairline: oklch(0.89 0.004 90);
+  --color-ink: oklch(0.2 0.005 90);
+  --color-mute: oklch(0.5 0.006 90);
+  --color-tier-ink: oklch(0.2 0.02 60);
+  --color-tier-s: oklch(0.74 0.14 22);
+  --color-tier-a: oklch(0.81 0.13 60);
+  --color-tier-b: oklch(0.89 0.13 98);
+  --color-tier-c: oklch(0.85 0.13 145);
+  --color-tier-d: oklch(0.8 0.09 235);
+  --color-screen: #000000;
+
+  --radius-tile: 0px;
+  --radius-ghost-small: 4px;
+  --radius-control: 6px;
+  --radius-screen: 8px;
+  --radius-surface: 10px;
+  --radius-card: 12px;
+  --radius-pill: 99px;
+
+  --space-tight: 0.35rem;
+  --space-card-pad: 0.75rem;
+  --space-base: 1rem;
+  --space-card-gap: 1.5rem;
+  --space-section: 2.25rem;
+
+  --shadow-float: 0 20px 40px -18px oklch(0.2 0 0 / 0.4);
+  --shadow-lift: 0 24px 48px -16px oklch(0.2 0 0 / 0.45);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --tile: 5.5rem;
+  --tier-col: 5.5rem;
+}
+
+@media (max-width: 860px) {
+  :root {
+    --tile: 4rem;
+    --tier-col: 3.5rem;
+  }
+}
