@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AddTierButton, EditTiersButton, TierEditor } from "../board/TierEditor";
+import { AddTierButton, EditTiersButton, type FocusRequest, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { db } from "../db/db";
 import { usePlacements, useQueueState, useTiers } from "../db/hooks";
 import { useUi } from "../state/ui";
-import { moveReplayed, rankCurrent, skipCurrent, undoLast } from "./commands";
+import { moveReplayed, rankCurrent, removeTier, skipCurrent, undoLast } from "./commands";
 import { DndBoard } from "./DndBoard";
 import styles from "./GamePage.module.css";
 import type { PlayerControls, ReplayInfo } from "./PlayerCard";
@@ -26,9 +26,10 @@ export function GamePage() {
   const controls = useRef<PlayerControls>(null);
   const editing = useUi((s) => s.editingTiers);
   const replayState = useUi((s) => s.replay);
-  // The tier just added: its label field takes the focus once its row shows up.
-  const [added, setAdded] = useState<string | null>(null);
-  if (!editing && added !== null) setAdded(null);
+  // Edit mode: whose label field takes the focus (a tier just added, selected; the heir of a deleted one).
+  const [focusTier, setFocusTier] = useState<({ id: string } & FocusRequest) | null>(null);
+  if (!editing && focusTier !== null) setFocusTier(null);
+  const focusOn = (id: string, select: boolean) => setFocusTier((f) => ({ id, select, n: (f?.n ?? 0) + 1 }));
 
   useEffect(() => {
     let alive = true;
@@ -102,27 +103,45 @@ export function GamePage() {
     });
   };
 
+  // Until the page shows the live queue (and its tiers), shortcuts do nothing: no rank, skip or undo blind.
+  const live = synced && placements !== undefined && tiers !== undefined;
+  const ifLive =
+    <A extends unknown[]>(fn: (...args: A) => void) =>
+    (...args: A) => {
+      if (live) fn(...args);
+    };
+
   useShortcuts(
     {
-      onRank: (tier) => {
+      onRank: ifLive((tier) => {
         const replaying = useUi.getState().replay?.themeId;
         if (replaying) moveReplayed(tier, undefined, replaying).catch(console.error);
         else if (current) rankCurrent(tier, undefined, current.id).catch(console.error);
-      },
-      onToggle: () => controls.current?.toggle(),
-      onMode: () => controls.current?.switchMode(),
-      onIntro: () => controls.current?.selectIntro(),
-      onSkip: () => (useUi.getState().replay ? back() : skip()),
-      onUndo: () => {
+      }),
+      onToggle: ifLive(() => controls.current?.toggle()),
+      onMode: ifLive(() => controls.current?.switchMode()),
+      onIntro: ifLive(() => controls.current?.selectIntro()),
+      onSkip: ifLive(() => (useUi.getState().replay ? back() : skip())),
+      onUndo: ifLive(() => {
         undoLast().catch(console.error);
-      },
-      onReplay: startReplay,
-      onBack: back,
+      }),
+      onReplay: ifLive(startReplay),
+      onBack: ifLive(back),
     },
     tiers ?? [],
   );
 
-  if (!synced || placements === undefined || tiers === undefined) return null;
+  if (!live) return null;
+
+  // Its tiles go to the next tier (the previous one for the last): that tier's label field takes the focus.
+  const deleteTier = (id: string, index: number) => {
+    const heir = tiers[index + 1] ?? tiers[index - 1];
+    removeTier(id)
+      .then(() => {
+        if (heir) focusOn(heir.id, false);
+      })
+      .catch(console.error);
+  };
 
   return (
     <main>
@@ -136,7 +155,7 @@ export function GamePage() {
         replay={replay}
         onReplay={startReplay}
         onBack={back}
-        empty={<p className={styles.empty}>Tout est classé pour l'instant</p>}
+        empty={<h1 className={styles.empty}>Tout est classé pour l'instant</h1>}
         heading={
           <div className={styles.headingRow}>
             <h2 className={styles.heading}>Tier list</h2>
@@ -144,10 +163,16 @@ export function GamePage() {
           </div>
         }
         tierEditor={(tier, index) => (
-          <TierEditor tier={tier} index={index} count={tiers.length} autoFocus={tier.id === added} />
+          <TierEditor
+            tier={tier}
+            index={index}
+            count={tiers.length}
+            onDelete={() => deleteTier(tier.id, index)}
+            focus={focusTier?.id === tier.id ? focusTier : null}
+          />
         )}
       />
-      {editing && <AddTierButton tiers={tiers} onAdded={setAdded} />}
+      {editing && <AddTierButton tiers={tiers} onAdded={(id) => focusOn(id, true)} />}
       <UndoToast />
     </main>
   );

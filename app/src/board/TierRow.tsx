@@ -6,11 +6,14 @@ import { graphemeCount, type Tier, type TierDef } from "../domain/tiers";
 import styles from "./Board.module.css";
 import { Tile } from "./Tile";
 
+export type LabelVerb = "Classer" | "Déplacer";
+
 type Props = {
   tier: TierDef;
   placements: Placement[];
   byId: Map<string, Theme>;
   onLabel?: (tier: Tier) => void;
+  labelVerb?: LabelVerb;
   /** Edit mode: shown in place of the tier cell. */
   editor?: ReactNode;
   holeIndex?: number | null;
@@ -26,6 +29,7 @@ export function TierRow({
   placements,
   byId,
   onLabel,
+  labelVerb = "Classer",
   editor,
   holeIndex,
   hiddenId,
@@ -75,7 +79,7 @@ export function TierRow({
         <button
           type="button"
           className={labelClass}
-          aria-label={`Classer en ${tier.label}`}
+          aria-label={`${labelVerb} en ${tier.label}`}
           onClick={() => onLabel(tier.id)}
         >
           {tier.label}

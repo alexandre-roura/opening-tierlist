@@ -22,5 +22,8 @@
     border-radius: var(--radius-card);
     color: var(--color-mute);
     font-size: 0.9rem;
+    /* The page's h1 when everything is ranked: it keeps the look of the plain message. */
+    font-weight: 400;
+    line-height: inherit;
   }
 }

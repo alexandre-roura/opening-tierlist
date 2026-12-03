@@ -138,4 +138,24 @@ describe("usePlayer", () => {
     act(() => hook.result.current.setMode("clip"));
     expect(video.currentTime).toBe(40);
   });
+
+  it("Complet keeps its own position too: at 1:30 in Complet, Extrait then Complet lands back at 1:30", async () => {
+    const { video, hook } = setup(() => Promise.resolve());
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    act(() => hook.result.current.setMode("full"));
+    act(() => {
+      video.currentTime = 90;
+    });
+    act(() => hook.result.current.setMode("clip"));
+    expect(video.currentTime).toBe(30);
+    act(() => {
+      video.currentTime = 42;
+    });
+    act(() => hook.result.current.setMode("full"));
+    expect(video.currentTime).toBe(90);
+    expect(hook.result.current.time).toBe(90);
+  });
 });

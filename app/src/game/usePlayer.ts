@@ -137,8 +137,9 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
       const t = v.currentTime;
       const positions = { ...ui.positions, [ui.mode]: t };
       useUi.setState({ positions });
-      if (m !== "full") {
-        const next = resumeAt(t, positions[m], rangeNow(m));
+      // Each version picks up where it was left; Complet, never left yet, stays where the clip was.
+      const next = m === "full" ? (positions.full ?? t) : resumeAt(t, positions[m], rangeNow(m));
+      if (next !== t) {
         v.currentTime = next;
         prev.current = next;
         setTime(next);

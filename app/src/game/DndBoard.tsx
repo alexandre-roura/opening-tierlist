@@ -47,7 +47,12 @@ export const DROP_MS = 200;
 export const SETTLE_MS = 600;
 const SCROLL_EDGE = 60;
 const SCROLL_STEP = 12;
-const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+const EASE_FALLBACK = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+
+/** The landing glide's curve: the --ease token (tokens.css), the DESIGN.md curve if it is not set. */
+export function dropEase(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue("--ease").trim() || EASE_FALLBACK;
+}
 
 // --- Sensors: the seek bar (and anything marked data-no-drag) never starts a drag ---------------------------
 
@@ -134,16 +139,20 @@ function DraggableCard({
   theme,
   floating,
   replaying,
+  disabled,
   children,
 }: {
   theme: Theme;
   floating: boolean;
   replaying: boolean;
+  /** Edit mode: not draggable (aria-disabled, which also drops the grab cursor). */
+  disabled: boolean;
   children: ReactNode;
 }) {
   const lifted = useUi((s) => s.drag?.kind === "current");
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: CARD_ID,
+    disabled,
     data: { kind: "current" },
     attributes: { role: "group", roleDescription: "carte déplaçable" },
   });
@@ -458,7 +467,7 @@ export function DndBoard({
     >
       <div ref={cardRef} className={styles.slot}>
         {shown ? (
-          <DraggableCard theme={shown} floating={floating} replaying={replay !== null}>
+          <DraggableCard theme={shown} floating={floating} replaying={replay !== null} disabled={editing}>
             <PlayerCard
               theme={shown}
               onSkip={onSkip}
@@ -480,6 +489,7 @@ export function DndBoard({
           placements={placements}
           byId={byId}
           onLabel={shown && !editing ? (tier) => rankOnScreen(tier) : undefined}
+          labelVerb={replay ? "Déplacer" : "Classer"}
           editor={editing ? tierEditor : undefined}
           hole={
             drag?.overTier != null && drag.index != null ? { tier: drag.overTier, index: drag.index } : null
@@ -529,7 +539,7 @@ function LandingGhost({ landing }: { landing: Landing }) {
         },
         { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` },
       ],
-      { duration: DROP_MS, easing: EASE, fill: "forwards" },
+      { duration: DROP_MS, easing: dropEase(), fill: "forwards" },
     );
   }, [from, to]);
   return (

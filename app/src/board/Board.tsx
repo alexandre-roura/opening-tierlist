@@ -3,7 +3,7 @@ import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import type { Tier, TierDef } from "../domain/tiers";
 import styles from "./Board.module.css";
-import { TierRow } from "./TierRow";
+import { type LabelVerb, TierRow } from "./TierRow";
 
 type Props = {
   /** Rows, top to bottom (sorted by `order`). */
@@ -11,6 +11,8 @@ type Props = {
   placements: Placement[];
   byId: Map<string, Theme>;
   onLabel?: (tier: Tier) => void;
+  /** The tier letters' accessible name: « Classer en X », or « Déplacer en X » while a ranked opening is replayed. */
+  labelVerb?: LabelVerb;
   hole?: { tier: Tier; index: number } | null;
   hiddenId?: string | null;
   freshId?: string | null;
@@ -29,6 +31,7 @@ export function Board({
   placements,
   byId,
   onLabel,
+  labelVerb,
   editor,
   hole,
   hiddenId,
@@ -46,6 +49,7 @@ export function Board({
           placements={placements.filter((p) => p.tier === tier.id)}
           byId={byId}
           onLabel={onLabel}
+          labelVerb={labelVerb}
           editor={editor?.(tier, i)}
           holeIndex={hole?.tier === tier.id ? hole.index : null}
           hiddenId={hiddenId}

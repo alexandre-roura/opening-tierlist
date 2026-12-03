@@ -15,6 +15,11 @@
     user-select: none;
   }
 
+  /* Edit mode: the card is not draggable (dnd-kit marks its wrapper aria-disabled). */
+  :global([aria-disabled="true"]) > .card {
+    cursor: auto;
+  }
+
   .screen {
     aspect-ratio: 16 / 9;
     background: var(--color-screen);

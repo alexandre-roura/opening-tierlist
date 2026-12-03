@@ -1,7 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { addTier, moveTier, recolorTier, renameTier } from "../db/actions";
 import { cleanLabel, graphemeCount, MAX_LABEL, MAX_TIERS, TIER_COLORS, type TierDef } from "../domain/tiers";
-import { removeTier } from "../game/commands";
 import { useUi } from "../state/ui";
 import { TierColorPicker } from "./TierColorPicker";
 import styles from "./TierEditor.module.css";
@@ -13,15 +12,19 @@ type Props = {
   /** Position among the tiers (0 = top) and their count: the ends disable Monter / Descendre. */
   index: number;
   count: number;
-  /** Focus and select the label field (a tier just added). */
-  autoFocus?: boolean;
+  /** Deletes this tier (the page owns the command, its toast and where the focus goes next). */
+  onDelete: () => void;
+  /** A request to focus the label field; `select` also selects its text (a tier just added). A new `n` asks again. */
+  focus?: FocusRequest | null;
 };
+
+export type FocusRequest = { select: boolean; n: number };
 
 /**
  * Edit mode, in place of a tier cell: label field, colour swatch, Monter / Descendre, Supprimer. The label is
  * written on blur or Enter; Escape reverts the field; an empty label goes back to the previous one.
  */
-export function TierEditor({ tier, index, count, autoFocus = false }: Props) {
+export function TierEditor({ tier, index, count, onDelete, focus = null }: Props) {
   // What the field shows while it differs from the stored label (typing, or a rename on its way).
   const [draft, setDraft] = useState<string | null>(null);
   const [stored, setStored] = useState(tier.label);
@@ -35,11 +38,13 @@ export function TierEditor({ tier, index, count, autoFocus = false }: Props) {
   const moving = useRef<"up" | "down" | null>(null);
   const lastIndex = useRef(index);
 
+  const focusN = focus?.n;
+  const select = focus?.select ?? false;
   useEffect(() => {
-    if (!autoFocus) return;
+    if (focusN === undefined) return;
     field.current?.focus();
-    field.current?.select();
-  }, [autoFocus]);
+    if (select) field.current?.select();
+  }, [focusN, select]);
 
   // The row moved (React may re-insert its node, which drops the focus): back on the same button, or on the
   // other one when it just became disabled at an end.
@@ -69,7 +74,11 @@ export function TierEditor({ tier, index, count, autoFocus = false }: Props) {
 
   const move = (dir: "up" | "down") => {
     moving.current = dir;
-    moveTier(tier.id, dir === "up" ? index - 1 : index + 1).catch(report);
+    moveTier(tier.id, dir === "up" ? index - 1 : index + 1).catch((e: unknown) => {
+      // Nothing moved: a later reorder of the other rows must not pull the focus here.
+      if (moving.current === dir) moving.current = null;
+      report(e);
+    });
   };
 
   return (
@@ -132,9 +141,7 @@ export function TierEditor({ tier, index, count, autoFocus = false }: Props) {
           className={styles.tool}
           aria-label={`Supprimer ${tier.label}`}
           disabled={count <= 1}
-          onClick={() => {
-            removeTier(tier.id).catch(report);
-          }}
+          onClick={onDelete}
         >
           Supprimer
         </button>

@@ -6,7 +6,7 @@ import { db, type Placement } from "../db/db";
 import { byOrder } from "../domain/order";
 import { DEFAULT_TIERS, type Tier } from "../domain/tiers";
 import { useUi } from "../state/ui";
-import { DndBoard, DROP_MS, SETTLE_MS } from "./DndBoard";
+import { DndBoard, DROP_MS, dropEase, SETTLE_MS } from "./DndBoard";
 import { useShortcuts } from "./useShortcuts";
 
 const cmd = vi.hoisted(() => ({
@@ -311,6 +311,23 @@ describe("DndBoard", () => {
     expect(container.querySelector('[data-theme-id="a"]')).toBeVisible();
   });
 
+  it("editing the tiers: the card is not draggable (aria-disabled, so no grab cursor)", () => {
+    const { container } = setup();
+    expect(wrapperOf(container)).toHaveAttribute("aria-disabled", "false");
+    act(() => useUi.setState({ editingTiers: true }));
+    expect(wrapperOf(container)).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("the landing glide reads its curve from --ease, with the DESIGN.md curve as fallback", () => {
+    expect(dropEase()).toBe("cubic-bezier(0.2, 0.8, 0.2, 1)");
+    document.documentElement.style.setProperty("--ease", "linear");
+    try {
+      expect(dropEase()).toBe("linear");
+    } finally {
+      document.documentElement.style.removeProperty("--ease");
+    }
+  });
+
   it("editing the tiers: the tierEditor replaces each tier cell", () => {
     useUi.setState({ editingTiers: true });
     render(
@@ -398,7 +415,9 @@ describe("DndBoard: replay", () => {
 
   it("a tier-letter click moves the replayed opening, never ranks the current one", () => {
     replaySetup();
-    fireEvent.click(screen.getByRole("button", { name: "Classer en S" }));
+    // during a replay the letters say what they do: move, not rank
+    expect(screen.queryByRole("button", { name: /Classer en/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Déplacer en S" }));
     expect(cmd.moveReplayed).toHaveBeenCalledWith("S", undefined, "a");
     expect(cmd.rankCurrent).not.toHaveBeenCalled();
   });

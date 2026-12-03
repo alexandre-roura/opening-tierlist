@@ -22,9 +22,8 @@ const TYPING =
 // focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.
 const OWNS_SPACE = "button, a[href], [role=button], [aria-roledescription]";
 
-let keyboardFocus = false;
 /** Like :focus-visible (which jsdom lacks): true after Tab, false after any pointer press. */
-export const focusFromKeyboard = (): boolean => keyboardFocus;
+let keyboardFocus = false;
 
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
@@ -57,7 +56,8 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
 
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "z") {
         e.preventDefault();
-        h.onUndo();
+        // A held Ctrl+Z auto-repeats: one undo per press, not the whole history.
+        if (!e.repeat) h.onUndo();
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -70,7 +70,8 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
           e.stopPropagation();
           swallowSpaceUp = true;
         }
-        h.onToggle();
+        // A held Space auto-repeats: one toggle per press.
+        if (!e.repeat) h.onToggle();
         return;
       }
       const editing = useUi.getState().editingTiers;
@@ -102,7 +103,9 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         }
         return;
       }
-      const tier = tierFromKey(e.key, tiersRef.current);
+      // Digits by physical key: on AZERTY the top row types & é " … without Shift.
+      const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
+      const tier = tierFromKey(digit ?? e.key, tiersRef.current);
       if (tier) {
         e.preventDefault();
         h.onRank(tier);

@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TIER_COLORS, type TierColor } from "../domain/tiers";
 import styles from "./TierEditor.module.css";
@@ -31,6 +31,7 @@ export function TierColorPicker({ color, label, onPick }: Props) {
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const swatch = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
+  const paletteId = useId();
   const name = `Couleur de ${label}`;
 
   const close = (refocus: boolean) => {
@@ -102,10 +103,13 @@ export function TierColorPicker({ color, label, onPick }: Props) {
       e.preventDefault();
       const c = TIER_COLORS[i];
       if (c) pick(c);
-    } else if (e.key === "Escape" || e.key === "Tab") {
+    } else if (e.key === "Escape") {
       // Escape closes the palette only: it must not also leave the edit mode.
       e.preventDefault();
       e.stopPropagation();
+      close(true);
+    } else if (e.key === "Tab") {
+      // Back on the swatch, then the browser moves the focus on from there (not prevented).
       close(true);
     }
   };
@@ -118,14 +122,15 @@ export function TierColorPicker({ color, label, onPick }: Props) {
         className={styles.swatch}
         style={{ "--c": `var(--tier-${color})` } as React.CSSProperties}
         aria-label={name}
-        aria-haspopup="true"
         aria-expanded={open}
+        aria-controls={open ? paletteId : undefined}
         onClick={() => (open ? close(false) : setOpen(true))}
       />
       {open &&
         createPortal(
           <div
             ref={pop}
+            id={paletteId}
             role="radiogroup"
             aria-label={name}
             className={styles.palette}

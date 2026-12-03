@@ -51,7 +51,7 @@ export function moveTile(themeId: string, tier: Tier, index: number): Promise<bo
   return serial(async () => {
     const song = await songOf(themeId);
     const label = await labelOf(tier);
-    await move(themeId, tier, index);
+    if (!(await move(themeId, tier, index))) return false;
     ui().markFresh(themeId);
     ui().showToast(`« ${song} » déplacé en ${label}`);
     return true;
@@ -75,7 +75,7 @@ export function moveReplayed(tier: Tier, index?: number, expectedId?: string): P
     // Its own tier, already last: nothing to move (no write, no undo entry, no toast).
     if (index === undefined && inTier.at(-1)?.themeId === id) return false;
     const end = inTier.length - (placed.tier === tier ? 1 : 0);
-    await move(id, tier, index ?? end);
+    if (!(await move(id, tier, index ?? end))) return false;
     ui().markFresh(id);
     ui().showToast(`« ${song} » déplacé en ${label}`);
     return true;

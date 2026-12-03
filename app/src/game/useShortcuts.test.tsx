@@ -121,6 +121,46 @@ describe("shortcuts", () => {
     expect(h.onRank).not.toHaveBeenCalled();
   });
 
+  it("a held Ctrl+Z (auto-repeat) undoes once, default still prevented", () => {
+    const h = handlers();
+    render(<Harness h={h} />);
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    const repeated = fireEvent.keyDown(window, { key: "z", ctrlKey: true, repeat: true });
+    expect(h.onUndo).toHaveBeenCalledTimes(1);
+    expect(repeated).toBe(false);
+  });
+
+  it("a held Space toggles once, a held ArrowRight skips once", () => {
+    const h = handlers();
+    render(<Harness h={h} />);
+    fireEvent.keyDown(window, { key: " " });
+    expect(fireEvent.keyDown(window, { key: " ", repeat: true })).toBe(false);
+    fireEvent.keyDown(window, { key: " ", repeat: true });
+    expect(h.onToggle).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    fireEvent.keyDown(window, { key: "ArrowRight", repeat: true });
+    expect(h.onSkip).toHaveBeenCalledTimes(1);
+  });
+
+  it("digits follow the physical key (AZERTY: & is Digit1, é is Digit2, numpad too)", () => {
+    const h = handlers();
+    render(<Harness h={h} />);
+    fireEvent.keyDown(window, { key: "&", code: "Digit1" });
+    expect(h.onRank).toHaveBeenLastCalledWith("S");
+    fireEvent.keyDown(window, { key: "é", code: "Digit2" });
+    expect(h.onRank).toHaveBeenLastCalledWith("A");
+    fireEvent.keyDown(window, { key: "3", code: "Numpad3" });
+    expect(h.onRank).toHaveBeenLastCalledWith("B");
+    // letters still match labels; F, I and R keep their player meaning
+    fireEvent.keyDown(window, { key: "c", code: "KeyC" });
+    expect(h.onRank).toHaveBeenLastCalledWith("C");
+    fireEvent.keyDown(window, { key: "f", code: "KeyF" });
+    fireEvent.keyDown(window, { key: "i", code: "KeyI" });
+    expect(h.onMode).toHaveBeenCalledTimes(1);
+    expect(h.onIntro).toHaveBeenCalledTimes(1);
+    expect(h.onRank).toHaveBeenCalledTimes(4);
+  });
+
   it("ignored on slider", () => {
     const h = handlers();
     const { getByTestId } = render(<Harness h={h} />);

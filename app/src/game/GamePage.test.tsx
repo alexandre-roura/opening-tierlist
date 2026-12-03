@@ -114,6 +114,20 @@ describe("GamePage", () => {
     await waitFor(() => expect(tilesOf(container, "t-new")).toHaveLength(1));
   });
 
+  it("shortcuts do nothing until the page has synced (an early Ctrl+Z does not undo)", async () => {
+    const { ensureCurrent, rank } = await import("../db/actions");
+    const first = (await ensureCurrent()) as string;
+    await rank(first, "S");
+    render(<GamePage />);
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    fireEvent.keyDown(document.body, { key: "2" });
+    await currentTitle();
+    await act(async () => {});
+    expect((await db.placements.get(first))?.tier).toBe("S");
+    expect(await db.placements.count()).toBe(1);
+    expect(useUi.getState().toast).toBeNull();
+  });
+
   it("empty queue", async () => {
     await db.placements.bulkPut(
       IDS.map((id, i) => ({
@@ -125,6 +139,8 @@ describe("GamePage", () => {
     );
     const { container } = render(<GamePage />);
     expect(await screen.findByText("Tout est classé pour l'instant")).toBeInTheDocument();
+    // the page keeps one h1: the empty message takes the title's place
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tout est classé pour l'instant");
     expect(container.querySelector("video")).toBeNull();
     expect(tilesOf(container, "B")).toHaveLength(IDS.length);
     await act(async () => {});
@@ -226,6 +242,18 @@ describe("GamePage: editing the tiers", () => {
     await waitFor(() => expect(rowIds(container)).toEqual(["S", "A", "B", "C", "D"]));
     expect(tilesOf(container, "A")).toHaveLength(1);
     expect(tilesOf(container, "A")[0]?.textContent).toContain(title);
+  });
+
+  it("Supprimer puts the focus on the label field of the tier that took its tiles", async () => {
+    await enterEdit();
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer B" }));
+    const c = screen.getByRole("textbox", { name: "Nom du tier C" }) as HTMLInputElement;
+    await waitFor(() => expect(c).toHaveFocus());
+    // focused, not selected (only a fresh tier's « Nouveau » is selected)
+    expect(c.selectionStart).toBe(c.selectionEnd);
+    // the last tier hands over to the one above
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer D" }));
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Nom du tier C" })).toHaveFocus());
   });
 
   it("the only tier left cannot be deleted", async () => {
@@ -424,7 +452,7 @@ describe("GamePage: replay a ranked opening", () => {
   it("a tier-letter click moves the replayed tile; while editing the tiers a tile click does nothing", async () => {
     const { container } = render(<GamePage />);
     const { ranked } = await replayAfterRank(container, "2", "A");
-    fireEvent.click(screen.getByRole("button", { name: "Classer en C" }));
+    fireEvent.click(screen.getByRole("button", { name: "Déplacer en C" }));
     await waitFor(() => expect(tilesOf(container, "C")).toHaveLength(1));
     expect(await db.placements.count()).toBe(1);
     fireEvent.click(screen.getByRole("button", { name: "Retour à la partie" }));

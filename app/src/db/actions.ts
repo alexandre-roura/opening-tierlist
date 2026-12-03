@@ -5,8 +5,6 @@ import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
 import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
 import { db, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
 
-export { MAX_TIERS };
-
 let catalog = loadCatalog();
 
 export function setCatalog(c: ReturnType<typeof loadCatalog>): void {
@@ -114,10 +112,17 @@ export function ensureCurrent(): Promise<string | null> {
   });
 }
 
+/** Only the queue's current opening can be ranked or skipped: anything else is a stale action. */
+function assertCurrent(queue: QueueState, themeId: string): void {
+  if (queue.current !== themeId) throw new Error(`not the current theme: ${themeId}`);
+}
+
+/** Ranks the queue's current opening (throws for any other theme) and draws the next one. */
 export function rank(themeId: string, tier: Tier, index?: number): Promise<void> {
   return db.transaction("rw", tables(), async () => {
     await assertTier(tier);
     const queueBefore = await readQueue();
+    assertCurrent(queueBefore, themeId);
     const before = (await db.placements.get(themeId)) ?? null;
     const skippedBefore = (await db.skipped.get(themeId)) ?? null;
     const theme = catalog.byId.get(themeId);
@@ -138,12 +143,13 @@ export function rank(themeId: string, tier: Tier, index?: number): Promise<void>
   });
 }
 
-export function move(themeId: string, tier: Tier, index: number): Promise<void> {
+/** Moves a ranked opening; resolves to false (nothing written) when it has no placement. */
+export function move(themeId: string, tier: Tier, index: number): Promise<boolean> {
   return db.transaction("rw", tables(), async () => {
     await assertTier(tier);
     const queueBefore = await readQueue();
     const before = await db.placements.get(themeId);
-    if (!before) return;
+    if (!before) return false;
     const theme = catalog.byId.get(themeId);
     const keys = await orderedKeys(tier, themeId);
     const after: Placement = {
@@ -154,12 +160,15 @@ export function move(themeId: string, tier: Tier, index: number): Promise<void> 
     };
     await db.placements.put(after);
     await pushHistory({ kind: "move", themeId, before, after, queueBefore, skippedBefore: null });
+    return true;
   });
 }
 
+/** Skips the queue's current opening (throws for any other theme) and draws the next one. */
 export function skip(themeId: string): Promise<void> {
   return db.transaction("rw", tables(), async () => {
     const queueBefore = await readQueue();
+    assertCurrent(queueBefore, themeId);
     const skippedBefore = (await db.skipped.get(themeId)) ?? null;
     const entry: SkipEntry = { themeId, atRanked: await db.placements.count() };
     await db.skipped.put(entry);

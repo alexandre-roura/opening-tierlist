@@ -46,6 +46,35 @@ describe("UndoToast", () => {
     expect(screen.getByRole("status")).toHaveTextContent("second");
   });
 
+  it("hovering the toast pauses the timer; leaving restarts the full 3.5s", () => {
+    vi.useFakeTimers();
+    render(<UndoToast />);
+    act(() => useUi.getState().showToast("« Gurenge » en S"));
+    const toast = screen.getByText("« Gurenge » en S").parentElement as HTMLElement;
+    act(() => vi.advanceTimersByTime(3000));
+    fireEvent.mouseEnter(toast);
+    act(() => vi.advanceTimersByTime(10000));
+    expect(screen.getByRole("status")).toHaveTextContent("Gurenge");
+    fireEvent.mouseLeave(toast);
+    act(() => vi.advanceTimersByTime(3499));
+    expect(screen.getByRole("status")).toHaveTextContent("Gurenge");
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByRole("status")).not.toHaveTextContent("Gurenge");
+  });
+
+  it("focus inside the toast (Annuler) pauses the timer; blur restarts it", () => {
+    vi.useFakeTimers();
+    render(<UndoToast />);
+    act(() => useUi.getState().showToast("« Gurenge » en S"));
+    const undo = screen.getByRole("button", { name: "Annuler" });
+    act(() => undo.focus());
+    act(() => vi.advanceTimersByTime(10000));
+    expect(screen.getByRole("status")).toHaveTextContent("Gurenge");
+    act(() => undo.blur());
+    act(() => vi.advanceTimersByTime(3500));
+    expect(screen.getByRole("status")).not.toHaveTextContent("Gurenge");
+  });
+
   it("no Annuler button on a non-undoable toast", () => {
     render(<UndoToast />);
     act(() => useUi.getState().showToast("Annulé", false));

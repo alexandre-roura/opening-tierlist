@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { moveTier } from "../db/actions";
 import { db } from "../db/db";
 import { useTiers } from "../db/hooks";
+import { removeTier } from "../game/commands";
 import { useUi } from "../state/ui";
 import { AddTierButton, TierEditor } from "./TierEditor";
 
@@ -12,7 +14,15 @@ function Harness({ added = null }: { added?: string | null }) {
     <div>
       {tiers.map((t, i) => (
         <div key={t.id} data-row={t.id}>
-          <TierEditor tier={t} index={i} count={tiers.length} autoFocus={t.id === added} />
+          <TierEditor
+            tier={t}
+            index={i}
+            count={tiers.length}
+            onDelete={() => {
+              removeTier(t.id).catch(console.error);
+            }}
+            focus={t.id === added ? { select: true, n: 1 } : null}
+          />
         </div>
       ))}
     </div>
@@ -165,6 +175,51 @@ describe("TierEditor: colour picker", () => {
     fireEvent.pointerDown(document.body);
     expect(screen.queryByRole("radiogroup")).toBeNull();
     expect((await db.tiers.get("A"))?.color).toBe("orange");
+  });
+});
+
+describe("TierEditor: colour picker semantics", () => {
+  it("Tab closes the palette and puts the focus on the swatch, leaving the Tab to the browser", async () => {
+    render(<Harness />);
+    const swatch = await screen.findByRole("button", { name: "Couleur de B" });
+    fireEvent.click(swatch);
+    const radio = within(screen.getByRole("radiogroup")).getByRole("radio", { name: "jaune" });
+    await waitFor(() => expect(radio).toHaveFocus());
+    expect(fireEvent.keyDown(radio, { key: "Tab" })).toBe(true);
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    expect(swatch).toHaveFocus();
+  });
+
+  it("the swatch controls the open palette (aria-controls), with no generic aria-haspopup", async () => {
+    render(<Harness />);
+    const swatch = await screen.findByRole("button", { name: "Couleur de C" });
+    expect(swatch).not.toHaveAttribute("aria-haspopup");
+    expect(swatch).not.toHaveAttribute("aria-controls");
+    fireEvent.click(swatch);
+    const group = screen.getByRole("radiogroup");
+    expect(group.id).not.toBe("");
+    expect(swatch).toHaveAttribute("aria-controls", group.id);
+  });
+});
+
+describe("TierEditor: a failed move", () => {
+  it("does not leave a pending focus move behind for a later reorder", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Harness />);
+    await screen.findByRole("textbox", { name: "Nom du tier S" });
+    const update = vi.spyOn(db.tiers, "update").mockRejectedValueOnce(new Error("boom"));
+    fireEvent.click(screen.getByRole("button", { name: "Descendre B" }));
+    await waitFor(() => expect(error).toHaveBeenCalled());
+    update.mockRestore();
+    const s = field("S");
+    s.focus();
+    // another row moves above B: B's index changes, but its failed move must not grab the focus
+    await act(async () => {
+      await moveTier("D", 0);
+    });
+    await waitFor(async () => expect(await order()).toEqual(["D", "S", "A", "B", "C"]));
+    expect(s).toHaveFocus();
+    error.mockRestore();
   });
 });
 

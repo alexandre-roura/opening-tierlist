@@ -1,12 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
-import type { TierColor } from "../domain/tiers";
+import { MAX_TIERS, type TierColor } from "../domain/tiers";
 import {
   addTier,
   deleteTier,
   ensureCurrent,
-  MAX_TIERS,
   move,
   moveTier,
   rank,
@@ -135,7 +134,9 @@ describe("undo", () => {
   it("restores a skip entry removed by rank", async () => {
     const a = (await ensureCurrent()) as string;
     await skip(a);
-    // rank the skipped theme directly
+    // the skipped theme comes back as the current one, then is ranked
+    const q = (await db.meta.get("queue"))?.value;
+    await db.meta.put({ key: "queue", value: { ...(q as NonNullable<typeof q>), current: a } });
     const before = await state();
     await rank(a, "A");
     expect(await db.skipped.get(a)).toBeUndefined();
@@ -173,6 +174,32 @@ describe("history", () => {
     expect(h).toHaveLength(HISTORY_LIMIT);
     expect(h.some((e) => e.kind === "rank")).toBe(false);
     expect(Math.min(...h.map((e) => e.id as number))).toBe(7);
+  });
+
+  it("trimming drops the oldest entry; a tier deletion still in history undoes whole", async () => {
+    const a = (await ensureCurrent()) as string;
+    await rank(a, "A");
+    const b = (await ensureCurrent()) as string;
+    await rank(b, "B");
+    // history: rank a, rank b, then the deletion of A (a goes to B)
+    await deleteTier("A");
+    const withA = await db.history.count();
+    for (let i = 0; i < HISTORY_LIMIT - withA; i++) await move(b, i % 2 ? "C" : "D", 0);
+    expect(await db.history.count()).toBe(HISTORY_LIMIT);
+    const oldest = await db.history.orderBy("id").first();
+    expect(oldest?.kind).toBe("rank");
+    await move(b, "S", 0);
+    const h = await db.history.orderBy("id").toArray();
+    expect(h).toHaveLength(HISTORY_LIMIT);
+    expect(h.some((e) => e.id === oldest?.id)).toBe(false);
+    expect(h.filter((e) => e.kind === "tier-delete")).toHaveLength(1);
+    // undo every move: the next undo is the deletion, which brings back A and its tile
+    for (let i = 0; i < HISTORY_LIMIT - withA + 1; i++) await undo();
+    expect((await db.history.orderBy("id").last())?.kind).toBe("tier-delete");
+    await undo();
+    expect((await db.tiers.get("A"))?.label).toBe("A");
+    expect((await db.placements.get(a))?.tier).toBe("A");
+    expect((await db.placements.get(b))?.tier).toBe("B");
   });
 });
 
@@ -243,6 +270,26 @@ describe("hardening", () => {
     await expect(rank("ghost", "S")).rejects.toThrow();
     expect(await db.placements.get("ghost")).toBeUndefined();
     expect(await db.history.count()).toBe(0);
+  });
+
+  it("rank and skip of a theme that is not the current one throw and write nothing", async () => {
+    const cur = (await ensureCurrent()) as string;
+    const other = cur === "T01-OP1" ? "T02-OP1" : "T01-OP1";
+    const before = await state();
+    await expect(rank(other, "S")).rejects.toThrow();
+    await expect(skip(other)).rejects.toThrow();
+    expect(await state()).toEqual(before);
+    expect(await db.history.count()).toBe(0);
+  });
+
+  it("move resolves to true when it moved, false (no write, no history) for an unplaced theme", async () => {
+    const a = (await ensureCurrent()) as string;
+    await rank(a, "S");
+    expect(await move(a, "B", 0)).toBe(true);
+    const history = await db.history.count();
+    expect(await move("T11-OP1", "B", 0)).toBe(false);
+    expect(await db.placements.get("T11-OP1")).toBeUndefined();
+    expect(await db.history.count()).toBe(history);
   });
 
   it("move of an uncatalogued theme keeps its snapshot", async () => {

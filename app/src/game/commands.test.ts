@@ -56,6 +56,14 @@ describe("commands", () => {
     expect(toast()?.text).toBe(`« Song ${cur} » déplacé en C`);
   });
 
+  it("moveTile of a theme with no placement does nothing: false, no toast, not fresh", async () => {
+    await ensureCurrent();
+    expect(await moveTile("d", "C", 0)).toBe(false);
+    expect(await db.placements.get("d")).toBeUndefined();
+    expect(toast()).toBeNull();
+    expect(useUi.getState().freshId).toBeNull();
+  });
+
   it("skipCurrent toasts « song » passé", async () => {
     const cur = (await ensureCurrent()) as string;
     await skipCurrent();
