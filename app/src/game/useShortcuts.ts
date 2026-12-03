@@ -11,8 +11,13 @@ export type ShortcutHandlers = {
 };
 
 const TYPING = "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider]";
-// Space, Enter and arrows belong to buttons and to dnd-kit draggables (keyboard dragging).
-const OWNS_KEYS = "button, a[href], [role=button], [aria-roledescription]";
+// Space/Enter activate buttons and start dnd-kit keyboard drags ([aria-roledescription]) — but only when the
+// focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.
+const OWNS_SPACE = "button, a[href], [role=button], [aria-roledescription]";
+
+let keyboardFocus = false;
+/** Like :focus-visible (which jsdom lacks): true after Tab, false after any pointer press. */
+export const focusFromKeyboard = (): boolean => keyboardFocus;
 
 /** Global keyboard shortcuts: 1–5 / S A B C D rank, Space play/pause, F clip/full, → skip, Ctrl/Cmd+Z undo. */
 export function useShortcuts(handlers: ShortcutHandlers): void {
@@ -22,7 +27,13 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
   });
 
   useEffect(() => {
+    let swallowSpaceUp = false;
+    const onPointer = () => {
+      keyboardFocus = false;
+    };
+    // Capture phase: runs before React's root listener, so we can keep Space from dnd-kit's activator.
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Tab") keyboardFocus = true;
       const h = ref.current;
       const target = e.target instanceof Element ? e.target : null;
       if (e.defaultPrevented || target?.closest(TYPING)) return;
@@ -35,11 +46,20 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      if (e.key === " " || e.key === "ArrowRight") {
-        if (target?.closest(OWNS_KEYS)) return;
+      if (e.key === " ") {
+        const owner = target?.closest(OWNS_SPACE);
+        if (owner && keyboardFocus) return;
         e.preventDefault();
-        if (e.key === " ") h.onToggle();
-        else if (!e.repeat) h.onSkip();
+        if (owner) {
+          e.stopPropagation();
+          swallowSpaceUp = true;
+        }
+        h.onToggle();
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (!e.repeat) h.onSkip();
         return;
       }
       if (e.repeat) return;
@@ -53,7 +73,24 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
         h.onRank(tier);
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    // A button activates on Space keyup: cancel it when the keydown was ours.
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key !== " " || !swallowSpaceUp) return;
+      swallowSpaceUp = false;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener("pointerdown", onPointer, true);
+    window.addEventListener("mousedown", onPointer, true);
+    window.addEventListener("touchstart", onPointer, true);
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, true);
+      window.removeEventListener("mousedown", onPointer, true);
+      window.removeEventListener("touchstart", onPointer, true);
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+    };
   }, []);
 }

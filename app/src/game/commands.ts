@@ -25,34 +25,42 @@ async function songOf(themeId: string): Promise<string> {
 
 const ui = () => useUi.getState();
 
-/** Ranks the opening being played; `index` omitted = end of the tier. */
-export function rankCurrent(tier: Tier, index?: number): Promise<void> {
+/**
+ * Ranks the opening being played; `index` omitted = end of the tier. With `expectedId`, it is a no-op (no
+ * toast) unless that theme is still the current one: an action never lands on an opening the user never heard.
+ * Resolves to whether something was ranked.
+ */
+export function rankCurrent(tier: Tier, index?: number, expectedId?: string): Promise<boolean> {
   return serial(async () => {
     const id = await currentId();
-    if (!id) return;
+    if (!id || (expectedId !== undefined && id !== expectedId)) return false;
     const song = await songOf(id);
     await rank(id, tier, index);
     ui().markFresh(id);
     ui().showToast(`« ${song} » en ${tier}`);
+    return true;
   });
 }
 
-export function moveTile(themeId: string, tier: Tier, index: number): Promise<void> {
+export function moveTile(themeId: string, tier: Tier, index: number): Promise<boolean> {
   return serial(async () => {
     const song = await songOf(themeId);
     await move(themeId, tier, index);
     ui().markFresh(themeId);
     ui().showToast(`« ${song} » déplacé en ${tier}`);
+    return true;
   });
 }
 
-export function skipCurrent(): Promise<void> {
+/** Skips the current opening; with `expectedId`, only if that theme is still the current one. */
+export function skipCurrent(expectedId?: string): Promise<boolean> {
   return serial(async () => {
     const id = await currentId();
-    if (!id) return;
+    if (!id || (expectedId !== undefined && id !== expectedId)) return false;
     const song = await songOf(id);
     await skip(id);
     ui().showToast(`« ${song} » passé`);
+    return true;
   });
 }
 

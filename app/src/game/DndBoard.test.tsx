@@ -4,11 +4,12 @@ import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import type { Tier } from "../domain/tiers";
 import { useUi } from "../state/ui";
-import { DndBoard, DROP_MS } from "./DndBoard";
+import { DndBoard, DROP_MS, SETTLE_MS } from "./DndBoard";
+import { useShortcuts } from "./useShortcuts";
 
 const cmd = vi.hoisted(() => ({
-  rankCurrent: vi.fn(() => Promise.resolve()),
-  moveTile: vi.fn(() => Promise.resolve()),
+  rankCurrent: vi.fn(() => Promise.resolve(true)),
+  moveTile: vi.fn(() => Promise.resolve(true)),
 }));
 vi.mock("./commands", () => cmd);
 
@@ -50,8 +51,25 @@ const current = theme("cur");
 const ps = [place("a", "B", "a0"), place("b", "B", "a1"), place("c", "B", "a2")];
 const byId = new Map(["cur", "a", "b", "c"].map((i) => [i, theme(i)]));
 
-function setup() {
-  return render(<DndBoard current={current} placements={ps} byId={byId} onSkip={() => {}} />);
+const onToggle = vi.fn();
+function WithShortcuts({ placements }: { placements: Placement[] }) {
+  useShortcuts({ onRank: () => {}, onToggle, onMode: () => {}, onSkip: () => {}, onUndo: () => {} });
+  return <DndBoard current={current} placements={placements} byId={byId} onSkip={() => {}} />;
+}
+function setup(placements = ps) {
+  return render(<WithShortcuts placements={placements} />);
+}
+const wrapperOf = (container: HTMLElement) =>
+  container.querySelector('[aria-roledescription="carte déplaçable"]') as HTMLElement;
+
+/** Mouse-drags the card onto row B, in the right half of the 2nd tile (index 2), and drops it. */
+function dropCardOnB(container: HTMLElement) {
+  const card = container.querySelector("[data-drag-handle]") as HTMLElement;
+  const at = { clientX: 100 + TILE * 1.7, clientY: rowTop("B") + 20 };
+  fireEvent.mouseDown(card, { button: 0, clientX: 20, clientY: 20 });
+  fireEvent.mouseMove(document, { clientX: 30, clientY: 30 });
+  fireEvent.mouseMove(document, at);
+  fireEvent.mouseUp(document, at);
 }
 
 beforeEach(() => {
@@ -61,6 +79,7 @@ beforeEach(() => {
   useUi.setState({ drag: null, freshId: null, toast: null });
   cmd.rankCurrent.mockClear();
   cmd.moveTile.mockClear();
+  onToggle.mockClear();
 });
 
 afterEach(() => {
@@ -72,7 +91,7 @@ describe("DndBoard", () => {
   it("tier letter click ranks the current opening at the end", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Classer en A" }));
-    expect(cmd.rankCurrent).toHaveBeenCalledWith("A");
+    expect(cmd.rankCurrent).toHaveBeenCalledWith("A", undefined, "cur");
   });
 
   it("drag the card onto row B between tiles: hole, dimmed card, then rank at that index", async () => {
@@ -95,7 +114,12 @@ describe("DndBoard", () => {
     await act(async () => {
       vi.advanceTimersByTime(DROP_MS);
     });
-    expect(cmd.rankCurrent).toHaveBeenCalledWith("B", 2);
+    expect(cmd.rankCurrent).toHaveBeenCalledWith("B", 2, "cur");
+    // the hole and landing ghost wait for the tile to reach `placements` (here: never) — fallback
+    expect(useUi.getState().drag).not.toBeNull();
+    await act(async () => {
+      vi.advanceTimersByTime(SETTLE_MS);
+    });
     expect(useUi.getState().drag).toBeNull();
   });
 
@@ -114,6 +138,79 @@ describe("DndBoard", () => {
       vi.advanceTimersByTime(DROP_MS);
     });
     expect(cmd.moveTile).toHaveBeenCalledWith("a", "S", 0);
+    await act(async () => {
+      vi.advanceTimersByTime(SETTLE_MS);
+    });
+  });
+
+  it("the landing ends as soon as the ranked tile is in placements", async () => {
+    vi.useFakeTimers();
+    fakeLayout();
+    const { container, rerender } = setup();
+    dropCardOnB(container);
+    await act(async () => {
+      vi.advanceTimersByTime(DROP_MS);
+    });
+    expect(useUi.getState().drag).not.toBeNull();
+    expect(document.querySelector("[data-ghost]")).not.toBeNull();
+    const ranked = [ps[0], ps[1], place("cur", "B", "a15"), ps[2]] as Placement[];
+    rerender(<WithShortcuts placements={ranked} />);
+    expect(useUi.getState().drag).toBeNull();
+    expect(document.querySelector("[data-ghost]")).toBeNull();
+  });
+
+  it("a tier-letter click during the glide ranks nothing: only the dragged opening is ranked", async () => {
+    vi.useFakeTimers();
+    fakeLayout();
+    const { container } = setup();
+    dropCardOnB(container);
+    await act(async () => {
+      vi.advanceTimersByTime(50); // still gliding; past dnd-kit's post-drag click suppression
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Classer en S" }));
+    await act(async () => {
+      vi.advanceTimersByTime(DROP_MS + SETTLE_MS);
+    });
+    expect(cmd.rankCurrent).toHaveBeenCalledTimes(1);
+    expect(cmd.rankCurrent).toHaveBeenCalledWith("B", 2, "cur");
+  });
+
+  it("no new card drag starts while a drop is settling", async () => {
+    vi.useFakeTimers();
+    fakeLayout();
+    const { container } = setup();
+    dropCardOnB(container);
+    const settling = useUi.getState().drag;
+    const card = container.querySelector("[data-drag-handle]") as HTMLElement;
+    fireEvent.mouseDown(card, { button: 0, clientX: 20, clientY: 20 });
+    fireEvent.mouseMove(document, { clientX: 60, clientY: 60 });
+    fireEvent.mouseUp(document);
+    expect(useUi.getState().drag).toBe(settling);
+    await act(async () => {
+      vi.advanceTimersByTime(DROP_MS + SETTLE_MS);
+    });
+    expect(cmd.rankCurrent).toHaveBeenCalledTimes(1);
+  });
+
+  it("mouse-focused card: Space toggles play, no keyboard drag", () => {
+    const { container } = setup();
+    const wrapper = wrapperOf(container);
+    fireEvent.pointerDown(wrapper);
+    wrapper.focus();
+    fireEvent.keyDown(wrapper, { key: " ", code: "Space" });
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(useUi.getState().drag).toBeNull();
+  });
+
+  it("keyboard-focused card: Space starts a keyboard drag, not play/pause", () => {
+    const { container } = setup();
+    const wrapper = wrapperOf(container);
+    fireEvent.keyDown(document.body, { key: "Tab", code: "Tab" });
+    wrapper.focus();
+    fireEvent.keyDown(wrapper, { key: " ", code: "Space" });
+    expect(onToggle).not.toHaveBeenCalled();
+    expect(useUi.getState().drag?.kind).toBe("current");
+    fireEvent.keyDown(wrapper, { key: "Escape", code: "Escape" });
   });
 
   it("dropping a tile back where it was is a no-op", async () => {

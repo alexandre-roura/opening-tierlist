@@ -73,11 +73,21 @@ describe("commands", () => {
     expect(await db.placements.count()).toBe(0);
   });
 
-  it("concurrent rankCurrent calls rank two different themes", async () => {
-    await ensureCurrent();
-    await Promise.all([rankCurrent("S"), rankCurrent("A")]);
+  it("a double « 3 » on the same theme ranks once", async () => {
+    const cur = (await ensureCurrent()) as string;
+    const results = await Promise.all([rankCurrent("B", undefined, cur), rankCurrent("B", undefined, cur)]);
+    expect(results).toEqual([true, false]);
     const ps = await db.placements.toArray();
-    expect(ps).toHaveLength(2);
-    expect(new Set(ps.map((p) => p.tier))).toEqual(new Set(["S", "A"]));
+    expect(ps.map((p) => p.themeId)).toEqual([cur]);
+    expect(toast()?.text).toBe(`« Song ${cur} » en B`);
+  });
+
+  it("rankCurrent / skipCurrent with a stale expectedId do nothing and show no toast", async () => {
+    await ensureCurrent();
+    expect(await rankCurrent("S", undefined, "not-current")).toBe(false);
+    expect(await skipCurrent("not-current")).toBe(false);
+    expect(await db.placements.count()).toBe(0);
+    expect(await db.skipped.count()).toBe(0);
+    expect(toast()).toBeNull();
   });
 });

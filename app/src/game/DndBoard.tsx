@@ -3,10 +3,12 @@ import {
   type CollisionDetection,
   DndContext,
   type DragEndEvent,
+  type DraggableNode,
   type DragMoveEvent,
   DragOverlay,
   type DragStartEvent,
   KeyboardSensor,
+  type KeyboardSensorOptions,
   type MeasuringConfiguration,
   MouseSensor,
   type MouseSensorOptions,
@@ -18,7 +20,12 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { getEventCoordinates } from "@dnd-kit/utilities";
-import type { MouseEvent as ReactMouseEvent, ReactNode, TouchEvent as ReactTouchEvent } from "react";
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  ReactNode,
+  TouchEvent as ReactTouchEvent,
+} from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Board } from "../board/Board";
@@ -33,6 +40,8 @@ import { PlayerCard } from "./PlayerCard";
 
 export const CARD_ID = "current";
 export const DROP_MS = 200;
+/** After the command, the landing ghost waits for the tile to be in `placements`, at most this long. */
+export const SETTLE_MS = 600;
 const SCROLL_EDGE = 60;
 const SCROLL_STEP = 12;
 const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
@@ -40,7 +49,9 @@ const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 // --- Sensors: the seek bar (and anything marked data-no-drag) never starts a drag ---------------------------
 
 const NO_DRAG = "[role=slider], [data-no-drag]";
-const blocked = (target: EventTarget | null) => target instanceof Element && target.closest(NO_DRAG) !== null;
+// While a drop is still settling (ghost gliding, command in flight) `drag` stays set: no new drag starts.
+const blocked = (target: EventTarget | null) =>
+  useUi.getState().drag !== null || (target instanceof Element && target.closest(NO_DRAG) !== null);
 
 export class GuardedMouseSensor extends MouseSensor {
   static activators = [
@@ -58,6 +69,21 @@ export class GuardedTouchSensor extends TouchSensor {
       eventName: "onTouchStart" as const,
       handler: (event: ReactTouchEvent, options: TouchSensorOptions) =>
         !blocked(event.target) && (TouchSensor.activators[0]?.handler(event, options) ?? false),
+    },
+  ];
+}
+
+export class GuardedKeyboardSensor extends KeyboardSensor {
+  static activators = [
+    {
+      eventName: "onKeyDown" as const,
+      handler: (
+        event: ReactKeyboardEvent,
+        options: KeyboardSensorOptions,
+        context: { active: DraggableNode },
+      ) =>
+        useUi.getState().drag === null &&
+        (KeyboardSensor.activators[0]?.handler(event, options, context) ?? false),
     },
   ];
 }
@@ -152,11 +178,19 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
   useLayoutEffect(() => {
     placementsRef.current = placements;
   });
+  // A committed drop waiting for its tile to show up in `placements` before the ghost and hole go away.
+  const settle = useRef<{ themeId: string; tier: Tier; index: number; done: () => void } | null>(null);
+  useLayoutEffect(() => {
+    const s = settle.current;
+    if (!s) return;
+    const ids = placements.filter((p) => p.tier === s.tier).map((p) => p.themeId);
+    if (ids.indexOf(s.themeId) === s.index) s.done();
+  }, [placements]);
 
   const sensors = useSensors(
     useSensor(GuardedMouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(GuardedTouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
-    useSensor(KeyboardSensor),
+    useSensor(GuardedKeyboardSensor),
   );
 
   // Rows are hit-tested live against the pointer (rows grow when the hole wraps, the page auto-scrolls).
@@ -270,22 +304,38 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
       return;
     }
     const { overTier: tier, index } = d;
-    let commit: (() => Promise<void>) | null;
+    let commit: (() => Promise<boolean>) | null;
     if (d.kind === "current") {
-      commit = () => rankCurrent(tier, index);
+      // the theme captured at drag start: if the queue moved on meanwhile, nothing is ranked
+      commit = () => rankCurrent(tier, index, d.themeId);
     } else {
       const same = placementsRef.current.filter((p) => p.tier === tier && p.themeId !== d.themeId);
       const was = placementsRef.current.find((p) => p.themeId === d.themeId);
       const unchanged = was?.tier === tier && same.filter((p) => p.order < was.order).length === index;
       commit = unchanged ? null : () => moveTile(d.themeId, tier, index);
     }
+    let cleared = false;
     const finish = () => {
+      if (cleared) return;
+      cleared = true;
+      settle.current = null;
+      setLanding(null);
       if (useUi.getState().drag === d) setDrag(null);
     };
     const run = () => {
-      setLanding(null);
-      if (commit) commit().catch(console.error).finally(finish);
-      else finish();
+      if (!commit) return finish();
+      commit()
+        .then((applied) => {
+          if (!applied) return finish();
+          settle.current = { themeId: d.themeId, tier, index, done: finish };
+          const ids = placementsRef.current.filter((p) => p.tier === tier).map((p) => p.themeId);
+          if (ids.indexOf(d.themeId) === index) return finish();
+          setTimeout(finish, SETTLE_MS);
+        })
+        .catch((e: unknown) => {
+          console.error(e);
+          finish();
+        });
     };
     if (g && holeRect && ghostRect && !reducedMotion()) {
       setLanding({ ghost: g, from: ghostRect, to: holeRect });
@@ -298,6 +348,12 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
   const onDragCancel = () => {
     endDrag();
     setDrag(null);
+  };
+
+  // A tier-letter click ranks the opening on screen, never one that replaced it, and waits for a drop to settle.
+  const rankOnScreen = (tier: Tier) => {
+    if (!current || useUi.getState().drag) return;
+    rankCurrent(tier, undefined, current.id).catch(console.error);
   };
 
   const name = (id: string | number) =>
@@ -337,7 +393,7 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
           dnd
           placements={placements}
           byId={byId}
-          onLabel={current ? (tier) => void rankCurrent(tier) : undefined}
+          onLabel={current ? (tier) => rankOnScreen(tier) : undefined}
           hole={
             drag?.overTier != null && drag.index != null ? { tier: drag.overTier, index: drag.index } : null
           }

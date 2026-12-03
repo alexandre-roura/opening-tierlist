@@ -6,14 +6,17 @@ function handlers(): ShortcutHandlers {
   return { onRank: vi.fn(), onToggle: vi.fn(), onMode: vi.fn(), onSkip: vi.fn(), onUndo: vi.fn() };
 }
 
-function Harness({ h }: { h: ShortcutHandlers }) {
+function Harness({ h, onOwnKey }: { h: ShortcutHandlers; onOwnKey?: () => void }) {
   useShortcuts(h);
   return (
     <div>
       <div role="slider" aria-valuenow={0} tabIndex={0} data-testid="slider" />
       <input data-testid="input" />
       {/* biome-ignore lint/a11y/useSemanticElements: mimics the dnd-kit card wrapper (role group) */}
-      <div role="group" aria-roledescription="draggable" data-testid="drag" />
+      <div role="group" aria-roledescription="draggable" data-testid="drag" onKeyDown={onOwnKey} />
+      <button type="button" data-testid="label">
+        B
+      </button>
     </div>
   );
 }
@@ -59,13 +62,45 @@ describe("shortcuts", () => {
     expect(h.onUndo).not.toHaveBeenCalled();
   });
 
-  it("does not steal Space or arrows from a focused draggable", () => {
+  it("keyboard-focused draggable keeps Space (keyboard drag still starts)", () => {
+    const h = handlers();
+    const own = vi.fn();
+    const { getByTestId } = render(<Harness h={h} onOwnKey={own} />);
+    fireEvent.keyDown(window, { key: "Tab" });
+    fireEvent.keyDown(getByTestId("drag"), { key: " ", code: "Space" });
+    expect(h.onToggle).not.toHaveBeenCalled();
+    expect(own).toHaveBeenCalledTimes(1);
+  });
+
+  it("click on the card then Space toggles play and never reaches the draggable", () => {
+    const h = handlers();
+    const own = vi.fn();
+    const { getByTestId } = render(<Harness h={h} onOwnKey={own} />);
+    fireEvent.pointerDown(getByTestId("drag"));
+    fireEvent.keyDown(getByTestId("drag"), { key: " ", code: "Space" });
+    expect(h.onToggle).toHaveBeenCalledTimes(1);
+    expect(own).not.toHaveBeenCalled();
+  });
+
+  it("click on a tier letter then Space toggles play and does not press the button", () => {
     const h = handlers();
     const { getByTestId } = render(<Harness h={h} />);
-    fireEvent.keyDown(getByTestId("drag"), { key: " " });
+    const label = getByTestId("label");
+    fireEvent.pointerDown(label);
+    const down = fireEvent.keyDown(label, { key: " ", code: "Space" });
+    const up = fireEvent.keyUp(label, { key: " ", code: "Space" });
+    expect(h.onToggle).toHaveBeenCalledTimes(1);
+    expect(h.onRank).not.toHaveBeenCalled();
+    expect(down).toBe(false); // default prevented
+    expect(up).toBe(false); // keyup activation of the button prevented too
+  });
+
+  it("ArrowRight skips even from a focused draggable", () => {
+    const h = handlers();
+    const { getByTestId } = render(<Harness h={h} />);
+    fireEvent.keyDown(window, { key: "Tab" });
     fireEvent.keyDown(getByTestId("drag"), { key: "ArrowRight" });
-    expect(h.onToggle).not.toHaveBeenCalled();
-    expect(h.onSkip).not.toHaveBeenCalled();
+    expect(h.onSkip).toHaveBeenCalledTimes(1);
   });
 
   it("ignores modified letters (Ctrl+S, Cmd+A)", () => {
