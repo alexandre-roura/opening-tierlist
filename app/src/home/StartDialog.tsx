@@ -28,6 +28,7 @@ export function StartDialog({ open, onClose }: Props) {
       ref={ref}
       className={styles.dialog}
       aria-labelledby="start-dialog-title"
+      data-own-motion=""
       onCancel={(e) => {
         e.preventDefault();
         onClose();

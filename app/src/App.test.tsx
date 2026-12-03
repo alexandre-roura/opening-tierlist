@@ -50,7 +50,7 @@ describe("routes", () => {
   it("/intro renders without the app header", async () => {
     renderAt("/intro");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Intro" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Intro" })).toBeInTheDocument();
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
     expect(document.title).toBe("Intro · Openings");
   });

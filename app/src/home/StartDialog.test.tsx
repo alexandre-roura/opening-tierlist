@@ -94,4 +94,10 @@ describe("StartDialog", () => {
     expect(text).not.toMatch(/directement/);
     expect(text).toBe("Avez-vous déjà joué avant ?Je n'ai jamais jouéJ'ai déjà joué à ce jeu avant");
   });
+
+  it("keeps its own reduced-motion fade", async () => {
+    const { dialog } = await openDialog();
+
+    expect(dialog).toHaveAttribute("data-own-motion");
+  });
 });
