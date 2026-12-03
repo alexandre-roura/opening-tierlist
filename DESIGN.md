@@ -8,6 +8,7 @@ colors:
   row-over: "oklch(0.9 0.006 90)"
   hairline: "oklch(0.89 0.004 90)"
   ink: "oklch(0.2 0.005 90)"
+  ink-hover: "oklch(0.3 0.005 90)"
   mute: "oklch(0.5 0.006 90)"
   tier-ink: "oklch(0.2 0.02 60)"
   tier-red: "oklch(0.74 0.14 22)"
@@ -21,6 +22,8 @@ colors:
   tier-lime: "oklch(0.88 0.12 120)"
   tier-grey: "oklch(0.86 0.01 90)"
   screen: "#000000"
+  backdrop: "oklch(0.2 0.005 90 / 0.45)"
+  meme-stroke: "oklch(0.12 0 0)"
 typography:
   headline:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
@@ -99,6 +102,27 @@ components:
     rounded: "{rounded.control}"
     padding: "0.5rem 0.4rem"
     height: "2.5rem"
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.title}"
+    rounded: "{rounded.surface}"
+    padding: "0.7rem 1.4rem"
+    height: "3rem"
+  button-primary-hover:
+    backgroundColor: "{colors.ink-hover}"
+  dialog:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "1.25rem"
+    width: "46rem"
+  slide:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "clamp(1.25rem, 4vw, 2.75rem) clamp(1.25rem, 4.5vw, 3.25rem)"
+    width: "60rem"
   seek-track:
     backgroundColor: "{colors.hairline}"
     rounded: "{rounded.pill}"
@@ -232,9 +256,12 @@ Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'e
 - **Rangée** (`row`) : fond des rangées du tableau, là où les cases s'alignent.
 - **Rangée survolée** (`row-over`) : fond d'une rangée pendant qu'on glisse un opening au-dessus.
 - **Filet** (`hairline`) : bordures de 1px des cartes, du tableau et des boutons ; piste de la barre de lecture.
-- **Encre** (`ink`) : texte principal, remplissage et curseur de la barre de lecture, anneau de focus, fond du toast, sélection de texte.
+- **Encre** (`ink`) : texte principal, remplissage et curseur de la barre de lecture, anneau de focus, fond du toast et du bouton principal, segment choisi, sélection de texte.
+- **Encre survolée** (`ink-hover`) : fond du bouton principal au survol. Rien d'autre.
 - **Gris discret** (`mute`) : bordure des boutons au survol et texte d'un bouton désactivé. Jamais un texte secondaire.
 - **Écran** (`screen`) : fond noir de la vidéo et du fantôme de glisser.
+- **Voile de fond** (`backdrop`) : l'encre à 45 % posée sur la page derrière le pop-up.
+- **Contour mème** (`meme-stroke`) : contour de 4px des libellés blancs posés sur les GIF des choix du pop-up. Réservé à ce style.
 
 ### Named Rules
 **La règle de la couleur aux tiers.** Les dix pastels n'apparaissent que sur les cases de tier (et, plus tard, partout où un rang est désigné : un badge de rang doit prendre la couleur de son tier). Aucun bouton, lien, état ou fond ne prend une couleur de tier pour décorer.
@@ -285,7 +312,7 @@ Ordre de l'écran de partie : en-tête d'une ligne (nom à gauche, aucun compteu
 Plat au repos. Les surfaces se distinguent par le ton (papier, rangée, carte) et par des filets de 1px, pas par des ombres. Une ombre douce et large apparaît seulement pour ce qui flotte au-dessus de la page.
 
 ### Shadow Vocabulary
-- **Flottant** (`box-shadow: 0 20px 40px -18px oklch(0.2 0 0 / .4)`) : lecteur en mode flottant.
+- **Flottant** (`box-shadow: 0 20px 40px -18px oklch(0.2 0 0 / .4)`) : lecteur en mode flottant, pop-up.
 - **Soulevé** (`box-shadow: 0 24px 48px -16px oklch(0.2 0 0 / .45)`) : fantôme pendant le glisser.
 
 Le toast ne porte pas d'ombre : il se détache par l'inversion encre sur papier.
@@ -360,17 +387,48 @@ Le bouton d'outils « Modifier les tiers », à droite du titre « Tier list »,
 - **Supprimer :** passe par le toast « Tier « X » supprimé » avec « Annuler », pas par une modale.
 
 ### Mouvement
-Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.5s (arrivée d'une case). Tout mouvement est coupé quand l'utilisateur demande moins d'animations.
+Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.5s (arrivée d'une case). Seule exception, la chute `rebond` du diaporama (0.85s, courbes propres à chaque rebond). Tout mouvement est coupé quand l'utilisateur demande moins d'animations ; le diaporama et le pop-up gardent alors un fondu (0.2s à l'apparition, 0.25s entre deux diapositives).
 
-### Extension aux autres pages
-Les pages accueil, paramètres, critères et tier list complète n'existent pas encore. Ce que le système livré implique clairement :
-- **Tier list complète :** le même tableau et les mêmes cases, sur toute la largeur du conteneur, sans lecteur. Les cases restent déplaçables avec le même fantôme, le même trou et le même toast.
-- **Listes de réglages et d'informations :** pas de motif livré ; sans petit texte gris, un intitulé de paire clé/valeur serait en encre.
-- **Actions secondaires :** le bouton d'outils (contour fin, 6px, Label) est le bouton par défaut.
-- **Sections :** titre en Title (700, 1rem), contenu dans une carte (fond carte, filet, 12px) ou une surface à 10px.
-- **Confirmation et annulation :** le toast inversé, pas une modale.
+### Pages
+Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les critères (`/criteres`) et les paramètres (`/parametres`). Toute autre adresse ramène à l'accueil.
 
-Non décidé (ne pas inventer sans validation) : un bouton principal plein (l'inversion encre du toast est la piste la plus proche, mais elle n'est pas établie comme bouton), les champs de saisie au-delà du champ minimal de l'édition des tiers et leurs états d'erreur, les cases à cocher et interrupteurs, la navigation entre pages, la mise en page de l'accueil, les états vides avec texte, les états de chargement et d'erreur réseau.
+**Accueil.** Une carte-titre centrée dans l'écran (fond carte, filet, coins de 12px, 16:9, jusqu'à 52rem ; sur mobile, hauteur libre d'au moins 26rem). Dedans, centrés : « Tier list Openings » (700, de 2.5 à 4.25rem, approche -0.03em) puis le menu en colonne de 18rem, écart 0.5rem : « Commencer la Tierlist » en bouton principal, « Critères » et « Paramètres » en boutons d'outils de 2.75rem. Pas d'en-tête, pas de compteur, aucun autre texte.
+
+**En-tête des pages.** Critères et Paramètres ont l'en-tête de la partie avec, à droite, le menu « Partie · Critères · Paramètres » : libellés en encre (Label), filet au survol, contour encre de 1px sur la page en cours. La partie garde son en-tête nu (le nom seul) ; l'accueil et l'intro n'en ont pas. « Openings », à gauche, ramène toujours à l'accueil. Sous 560px, le nom passe au-dessus du menu.
+
+**Critères.** Titre de page (700, 1.75rem), puis une rangée par critère séparée par un filet : numéro et nom (700, 1.35rem, numéro en encre et chiffres tabulaires) à gauche, cadre de média de 15rem à droite ; sur mobile, le cadre passe dessous (22rem au plus). Ni phrase d'introduction, ni note.
+
+### Bouton principal
+L'inversion encre du toast, désormais établie comme bouton. Réservé à deux commandes : « Commencer la Tierlist » (accueil) et « Lancer la partie » (dernière diapositive).
+- **Style :** fond encre, texte papier, 700 à 1rem, coins de 10px, hauteur minimale 3rem, marge interne 0.7rem 1.4rem.
+- **Hover :** fond encre survolée. **Appui :** échelle 0.98 (0.15s).
+- Partout ailleurs, le bouton d'outils reste le bouton par défaut.
+
+### Pop-up « Avez-vous déjà joué avant ? »
+Un `<dialog>` natif, modal, ouvert à chaque clic sur « Commencer la Tierlist ».
+- **Surface :** fond carte, filet, coins de 12px, ombre « Flottant », jusqu'à 46rem de large (0.75rem des bords), voile de fond `backdrop`. Entre par une montée de 0.75rem avec un léger zoom (0.3s) ; fondu de 0.2s en mouvement réduit.
+- **Barre :** seulement le bouton « Fermer » (une croix de 2.5rem, à droite), au-dessus d'un filet. Pas de titre de barre.
+- **Corps :** la question en Headline (1.4rem sur mobile), puis deux choix côte à côte (empilés sous 860px). Chaque choix est un bouton-image : GIF plein cadre (coins de 10px, zoom de 4 % au survol), libellé en haut, centré, en capitales, blanc à contour `meme-stroke` de 4px, même style pour les deux, sans sous-titre. « Je n'ai jamais joué » mène à l'intro, « J'ai déjà joué à ce jeu avant » à la partie.
+- **Fermer :** la croix, `Échap` ou un clic sur le voile ; le focus revient au bouton d'origine.
+
+### Diaporama de l'intro
+Plein écran sur fond papier, sans en-tête.
+- **Haut :** « Passer l'intro » à droite, lien souligné en encre (0.8rem).
+- **Diapositives :** cartes 16:9 (fond carte, filet, coins de 12px), jusqu'à 60rem et à la hauteur de l'écran ; sur mobile, hauteur libre. Titre de 1.5 à 2.4rem (700) au-dessus d'un filet encre de 1px ; puces carrées en encre (0.42em) ; pour un critère, « N. » puis le nom, et le cadre de média dessous. La dernière ne montre que « C'est parti !! 🥳🥳🤪 », centré, de 2.5 à 5rem.
+- **Transition :** une seule, `rebond` : la nouvelle diapositive tombe du haut et rebondit deux fois (0.85s) sur l'ancienne, qui reste visible 0.7s dessous. En mouvement réduit : fondu de 0.25s.
+- **Bas :** sept points au centre (8px, filet ; celui en cours s'allonge à 18px, en encre), « Précédent » et « Suivant » en boutons d'outils à droite ; sur la dernière, « Suivant » devient « Lancer la partie » en bouton principal. Sur mobile, « Précédent » disparaît et les points passent à gauche.
+- **Commandes :** `→` ou un clic sur la scène avance, `←` recule, `Échap` et « Passer l'intro » vont à la partie, comme la fin du diaporama. « Diapositive N sur 7 » n'existe que pour les lecteurs d'écran.
+
+### Liste de réglages et groupe segmenté
+- **Paramètres :** titre de page, puis trois sections (Partie, Tiers, Sauvegarde) titrées en Title, chacune dans une carte (fond carte, filet, coins de 12px). Une rangée par réglage, séparée par un filet : libellé en encre (600) à gauche, commande à droite ; sous 560px, la commande passe sous le libellé. Aucune description sous les libellés.
+- **Groupe segmenté :** un contour filet de 6px autour de boutons collés (écart 2px), Label en encre, fond rangée au survol, choix en cours en fond encre et texte papier (`aria-pressed`). Sert à « Durée de l'extrait » (15, 20, 25, 30 s) et « Version au lancement » (Intro, Extrait, Complet).
+- **Actions :** boutons d'outils (« Revoir l'intro », « Modifier les tiers », « Exporter », « Importer », « Tout effacer », ce dernier en encre comme les autres). « Tout effacer » et l'import passent par le toast avec « Annuler », affiché 8 s ; un fichier refusé donne « Fichier non reconnu », sans « Annuler ».
+
+### Cadre de média
+Le contenant des GIF et vidéos (Tenor, YouTube sans cookie, AnimeThemes, jamais copiés dans le dépôt) : un cadre 16:9 fond rangée, coins de 8px, média plein cadre et muet. Aucune légende visible : le libellé du média n'est que le nom accessible du cadre. Si le média échoue, il est retiré et le cadre vide reste ; un critère sans média montre le cadre vide. Seule la diapositive visible (et celle qui part) charge son média.
+
+### Ce qui reste à décider
+Ne pas inventer sans validation : les champs de saisie au-delà du champ minimal de l'édition des tiers et leurs états d'erreur, les cases à cocher et interrupteurs, les états vides avec texte, les états de chargement et d'erreur réseau, l'export en image.
 
 ## Do's and Don'ts
 
@@ -387,6 +445,6 @@ Non décidé (ne pas inventer sans validation) : un bouton principal plein (l'in
 ### Don't:
 - **Don't** colorer un bouton, un lien, un état ou un fond avec une couleur de tier ou un accent inventé.
 - **Don't** ajouter une deuxième famille de caractères.
-- **Don't** mettre d'ombre sur ce qui est posé dans la page ; l'ombre est réservée au lecteur flottant et au fantôme.
+- **Don't** mettre d'ombre sur ce qui est posé dans la page ; l'ombre est réservée au lecteur flottant, au fantôme et au pop-up.
 - **Don't** afficher les prochains openings, ni de près ni de loin.
 - **Don't** arrondir les cases d'opening ni les espacer : elles forment une mosaïque continue.

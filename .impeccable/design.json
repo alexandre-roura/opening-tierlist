@@ -94,6 +94,21 @@
           "oklch(0.95 0.005 90)"
         ]
       },
+      "ink-hover": {
+        "role": "neutral",
+        "displayName": "Encre survolée",
+        "canonical": "oklch(0.3 0.005 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.005 90)",
+          "oklch(0.27 0.005 90)",
+          "oklch(0.39 0.005 90)",
+          "oklch(0.51 0.005 90)",
+          "oklch(0.63 0.005 90)",
+          "oklch(0.75 0.005 90)",
+          "oklch(0.87 0.005 90)",
+          "oklch(0.95 0.005 90)"
+        ]
+      },
       "mute": {
         "role": "neutral",
         "displayName": "Gris discret",
@@ -288,6 +303,36 @@
           "oklch(0.87 0 0)",
           "oklch(0.95 0 0)"
         ]
+      },
+      "backdrop": {
+        "role": "neutral",
+        "displayName": "Voile de fond",
+        "canonical": "oklch(0.2 0.005 90 / 0.45)",
+        "tonalRamp": [
+          "oklch(0.15 0.005 90)",
+          "oklch(0.27 0.005 90)",
+          "oklch(0.39 0.005 90)",
+          "oklch(0.51 0.005 90)",
+          "oklch(0.63 0.005 90)",
+          "oklch(0.75 0.005 90)",
+          "oklch(0.87 0.005 90)",
+          "oklch(0.95 0.005 90)"
+        ]
+      },
+      "meme-stroke": {
+        "role": "neutral",
+        "displayName": "Contour mème",
+        "canonical": "oklch(0.12 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.51 0 0)",
+          "oklch(0.63 0 0)",
+          "oklch(0.75 0 0)",
+          "oklch(0.87 0 0)",
+          "oklch(0.95 0 0)"
+        ]
       }
     },
     "typographyMeta": {
@@ -324,7 +369,7 @@
       {
         "name": "float",
         "value": "0 20px 40px -18px oklch(0.2 0 0 / .4)",
-        "purpose": "Lecteur en mode flottant."
+        "purpose": "Lecteur en mode flottant, pop-up."
       },
       {
         "name": "lifted",
@@ -367,6 +412,21 @@
         "name": "toast-hold",
         "value": "3500ms",
         "purpose": "Durée d'affichage du toast."
+      },
+      {
+        "name": "dialog-enter",
+        "value": "300ms",
+        "purpose": "Apparition du pop-up (montée de 0.75rem, zoom de 0.98) ; fondu de 200ms en mouvement réduit."
+      },
+      {
+        "name": "rebond",
+        "value": "850ms",
+        "purpose": "Chute et double rebond d'une diapositive de l'intro ; l'ancienne reste 700ms dessous. Fondu de 250ms en mouvement réduit."
+      },
+      {
+        "name": "toast-hold-long",
+        "value": "8000ms",
+        "purpose": "Durée du toast après « Tout effacer » et l'import."
       }
     ],
     "breakpoints": [
@@ -433,6 +493,30 @@
       "description": "Éditeur d'une case de tier (pastille de couleur, champ du libellé, Monter/Descendre/Supprimer) et palette des 10 pastels. Champ et palette : choix minimal, à valider.",
       "html": "<div class=\"ds-ted\"><div class=\"ds-ted-line\"><button class=\"ds-sw\" style=\"background:oklch(0.74 0.14 22)\" aria-label=\"Couleur de S\"></button><input class=\"ds-field\" value=\"GOAT\" aria-label=\"Nom du tier S\"></div><div class=\"ds-ted-tools\"><button disabled>Monter</button><button>Descendre</button><button>Supprimer</button></div></div>",
       "css": ".ds-ted{font-family:'Hanken Grotesk',system-ui,sans-serif;display:grid;gap:.35rem;width:16rem;background:oklch(0.995 0.002 90);padding:.5rem}.ds-ted-line{display:grid;grid-template-columns:2.5rem 1fr;gap:.35rem}.ds-sw{width:2.5rem;height:2.5rem;border:1px solid oklch(0.89 0.004 90);border-radius:6px}.ds-field{min-width:0;min-height:2.5rem;padding:0 .6rem;border:1px solid oklch(0.89 0.004 90);border-radius:6px;background:oklch(0.995 0.002 90);color:oklch(0.2 0.005 90);font:600 16px 'Hanken Grotesk',system-ui,sans-serif}.ds-field:focus-visible{outline:2px solid oklch(0.2 0.005 90);outline-offset:2px}.ds-ted-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.35rem}.ds-ted-tools button{font-family:inherit;background:none;color:oklch(0.2 0.005 90);padding:.5rem .4rem;border:1px solid oklch(0.89 0.004 90);border-radius:6px;font-size:12px;font-weight:600;min-height:2.5rem}.ds-ted-tools button:disabled{color:oklch(0.5 0.006 90)}"
+    },
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Inversion encre, réservée à « Commencer la Tierlist » et « Lancer la partie ».",
+      "html": "<button class=\"ds-btn-primary\">Commencer la Tierlist</button>",
+      "css": ".ds-btn-primary{font-family:'Hanken Grotesk',system-ui,sans-serif;border:0;background:oklch(0.2 0.005 90);color:oklch(0.965 0.003 90);min-height:3rem;padding:.7rem 1.4rem;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:background-color .15s cubic-bezier(.2,.8,.2,1),transform .15s cubic-bezier(.2,.8,.2,1)}.ds-btn-primary:hover{background:oklch(0.3 0.005 90)}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:2px solid oklch(0.2 0.005 90);outline-offset:2px}"
+    },
+    {
+      "name": "Pop-up",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "« Avez-vous déjà joué avant ? » : barre avec Fermer seul, question, deux choix illustrés au libellé mème identique.",
+      "html": "<div class=\"ds-dialog\"><div class=\"ds-dialog-bar\"><button aria-label=\"Fermer\">×</button></div><div class=\"ds-dialog-body\"><h2>Avez-vous déjà joué avant ?</h2><div class=\"ds-choices\"><button class=\"ds-choice\"><span>Je n'ai jamais joué</span></button><button class=\"ds-choice\"><span>J'ai déjà joué à ce jeu avant</span></button></div></div></div>",
+      "css": ".ds-dialog{font-family:'Hanken Grotesk',system-ui,sans-serif;width:34rem;background:oklch(0.995 0.002 90);color:oklch(0.2 0.005 90);border:1px solid oklch(0.89 0.004 90);border-radius:12px;box-shadow:0 20px 40px -18px oklch(0.2 0 0 / .4)}.ds-dialog-bar{display:flex;justify-content:flex-end;padding:.35rem;border-bottom:1px solid oklch(0.89 0.004 90)}.ds-dialog-bar button{width:2.5rem;height:2.5rem;border:0;background:none;border-radius:6px;font-size:20px;color:inherit;cursor:pointer}.ds-dialog-body{padding:1.25rem}.ds-dialog-body h2{margin:0 0 1rem;font-size:1.75rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}.ds-choices{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.ds-choice{font-family:'Hanken Grotesk',system-ui,sans-serif;aspect-ratio:4/3.4;border:0;border-radius:10px;background:oklch(0.93 0.004 90);padding:1rem;display:flex;justify-content:center;align-items:flex-start;cursor:pointer}.ds-choice span{color:oklch(1 0 0);font-size:1.1rem;font-weight:700;line-height:1.1;text-transform:uppercase;text-align:center;-webkit-text-stroke:4px oklch(0.12 0 0);paint-order:stroke fill}"
+    },
+    {
+      "name": "Diapositive",
+      "kind": "custom",
+      "refersTo": "slide",
+      "description": "Carte 16:9 de l'intro : titre sur un filet encre, puces carrées ; entre par la chute « rebond ».",
+      "html": "<article class=\"ds-slide\"><h2>Tier list Openings</h2><ul><li>5 tiers : S, A, B, C, D, réglables.</li><li>Les openings arrivent de manière aléatoire.</li></ul></article>",
+      "css": ".ds-slide{font-family:'Hanken Grotesk',system-ui,sans-serif;width:30rem;aspect-ratio:16/9;padding:1.75rem 2rem;background:oklch(0.995 0.002 90);color:oklch(0.2 0.005 90);border:1px solid oklch(0.89 0.004 90);border-radius:12px;box-sizing:border-box}.ds-slide h2{margin:0 0 1rem;padding-bottom:.6rem;border-bottom:1px solid oklch(0.2 0.005 90);font-size:1.6rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}.ds-slide ul{margin:0;padding:0;list-style:none;display:grid;gap:.6rem}.ds-slide li{position:relative;padding-left:1.2em}.ds-slide li::before{content:'';position:absolute;left:0;top:.5em;width:.42em;height:.42em;background:oklch(0.2 0.005 90)}"
     }
   ],
   "narrative": {
@@ -468,8 +552,13 @@
         "section": "typography"
       },
       {
+        "name": "La règle du texte sans gris",
+        "body": "Aucun petit texte gris secondaire : libellés et commandes seulement, en encre.",
+        "section": "layout"
+      },
+      {
         "name": "La règle de l'invisible à venir",
-        "body": "On ne montre jamais les prochains openings : ni file d'attente, ni vignettes « à suivre », ni compte à rebours du prochain titre. Seul le compteur de ceux déjà classés est visible.",
+        "body": "On ne montre jamais les prochains openings : ni file d'attente, ni vignettes « à suivre », ni compte à rebours du prochain titre. Aucun compteur n'est affiché.",
         "section": "layout"
       },
       {
@@ -491,7 +580,7 @@
     "donts": [
       "**Don't** colorer un bouton, un lien, un état ou un fond avec une couleur de tier ou un accent inventé.",
       "**Don't** ajouter une deuxième famille de caractères.",
-      "**Don't** mettre d'ombre sur ce qui est posé dans la page ; l'ombre est réservée au lecteur flottant et au fantôme.",
+      "**Don't** mettre d'ombre sur ce qui est posé dans la page ; l'ombre est réservée au lecteur flottant, au fantôme et au pop-up.",
       "**Don't** afficher les prochains openings, ni de près ni de loin.",
       "**Don't** arrondir les cases d'opening ni les espacer : elles forment une mosaïque continue."
     ]
