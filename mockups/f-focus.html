@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>F — Focus · Tier list OP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(0.12 0 0);
+    --fg: oklch(0.97 0 0);
+    --mute: oklch(0.72 0 0);
+    --line: oklch(1 0 0 / .12);
+    --glass: oklch(1 0 0 / .06);
+    --sheet: oklch(0.17 0 0);
+    --tint: 0 0 0;
+    --f: "Onest", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--fg); color: var(--bg); }
+  html { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f); -webkit-font-smoothing: antialiased; }
+  body { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+  /* Lumière d'ambiance : la couleur moyenne de la vidéo teinte le fond, très doucement */
+  body::before { content: ""; position: fixed; inset: -10%; z-index: -1; background: radial-gradient(60% 50% at 50% 35%, rgb(var(--tint) / .22), transparent 70%); transition: background 1.2s; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 8px; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 1rem clamp(1rem, 3vw, 2rem); font-size: .875rem; color: var(--mute); }
+  .open { display: inline-flex; gap: .5rem; align-items: center; padding: .45rem .8rem; border-radius: 99px; background: var(--glass); color: var(--fg); font-weight: 500; min-height: 2.5rem; }
+  .open svg { width: 1rem; height: 1rem; }
+  .count { font-variant-numeric: tabular-nums; }
+
+  main { width: min(880px, 100%); margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); display: grid; align-content: center; gap: 1.5rem; }
+  .screen { aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: #000; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .head { text-align: center; }
+  .head h1 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.1; }
+  .head p { color: var(--mute); margin-top: .35rem; }
+  .transport { display: flex; align-items: center; justify-content: center; gap: .75rem; }
+  .t { width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; color: var(--mute); }
+  .t:hover { color: var(--fg); background: var(--glass); }
+  .t.big { width: 3.25rem; height: 3.25rem; background: var(--fg); color: var(--bg); }
+  .t svg { width: 1.2rem; height: 1.2rem; }
+  .ring { font-size: .8rem; color: var(--mute); min-width: 6.5rem; text-align: center; }
+  .ring button { text-decoration: underline; text-underline-offset: .25em; color: var(--fg); min-height: 2rem; }
+  .line { height: 3px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .line i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--fg); }
+
+  .rank { display: flex; justify-content: center; gap: .5rem; padding: 1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+  .rank button { width: clamp(3.5rem, 13vw, 4.75rem); height: clamp(3.5rem, 13vw, 4.75rem); border-radius: 16px; background: var(--glass); border: 1px solid var(--line); font-size: 1.4rem; font-weight: 600; transition: background .15s, transform .15s cubic-bezier(.2,.8,.2,1); }
+  .rank button:hover { background: oklch(1 0 0 / .12); transform: translateY(-2px); }
+  .rank button:active { transform: scale(.96); }
+
+  /* Tiroir de la tier list */
+  dialog { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(26rem, 100%); background: var(--sheet); color: var(--fg); border: 0; border-left: 1px solid var(--line); padding: 1.25rem; overflow: auto; }
+  dialog::backdrop { background: oklch(0 0 0 / .5); }
+  dialog[open] { animation: slide .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes slide { from { transform: translateX(100%); } }
+  .dh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .dh h2 { font-size: 1.1rem; font-weight: 600; }
+  .tier { display: grid; grid-template-columns: 2rem 1fr; gap: .5rem; padding: .75rem 0; border-top: 1px solid var(--line); }
+  .tier > b { font-weight: 600; }
+  .tier ol { list-style: none; padding: 0; display: grid; gap: .35rem; }
+  .tier li { display: flex; justify-content: space-between; gap: .75rem; font-size: .9rem; }
+  .tier li em { font-style: normal; color: var(--mute); font-size: .8rem; text-align: right; }
+  .tier li.fresh { font-weight: 600; }
+
+  @media (max-width: 640px) {
+    main { padding: 0; align-content: start; gap: 1.1rem; }
+    .screen { border-radius: 0; }
+    .head, .transport, .line { margin-inline: 1rem; }
+    dialog { width: 100%; height: 85dvh; margin: auto 0 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; }
+    @keyframes slide { from { transform: translateY(100%); } }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="count" id="cnt">87 / 200</span>
+  <button class="open" id="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Classement</button>
+</header>
+
+<main>
+  <div class="screen"><video id="v" playsinline preload="auto"></video></div>
+  <div class="line"><i id="prog"></i></div>
+  <div class="head"><h1 id="song"></h1><p id="meta"></p></div>
+  <div class="transport">
+    <span class="ring"><button id="mode">Opening complet</button></span>
+    <button class="t big" id="play" aria-label="Lecture / pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIcon" d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button class="t" id="skip" aria-label="Passer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 5l8 7-8 7M18 5v14"/></svg></button>
+  </div>
+</main>
+
+<nav class="rank" id="rank" aria-label="Classer"></nav>
+
+<dialog id="drawer" aria-label="Classement">
+  <div class="dh"><h2>Classement</h2><button class="t" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="list"></div>
+</dialog>
+
+<script type="module">
+  import { TIERS, createGame, TOTAL } from "./core.js";
+  const $ = (id) => document.getElementById(id);
+  const video = $("v");
+  $("rank").innerHTML = TIERS.map((t) => `<button data-t="${t}" aria-label="Classer en ${t}">${t}</button>`).join("");
+
+  // Couleur moyenne de l'image, échantillonnée en 8×8 (échoue silencieusement si CORS refuse)
+  const cv = Object.assign(document.createElement("canvas"), { width: 8, height: 8 });
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  setInterval(() => {
+    if (video.paused || !video.videoWidth) return;
+    try {
+      cx.drawImage(video, 0, 0, 8, 8);
+      const d = cx.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      const n = d.length / 4; document.documentElement.style.setProperty("--tint", `${r / n | 0} ${g / n | 0} ${b / n | 0}`);
+    } catch {}
+  }, 1200);
+
+  const game = createGame({
+    video,
+    onChange(state, op, tick) {
+      $("prog").style.setProperty("--p", game?.clipProgress() ?? 0);
+      $("playIcon").setAttribute("d", video.paused ? "M7 4.5v15l13-7.5z" : "M6 4h4v16H6zM14 4h4v16h-4z");
+      if (tick) return;
+      $("song").textContent = op.song;
+      $("meta").textContent = `${op.anime} · ${op.artist} · ${op.year}`;
+      $("mode").textContent = state.mode === "clip" ? "Opening complet" : "Revenir à l'extrait";
+      $("cnt").textContent = `${state.done} / ${TOTAL}`;
+      $("list").innerHTML = TIERS.map((t) => `<div class="tier"><b>${t}</b><ol>${state.ranked[t].map((r) => `<li class="${r.fresh ? "fresh" : ""}"><span>${r.song}</span><em>${r.anime}</em></li>`).join("")}</ol></div>`).join("");
+      TIERS.forEach((t) => state.ranked[t].forEach((r) => delete r.fresh));
+    },
+  });
+  $("rank").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) game.rank(b.dataset.t); };
+  $("play").onclick = () => game.toggle();
+  $("mode").onclick = () => game.setMode(game.state.mode === "clip" ? "full" : "clip");
+  $("skip").onclick = () => game.skip();
+  $("open").onclick = () => $("drawer").showModal();
+  $("close").onclick = () => $("drawer").close();
+  $("drawer").onclick = (e) => { if (e.target === $("drawer")) $("drawer").close(); };
+  game.load();
+</script>
+</body>
+</html>

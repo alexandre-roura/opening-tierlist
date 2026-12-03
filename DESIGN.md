@@ -1,0 +1,335 @@
+---
+name: Openings
+description: Une tier list d'openings d'anime où chaque opening joue avant d'être classé.
+colors:
+  paper: "oklch(0.965 0.003 90)"
+  card: "oklch(0.995 0.002 90)"
+  row: "oklch(0.93 0.004 90)"
+  row-over: "oklch(0.9 0.006 90)"
+  hairline: "oklch(0.89 0.004 90)"
+  ink: "oklch(0.2 0.005 90)"
+  mute: "oklch(0.5 0.006 90)"
+  tier-ink: "oklch(0.2 0.02 60)"
+  tier-s: "oklch(0.74 0.14 22)"
+  tier-a: "oklch(0.81 0.13 60)"
+  tier-b: "oklch(0.89 0.13 98)"
+  tier-c: "oklch(0.85 0.13 145)"
+  tier-d: "oklch(0.80 0.09 235)"
+  screen: "#000000"
+typography:
+  headline:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
+  tier-letter:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1
+  title:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 700
+    lineHeight: 1.45
+  body:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.45
+  body-small:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.45
+    fontFeature: "\"tnum\" 1"
+  label:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "0.8rem"
+    fontWeight: 600
+    lineHeight: 1.45
+  meta:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.45
+    fontFeature: "\"tnum\" 1"
+rounded:
+  tile: "0px"
+  ghost-small: "4px"
+  control: "6px"
+  screen: "8px"
+  surface: "10px"
+  card: "12px"
+  pill: "99px"
+spacing:
+  tight: "0.35rem"
+  card-pad: "0.75rem"
+  base: "1rem"
+  card-gap: "1.5rem"
+  section: "2.25rem"
+  tile: "5.5rem"
+  tile-mobile: "4rem"
+  tier-col: "5.5rem"
+  tier-col-mobile: "3.5rem"
+components:
+  player-card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "0.75rem"
+  player-card-float:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.card}"
+    padding: "0.5rem"
+    width: "21rem"
+  video-screen:
+    backgroundColor: "{colors.screen}"
+    rounded: "{rounded.screen}"
+  button-tool:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    padding: "0.5rem 0.4rem"
+    height: "2.5rem"
+  seek-track:
+    backgroundColor: "{colors.hairline}"
+    rounded: "{rounded.pill}"
+    height: "4px"
+  seek-track-hover:
+    height: "6px"
+  seek-fill:
+    backgroundColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    height: "4px"
+  board:
+    backgroundColor: "{colors.row}"
+    rounded: "{rounded.surface}"
+  tier-label-s:
+    backgroundColor: "{colors.tier-s}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tier-label-a:
+    backgroundColor: "{colors.tier-a}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tier-label-b:
+    backgroundColor: "{colors.tier-b}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tier-label-c:
+    backgroundColor: "{colors.tier-c}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tier-label-d:
+    backgroundColor: "{colors.tier-d}"
+    textColor: "{colors.tier-ink}"
+    typography: "{typography.tier-letter}"
+    width: "{spacing.tier-col}"
+  tile:
+    rounded: "{rounded.tile}"
+    size: "{spacing.tile}"
+  toast:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.body-small}"
+    rounded: "{rounded.surface}"
+    padding: "0.55rem 0.6rem 0.55rem 1rem"
+  toast-action:
+    textColor: "{colors.paper}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    padding: "0.35rem 0.7rem"
+---
+
+# Design System: Openings
+
+## Overview
+
+**Creative North Star: "Le tableau qui joue"**
+
+Tout l'écran sert deux choses : l'opening qui joue, et la tier list où il va tomber. Le reste se tait. Le fond est un papier gris chaud à peine teinté, les surfaces sont des cartes blanches bordées d'un filet, l'encre est presque noire. Une seule famille de caractères, Hanken Grotesk, porte tous les textes. La couleur n'existe qu'à un endroit : les cases de tier à gauche du tableau, en pastels façon TierMaker. Les images (couvertures, vidéo) apportent le reste de la couleur, et c'est voulu.
+
+La densité est celle d'un outil, pas d'une page vitrine : un en-tête d'une ligne, la carte du lecteur, puis le tableau. Pas d'illustrations, pas de dégradés décoratifs, pas d'ombres au repos. La profondeur n'apparaît que pour ce qui flotte au-dessus de la page : le lecteur en mode flottant, le fantôme pendant le glisser, le toast d'annulation.
+
+Le geste principal est physique : on attrape toute la carte de l'opening et on la pose dans un tier. Le système visuel est construit pour que ce geste se lise : la carte s'estompe quand on la soulève, le fantôme rétrécit à la taille d'une case au-dessus d'un tier, un trou en pointillés montre où il va tomber, la case atterrit avec un léger rebond.
+
+**Key Characteristics:**
+- Fond papier chaud neutre, cartes blanches, filets de 1px, encre presque noire.
+- Une seule famille : Hanken Grotesk, de 400 à 700.
+- La couleur est réservée aux cinq cases de tier (S, A, B, C, D).
+- Plat au repos ; ombre seulement pour ce qui flotte.
+- Cases d'opening carrées, à bords francs, image plein cadre avec voile bas et titre.
+- Tout fonctionne au doigt comme à la souris ; même composants, tailles réduites sur mobile.
+
+## Colors
+
+Une palette neutre chaude (teinte 90, chroma quasi nul) et cinq pastels de tier ; rien d'autre.
+
+### Primary
+Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'encre et par les cinq couleurs de tier, qui sont des repères de rang, pas une identité.
+
+- **Rouge S** (`tier-s`) : case du tier S uniquement.
+- **Orange A** (`tier-a`) : case du tier A uniquement.
+- **Jaune B** (`tier-b`) : case du tier B uniquement.
+- **Vert C** (`tier-c`) : case du tier C uniquement.
+- **Bleu D** (`tier-d`) : case du tier D uniquement.
+- **Encre de tier** (`tier-ink`) : la lettre et le compteur posés sur une case de tier. Un brun-noir légèrement chaud qui reste lisible sur les cinq pastels.
+
+### Neutral
+- **Papier chaud** (`paper`) : fond de page, séparateurs de 2px entre les rangées du tableau, texte du toast.
+- **Carte** (`card`) : surface du lecteur. Presque blanc, à peine chaud.
+- **Rangée** (`row`) : fond des rangées du tableau, là où les cases s'alignent.
+- **Rangée survolée** (`row-over`) : fond d'une rangée pendant qu'on glisse un opening au-dessus.
+- **Filet** (`hairline`) : bordures de 1px des cartes, du tableau et des boutons ; piste de la barre de lecture.
+- **Encre** (`ink`) : texte principal, remplissage et curseur de la barre de lecture, anneau de focus, fond du toast, sélection de texte.
+- **Gris discret** (`mute`) : texte secondaire (artiste, intitulés de métadonnées, temps, compteur), bordure des boutons au survol.
+- **Écran** (`screen`) : fond noir de la vidéo et du fantôme de glisser.
+
+### Named Rules
+**La règle de la couleur aux tiers.** Les cinq pastels n'apparaissent que sur les cases de tier (et, plus tard, partout où un rang est désigné : un badge « S » doit prendre la couleur S). Aucun bouton, lien, état ou fond ne prend une couleur de tier pour décorer.
+
+**La règle du neutre chaud.** Toutes les surfaces neutres restent sur la teinte 90 avec un chroma de 0,002 à 0,006. Pas de gris bleuté, pas de blanc pur en surface.
+
+## Typography
+
+**Police unique :** Hanken Grotesk (repli `system-ui, sans-serif`), graisses 400, 600 et 700 en usage.
+
+**Character :** Une grotesque nette et un peu ronde, assez neutre pour s'effacer devant les vidéos et les couvertures, assez ferme en 700 pour tenir les titres et les lettres de tier.
+
+### Hierarchy
+- **Headline** (700, 1.75rem, interlignage 1.1, approche -0.02em) : le titre de la chanson en cours dans le lecteur. Le seul grand texte de l'écran. Passe à 1rem dans le lecteur flottant.
+- **Lettre de tier** (700, 1.75rem ; 1.35rem sur mobile) : S, A, B, C, D dans les cases de tier.
+- **Title** (700, 1rem) : titres de section (« Tier list ») et nom de l'app dans l'en-tête.
+- **Body** (400, 15px, interlignage 1.45) : base de tout le document. La taille racine est 15px, donc `1rem` = 15px dans ce système.
+- **Body small** (400, 0.85 à 0.9rem) : artiste, métadonnées, compteur, message du toast. Chiffres tabulaires pour les compteurs.
+- **Label** (600, 0.8rem) : texte des boutons d'outils et de l'action du toast.
+- **Meta** (400, 0.75rem, chiffres tabulaires, gris discret) : temps écoulé et durée de part et d'autre de la barre de lecture.
+
+### Named Rules
+**La règle de la voix unique.** Une seule famille. La hiérarchie se fait par la taille, la graisse et le gris, jamais par une deuxième police.
+
+**La règle des chiffres tabulaires.** Tout chiffre qui change en direct (temps, compteurs) est en `tabular-nums` pour ne pas trembler.
+
+## Layout
+
+Une colonne centrée, largeur max 1320px, marges latérales `clamp(1rem, 3vw, 2rem)`, 1rem en haut et 6rem en bas (place pour le lecteur flottant et le toast).
+
+Ordre de l'écran de partie : en-tête d'une ligne (nom à gauche, compteur « N classés » à droite, alignés sur la ligne de base), puis la carte du lecteur, puis l'en-tête du tableau 2.25rem plus bas, puis le tableau.
+
+**Lecteur (desktop) :** grille à deux colonnes, vidéo `minmax(0, 34rem)` et panneau `minmax(16rem, 22rem)`, écart 1.5rem, alignés en bas. **Mobile (≤ 860px) :** une colonne, écart 0.75rem, la liste de métadonnées est masquée.
+
+**Tableau :** chaque rangée est une grille `5.5rem 1fr` (colonne de tier, puis cases). Les cases s'enchaînent bord à bord en ligne et passent à la ligne. Hauteur minimale d'une rangée = une case. **Mobile :** cases de 4rem, colonne de tier de 3.5rem.
+
+**Lecteur flottant :** quand on descend dans le tableau (la carte sort par le haut au-delà de 40 % de la fenêtre), le lecteur se détache en carte fixe de 21rem en bas à droite (1rem du bord), réduite à la vidéo, au titre et à deux boutons (Lecture, Passer). Son emplacement garde sa hauteur pour que la page ne saute pas. **Mobile :** il occupe toute la largeur (0.5rem des bords), vidéo de 7.5rem à gauche et titre à droite, sans barre ni boutons.
+
+**Rythme d'espacement :** 0.35rem entre boutons d'un groupe, 0.75rem de marge interne des cartes, 1rem entre blocs d'un panneau, 1.5rem entre colonnes, 2.25rem entre sections.
+
+### Named Rules
+**La règle de l'invisible à venir.** On ne montre jamais les prochains openings : ni file d'attente, ni vignettes « à suivre », ni compte à rebours du prochain titre. Seul le compteur de ceux déjà classés est visible.
+
+## Elevation & Depth
+
+Plat au repos. Les surfaces se distinguent par le ton (papier, rangée, carte) et par des filets de 1px, pas par des ombres. Une ombre douce et large apparaît seulement pour ce qui flotte au-dessus de la page.
+
+### Shadow Vocabulary
+- **Flottant** (`box-shadow: 0 20px 40px -18px oklch(0.2 0 0 / .4)`) : lecteur en mode flottant.
+- **Soulevé** (`box-shadow: 0 24px 48px -16px oklch(0.2 0 0 / .45)`) : fantôme pendant le glisser.
+
+Le toast ne porte pas d'ombre : il se détache par l'inversion encre sur papier.
+
+### Named Rules
+**La règle de l'ombre qui flotte.** Une ombre signifie « ceci n'est pas posé dans la page ». Une carte, un bouton ou une rangée posés n'en ont jamais.
+
+## Shapes
+
+Des angles doux sur les contenants, des angles francs sur le contenu classé. La carte du lecteur a 12px de rayon ; le tableau, le toast et le fantôme 10px ; l'écran vidéo 8px ; les boutons et l'anneau de focus 6px. Les cases d'opening sont des carrés sans rayon, collés bord à bord, découpés par le tableau qui, lui, est arrondi. La barre de lecture est une pilule (99px) et son curseur un disque de 12px.
+
+Les rangées du tableau sont séparées par une bande de 2px couleur papier, pas par un filet : le tableau se lit comme des bandes posées sur la page.
+
+## Components
+
+### Boutons d'outils
+Discrets, au contour fin, pour les actions du lecteur (Lecture/Pause, Extrait/Complet, Passer).
+- **Shape :** coins doux (6px), hauteur minimale 2.5rem pour le doigt.
+- **Default :** fond transparent, filet de 1px, texte encre en Label (600, 0.8rem).
+- **Hover :** seule la bordure passe au gris discret.
+- **Focus :** anneau encre de 2px, décalé de 2px.
+- **Disposition :** grille de trois colonnes égales, écart 0.35rem ; deux colonnes dans le lecteur flottant.
+
+### Carte du lecteur (composant signature)
+La carte entière (vidéo, titre, boutons) est la chose qu'on attrape.
+- **Surface :** fond carte, filet de 1px, coins de 12px, marge interne 0.75rem.
+- **Contenu :** écran vidéo 16:9 à coins de 8px ; sous la vidéo, la barre de lecture ; à côté, titre de la chanson (Headline), artiste (gris discret), liste de métadonnées en deux colonnes (intitulé gris, valeur encre), puis les boutons.
+- **Glisser :** le curseur est une main ouverte ; le glisser démarre après 6px de mouvement, pour que les clics (sur la vidéo : lecture/pause) restent possibles. Pendant le glisser, la carte reste en place à 35 % d'opacité.
+- **Flottant :** voir Layout ; entre avec une montée de 1rem et un fondu (0.35s).
+
+### Barre de lecture
+Comme dans un lecteur ordinaire.
+- **Piste :** 4px, pilule, couleur filet ; passe à 6px au survol ou pendant qu'on cherche. Zone cliquable de 1.25rem de haut.
+- **Remplissage :** encre, même épaisseur.
+- **Curseur :** disque encre de 12px, invisible au repos, apparaît (mise à l'échelle 0,15s) au survol, au focus et pendant qu'on cherche.
+- **Temps :** à gauche le temps écoulé, à droite la durée, en Meta. En extrait, la barre couvre la fenêtre de l'extrait ; en complet, toute la vidéo. Chaque version garde sa position.
+- **Clavier :** flèches gauche/droite par pas de 5 s.
+
+### Tableau de tiers (composant signature)
+- **Contenant :** fond rangée, filet de 1px, coins de 10px, débordement coupé.
+- **Case de tier :** fond pastel du tier, lettre en Lettre de tier, encre de tier ; compteur du tier en bas de la case (0.7rem, 600, chiffres tabulaires). C'est un bouton : cliquer classe l'opening en cours dans ce tier. Survol : luminosité +4 %.
+- **Rangée survolée pendant un glisser :** fond rangée survolée (transition 0.15s).
+- **Rangée vide :** la bande grise nue, à la hauteur d'une case. C'est le seul état vide livré.
+
+### Case d'opening
+- **Forme :** carré de 5.5rem (4rem sur mobile), sans rayon, image de couverture plein cadre.
+- **Titre :** en bas, sur un voile dégradé du transparent vers `oklch(0 0 0 / .78)`, texte blanc 600, deux lignes max.
+- **Fond de repli :** gris neutre tant que l'image n'est pas chargée.
+- **Glisser :** chaque case classée se reprend pour être reclassée ; elle disparaît de sa place pendant le glisser.
+- **Trou de dépôt :** une case fantôme à fond `oklch(0.2 0 0 / .08)` et contour pointillé de 2px `oklch(0.2 0 0 / .35)` rentré de 4px, à l'endroit exact où l'opening tombera.
+- **Arrivée :** la case posée part de 125 % et revient à sa taille (0.5s).
+
+### Fantôme de glisser
+- Grand au départ (capture de la vidéo, jusqu'à 360px de large, coins de 10px), il rétrécit à la taille d'une case (coins de 4px) dès qu'il survole une rangée. Transition de taille 0.28s.
+- Au lâcher, il glisse jusqu'au trou (0.2s) avant que la case n'apparaisse.
+- Ombre « Soulevé ».
+
+### Toast d'annulation
+- **Style :** inversé, fond encre, texte papier, coins de 10px, centré en bas à 1.25rem du bord.
+- **Contenu :** le message (« « Titre » en S », « déplacé en A ») et un bouton « Annuler » sur fond blanc à 14 %, coins de 6px, texte 600.
+- **Comportement :** apparaît après chaque classement ou déplacement, monte de 0.5rem avec un fondu (0.2s), disparaît après 3.5 s.
+
+### Mouvement
+Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.5s (arrivée d'une case). Tout mouvement est coupé quand l'utilisateur demande moins d'animations.
+
+### Extension aux autres pages
+Les pages accueil, paramètres, critères et tier list complète n'existent pas encore. Ce que le système livré implique clairement :
+- **Tier list complète :** le même tableau et les mêmes cases, sur toute la largeur du conteneur, sans lecteur. Les cases restent déplaçables avec le même fantôme, le même trou et le même toast.
+- **Listes de réglages et d'informations :** le motif de la liste de métadonnées (intitulé en gris discret, valeur en encre, deux colonnes) sert pour les paires clé/valeur.
+- **Actions secondaires :** le bouton d'outils (contour fin, 6px, Label) est le bouton par défaut.
+- **Sections :** titre en Title (700, 1rem), contenu dans une carte (fond carte, filet, 12px) ou une surface à 10px.
+- **Confirmation et annulation :** le toast inversé, pas une modale.
+
+Non décidé (ne pas inventer sans validation) : un bouton principal plein (l'inversion encre du toast est la piste la plus proche, mais elle n'est pas établie comme bouton), les champs de saisie et leurs états d'erreur, les cases à cocher et interrupteurs, la navigation entre pages, la mise en page de l'accueil, les états vides avec texte, les états de chargement et d'erreur réseau.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** réserver les cinq pastels de tier aux cases de tier et à tout ce qui désigne un rang.
+- **Do** poser les lettres et compteurs de tier en encre de tier, jamais en blanc.
+- **Do** garder les surfaces sur la teinte 90 : papier `paper`, cartes `card`, filets `hairline` de 1px.
+- **Do** garder les cases d'opening carrées, sans rayon, bord à bord, image plein cadre avec voile bas.
+- **Do** rendre toute la carte de l'opening attrapable, avec un seuil de 6px avant le glisser.
+- **Do** montrer où l'opening va tomber (trou pointillé) et proposer « Annuler » après chaque action.
+- **Do** garder des cibles d'au moins 2.5rem de haut et passer aux tailles mobiles à 860px (cases 4rem, colonne de tier 3.5rem).
+- **Do** utiliser la courbe `cubic-bezier(.2, .8, .2, 1)` et couper les animations en mouvement réduit.
+
+### Don't:
+- **Don't** colorer un bouton, un lien, un état ou un fond avec une couleur de tier ou un accent inventé.
+- **Don't** ajouter une deuxième famille de caractères.
+- **Don't** mettre d'ombre sur ce qui est posé dans la page ; l'ombre est réservée au lecteur flottant et au fantôme.
+- **Don't** afficher les prochains openings, ni de près ni de loin.
+- **Don't** arrondir les cases d'opening ni les espacer : elles forment une mosaïque continue.

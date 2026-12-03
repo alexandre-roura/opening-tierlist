@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B — Plateau du classement · Tier list OP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=RocknRoll+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --studio: oklch(0.17 0.05 280);
+    --studio-2: oklch(0.23 0.07 282);
+    --riser: oklch(0.29 0.09 285);
+    --telop: oklch(0.92 0.18 102);
+    --hot: oklch(0.52 0.24 352);
+    --cyan: oklch(0.82 0.13 210);
+    --white: oklch(0.98 0.005 280);
+    --mute: oklch(0.78 0.03 280);
+    --t-S: oklch(0.63 0.25 352);
+    --t-A: oklch(0.78 0.17 60);
+    --t-B: oklch(0.85 0.17 120);
+    --t-C: oklch(0.80 0.12 215);
+    --t-D: oklch(0.70 0.04 280);
+    --num: "Anton", Impact, sans-serif;
+    --telop-f: "RocknRoll One", system-ui, sans-serif;
+    --ui: "Zen Maru Gothic", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--telop); color: var(--studio); }
+  html { background: var(--studio); color: var(--white); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+  body { min-height: 100dvh; background:
+      repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), oklch(1 0 0 / .035) calc(10% - 1px) 10%),
+      var(--studio); }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--telop); outline-offset: 3px; }
+
+  .show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 23rem); gap: clamp(1rem, 2vw, 1.75rem); padding: clamp(.8rem, 2vw, 1.5rem) clamp(.8rem, 2.5vw, 2rem) 1.5rem; max-width: 1560px; margin-inline: auto; min-height: 100dvh; }
+
+  .onair { display: flex; align-items: center; gap: .8rem; margin-bottom: .8rem; }
+  .onair .live { background: var(--hot); color: var(--white); font: 900 .78rem var(--ui); padding: .25rem .6rem; border-radius: 4px; letter-spacing: .06em; }
+  .onair h1 { font: 400 clamp(1rem, 1.8vw, 1.25rem) var(--telop-f); }
+  .onair .ep { margin-left: auto; font: 400 1.1rem var(--num); letter-spacing: .03em; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .onair .ep b { color: var(--telop); font-weight: 400; font-size: 1.5rem; }
+
+  /* Écran géant du plateau */
+  .stage { position: relative; border-radius: 6px; overflow: hidden; background: #000; aspect-ratio: 16/9; box-shadow: 0 30px 60px -30px oklch(0 0 0 / .8); }
+  .stage video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stage::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, oklch(0 0 0 / .1) 0 2px, transparent 2px 4px); pointer-events: none; mix-blend-mode: multiply; }
+
+  /* Bandeau texte télé (telop) */
+  .telop { position: absolute; left: clamp(.6rem, 2vw, 1.5rem); right: clamp(.6rem, 2vw, 1.5rem); bottom: clamp(.6rem, 2.2vw, 1.6rem); z-index: 2; display: grid; justify-items: start; gap: .3rem; }
+  .telop .anime { background: var(--hot); color: var(--white); font: 900 clamp(.75rem, 1.3vw, .95rem) var(--ui); padding: .2rem .7rem; clip-path: polygon(0 0, 100% 0, calc(100% - .5rem) 100%, 0 100%); }
+  .telop .song {
+    font: 400 clamp(1.8rem, 5vw, 3.8rem) / 1 var(--telop-f); color: var(--telop);
+    -webkit-text-stroke: .18em var(--studio); paint-order: stroke fill; text-wrap: balance;
+  }
+  .telop .artist { font: 700 clamp(.85rem, 1.5vw, 1.1rem) var(--ui); color: var(--white); -webkit-text-stroke: .25em var(--studio); paint-order: stroke fill; }
+  .telop.swap .song { animation: wipe .6s cubic-bezier(.2,.8,.2,1); }
+  @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .clipTag { position: absolute; top: 1rem; right: 1rem; z-index: 2; font: 400 1rem var(--num); letter-spacing: .05em; background: oklch(0 0 0 / .55); padding: .2rem .55rem; border-radius: 3px; font-variant-numeric: tabular-nums; }
+
+  /* Régie */
+  .desk { display: flex; align-items: center; gap: .6rem; margin-top: .8rem; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: .45rem; padding: .6rem 1rem; border-radius: 6px; background: var(--studio-2); font-weight: 700; font-size: .9rem; min-height: 2.75rem; }
+  .btn svg { width: 1rem; height: 1rem; }
+  .btn[aria-pressed="true"] { background: var(--white); color: var(--studio); }
+  .btn.next { margin-left: auto; background: transparent; outline: 2px solid var(--riser); outline-offset: -2px; }
+  .meter { flex: 1 1 8rem; height: .4rem; background: var(--riser); border-radius: 99px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--telop); }
+
+  /* Le verdict : boutons de tier façon pupitres de vote */
+  .vote { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; margin-top: 1rem; }
+  .vote button {
+    position: relative; background: var(--studio-2); border-radius: 8px; padding: .7rem .3rem .55rem; display: grid; justify-items: center; gap: .1rem; min-height: 5.2rem;
+    border-bottom: 6px solid var(--c); transition: translate .2s cubic-bezier(.2,.8,.2,1), background .2s;
+  }
+  .vote b { font: 400 clamp(2.2rem, 4vw, 3.2rem) / 1 var(--num); color: var(--c); }
+  .vote small { font-size: .72rem; color: var(--mute); font-weight: 700; }
+  .vote button:hover { background: var(--riser); translate: 0 -3px; }
+  .vote button:active { translate: 0 2px; }
+
+  /* Tableau du classement */
+  .chart { background: var(--studio-2); border-radius: 8px; padding: 1rem; align-self: start; position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--riser) transparent; }
+  .chart h2 { font: 400 1.25rem var(--telop-f); margin-bottom: .2rem; }
+  .chart > p { color: var(--mute); font-size: .82rem; margin-bottom: .9rem; }
+  .tier { display: grid; grid-template-columns: 2.6rem 1fr; gap: .6rem; padding: .55rem 0; border-top: 1px solid var(--riser); }
+  .tier > b { font: 400 2.1rem / 1 var(--num); color: var(--c); text-align: center; }
+  .tier ol { list-style: none; padding: 0; display: grid; gap: .3rem; }
+  .tier li { display: flex; justify-content: space-between; gap: .6rem; font-size: .86rem; align-items: baseline; }
+  .tier li span { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tier li em { font-style: normal; color: var(--mute); font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+  .tier li.fresh { animation: in .7s cubic-bezier(.2,.8,.2,1); }
+  .tier li.fresh span { color: var(--telop); }
+  @keyframes in { from { translate: 1.5rem 0; opacity: 0; } }
+  .tier .empty { color: var(--mute); font-size: .8rem; }
+
+  @media (max-width: 900px) {
+    .show { grid-template-columns: 1fr; padding-bottom: 7.5rem; }
+    .chart { position: static; max-height: none; }
+    .vote { position: fixed; inset: auto 0 0 0; margin: 0; padding: .6rem .7rem calc(.6rem + env(safe-area-inset-bottom)); background: var(--studio); z-index: 5; gap: .45rem; border-top: 1px solid var(--riser); }
+    .vote button { min-height: 4.4rem; }
+    .vote small { display: none; }
+    .btn .lbl { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="show">
+  <section aria-label="Opening en cours">
+    <div class="onair"><span class="live">EN DIRECT</span><h1>Le grand classement des openings</h1><span class="ep">N° <b id="done">88</b> / 200</span></div>
+    <div class="stage">
+      <video id="v" playsinline preload="auto"></video>
+      <span class="clipTag" id="clipTag">EXTRAIT 0:25</span>
+      <div class="telop" id="telop">
+        <span class="anime" id="anime"></span>
+        <span class="song" id="song"></span>
+        <span class="artist" id="artist"></span>
+      </div>
+    </div>
+    <div class="desk">
+      <button class="btn" id="play" aria-label="Lecture / pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIcon" d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button class="btn" id="mClip" aria-pressed="true">Extrait</button>
+      <button class="btn" id="mFull" aria-pressed="false">Opening complet</button>
+      <div class="meter"><i id="prog"></i></div>
+      <button class="btn" id="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5"/></svg><span class="lbl">Moment fort ici</span></button>
+      <button class="btn next" id="skip"><span class="lbl">Suivant</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="vote" id="vote"></div>
+  </section>
+
+  <aside class="chart" aria-label="Classement">
+    <h2>Le classement</h2>
+    <p>Touchez un titre pour le reclasser</p>
+    <div id="chart"></div>
+  </aside>
+</div>
+
+<script type="module">
+  import { TIERS, createGame, fmt, CLIP } from "./core.js";
+  const $ = (id) => document.getElementById(id);
+  const video = $("v");
+  const labels = { S: "culte", A: "très fort", B: "solide", C: "bof", D: "on passe" };
+  $("vote").innerHTML = TIERS.map((t) => `<button data-t="${t}" style="--c:var(--t-${t})" aria-label="Classer en ${t}"><b>${t}</b><small>${labels[t]}</small></button>`).join("");
+
+  const game = createGame({
+    video,
+    onChange(state, op, tick) {
+      $("prog").style.setProperty("--p", game?.clipProgress() ?? 0);
+      $("playIcon").setAttribute("d", video.paused ? "M7 4.5v15l13-7.5z" : "M6 4h4v16H6zM14 4h4v16h-4z");
+      const left = state.mode === "clip" ? Math.max(0, op.hi + CLIP - video.currentTime) : (video.duration || 0) - video.currentTime;
+      $("clipTag").textContent = `${state.mode === "clip" ? "EXTRAIT" : "COMPLET"} ${fmt(left || 0)}`;
+      if (tick) return;
+      $("anime").textContent = `${op.anime} ・ ${op.n} ・ ${op.year}`;
+      $("song").textContent = op.song;
+      $("artist").textContent = op.artist;
+      const tel = $("telop"); tel.classList.remove("swap"); void tel.offsetWidth; tel.classList.add("swap");
+      $("mClip").setAttribute("aria-pressed", state.mode === "clip");
+      $("mFull").setAttribute("aria-pressed", state.mode === "full");
+      $("done").textContent = state.done + 1;
+      $("chart").innerHTML = TIERS.map((t) => `
+        <div class="tier" style="--c:var(--t-${t})"><b>${t}</b><ol>
+          ${state.ranked[t].map((r) => `<li class="${r.fresh ? "fresh" : ""}"><span>${r.song}</span><em>${r.anime}</em></li>`).join("") || `<li class="empty">Rien pour l'instant</li>`}
+        </ol></div>`).join("");
+      TIERS.forEach((t) => state.ranked[t].forEach((r) => delete r.fresh));
+    },
+  });
+
+  $("vote").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) game.rank(b.dataset.t); });
+  $("play").onclick = () => game.toggle();
+  $("mClip").onclick = () => game.setMode("clip");
+  $("mFull").onclick = () => game.setMode("full");
+  $("skip").onclick = () => game.skip();
+  $("hi").onclick = () => { $("hi").querySelector(".lbl").textContent = `Noté à ${fmt(video.currentTime)}`; };
+  game.load();
+</script>
+</body>
+</html>

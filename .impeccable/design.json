@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "title": "Design System: Openings",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papier chaud",
+        "canonical": "oklch(0.965 0.003 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.003 90)",
+          "oklch(0.27 0.003 90)",
+          "oklch(0.39 0.003 90)",
+          "oklch(0.51 0.003 90)",
+          "oklch(0.63 0.003 90)",
+          "oklch(0.75 0.003 90)",
+          "oklch(0.87 0.003 90)",
+          "oklch(0.95 0.003 90)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Carte",
+        "canonical": "oklch(0.995 0.002 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.002 90)",
+          "oklch(0.27 0.002 90)",
+          "oklch(0.39 0.002 90)",
+          "oklch(0.51 0.002 90)",
+          "oklch(0.63 0.002 90)",
+          "oklch(0.75 0.002 90)",
+          "oklch(0.87 0.002 90)",
+          "oklch(0.95 0.002 90)"
+        ]
+      },
+      "row": {
+        "role": "neutral",
+        "displayName": "Rangée",
+        "canonical": "oklch(0.93 0.004 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.004 90)",
+          "oklch(0.27 0.004 90)",
+          "oklch(0.39 0.004 90)",
+          "oklch(0.51 0.004 90)",
+          "oklch(0.63 0.004 90)",
+          "oklch(0.75 0.004 90)",
+          "oklch(0.87 0.004 90)",
+          "oklch(0.95 0.004 90)"
+        ]
+      },
+      "row-over": {
+        "role": "neutral",
+        "displayName": "Rangée survolée",
+        "canonical": "oklch(0.9 0.006 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 90)",
+          "oklch(0.27 0.006 90)",
+          "oklch(0.39 0.006 90)",
+          "oklch(0.51 0.006 90)",
+          "oklch(0.63 0.006 90)",
+          "oklch(0.75 0.006 90)",
+          "oklch(0.87 0.006 90)",
+          "oklch(0.95 0.006 90)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Filet",
+        "canonical": "oklch(0.89 0.004 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.004 90)",
+          "oklch(0.27 0.004 90)",
+          "oklch(0.39 0.004 90)",
+          "oklch(0.51 0.004 90)",
+          "oklch(0.63 0.004 90)",
+          "oklch(0.75 0.004 90)",
+          "oklch(0.87 0.004 90)",
+          "oklch(0.95 0.004 90)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Encre",
+        "canonical": "oklch(0.2 0.005 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.005 90)",
+          "oklch(0.27 0.005 90)",
+          "oklch(0.39 0.005 90)",
+          "oklch(0.51 0.005 90)",
+          "oklch(0.63 0.005 90)",
+          "oklch(0.75 0.005 90)",
+          "oklch(0.87 0.005 90)",
+          "oklch(0.95 0.005 90)"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Gris discret",
+        "canonical": "oklch(0.5 0.006 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 90)",
+          "oklch(0.27 0.006 90)",
+          "oklch(0.39 0.006 90)",
+          "oklch(0.51 0.006 90)",
+          "oklch(0.63 0.006 90)",
+          "oklch(0.75 0.006 90)",
+          "oklch(0.87 0.006 90)",
+          "oklch(0.95 0.006 90)"
+        ]
+      },
+      "tier-ink": {
+        "role": "primary",
+        "displayName": "Encre de tier",
+        "canonical": "oklch(0.2 0.02 60)",
+        "tonalRamp": [
+          "oklch(0.15 0.02 60)",
+          "oklch(0.27 0.02 60)",
+          "oklch(0.39 0.02 60)",
+          "oklch(0.51 0.02 60)",
+          "oklch(0.63 0.02 60)",
+          "oklch(0.75 0.02 60)",
+          "oklch(0.87 0.02 60)",
+          "oklch(0.95 0.02 60)"
+        ]
+      },
+      "tier-s": {
+        "role": "primary",
+        "displayName": "Rouge S",
+        "canonical": "oklch(0.74 0.14 22)",
+        "tonalRamp": [
+          "oklch(0.15 0.14 22)",
+          "oklch(0.27 0.14 22)",
+          "oklch(0.39 0.14 22)",
+          "oklch(0.51 0.14 22)",
+          "oklch(0.63 0.14 22)",
+          "oklch(0.75 0.14 22)",
+          "oklch(0.87 0.14 22)",
+          "oklch(0.95 0.14 22)"
+        ]
+      },
+      "tier-a": {
+        "role": "primary",
+        "displayName": "Orange A",
+        "canonical": "oklch(0.81 0.13 60)",
+        "tonalRamp": [
+          "oklch(0.15 0.13 60)",
+          "oklch(0.27 0.13 60)",
+          "oklch(0.39 0.13 60)",
+          "oklch(0.51 0.13 60)",
+          "oklch(0.63 0.13 60)",
+          "oklch(0.75 0.13 60)",
+          "oklch(0.87 0.13 60)",
+          "oklch(0.95 0.13 60)"
+        ]
+      },
+      "tier-b": {
+        "role": "primary",
+        "displayName": "Jaune B",
+        "canonical": "oklch(0.89 0.13 98)",
+        "tonalRamp": [
+          "oklch(0.15 0.13 98)",
+          "oklch(0.27 0.13 98)",
+          "oklch(0.39 0.13 98)",
+          "oklch(0.51 0.13 98)",
+          "oklch(0.63 0.13 98)",
+          "oklch(0.75 0.13 98)",
+          "oklch(0.87 0.13 98)",
+          "oklch(0.95 0.13 98)"
+        ]
+      },
+      "tier-c": {
+        "role": "primary",
+        "displayName": "Vert C",
+        "canonical": "oklch(0.85 0.13 145)",
+        "tonalRamp": [
+          "oklch(0.15 0.13 145)",
+          "oklch(0.27 0.13 145)",
+          "oklch(0.39 0.13 145)",
+          "oklch(0.51 0.13 145)",
+          "oklch(0.63 0.13 145)",
+          "oklch(0.75 0.13 145)",
+          "oklch(0.87 0.13 145)",
+          "oklch(0.95 0.13 145)"
+        ]
+      },
+      "tier-d": {
+        "role": "primary",
+        "displayName": "Bleu D",
+        "canonical": "oklch(0.80 0.09 235)",
+        "tonalRamp": [
+          "oklch(0.15 0.09 235)",
+          "oklch(0.27 0.09 235)",
+          "oklch(0.39 0.09 235)",
+          "oklch(0.51 0.09 235)",
+          "oklch(0.63 0.09 235)",
+          "oklch(0.75 0.09 235)",
+          "oklch(0.87 0.09 235)",
+          "oklch(0.95 0.09 235)"
+        ]
+      },
+      "screen": {
+        "role": "neutral",
+        "displayName": "Écran",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.51 0 0)",
+          "oklch(0.63 0 0)",
+          "oklch(0.75 0 0)",
+          "oklch(0.87 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Titre de la chanson en cours ; 1rem dans le lecteur flottant."
+      },
+      "tier-letter": {
+        "displayName": "Lettre de tier",
+        "purpose": "S, A, B, C, D dans les cases de tier ; 1.35rem sur mobile."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Titres de section et nom de l'app."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base du document ; racine à 15px, donc 1rem = 15px."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Artiste, métadonnées (0.85 à 0.9rem), compteur, message du toast."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Boutons d'outils et action du toast."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Temps de part et d'autre de la barre de lecture, en gris discret."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 20px 40px -18px oklch(0.2 0 0 / .4)",
+        "purpose": "Lecteur en mode flottant."
+      },
+      {
+        "name": "lifted",
+        "value": "0 24px 48px -16px oklch(0.2 0 0 / .45)",
+        "purpose": "Fantôme pendant le glisser."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Courbe unique de toutes les transitions."
+      },
+      {
+        "name": "micro",
+        "value": "150ms",
+        "purpose": "Curseur de la barre, fond de rangée survolée."
+      },
+      {
+        "name": "toast",
+        "value": "200ms",
+        "purpose": "Entrée/sortie du toast, glissement du fantôme vers le trou."
+      },
+      {
+        "name": "ghost-resize",
+        "value": "280ms",
+        "purpose": "Rétrécissement du fantôme au-dessus d'une rangée."
+      },
+      {
+        "name": "float-pop",
+        "value": "350ms",
+        "purpose": "Apparition du lecteur flottant (montée de 1rem + fondu)."
+      },
+      {
+        "name": "land",
+        "value": "500ms",
+        "purpose": "Arrivée d'une case (de 125 % à 100 %)."
+      },
+      {
+        "name": "toast-hold",
+        "value": "3500ms",
+        "purpose": "Durée d'affichage du toast."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "860px",
+        "purpose": "max-width : cases 4rem, colonne de tier 3.5rem, lecteur en une colonne, flottant pleine largeur."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton d'outils",
+      "kind": "button",
+      "refersTo": "button-tool",
+      "description": "Action secondaire par défaut : Lecture/Pause, Extrait/Complet, Passer.",
+      "html": "<div class=\"ds-tools\"><button class=\"ds-btn-tool\">Pause</button><button class=\"ds-btn-tool\">Complet</button><button class=\"ds-btn-tool\">Passer</button></div>",
+      "css": ".ds-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.35rem;width:20rem}.ds-btn-tool{font-family:'Hanken Grotesk',system-ui,sans-serif;background:none;color:oklch(0.2 0.005 90);padding:.5rem .4rem;border:1px solid oklch(0.89 0.004 90);border-radius:6px;font-size:12px;font-weight:600;min-height:2.5rem;cursor:pointer}.ds-btn-tool:hover{border-color:oklch(0.5 0.006 90)}.ds-btn-tool:focus-visible{outline:2px solid oklch(0.2 0.005 90);outline-offset:2px}"
+    },
+    {
+      "name": "Barre de lecture",
+      "kind": "input",
+      "refersTo": "seek-track",
+      "description": "Piste de 4px qui grossit au survol, curseur qui apparaît, temps à gauche et à droite.",
+      "html": "<div class=\"ds-seek\"><span>0:07</span><div class=\"ds-track\" tabindex=\"0\" role=\"slider\" aria-label=\"Position\" aria-valuenow=\"30\"><span class=\"ds-fill\"></span><span class=\"ds-knob\"></span></div><span>0:25</span></div>",
+      "css": ".ds-seek{font-family:'Hanken Grotesk',system-ui,sans-serif;display:flex;align-items:center;gap:.6rem;font-size:11px;color:oklch(0.5 0.006 90);font-variant-numeric:tabular-nums;width:22rem}.ds-track{position:relative;flex:1;height:1.25rem;cursor:pointer}.ds-track::before{content:'';position:absolute;left:0;right:0;top:50%;height:4px;translate:0 -50%;border-radius:99px;background:oklch(0.89 0.004 90)}.ds-fill{position:absolute;left:0;top:50%;height:4px;translate:0 -50%;border-radius:99px;background:oklch(0.2 0.005 90);width:30%}.ds-knob{position:absolute;top:50%;left:30%;width:12px;height:12px;translate:-50% -50%;border-radius:50%;background:oklch(0.2 0.005 90);transform:scale(0);transition:transform .15s cubic-bezier(.2,.8,.2,1)}.ds-track:hover::before{height:6px}.ds-track:hover .ds-knob,.ds-track:focus-visible .ds-knob{transform:scale(1)}.ds-track:focus-visible{outline:2px solid oklch(0.2 0.005 90);outline-offset:2px}"
+    },
+    {
+      "name": "Carte du lecteur",
+      "kind": "card",
+      "refersTo": "player-card",
+      "description": "La carte entière de l'opening en cours ; c'est elle qu'on attrape pour classer.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-screen\"></div><div class=\"ds-side\"><h1>unravel</h1><p>TK from 凛として時雨</p><dl><dt>Anime</dt><dd>Tokyo Ghoul OP1</dd><dt>Année</dt><dd>2014</dd><dt>Version</dt><dd>Extrait 25 s</dd></dl></div></article>",
+      "css": ".ds-card{font-family:'Hanken Grotesk',system-ui,sans-serif;display:grid;grid-template-columns:16rem 12rem;gap:1.5rem;align-items:end;background:oklch(0.995 0.002 90);border:1px solid oklch(0.89 0.004 90);border-radius:12px;padding:.75rem;color:oklch(0.2 0.005 90);cursor:grab;font-size:15px;line-height:1.45}.ds-screen{aspect-ratio:16/9;background:#000;border-radius:8px}.ds-side h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}.ds-side p{color:oklch(0.5 0.006 90);margin:.25rem 0 0;font-size:13.5px}.ds-side dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;margin:1rem 0 0;font-size:12.75px}.ds-side dt{color:oklch(0.5 0.006 90)}.ds-side dd{margin:0}"
+    },
+    {
+      "name": "Tableau de tiers",
+      "kind": "custom",
+      "refersTo": "board",
+      "description": "Rangées S à D : case de tier pastel cliquable, puis cases d'opening carrées bord à bord.",
+      "html": "<section class=\"ds-board\"><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.74 0.14 22)\">S<small>2</small></button><div class=\"ds-tiles\"><div class=\"ds-tile\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>Tank!</span></div><div class=\"ds-tile\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>again</span></div></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.81 0.13 60)\">A<small>1</small></button><div class=\"ds-tiles\"><div class=\"ds-tile\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>Idol</span></div></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.89 0.13 98)\">B<small>0</small></button><div class=\"ds-tiles\"></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.85 0.13 145)\">C<small>0</small></button><div class=\"ds-tiles\"></div></div><div class=\"ds-row\"><button class=\"ds-label\" style=\"background:oklch(0.80 0.09 235)\">D<small>0</small></button><div class=\"ds-tiles\"></div></div></section>",
+      "css": ".ds-board{font-family:'Hanken Grotesk',system-ui,sans-serif;width:24rem;border:1px solid oklch(0.89 0.004 90);border-radius:10px;overflow:hidden;background:oklch(0.93 0.004 90)}.ds-row{display:grid;grid-template-columns:5.5rem 1fr;min-height:calc(5.5rem + 2px);border-bottom:2px solid oklch(0.965 0.003 90)}.ds-row:last-child{border-bottom:0}.ds-row:hover .ds-tiles{background:oklch(0.9 0.006 90)}.ds-label{font-family:'Hanken Grotesk',system-ui,sans-serif;border:0;display:grid;place-items:center;font-size:26px;font-weight:700;color:oklch(0.2 0.02 60);position:relative;cursor:pointer}.ds-label:hover{filter:brightness(1.04)}.ds-label:focus-visible{outline:2px solid oklch(0.2 0.005 90);outline-offset:-2px}.ds-label small{position:absolute;bottom:.3rem;font-size:10.5px;font-weight:600;opacity:.6;font-variant-numeric:tabular-nums}.ds-tiles{display:flex;flex-wrap:wrap;transition:background .15s}.ds-tile{width:5.5rem;height:5.5rem;position:relative;overflow:hidden;background:oklch(0.85 0 0);flex:none}.ds-tile img{width:100%;height:100%;object-fit:cover;display:block}.ds-tile span{position:absolute;inset:auto 0 0 0;padding:.9rem .3rem .25rem;background:linear-gradient(transparent,oklch(0 0 0 / .78));color:#fff;font-size:11px;font-weight:600;line-height:1.15}"
+    },
+    {
+      "name": "Case d'opening et trou de dépôt",
+      "kind": "custom",
+      "refersTo": "tile",
+      "description": "Case classée (couverture, voile, titre) et trou pointillé qui montre où l'opening va tomber.",
+      "html": "<div class=\"ds-strip\"><div class=\"ds-tile2\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>A Cruel Angel's Thesis</span></div><div class=\"ds-tile2 ds-hole\"></div><div class=\"ds-tile2\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23786a5c'/%3E%3C/svg%3E\" alt=\"\"><span>Tank!</span></div></div>",
+      "css": ".ds-strip{display:flex;background:oklch(0.9 0.006 90)}.ds-tile2{font-family:'Hanken Grotesk',system-ui,sans-serif;width:5.5rem;height:5.5rem;position:relative;overflow:hidden;background:oklch(0.85 0 0);cursor:grab}.ds-tile2 img{width:100%;height:100%;object-fit:cover;display:block}.ds-tile2 span{position:absolute;inset:auto 0 0 0;padding:.9rem .3rem .25rem;background:linear-gradient(transparent,oklch(0 0 0 / .78));color:#fff;font-size:11px;font-weight:600;line-height:1.15}.ds-hole{background:oklch(0.2 0 0 / .08);outline:2px dashed oklch(0.2 0 0 / .35);outline-offset:-4px}"
+    },
+    {
+      "name": "Toast d'annulation",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Confirmation inversée après chaque classement ou déplacement, avec Annuler.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><span>« unravel » en S</span><button>Annuler</button></div>",
+      "css": ".ds-toast{font-family:'Hanken Grotesk',system-ui,sans-serif;display:inline-flex;gap:1rem;align-items:center;background:oklch(0.2 0.005 90);color:oklch(0.965 0.003 90);padding:.55rem .6rem .55rem 1rem;border-radius:10px;font-size:13px}.ds-toast button{font-family:'Hanken Grotesk',system-ui,sans-serif;border:0;color:inherit;cursor:pointer;background:oklch(1 0 0 / .14);padding:.35rem .7rem;border-radius:6px;font-weight:600;font-size:13px}.ds-toast button:hover{background:oklch(1 0 0 / .22)}.ds-toast button:focus-visible{outline:2px solid oklch(0.965 0.003 90);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le tableau qui joue",
+    "overview": "Tout l'écran sert deux choses : l'opening qui joue, et la tier list où il va tomber. Le reste se tait. Le fond est un papier gris chaud à peine teinté, les surfaces sont des cartes blanches bordées d'un filet, l'encre est presque noire. Une seule famille de caractères, Hanken Grotesk, porte tous les textes. La couleur n'existe qu'à un endroit : les cases de tier à gauche du tableau, en pastels façon TierMaker. Les images (couvertures, vidéo) apportent le reste de la couleur, et c'est voulu.\n\nLa densité est celle d'un outil, pas d'une page vitrine : un en-tête d'une ligne, la carte du lecteur, puis le tableau. Pas d'illustrations, pas de dégradés décoratifs, pas d'ombres au repos. La profondeur n'apparaît que pour ce qui flotte au-dessus de la page : le lecteur en mode flottant, le fantôme pendant le glisser, le toast d'annulation.\n\nLe geste principal est physique : on attrape toute la carte de l'opening et on la pose dans un tier. Le système visuel est construit pour que ce geste se lise : la carte s'estompe quand on la soulève, le fantôme rétrécit à la taille d'une case au-dessus d'un tier, un trou en pointillés montre où il va tomber, la case atterrit avec un léger rebond.",
+    "keyCharacteristics": [
+      "Fond papier chaud neutre, cartes blanches, filets de 1px, encre presque noire.",
+      "Une seule famille : Hanken Grotesk, de 400 à 700.",
+      "La couleur est réservée aux cinq cases de tier (S, A, B, C, D).",
+      "Plat au repos ; ombre seulement pour ce qui flotte.",
+      "Cases d'opening carrées, à bords francs, image plein cadre avec voile bas et titre.",
+      "Tout fonctionne au doigt comme à la souris ; même composants, tailles réduites sur mobile."
+    ],
+    "rules": [
+      {
+        "name": "La règle de la couleur aux tiers",
+        "body": "Les cinq pastels n'apparaissent que sur les cases de tier (et, plus tard, partout où un rang est désigné : un badge « S » doit prendre la couleur S). Aucun bouton, lien, état ou fond ne prend une couleur de tier pour décorer.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle du neutre chaud",
+        "body": "Toutes les surfaces neutres restent sur la teinte 90 avec un chroma de 0,002 à 0,006. Pas de gris bleuté, pas de blanc pur en surface.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle de la voix unique",
+        "body": "Une seule famille. La hiérarchie se fait par la taille, la graisse et le gris, jamais par une deuxième police.",
+        "section": "typography"
+      },
+      {
+        "name": "La règle des chiffres tabulaires",
+        "body": "Tout chiffre qui change en direct (temps, compteurs) est en `tabular-nums` pour ne pas trembler.",
+        "section": "typography"
+      },
+      {
+        "name": "La règle de l'invisible à venir",
+        "body": "On ne montre jamais les prochains openings : ni file d'attente, ni vignettes « à suivre », ni compte à rebours du prochain titre. Seul le compteur de ceux déjà classés est visible.",
+        "section": "layout"
+      },
+      {
+        "name": "La règle de l'ombre qui flotte",
+        "body": "Une ombre signifie « ceci n'est pas posé dans la page ». Une carte, un bouton ou une rangée posés n'en ont jamais.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** réserver les cinq pastels de tier aux cases de tier et à tout ce qui désigne un rang.",
+      "**Do** poser les lettres et compteurs de tier en encre de tier, jamais en blanc.",
+      "**Do** garder les surfaces sur la teinte 90 : papier `paper`, cartes `card`, filets `hairline` de 1px.",
+      "**Do** garder les cases d'opening carrées, sans rayon, bord à bord, image plein cadre avec voile bas.",
+      "**Do** rendre toute la carte de l'opening attrapable, avec un seuil de 6px avant le glisser.",
+      "**Do** montrer où l'opening va tomber (trou pointillé) et proposer « Annuler » après chaque action.",
+      "**Do** garder des cibles d'au moins 2.5rem de haut et passer aux tailles mobiles à 860px (cases 4rem, colonne de tier 3.5rem).",
+      "**Do** utiliser la courbe `cubic-bezier(.2, .8, .2, 1)` et couper les animations en mouvement réduit."
+    ],
+    "donts": [
+      "**Don't** colorer un bouton, un lien, un état ou un fond avec une couleur de tier ou un accent inventé.",
+      "**Don't** ajouter une deuxième famille de caractères.",
+      "**Don't** mettre d'ombre sur ce qui est posé dans la page ; l'ombre est réservée au lecteur flottant et au fantôme.",
+      "**Don't** afficher les prochains openings, ni de près ni de loin.",
+      "**Don't** arrondir les cases d'opening ni les espacer : elles forment une mosaïque continue."
+    ]
+  }
+}

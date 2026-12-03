@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>G — Colonnes · Tier list OP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(0.965 0.003 90);
+    --card: oklch(0.995 0.002 90);
+    --line: oklch(0.89 0.004 90);
+    --fg: oklch(0.2 0.005 90);
+    --mute: oklch(0.5 0.006 90);
+    --accent: oklch(0.2 0.005 90);
+    --f: "Hanken Grotesk", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--fg); color: var(--bg); }
+  html { background: var(--bg); color: var(--fg); font: 15px/1.45 var(--f); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 1rem clamp(1rem, 3vw, 2rem) 3rem; }
+
+  /* File d'attente : précédent · en cours · suivants */
+  .queue { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--mute); overflow-x: auto; scrollbar-width: none; padding-bottom: .25rem; }
+  .queue span { white-space: nowrap; }
+  .queue .now { color: var(--fg); font-weight: 600; }
+  .queue .sep { opacity: .4; }
+  .queue .count { margin-left: auto; font-variant-numeric: tabular-nums; padding-left: 1rem; }
+
+  .player { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 1.5rem; margin-top: 1rem; align-items: end; }
+  .screen { aspect-ratio: 16/9; background: #000; border-radius: 6px; overflow: hidden; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .side h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .side p { color: var(--mute); margin-top: .3rem; font-size: .9rem; }
+  .side dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; margin-top: 1.25rem; font-size: .85rem; }
+  .side dt { color: var(--mute); }
+  .tools { display: grid; gap: .4rem; margin-top: 1.25rem; }
+  .tools button { display: flex; justify-content: space-between; align-items: center; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); font-size: .875rem; min-height: 2.6rem; }
+  .tools button:hover { border-color: var(--mute); }
+  .tools kbd { font: 500 .75rem var(--f); color: var(--mute); }
+  .time { height: 2px; background: var(--line); margin-top: .6rem; }
+  .time i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--fg); }
+
+  /* Tiers en colonnes : l'en-tête de chaque colonne est le bouton de classement */
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-top: 2rem; }
+  .col { background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-height: 16rem; display: flex; flex-direction: column; }
+  .col > button { display: flex; justify-content: space-between; align-items: baseline; padding: .75rem .85rem; border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; transition: background .15s, color .15s; }
+  .col > button b { font-size: 1.4rem; font-weight: 700; }
+  .col > button span { font-size: .8rem; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .col > button:hover { background: var(--fg); color: var(--bg); }
+  .col > button:hover span { color: inherit; }
+  .col ol { list-style: none; padding: .5rem .85rem .75rem; display: grid; gap: .55rem; }
+  .col li { font-size: .85rem; font-weight: 600; line-height: 1.25; }
+  .col li small { display: block; font-weight: 400; color: var(--mute); font-size: .76rem; }
+  .col li.fresh { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+
+  @media (max-width: 860px) {
+    .player { grid-template-columns: 1fr; gap: 1rem; }
+    .side dl, .tools kbd { display: none; }
+    .tools { grid-template-columns: repeat(3, 1fr); }
+    .tools button { justify-content: center; }
+    .cols { grid-template-columns: repeat(5, minmax(9rem, 1fr)); overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -1rem; padding-inline: 1rem; }
+    .col { scroll-snap-align: start; min-height: 12rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="queue" id="queue" aria-label="File d'attente"></nav>
+  <section class="player">
+    <div><div class="screen"><video id="v" playsinline preload="auto"></video></div><div class="time"><i id="prog"></i></div></div>
+    <div class="side">
+      <h1 id="song"></h1><p id="artist"></p>
+      <dl><dt>Anime</dt><dd id="anime"></dd><dt>Année</dt><dd id="year"></dd><dt>Version</dt><dd id="ver"></dd></dl>
+      <div class="tools">
+        <button id="play"><span id="playL">Pause</span><kbd>Espace</kbd></button>
+        <button id="mode"><span id="modeL">Opening complet</span><kbd>F</kbd></button>
+        <button id="skip"><span>Passer</span><kbd>→</kbd></button>
+      </div>
+    </div>
+  </section>
+  <section class="cols" id="cols" aria-label="Tier list"></section>
+</div>
+<script type="module">
+  import { TIERS, QUEUE, createGame, TOTAL } from "./core.js";
+  const $ = (id) => document.getElementById(id);
+  const video = $("v");
+  const game = createGame({
+    video,
+    onChange(state, op, tick) {
+      $("prog").style.setProperty("--p", game?.clipProgress() ?? 0);
+      $("playL").textContent = video.paused ? "Lecture" : "Pause";
+      if (tick) return;
+      const q = [-1, 0, 1, 2, 3].map((d) => QUEUE[(state.i + d + QUEUE.length) % QUEUE.length]);
+      $("queue").innerHTML = q.map((o, k) => `<span class="${k === 1 ? "now" : ""}">${o.song}</span>`).join('<span class="sep">/</span>') + `<span class="count">${state.done} / ${TOTAL}</span>`;
+      $("song").textContent = op.song; $("artist").textContent = op.artist;
+      $("anime").textContent = `${op.anime} ${op.n}`; $("year").textContent = op.year;
+      $("ver").textContent = state.mode === "clip" ? "Extrait 25 s" : "Complet";
+      $("modeL").textContent = state.mode === "clip" ? "Opening complet" : "Revenir à l'extrait";
+      $("cols").innerHTML = TIERS.map((t, i) => `<div class="col"><button data-t="${t}" aria-label="Classer en ${t}"><b>${t}</b><span>${state.ranked[t].length} · ${i + 1}</span></button><ol>${state.ranked[t].map((r) => `<li class="${r.fresh ? "fresh" : ""}">${r.song}<small>${r.anime}</small></li>`).join("")}</ol></div>`).join("");
+      TIERS.forEach((t) => state.ranked[t].forEach((r) => delete r.fresh));
+    },
+  });
+  $("cols").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) game.rank(b.dataset.t); };
+  $("play").onclick = () => game.toggle();
+  $("mode").onclick = () => game.setMode(game.state.mode === "clip" ? "full" : "clip");
+  $("skip").onclick = () => game.skip();
+  game.load();
+</script>
+</body>
+</html>

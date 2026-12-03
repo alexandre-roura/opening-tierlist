@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>D — Salle · Tier list OP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(0.16 0.004 260);
+    --raise: oklch(0.21 0.004 260);
+    --line: oklch(0.28 0.004 260);
+    --fg: oklch(0.96 0.003 260);
+    --mute: oklch(0.70 0.006 260);
+    --accent: oklch(0.80 0.11 75);
+    --f: "Geist", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--accent); color: var(--bg); }
+  html { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 1rem clamp(1rem, 3vw, 2rem); color: var(--mute); font-size: .875rem; }
+  .top b { color: var(--fg); font-weight: 600; }
+  .prog { display: flex; align-items: center; gap: .75rem; font-variant-numeric: tabular-nums; }
+  .prog span.bar { width: 8rem; height: 2px; background: var(--line); }
+  .prog span.bar i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--fg); }
+
+  .stage { max-width: 1100px; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); }
+  .screen { aspect-ratio: 16/9; background: #000; border-radius: 10px; overflow: hidden; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scrub { height: 2px; background: var(--line); margin-top: .75rem; }
+  .scrub i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--accent); }
+
+  .info { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-top: 1.25rem; flex-wrap: wrap; }
+  .info h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+  .info p { color: var(--mute); margin-top: .25rem; }
+  .ctrls { display: flex; gap: .25rem; align-items: center; }
+  .ic { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 8px; color: var(--mute); }
+  .ic:hover { background: var(--raise); color: var(--fg); }
+  .ic svg { width: 1.15rem; height: 1.15rem; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; margin-right: .5rem; }
+  .seg button { padding: .35rem .75rem; border-radius: 6px; font-size: .85rem; color: var(--mute); min-height: 2.25rem; }
+  .seg button[aria-pressed="true"] { background: var(--raise); color: var(--fg); }
+
+  .rank { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin-top: 1.5rem; }
+  .rank button { border: 1px solid var(--line); border-radius: 10px; padding: .9rem 0; font-size: 1.35rem; font-weight: 600; transition: background .15s, border-color .15s; position: relative; }
+  .rank button:hover { background: var(--raise); border-color: var(--mute); }
+  .rank kbd { position: absolute; top: .4rem; right: .55rem; font: 500 .7rem var(--f); color: var(--mute); }
+
+  .list { max-width: 1100px; margin: 3rem auto 4rem; padding: 0 clamp(1rem, 3vw, 2rem); }
+  .list h2 { font-size: .875rem; font-weight: 500; color: var(--mute); margin-bottom: .75rem; }
+  .row { display: grid; grid-template-columns: 2.5rem 1fr; border-top: 1px solid var(--line); padding: .7rem 0; gap: .5rem; align-items: baseline; }
+  .row > b { font-weight: 600; font-size: 1.05rem; }
+  .row ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+  .row li { font-size: .925rem; }
+  .row li em { font-style: normal; color: var(--mute); margin-left: .35rem; font-size: .85rem; }
+  .row li.fresh { color: var(--accent); }
+
+  @media (max-width: 720px) {
+    .top { padding-bottom: .5rem; }
+    .stage { padding: 0; }
+    .screen { border-radius: 0; }
+    .scrub { margin-top: 0; }
+    .info { padding: 0 1rem; }
+    .rank { position: fixed; inset: auto 0 0 0; margin: 0; padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); z-index: 5; }
+    .rank kbd { display: none; }
+    .list { margin-bottom: 7rem; }
+    .row li em { display: block; margin: 0; }
+    .prog span.bar { width: 4rem; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><b>Openings</b><div class="prog"><span id="cnt">87 / 200</span><span class="bar" id="bar" style="--p:.435"><i></i></span></div></header>
+
+<main class="stage">
+  <div class="screen"><video id="v" playsinline preload="auto"></video></div>
+  <div class="scrub"><i id="prog"></i></div>
+  <div class="info">
+    <div><h1 id="song"></h1><p id="meta"></p></div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Version"><button id="mClip" aria-pressed="true">Extrait</button><button id="mFull" aria-pressed="false">Complet</button></div>
+      <button class="ic" id="play" aria-label="Lecture / pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIcon" d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button class="ic" id="hi" aria-label="Le moment fort est ici" title="Le moment fort est ici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="ic" id="skip" aria-label="Passer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 5l8 7-8 7M18 5v14"/></svg></button>
+    </div>
+  </div>
+  <div class="rank" id="rank"></div>
+</main>
+
+<section class="list" aria-label="Tier list"><h2>Classement</h2><div id="list"></div></section>
+
+<script type="module">
+  import { TIERS, createGame, TOTAL } from "./core.js";
+  const $ = (id) => document.getElementById(id);
+  const video = $("v");
+  $("rank").innerHTML = TIERS.map((t, i) => `<button data-t="${t}" aria-label="Classer en ${t}">${t}<kbd>${i + 1}</kbd></button>`).join("");
+  const game = createGame({
+    video,
+    onChange(state, op, tick) {
+      $("prog").style.setProperty("--p", game?.clipProgress() ?? 0);
+      $("playIcon").setAttribute("d", video.paused ? "M7 4.5v15l13-7.5z" : "M6 4h4v16H6zM14 4h4v16h-4z");
+      if (tick) return;
+      $("song").textContent = op.song;
+      $("meta").textContent = `${op.anime} · ${op.n} · ${op.artist} · ${op.year}`;
+      $("mClip").setAttribute("aria-pressed", state.mode === "clip");
+      $("mFull").setAttribute("aria-pressed", state.mode === "full");
+      $("cnt").textContent = `${state.done} / ${TOTAL}`;
+      $("bar").style.setProperty("--p", state.done / TOTAL);
+      $("list").innerHTML = TIERS.map((t) => `<div class="row"><b>${t}</b><ul>${state.ranked[t].map((r) => `<li class="${r.fresh ? "fresh" : ""}">${r.song}<em>${r.anime}</em></li>`).join("")}</ul></div>`).join("");
+      TIERS.forEach((t) => state.ranked[t].forEach((r) => delete r.fresh));
+    },
+  });
+  $("rank").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) game.rank(b.dataset.t); };
+  $("play").onclick = () => game.toggle();
+  $("mClip").onclick = () => game.setMode("clip");
+  $("mFull").onclick = () => game.setMode("full");
+  $("skip").onclick = () => game.skip();
+  game.load();
+</script>
+</body>
+</html>

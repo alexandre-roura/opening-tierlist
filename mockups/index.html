@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquettes · Tier list OP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(0.15 0.004 260); --side: oklch(0.12 0.004 260); --raise: oklch(0.22 0.005 260);
+    --line: oklch(0.27 0.005 260); --fg: oklch(0.96 0.003 260); --mute: oklch(0.68 0.008 260);
+    --f: "Geist", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--f); -webkit-font-smoothing: antialiased; display: grid; grid-template-columns: 19rem minmax(0, 1fr); }
+  button, a { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; border-radius: 8px; }
+
+  aside { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  .head { padding: 1.1rem 1.1rem .9rem; border-bottom: 1px solid var(--line); }
+  .head h1 { font-size: .95rem; font-weight: 600; }
+  .head p { color: var(--mute); font-size: .8rem; margin-top: .2rem; }
+  nav { flex: 1; overflow: auto; padding: .5rem; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  nav h2 { font-size: .72rem; font-weight: 500; color: var(--mute); padding: .9rem .6rem .35rem; }
+  nav button { display: grid; grid-template-columns: 1.6rem 1fr; gap: .15rem .5rem; width: 100%; text-align: left; padding: .55rem .6rem; border-radius: 8px; }
+  nav button:hover { background: var(--raise); }
+  nav button[aria-current="true"] { background: var(--fg); color: var(--bg); }
+  nav button[aria-current="true"] small { color: oklch(0.4 0.01 260); }
+  nav b { font-weight: 600; grid-row: span 2; font-size: 1rem; line-height: 1.3; }
+  nav span { font-weight: 500; }
+  nav small { color: var(--mute); font-size: .76rem; line-height: 1.35; }
+  .keys { padding: .9rem 1.1rem; border-top: 1px solid var(--line); color: var(--mute); font-size: .74rem; line-height: 1.7; }
+  kbd { font: 500 .7rem var(--f); border: 1px solid var(--line); border-radius: 4px; padding: 0 .3rem; color: var(--fg); }
+
+  main { display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+  .bar { display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+  .bar .name { font-weight: 600; }
+  .bar .name small { color: var(--mute); font-weight: 400; margin-left: .5rem; }
+  .bar .sp { flex: 1; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; }
+  .seg button { padding: .3rem .7rem; border-radius: 6px; color: var(--mute); min-height: 2rem; }
+  .seg button[aria-pressed="true"] { background: var(--raise); color: var(--fg); }
+  .bar a, .bar .nav { color: var(--mute); text-decoration: none; padding: .3rem .5rem; border-radius: 6px; min-height: 2rem; display: inline-flex; align-items: center; }
+  .bar a:hover, .bar .nav:hover { color: var(--fg); background: var(--raise); }
+
+  .stage { min-height: 0; display: grid; place-items: center; padding: 0; overflow: auto; }
+  .stage iframe { border: 0; width: 100%; height: 100%; background: #000; display: block; }
+  .stage.phone { padding: 1.5rem; }
+  .stage.phone iframe { width: 390px; height: min(844px, 100%); border-radius: 36px; outline: 10px solid oklch(0.08 0 0); box-shadow: 0 30px 60px -30px oklch(0 0 0 / .7); }
+
+  @media (max-width: 820px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); }
+    .head p, .keys, nav h2, nav small { display: none; }
+    nav { display: flex; gap: .25rem; overflow-x: auto; padding: .4rem; }
+    nav button { display: block; width: auto; white-space: nowrap; padding: .45rem .7rem; }
+    nav b { font-size: .9rem; } nav span { display: none; }
+    .head { display: none; }
+    .bar .seg, .bar .name small { display: none; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="head"><h1>Tier list OP · maquettes</h1><p>Clique une maquette : l'opening se lance avec le son.</p></div>
+  <nav id="list" aria-label="Maquettes"></nav>
+  <div class="keys">
+    <kbd>↑</kbd> <kbd>↓</kbd> changer de maquette (depuis la liste)<br>
+    Dans la maquette : <kbd>1</kbd>–<kbd>5</kbd> classer · <kbd>Espace</kbd> pause · <kbd>F</kbd> extrait/complet · <kbd>→</kbd> passer
+  </div>
+</aside>
+<main>
+  <div class="bar">
+    <span class="name" id="name"></span>
+    <span class="sp"></span>
+    <button class="nav" id="prev" aria-label="Maquette précédente">←</button>
+    <button class="nav" id="next" aria-label="Maquette suivante">→</button>
+    <div class="seg" role="group" aria-label="Format">
+      <button id="desk" aria-pressed="true">Ordinateur</button>
+      <button id="phone" aria-pressed="false">Téléphone</button>
+    </div>
+    <a id="open" href="#" target="_blank" rel="noopener">Ouvrir seule ↗</a>
+  </div>
+  <div class="stage" id="stage"><iframe id="frame" title="Maquette" allow="autoplay; fullscreen"></iframe></div>
+</main>
+<script>
+  const MOCKS = [
+    { group: "Synthèse G + J", items: [
+      ["K", "Tier list", "k-tiermaker.html", "Glisser l'opening dans une vraie tier list"],
+    ]},
+    { group: "Sobres, autres structures", items: [
+      ["I", "Plein écran", "i-plein-ecran.html", "Juste la vidéo, l'interface s'efface"],
+      ["J", "Carte", "j-carte.html", "On pose la carte sur un palier"],
+      ["H", "Latéral", "h-lateral.html", "La tier list en barre de gauche"],
+      ["G", "Colonnes", "g-colonnes.html", "File d'attente + 5 colonnes"],
+    ]},
+    { group: "Sobres", items: [
+      ["D", "Salle", "d-salle.html", "Sombre, le nécessaire"],
+      ["E", "Atelier", "e-atelier.html", "Clair, deux colonnes"],
+      ["F", "Focus", "f-focus.html", "Une colonne, classement en tiroir"],
+    ]},
+    { group: "Premières pistes", items: [
+      ["A", "Borne d'écoute", "a-disquaire.html", "Disquaire, cartes POP"],
+      ["B", "Plateau TV", "b-plateau.html", "Émission de classement"],
+      ["C", "Fanzine riso", "c-riso.html", "Encres fluo décalées"],
+    ]},
+  ];
+  const flat = MOCKS.flatMap((g) => g.items);
+  const $ = (id) => document.getElementById(id);
+  $("list").innerHTML = MOCKS.map((g) => `<h2>${g.group}</h2>` + g.items.map(([k, n, f, d]) =>
+    `<button data-f="${f}"><b>${k}</b><span>${n}</span><small>${d}</small></button>`).join("")).join("");
+
+  function show(file, focusFrame) {
+    const m = flat.find((x) => x[2] === file) || flat[0];
+    $("frame").src = m[2];
+    $("open").href = m[2];
+    $("name").innerHTML = `${m[0]} — ${m[1]}<small>${m[3]}</small>`;
+    document.querySelectorAll("#list button").forEach((b) => b.setAttribute("aria-current", b.dataset.f === m[2]));
+    history.replaceState(null, "", "#" + m[2].replace(".html", ""));
+    if (focusFrame) $("frame").addEventListener("load", () => $("frame").focus(), { once: true });
+  }
+  const step = (d) => {
+    const i = flat.findIndex((x) => $("frame").getAttribute("src") === x[2]);
+    show(flat[(i + d + flat.length) % flat.length][2]);
+  };
+  $("list").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) show(b.dataset.f); };
+  $("list").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); step(e.key === "ArrowDown" ? 1 : -1);
+      document.querySelector('#list [aria-current="true"]')?.focus(); }
+  });
+  $("prev").onclick = () => step(-1);
+  $("next").onclick = () => step(1);
+  const setPhone = (on) => {
+    $("stage").classList.toggle("phone", on);
+    $("desk").setAttribute("aria-pressed", !on); $("phone").setAttribute("aria-pressed", on);
+  };
+  $("desk").onclick = () => setPhone(false);
+  $("phone").onclick = () => setPhone(true);
+  show((location.hash.slice(1) || "k-tiermaker") + ".html");
+</script>
+</body>
+</html>

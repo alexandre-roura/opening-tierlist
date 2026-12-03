@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>J — Carte · Tier list OP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(0.94 0.004 260);
+    --card: oklch(0.995 0 0);
+    --line: oklch(0.87 0.005 260);
+    --fg: oklch(0.2 0.01 260);
+    --mute: oklch(0.5 0.01 260);
+    --f: "Sora", system-ui, sans-serif;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--fg); color: var(--card); }
+  html { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--f); -webkit-font-smoothing: antialiased; }
+  body { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 8px; }
+
+  .top { display: flex; justify-content: space-between; padding: 1rem clamp(1rem, 3vw, 2rem); font-size: .85rem; color: var(--mute); }
+  .top b { color: var(--fg); font-weight: 600; }
+
+  .table { display: grid; place-content: center; justify-items: center; padding: 0 1rem 1rem; }
+  /* La carte : on l'attrape par sa bande titre et on la lâche sur un palier */
+  .card { width: min(720px, 100%); background: var(--card); border-radius: 16px; padding: .6rem; box-shadow: 0 1px 2px oklch(0.2 0 0 / .06), 0 20px 40px -24px oklch(0.2 0 0 / .3); touch-action: none; transition: transform .45s var(--ease), opacity .3s; }
+  .card.drag { transition: none; box-shadow: 0 30px 60px -20px oklch(0.2 0 0 / .4); cursor: grabbing; }
+  .card.gone { opacity: 0; }
+  .screen { aspect-ratio: 16/9; background: #000; border-radius: 10px; overflow: hidden; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .grip { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem .5rem .4rem; cursor: grab; user-select: none; }
+  .grip h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: -.015em; }
+  .grip p { color: var(--mute); font-size: .82rem; }
+  .grip .c { display: flex; gap: .25rem; }
+  .grip .c button { padding: .4rem .65rem; border-radius: 8px; font-size: .8rem; color: var(--mute); min-height: 2.25rem; }
+  .grip .c button:hover, .grip .c button[aria-pressed="true"] { background: var(--bg); color: var(--fg); }
+  .bar { height: 2px; background: var(--line); margin: 0 .5rem .3rem; }
+  .bar i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--fg); }
+  .help { margin-top: .9rem; color: var(--mute); font-size: .8rem; }
+
+  /* Les paliers : cibles de dépôt, aussi cliquables */
+  .zones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; padding: 0 clamp(1rem, 3vw, 2rem) calc(1rem + env(safe-area-inset-bottom)); max-width: 1280px; width: 100%; margin: 0 auto; }
+  .zone { text-align: left; background: oklch(0.97 0.003 260); border: 1px dashed var(--line); border-radius: 12px; padding: .75rem .85rem; min-height: 7.5rem; display: flex; flex-direction: column; gap: .35rem; transition: background .15s, border-color .15s, transform .2s var(--ease); }
+  .zone:hover, .zone.over { background: var(--card); border: 1px solid var(--fg); transform: translateY(-3px); }
+  .zone header { display: flex; justify-content: space-between; align-items: baseline; }
+  .zone b { font-size: 1.5rem; font-weight: 600; line-height: 1; }
+  .zone header span { font-size: .78rem; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .zone ul { list-style: none; padding: 0; font-size: .78rem; color: var(--mute); display: grid; gap: .15rem; }
+  .zone li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zone li.fresh { color: var(--fg); font-weight: 600; }
+
+  @media (max-width: 720px) {
+    .zone { min-height: 4.5rem; padding: .6rem; align-items: center; justify-content: center; }
+    .zone ul, .zone header span { display: none; }
+    .grip { flex-wrap: wrap; }
+    .help { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><b>Openings</b><span id="cnt"></span></header>
+<div class="table">
+  <article class="card" id="card">
+    <div class="screen"><video id="v" playsinline preload="auto"></video></div>
+    <div class="grip" id="grip">
+      <div><h1 id="song"></h1><p id="meta"></p></div>
+      <div class="c">
+        <button id="mClip" aria-pressed="true">Extrait</button>
+        <button id="mFull" aria-pressed="false">Complet</button>
+        <button id="play">Pause</button>
+        <button id="skip">Passer</button>
+      </div>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+  </article>
+  <p class="help">Attraper la carte par son titre et la poser sur un palier, ou cliquer un palier</p>
+</div>
+<nav class="zones" id="zones" aria-label="Paliers"></nav>
+<script type="module">
+  import { TIERS, createGame, TOTAL } from "./core.js";
+  const $ = (id) => document.getElementById(id);
+  const video = $("v"), card = $("card");
+  const game = createGame({
+    video,
+    onChange(state, op, tick) {
+      $("prog").style.setProperty("--p", game?.clipProgress() ?? 0);
+      $("play").textContent = video.paused ? "Lecture" : "Pause";
+      if (tick) return;
+      $("song").textContent = op.song;
+      $("meta").textContent = `${op.anime} · ${op.artist} · ${op.year}`;
+      $("mClip").setAttribute("aria-pressed", state.mode === "clip");
+      $("mFull").setAttribute("aria-pressed", state.mode === "full");
+      $("cnt").textContent = `${state.done} / ${TOTAL}`;
+      $("zones").innerHTML = TIERS.map((t) => `<button class="zone" data-t="${t}" aria-label="Classer en ${t}"><header><b>${t}</b><span>${state.ranked[t].length}</span></header><ul>${state.ranked[t].slice(0, 3).map((r) => `<li class="${r.fresh ? "fresh" : ""}">${r.song}</li>`).join("")}</ul></button>`).join("");
+      TIERS.forEach((t) => state.ranked[t].forEach((r) => delete r.fresh));
+    },
+  });
+
+  function rankWithFlight(t) {
+    const z = document.querySelector(`.zone[data-t="${t}"]`).getBoundingClientRect(), c = card.getBoundingClientRect();
+    card.style.transform = `translate(${z.x + z.width / 2 - (c.x + c.width / 2)}px, ${z.y - c.y}px) scale(.15)`;
+    card.classList.add("gone");
+    setTimeout(() => { game.rank(t); card.style.transition = "none"; card.style.transform = "translateY(12px)"; card.classList.remove("gone");
+      requestAnimationFrame(() => { card.style.transition = ""; card.style.transform = ""; }); }, 380);
+  }
+  $("zones").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) rankWithFlight(b.dataset.t); };
+
+  // Glisser-déposer au pointeur (souris et doigt)
+  let start = null, over = null;
+  $("grip").addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; start = { x: e.clientX, y: e.clientY }; card.classList.add("drag"); $("grip").setPointerCapture(e.pointerId); });
+  $("grip").addEventListener("pointermove", (e) => {
+    if (!start) return;
+    card.style.transform = `translate(${e.clientX - start.x}px, ${e.clientY - start.y}px) rotate(${(e.clientX - start.x) / 40}deg)`;
+    const z = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.classList?.contains("zone"));
+    if (over !== z) { over?.classList.remove("over"); z?.classList.add("over"); over = z; }
+  });
+  $("grip").addEventListener("pointerup", () => {
+    if (!start) return; start = null; card.classList.remove("drag");
+    if (over) { over.classList.remove("over"); const t = over.dataset.t; over = null; rankWithFlight(t); }
+    else card.style.transform = "";
+  });
+  $("play").onclick = () => game.toggle();
+  $("mClip").onclick = () => game.setMode("clip");
+  $("mFull").onclick = () => game.setMode("full");
+  $("skip").onclick = () => game.skip();
+  game.load();
+</script>
+</body>
+</html>

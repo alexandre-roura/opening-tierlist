@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E — Atelier · Tier list OP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(0.985 0.002 250);
+    --card: oklch(1 0 0);
+    --line: oklch(0.91 0.004 250);
+    --soft: oklch(0.955 0.004 250);
+    --fg: oklch(0.22 0.01 250);
+    --mute: oklch(0.50 0.01 250);
+    --accent: oklch(0.50 0.17 262);
+    --f: "Manrope", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--accent); color: white; }
+  html { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2rem; max-width: 1440px; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem; }
+  header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 1rem; font-weight: 700; }
+  .count { font-size: .875rem; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .count b { color: var(--fg); font-weight: 600; }
+
+  .player { position: sticky; top: 1.5rem; align-self: start; }
+  .screen { aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bar { display: flex; align-items: center; gap: .75rem; margin-top: .9rem; }
+  .play { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; flex: none; }
+  .play svg { width: 1rem; height: 1rem; }
+  .track { flex: 1; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .track i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--accent); }
+  .seg { display: flex; background: var(--soft); border-radius: 8px; padding: 3px; }
+  .seg button { padding: .3rem .7rem; border-radius: 6px; font-size: .825rem; font-weight: 600; color: var(--mute); min-height: 2.1rem; }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px oklch(0.2 0 0 / .08); }
+
+  .title { margin-top: 1.25rem; }
+  .title h2 { font-size: clamp(1.4rem, 2.4vw, 1.75rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .title p { color: var(--mute); margin-top: .2rem; }
+  .actions { display: flex; gap: 1.25rem; margin-top: .75rem; font-size: .875rem; }
+  .actions button { color: var(--mute); font-weight: 600; min-height: 2.25rem; }
+  .actions button:hover { color: var(--fg); }
+
+  .board { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; align-self: start; }
+  .tier { display: grid; grid-template-columns: 3.25rem 1fr; border-bottom: 1px solid var(--line); min-height: 3.75rem; }
+  .tier:last-child { border-bottom: 0; }
+  .tier > button { font-weight: 700; font-size: 1.1rem; background: var(--soft); border-right: 1px solid var(--line); transition: background .15s, color .15s; }
+  .tier > button:hover, .tier.target > button { background: var(--accent); color: white; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; padding: .55rem .6rem; align-content: center; }
+  .chip { border: 1px solid var(--line); border-radius: 6px; padding: .25rem .55rem; font-size: .8125rem; line-height: 1.3; background: var(--card); }
+  .chip small { display: block; color: var(--mute); font-size: .72rem; }
+  .chip.fresh { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .hint { padding: .7rem .9rem; font-size: .8rem; color: var(--mute); border-top: 1px solid var(--line); background: var(--soft); }
+
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; gap: 1.25rem; padding-top: 1rem; }
+    .player { position: static; }
+    .tier { min-height: 3.25rem; }
+    .chip small { display: none; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Tier list · Openings</h1><span class="count"><b id="done">87</b> sur 200</span></header>
+
+  <section class="player" aria-label="Opening en cours">
+    <div class="screen"><video id="v" playsinline preload="auto"></video></div>
+    <div class="bar">
+      <button class="play" id="play" aria-label="Lecture / pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIcon" d="M7 4.5v15l13-7.5z"/></svg></button>
+      <div class="track"><i id="prog"></i></div>
+      <div class="seg" role="group" aria-label="Version"><button id="mClip" aria-pressed="true">Extrait</button><button id="mFull" aria-pressed="false">Complet</button></div>
+    </div>
+    <div class="title"><h2 id="song"></h2><p id="meta"></p></div>
+    <div class="actions"><button id="skip">Passer</button><button id="hi">Marquer le moment fort</button></div>
+  </section>
+
+  <section class="board" aria-label="Tier list">
+    <div id="board"></div>
+    <p class="hint">Cliquer une lettre pour classer l'opening en cours · touches 1 à 5</p>
+  </section>
+</div>
+
+<script type="module">
+  import { TIERS, createGame } from "./core.js";
+  const $ = (id) => document.getElementById(id);
+  const video = $("v");
+  const game = createGame({
+    video,
+    onChange(state, op, tick) {
+      $("prog").style.setProperty("--p", game?.clipProgress() ?? 0);
+      $("playIcon").setAttribute("d", video.paused ? "M7 4.5v15l13-7.5z" : "M6 4h4v16H6zM14 4h4v16h-4z");
+      if (tick) return;
+      $("song").textContent = op.song;
+      $("meta").textContent = `${op.anime} ${op.n} — ${op.artist}, ${op.year}`;
+      $("mClip").setAttribute("aria-pressed", state.mode === "clip");
+      $("mFull").setAttribute("aria-pressed", state.mode === "full");
+      $("done").textContent = state.done;
+      $("board").innerHTML = TIERS.map((t) => `<div class="tier"><button data-t="${t}" aria-label="Classer en ${t}">${t}</button><div class="chips">${state.ranked[t].map((r) => `<span class="chip${r.fresh ? " fresh" : ""}">${r.song}<small>${r.anime}</small></span>`).join("")}</div></div>`).join("");
+      TIERS.forEach((t) => state.ranked[t].forEach((r) => delete r.fresh));
+    },
+  });
+  $("board").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) game.rank(b.dataset.t); };
+  $("play").onclick = () => game.toggle();
+  $("mClip").onclick = () => game.setMode("clip");
+  $("mFull").onclick = () => game.setMode("full");
+  $("skip").onclick = () => game.skip();
+  game.load();
+</script>
+</body>
+</html>
