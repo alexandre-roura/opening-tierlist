@@ -162,7 +162,7 @@
     .slide.in { --tr: fadein .25s linear !important; transform: none !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; }
     dialog[open], .show.enter { animation: fadein .2s linear; }
   }
-  .media video, .media iframe { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; pointer-events: none; }
+  .media video, .media iframe, .media .yt { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -213,7 +213,7 @@
       </article>
       <article class="slide" data-tr="rebond">
         <h2><span class="n">1.</span>La musicalité</h2>
-        <div class="body crit"><span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><iframe src="https://www.youtube-nocookie.com/embed/XM6aRpeXh-M?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=XM6aRpeXh-M&amp;controls=0&amp;end=105&amp;playsinline=1&amp;rel=0" title="Dandadan, le concert" allow="autoplay; encrypted-media" tabindex="-1"></iframe></span></div>
+        <div class="body crit"><span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><div class="yt" data-yt="XM6aRpeXh-M" data-start="20" data-end="50" title="Dandadan, le concert"></div></span></div>
       </article>
       <article class="slide" data-tr="rebond">
         <h2><span class="n">2.</span>Les émotions</h2>
@@ -225,7 +225,7 @@
       </article>
       <article class="slide" data-tr="rebond">
         <h2><span class="n">4.</span>Le visuel</h2>
-        <div class="body crit"><span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><video src="https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1.webm" muted autoplay loop playsinline aria-hidden="true"></video></span></div>
+        <div class="body crit"><span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><video src="https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm#t=58,72.5" data-start="58" data-end="72.5" muted autoplay playsinline aria-hidden="true"></video></span></div>
       </article>
       <article class="slide" data-tr="rebond">
         <h2><span class="n">5.</span>La cohérence avec son anime</h2>
@@ -291,5 +291,28 @@
     else if (e.key === "Escape") { location.href = GAME; }
   });
 </script>
+<script>
+  /* Extraits en boucle : vidéo AnimeThemes (data-start/end) et extrait YouTube via l'API IFrame. */
+  document.querySelectorAll("video[data-start]").forEach((v) => {
+    const a = +v.dataset.start, b = +v.dataset.end;
+    v.addEventListener("loadedmetadata", () => { v.currentTime = a; v.play().catch(() => {}); });
+    v.addEventListener("timeupdate", () => { if (v.currentTime >= b || v.currentTime < a - 1) v.currentTime = a; });
+    v.addEventListener("pause", () => { if (v.currentTime >= b - 0.3) { v.currentTime = a; v.play().catch(() => {}); } });
+  });
+  window.onYouTubeIframeAPIReady = () => {
+    document.querySelectorAll("[data-yt]").forEach((el) => {
+      const a = +el.dataset.start, b = +el.dataset.end;
+      new YT.Player(el, {
+        videoId: el.dataset.yt, host: "https://www.youtube-nocookie.com",
+        playerVars: { autoplay: 1, mute: 1, controls: 0, start: a, end: b, playsinline: 1, rel: 0 },
+        events: {
+          onReady: (e) => { e.target.mute(); e.target.playVideo(); },
+          onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) { e.target.seekTo(a, true); e.target.playVideo(); } },
+        },
+      });
+    });
+  };
+</script>
+<script src="https://www.youtube.com/iframe_api" async></script>
 </body>
 </html>
