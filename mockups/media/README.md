@@ -13,3 +13,18 @@ Les maquettes `l-diapo.html`, `m-karaoke.html` et `o-pages.html` cherchent ces f
 | `coherence.gif` | GIF ou image pour « La cohérence avec son anime » | Diapo 6 et page Critères | GIF/WebP 16:9, 960 × 540, moins de 3 Mo |
 
 Les images sont recadrées en `object-fit: cover`. Pour un autre format (`.webp`, `.png`), changez l'extension dans les maquettes ou renommez le fichier.
+
+
+## Provisoire : GIF Tenor en lien direct
+
+Pour la maquette L et la page O, les images pointent pour l'instant directement vers des GIF Tenor (media.tenor.com) au lieu de fichiers locaux :
+
+| Emplacement | GIF |
+|---|---|
+| Popup, « Je n'ai jamais joué » | Squid Game, joueurs qui célèbrent |
+| Popup, « J'ai déjà joué à ce jeu avant » | Squid Game saison 2, Gi-hun dans la foule (sans texte incrusté) |
+| 1. La musicalité | Dandadan, le concert |
+| 2. Les émotions | Zidane, « c'est les émotions » |
+| 3. Le trigger, l'intro | Tokyo Ghoul, début de l'opening Unravel |
+| 4. Le visuel | Les Carnets de l'apothicaire, opening Hana ni Natte |
+| 5. La cohérence avec son anime | Chainsaw Man, opening |
