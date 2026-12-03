@@ -18,11 +18,14 @@ type UiState = {
   drag: DragInfo | null;
   /** Tile that just landed (arrival animation); cleared after FRESH_MS. */
   freshId: string | null;
+  /** « Modifier les tiers »: no drag, no rank (click or key), no skip key while true. */
+  editingTiers: boolean;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;
   clearToast(): void;
   setDrag(d: DragInfo | null): void;
   markFresh(themeId: string): void;
+  setEditingTiers(on: boolean): void;
 };
 
 export const FRESH_MS = 600;
@@ -38,6 +41,7 @@ export const initialUiState = {
   toast: null,
   drag: null,
   freshId: null,
+  editingTiers: false,
 } satisfies Partial<UiState>;
 
 export const useUi = create<UiState>((set, get) => ({
@@ -46,6 +50,7 @@ export const useUi = create<UiState>((set, get) => ({
   showToast: (text, undoable = true) => set({ toast: { id: Date.now() + ++toastCounter, text, undoable } }),
   clearToast: () => set({ toast: null }),
   setDrag: (drag) => set({ drag }),
+  setEditingTiers: (editingTiers) => set({ editingTiers }),
   markFresh: (themeId) => {
     clearTimeout(freshTimer);
     set({ freshId: themeId });

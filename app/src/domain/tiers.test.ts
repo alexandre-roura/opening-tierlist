@@ -1,4 +1,4 @@
-import { DEFAULT_TIERS, type TierDef, tierFromKey } from "./tiers";
+import { cleanLabel, DEFAULT_TIERS, graphemeCount, type TierDef, tierFromKey } from "./tiers";
 
 const def = (id: string, label: string, order: string): TierDef => ({ id, label, color: "red", order });
 
@@ -41,5 +41,17 @@ describe("tierFromKey", () => {
     ]);
     const orders = DEFAULT_TIERS.map((t) => t.order);
     expect([...orders].sort()).toEqual(orders);
+  });
+});
+
+describe("cleanLabel", () => {
+  it("counts graphemes, not UTF-16 units: 12 emoji fit, 13 do not", () => {
+    const family = "👨‍👩‍👧";
+    expect(graphemeCount(family)).toBe(1);
+    expect(graphemeCount("Pépites")).toBe(7);
+    expect(cleanLabel(family.repeat(12))).toBe(family.repeat(12));
+    expect(cleanLabel(family.repeat(13))).toBeNull();
+    expect(cleanLabel("  GOAT ")).toBe("GOAT");
+    expect(cleanLabel("   ")).toBeNull();
   });
 });

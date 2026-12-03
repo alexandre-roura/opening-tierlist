@@ -1,6 +1,14 @@
 @layer components {
-  .heading {
+  .headingRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
     margin: var(--space-section) 0 0.6rem;
+  }
+
+  .heading {
+    margin: 0;
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.2;

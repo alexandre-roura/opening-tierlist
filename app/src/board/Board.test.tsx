@@ -65,6 +65,27 @@ describe("Board", () => {
     expect(row.querySelector('[data-theme-id="x0"]')).not.toBeNull();
   });
 
+  it("a two-grapheme label keeps the big letter, whatever its UTF-16 length", () => {
+    const emoji: TierDef = { id: "t-e", label: "🔥🔥", color: "pink", order: "a9" };
+    render(<Board tiers={[emoji]} placements={[]} byId={new Map()} onLabel={() => {}} />);
+    expect(screen.getByRole("button", { name: "Classer en 🔥🔥" }).className).not.toContain("long");
+  });
+
+  it("editor replaces the tier cell (no rank button) and the row is marked editing", () => {
+    const { container } = render(
+      <Board
+        tiers={tiers}
+        placements={[]}
+        byId={new Map()}
+        onLabel={() => {}}
+        editor={(tier, index) => <span data-testid="ed">{`${tier.label}${index}`}</span>}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /Classer en/ })).toBeNull();
+    expect(screen.getAllByTestId("ed").map((e) => e.textContent)).toEqual(["S0", "A1", "B2", "C3", "D4"]);
+    expect(container.querySelector('[data-tier="S"]')?.hasAttribute("data-editing")).toBe(true);
+  });
+
   it("label click passes the tier id", () => {
     const onLabel = vi.fn();
     const renamed = tiers.map((t) => (t.id === "B" ? { ...t, label: "Moyen" } : t));

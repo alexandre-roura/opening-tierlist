@@ -2,7 +2,7 @@ import { loadCatalog, resolveId } from "../catalog/catalog";
 import type { Theme } from "../catalog/types";
 import { byOrder, keyAt } from "../domain/order";
 import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
-import { cleanLabel, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
+import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
 import { db, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
 
 export { MAX_TIERS };
@@ -209,6 +209,11 @@ function validLabel(label: string): string {
   return clean;
 }
 
+function validColor(color: TierColor): TierColor {
+  if (!isTierColor(color)) throw new Error(`invalid tier colour: "${color}"`);
+  return color;
+}
+
 function newTierId(): string {
   return `t-${crypto.getRandomValues(new Uint32Array(2)).join("-")}`;
 }
@@ -216,6 +221,7 @@ function newTierId(): string {
 /** Appends a tier; resolves to its id. Refused past MAX_TIERS. */
 export async function addTier(label: string, color: TierColor): Promise<string> {
   const clean = validLabel(label);
+  validColor(color);
   return db.transaction("rw", db.tiers, async () => {
     const tiers = await sortedTiers();
     if (tiers.length >= MAX_TIERS) throw new Error(`at most ${MAX_TIERS} tiers`);
@@ -229,14 +235,14 @@ export async function addTier(label: string, color: TierColor): Promise<string> 
   });
 }
 
-/** Renames a tier: 1 to 12 characters once trimmed. */
+/** Renames a tier: 1 to 12 graphemes once trimmed. */
 export async function renameTier(id: Tier, label: string): Promise<void> {
   const clean = validLabel(label);
   if ((await db.tiers.update(id, { label: clean })) === 0) throw new Error(`unknown tier: ${id}`);
 }
 
 export async function recolorTier(id: Tier, color: TierColor): Promise<void> {
-  if ((await db.tiers.update(id, { color })) === 0) throw new Error(`unknown tier: ${id}`);
+  if ((await db.tiers.update(id, { color: validColor(color) })) === 0) throw new Error(`unknown tier: ${id}`);
 }
 
 /** Moves a tier to `index` among the others. */

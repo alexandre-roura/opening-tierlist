@@ -1,7 +1,8 @@
 import { useDroppable } from "@dnd-kit/core";
+import type { ReactNode } from "react";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
-import type { Tier, TierDef } from "../domain/tiers";
+import { graphemeCount, type Tier, type TierDef } from "../domain/tiers";
 import styles from "./Board.module.css";
 import { Tile } from "./Tile";
 
@@ -10,13 +11,25 @@ type Props = {
   placements: Placement[];
   byId: Map<string, Theme>;
   onLabel?: (tier: Tier) => void;
+  /** Edit mode: shown in place of the tier cell. */
+  editor?: ReactNode;
   holeIndex?: number | null;
   hiddenId?: string | null;
   freshId?: string | null;
   dnd?: boolean;
 };
 
-export function TierRow({ tier, placements, byId, onLabel, holeIndex, hiddenId, freshId, dnd }: Props) {
+export function TierRow({
+  tier,
+  placements,
+  byId,
+  onLabel,
+  editor,
+  holeIndex,
+  hiddenId,
+  freshId,
+  dnd,
+}: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: tier.id, disabled: !dnd });
   const tile = (p: Placement) => (
     <Tile
@@ -39,16 +52,20 @@ export function TierRow({ tier, placements, byId, onLabel, holeIndex, hiddenId, 
   }
   const hidden = placements.find((p) => p.themeId === hiddenId);
   if (hidden) children.push(tile(hidden));
+  const editing = editor !== undefined;
   // Up to two characters keep the big tier letter; longer labels drop to 1rem and wrap in the column.
-  const labelClass = tier.label.length > 2 ? `${styles.label} ${styles.long}` : styles.label;
+  const labelClass = graphemeCount(tier.label) > 2 ? `${styles.label} ${styles.long}` : styles.label;
   return (
     <div
       ref={dnd ? setNodeRef : undefined}
-      className={isOver ? `${styles.row} ${styles.over}` : styles.row}
+      className={[styles.row, isOver && styles.over, editing && styles.editing].filter(Boolean).join(" ")}
       data-tier={tier.id}
+      data-editing={editing || undefined}
       style={{ "--c": `var(--tier-${tier.color})` } as React.CSSProperties}
     >
-      {onLabel ? (
+      {editing ? (
+        <div className={styles.editor}>{editor}</div>
+      ) : onLabel ? (
         <button
           type="button"
           className={labelClass}

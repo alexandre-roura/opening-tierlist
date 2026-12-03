@@ -41,6 +41,18 @@
     filter: brightness(1.04);
   }
 
+  /* Edit mode: the tier cell gives way to its editor (TierEditor), wider, on the card surface. */
+  .row.editing {
+    grid-template-columns: 17rem 1fr;
+  }
+
+  .editor {
+    background: var(--color-card);
+    padding: 0.5rem;
+    display: grid;
+    align-content: center;
+  }
+
   .tiles {
     display: flex;
     flex-wrap: wrap;
@@ -128,6 +140,11 @@
 
     .label.long {
       padding: 0.25rem;
+    }
+
+    /* Edit mode on a phone: the editor spans the row, the openings below it. */
+    .row.editing {
+      grid-template-columns: 1fr;
     }
   }
 

@@ -10,7 +10,9 @@ export type ShortcutHandlers = {
   onUndo(): void;
 };
 
-const TYPING = "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider]";
+// Widgets that own their keys: text fields, the seek bar, the tier colour picker (arrows, Space, Enter).
+const TYPING =
+  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup]";
 // Space/Enter activate buttons and start dnd-kit keyboard drags ([aria-roledescription]) — but only when the
 // focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.
 const OWNS_SPACE = "button, a[href], [role=button], [aria-roledescription]";
@@ -21,7 +23,8 @@ export const focusFromKeyboard = (): boolean => keyboardFocus;
 
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
- * label (see tierFromKey), Space play/pause, F clip/full, → skip, Ctrl/Cmd+Z undo.
+ * label (see tierFromKey), Space play/pause, F clip/full, → skip, Ctrl/Cmd+Z undo. While the tiers are being
+ * edited, ranking and skipping keys are off.
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
   const ref = useRef(handlers);
@@ -64,7 +67,9 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         h.onToggle();
         return;
       }
+      const editing = useUi.getState().editingTiers;
       if (e.key === "ArrowRight") {
+        if (editing) return;
         e.preventDefault();
         if (!e.repeat) h.onSkip();
         return;
@@ -74,6 +79,7 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         h.onMode();
         return;
       }
+      if (editing) return;
       const tier = tierFromKey(e.key, tiersRef.current);
       if (tier) {
         e.preventDefault();

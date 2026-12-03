@@ -31,10 +31,24 @@ export const DEFAULT_TIERS: readonly TierDef[] = (() => {
   });
 })();
 
-/** Trimmed label, or null when empty or longer than MAX_LABEL. */
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** What a reader counts as characters: an emoji (even a ZWJ family) or an accented letter is one. */
+export function graphemeCount(text: string): number {
+  let n = 0;
+  for (const _ of graphemes.segment(text)) n++;
+  return n;
+}
+
+/** Trimmed label, or null when empty or longer than MAX_LABEL graphemes. */
 export function cleanLabel(label: string): string | null {
   const trimmed = label.trim();
-  return trimmed.length >= 1 && trimmed.length <= MAX_LABEL ? trimmed : null;
+  const n = graphemeCount(trimmed);
+  return n >= 1 && n <= MAX_LABEL ? trimmed : null;
+}
+
+export function isTierColor(color: string): color is TierColor {
+  return (TIER_COLORS as readonly string[]).includes(color);
 }
 
 /**

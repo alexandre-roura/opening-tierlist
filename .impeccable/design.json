@@ -425,6 +425,14 @@
       "description": "Confirmation inversée après chaque classement ou déplacement, avec Annuler.",
       "html": "<div class=\"ds-toast\" role=\"status\"><span>« unravel » en S</span><button>Annuler</button></div>",
       "css": ".ds-toast{font-family:'Hanken Grotesk',system-ui,sans-serif;display:inline-flex;gap:1rem;align-items:center;background:oklch(0.2 0.005 90);color:oklch(0.965 0.003 90);padding:.55rem .6rem .55rem 1rem;border-radius:10px;font-size:13px}.ds-toast button{font-family:'Hanken Grotesk',system-ui,sans-serif;border:0;color:inherit;cursor:pointer;background:oklch(1 0 0 / .14);padding:.35rem .7rem;border-radius:6px;font-weight:600;font-size:13px}.ds-toast button:hover{background:oklch(1 0 0 / .22)}.ds-toast button:focus-visible{outline:2px solid oklch(0.965 0.003 90);outline-offset:2px}"
+    },
+    {
+      "name": "Édition des tiers",
+      "kind": "input",
+      "refersTo": "tier-field",
+      "description": "Éditeur d'une case de tier (pastille de couleur, champ du libellé, Monter/Descendre/Supprimer) et palette des 10 pastels. Champ et palette : choix minimal, à valider.",
+      "html": "<div class=\"ds-ted\"><div class=\"ds-ted-line\"><button class=\"ds-sw\" style=\"background:oklch(0.74 0.14 22)\" aria-label=\"Couleur de S\"></button><input class=\"ds-field\" value=\"GOAT\" aria-label=\"Nom du tier S\"></div><div class=\"ds-ted-tools\"><button disabled>Monter</button><button>Descendre</button><button>Supprimer</button></div></div>",
+      "css": ".ds-ted{font-family:'Hanken Grotesk',system-ui,sans-serif;display:grid;gap:.35rem;width:16rem;background:oklch(0.995 0.002 90);padding:.5rem}.ds-ted-line{display:grid;grid-template-columns:2.5rem 1fr;gap:.35rem}.ds-sw{width:2.5rem;height:2.5rem;border:1px solid oklch(0.89 0.004 90);border-radius:6px}.ds-field{min-width:0;min-height:2.5rem;padding:0 .6rem;border:1px solid oklch(0.89 0.004 90);border-radius:6px;background:oklch(0.995 0.002 90);color:oklch(0.2 0.005 90);font:600 16px 'Hanken Grotesk',system-ui,sans-serif}.ds-field:focus-visible{outline:2px solid oklch(0.2 0.005 90);outline-offset:2px}.ds-ted-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.35rem}.ds-ted-tools button{font-family:inherit;background:none;color:oklch(0.2 0.005 90);padding:.5rem .4rem;border:1px solid oklch(0.89 0.004 90);border-radius:6px;font-size:12px;font-weight:600;min-height:2.5rem}.ds-ted-tools button:disabled{color:oklch(0.5 0.006 90)}"
     }
   ],
   "narrative": {

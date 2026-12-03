@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
-import type { Placement } from "../db/db";
+import { addTier, renameTier } from "../db/actions";
+import { db, type Placement } from "../db/db";
+import { byOrder } from "../domain/order";
 import { DEFAULT_TIERS, type Tier } from "../domain/tiers";
 import { useUi } from "../state/ui";
 import { DndBoard, DROP_MS, SETTLE_MS } from "./DndBoard";
@@ -35,7 +37,8 @@ const place = (id: string, tier: Tier, order: string): Placement => ({
 
 const TILE = 82.5;
 // Layout: tier rows stacked 100px apart from y=400; tiles zone starts at x=100 and is 550px wide.
-const rowTop = (tier: string) => 400 + "SABCD".indexOf(tier) * 100;
+let rowIds = ["S", "A", "B", "C", "D"];
+const rowTop = (tier: string) => 400 + rowIds.indexOf(tier) * 100;
 function fakeLayout() {
   return vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const row = this.closest("[data-tier]");
@@ -81,7 +84,8 @@ beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-  useUi.setState({ drag: null, freshId: null, toast: null });
+  useUi.setState({ drag: null, freshId: null, toast: null, editingTiers: false });
+  rowIds = ["S", "A", "B", "C", "D"];
   cmd.rankCurrent.mockClear();
   cmd.moveTile.mockClear();
   onToggle.mockClear();
@@ -252,5 +256,71 @@ describe("DndBoard", () => {
     fireEvent.mouseMove(document, { clientX: 80, clientY: 80 });
     expect(useUi.getState().drag).toBeNull();
     fireEvent.mouseUp(document);
+  });
+
+  it("drag onto an added, renamed tier ranks with its generated id", async () => {
+    await db.delete();
+    await db.open();
+    const id = await addTier("Nouveau", "violet");
+    await renameTier(id, "Pépites");
+    const tiers = (await db.tiers.toArray()).sort(byOrder);
+    expect(id).not.toMatch(/^[SABCD]$/);
+    rowIds = tiers.map((t) => t.id);
+    vi.useFakeTimers();
+    fakeLayout();
+    const { container } = render(
+      <DndBoard tiers={tiers} current={current} placements={ps} byId={byId} onSkip={() => {}} />,
+    );
+    expect(screen.getByRole("button", { name: "Classer en Pépites" })).toBeInTheDocument();
+    const card = container.querySelector("[data-drag-handle]") as HTMLElement;
+    const at = { clientX: 110, clientY: rowTop(id) + 20 };
+    fireEvent.mouseDown(card, { button: 0, clientX: 20, clientY: 20 });
+    fireEvent.mouseMove(document, { clientX: 30, clientY: 30 });
+    fireEvent.mouseMove(document, at);
+    expect(useUi.getState().drag).toMatchObject({ overTier: id, index: 0 });
+    fireEvent.mouseUp(document, at);
+    await act(async () => {
+      vi.advanceTimersByTime(DROP_MS + SETTLE_MS);
+    });
+    expect(cmd.rankCurrent).toHaveBeenCalledWith(id, 0, "cur");
+  });
+
+  it("editing the tiers: no drag (card, tile or keyboard) and no rank button", () => {
+    fakeLayout();
+    useUi.setState({ editingTiers: true });
+    const { container } = setup();
+    expect(screen.queryByRole("button", { name: /Classer en/ })).toBeNull();
+    const card = container.querySelector("[data-drag-handle]") as HTMLElement;
+    fireEvent.mouseDown(card, { button: 0, clientX: 20, clientY: 20 });
+    fireEvent.mouseMove(document, { clientX: 60, clientY: rowTop("B") + 20 });
+    fireEvent.mouseUp(document);
+    const tile = container.querySelector('[data-theme-id="a"]') as HTMLElement;
+    fireEvent.mouseDown(tile, { button: 0, clientX: 110, clientY: rowTop("B") + 10 });
+    fireEvent.mouseMove(document, { clientX: 120, clientY: rowTop("S") + 20 });
+    fireEvent.mouseUp(document);
+    fireEvent.keyDown(document.body, { key: "Tab", code: "Tab" });
+    const wrapper = wrapperOf(container);
+    wrapper.focus();
+    fireEvent.keyDown(wrapper, { key: "Enter", code: "Enter" });
+    expect(useUi.getState().drag).toBeNull();
+    expect(cmd.rankCurrent).not.toHaveBeenCalled();
+    expect(cmd.moveTile).not.toHaveBeenCalled();
+    // the openings stay visible
+    expect(container.querySelector('[data-theme-id="a"]')).toBeVisible();
+  });
+
+  it("editing the tiers: the tierEditor replaces each tier cell", () => {
+    useUi.setState({ editingTiers: true });
+    render(
+      <DndBoard
+        tiers={DEFAULT_TIERS}
+        current={current}
+        placements={ps}
+        byId={byId}
+        onSkip={() => {}}
+        tierEditor={(t) => <span data-testid="ed">{t.label}</span>}
+      />,
+    );
+    expect(screen.getAllByTestId("ed")).toHaveLength(5);
   });
 });

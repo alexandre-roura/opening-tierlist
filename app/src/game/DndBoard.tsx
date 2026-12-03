@@ -53,8 +53,10 @@ const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
 const NO_DRAG = "[role=slider], [data-no-drag]";
 // While a drop is still settling (ghost gliding, command in flight) `drag` stays set: no new drag starts.
+// Nothing is dragged while the tiers are being edited.
+const busy = () => useUi.getState().drag !== null || useUi.getState().editingTiers;
 const blocked = (target: EventTarget | null) =>
-  useUi.getState().drag !== null || (target instanceof Element && target.closest(NO_DRAG) !== null);
+  busy() || (target instanceof Element && target.closest(NO_DRAG) !== null);
 
 export class GuardedMouseSensor extends MouseSensor {
   static activators = [
@@ -84,9 +86,7 @@ export class GuardedKeyboardSensor extends KeyboardSensor {
         event: ReactKeyboardEvent,
         options: KeyboardSensorOptions,
         context: { active: DraggableNode },
-      ) =>
-        useUi.getState().drag === null &&
-        (KeyboardSensor.activators[0]?.handler(event, options, context) ?? false),
+      ) => !busy() && (KeyboardSensor.activators[0]?.handler(event, options, context) ?? false),
     },
   ];
 }
@@ -174,11 +174,24 @@ type Props = {
   /** Rendered between the card and the board (the section title). */
   heading?: ReactNode;
   controls?: Ref<PlayerControls>;
+  /** Edit mode (useUi.editingTiers): each tier cell's editor. */
+  tierEditor?: (tier: TierDef, index: number) => ReactNode;
 };
 
 /** The player card and the board in one DndContext: drag the card (or a tile) onto a row to rank (or move) it. */
-export function DndBoard({ tiers, current, placements, byId, onSkip, empty, heading, controls }: Props) {
+export function DndBoard({
+  tiers,
+  current,
+  placements,
+  byId,
+  onSkip,
+  empty,
+  heading,
+  controls,
+  tierEditor,
+}: Props) {
   const drag = useUi((s) => s.drag);
+  const editing = useUi((s) => s.editingTiers);
   const freshId = useUi((s) => s.freshId);
   const setDrag = useUi((s) => s.setDrag);
 
@@ -385,7 +398,7 @@ export function DndBoard({ tiers, current, placements, byId, onSkip, empty, head
 
   // A tier-letter click ranks the opening on screen, never one that replaced it, and waits for a drop to settle.
   const rankOnScreen = (tier: Tier) => {
-    if (!current || useUi.getState().drag) return;
+    if (!current || busy()) return;
     rankCurrent(tier, undefined, current.id).catch(console.error);
   };
 
@@ -427,11 +440,12 @@ export function DndBoard({ tiers, current, placements, byId, onSkip, empty, head
       {heading}
       <div ref={boardRef}>
         <Board
-          dnd
+          dnd={!editing}
           tiers={tiers}
           placements={placements}
           byId={byId}
-          onLabel={current ? (tier) => rankOnScreen(tier) : undefined}
+          onLabel={current && !editing ? (tier) => rankOnScreen(tier) : undefined}
+          editor={editing ? tierEditor : undefined}
           hole={
             drag?.overTier != null && drag.index != null ? { tier: drag.overTier, index: drag.index } : null
           }

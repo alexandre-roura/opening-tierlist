@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { AddTierButton, EditTiersButton, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { usePlacements, useQueueState, useTiers } from "../db/hooks";
+import { useUi } from "../state/ui";
 import { rankCurrent, skipCurrent, undoLast } from "./commands";
 import { DndBoard } from "./DndBoard";
 import styles from "./GamePage.module.css";
@@ -18,6 +20,10 @@ export function GamePage() {
   const placements = usePlacements();
   const tiers = useTiers();
   const controls = useRef<PlayerControls>(null);
+  const editing = useUi((s) => s.editingTiers);
+  // The tier just added: its label field takes the focus once its row shows up.
+  const [added, setAdded] = useState<string | null>(null);
+  if (!editing && added !== null) setAdded(null);
 
   useEffect(() => {
     let alive = true;
@@ -68,8 +74,17 @@ export function GamePage() {
         onSkip={skip}
         controls={controls}
         empty={<p className={styles.empty}>Tout est classé pour l'instant</p>}
-        heading={<h2 className={styles.heading}>Tier list</h2>}
+        heading={
+          <div className={styles.headingRow}>
+            <h2 className={styles.heading}>Tier list</h2>
+            <EditTiersButton />
+          </div>
+        }
+        tierEditor={(tier, index) => (
+          <TierEditor tier={tier} index={index} count={tiers.length} autoFocus={tier.id === added} />
+        )}
       />
+      {editing && <AddTierButton tiers={tiers} onAdded={setAdded} />}
       <UndoToast />
     </main>
   );

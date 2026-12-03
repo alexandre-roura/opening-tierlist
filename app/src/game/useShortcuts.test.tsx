@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_TIERS, type TierDef } from "../domain/tiers";
+import { useUi } from "../state/ui";
 import { type ShortcutHandlers, useShortcuts } from "./useShortcuts";
 
 function handlers(): ShortcutHandlers {
@@ -29,6 +30,10 @@ function Harness({
     </div>
   );
 }
+
+afterEach(() => {
+  useUi.setState({ editingTiers: false });
+});
 
 describe("shortcuts", () => {
   it('"3" ranks in B', () => {
@@ -153,5 +158,44 @@ describe("shortcuts", () => {
     unmount();
     fireEvent.keyDown(window, { key: "1" });
     expect(h.onRank).not.toHaveBeenCalled();
+  });
+
+  it("editing the tiers: no rank and no skip; Space, F and Ctrl+Z still work", () => {
+    const h = handlers();
+    render(<Harness h={h} />);
+    useUi.setState({ editingTiers: true });
+    fireEvent.keyDown(window, { key: "1" });
+    fireEvent.keyDown(window, { key: "s" });
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(h.onRank).not.toHaveBeenCalled();
+    expect(h.onSkip).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: " " });
+    fireEvent.keyDown(window, { key: "f" });
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    expect(h.onToggle).toHaveBeenCalledTimes(1);
+    expect(h.onMode).toHaveBeenCalledTimes(1);
+    expect(h.onUndo).toHaveBeenCalledTimes(1);
+  });
+
+  it("keys inside a radiogroup (the colour picker) belong to it", () => {
+    const h = handlers();
+    const { getByTestId } = render(
+      <>
+        <Harness h={h} />
+        <div role="radiogroup" aria-label="Couleur">
+          {/* biome-ignore lint/a11y/useSemanticElements: mimics the colour picker's swatch radios */}
+          <button type="button" role="radio" aria-checked data-testid="radio" />
+        </div>
+      </>,
+    );
+    const radio = getByTestId("radio");
+    fireEvent.pointerDown(radio);
+    for (const key of [" ", "ArrowRight", "1", "f"]) {
+      expect(fireEvent.keyDown(radio, { key })).toBe(true);
+    }
+    expect(h.onToggle).not.toHaveBeenCalled();
+    expect(h.onSkip).not.toHaveBeenCalled();
+    expect(h.onRank).not.toHaveBeenCalled();
+    expect(h.onMode).not.toHaveBeenCalled();
   });
 });

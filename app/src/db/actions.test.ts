@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
+import type { TierColor } from "../domain/tiers";
 import {
   addTier,
   deleteTier,
@@ -310,6 +311,13 @@ describe("tiers", () => {
     await renameTier("S", "x".repeat(12));
     expect((await db.tiers.get("S"))?.label).toBe("x".repeat(12));
     await expect(addTier(" ", "grey")).rejects.toThrow();
+  });
+
+  it("addTier and recolorTier refuse a colour outside the palette", async () => {
+    await expect(addTier("X", "magenta" as TierColor)).rejects.toThrow();
+    await expect(recolorTier("A", "magenta" as TierColor)).rejects.toThrow();
+    expect(await db.tiers.count()).toBe(5);
+    expect((await db.tiers.get("A"))?.color).toBe("orange");
   });
 
   it("recolorTier and moveTier are direct edits, not in history", async () => {

@@ -165,6 +165,19 @@ components:
   tile:
     rounded: "{rounded.tile}"
     size: "{spacing.tile}"
+  tier-field:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "0 0.6rem"
+    height: "2.5rem"
+  tier-swatch:
+    rounded: "{rounded.control}"
+    size: "2.5rem"
+  tier-palette:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.surface}"
+    padding: "0.35rem"
   toast:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
@@ -334,6 +347,14 @@ Comme dans un lecteur ordinaire.
 - **Contenu :** le message (« « Titre » en S », « déplacé en A ») et un bouton « Annuler » sur fond blanc à 14 %, coins de 6px, texte 600.
 - **Comportement :** apparaît après chaque classement ou déplacement, monte de 0.5rem avec un fondu (0.2s), disparaît après 3.5 s.
 
+### Édition des tiers
+Le bouton d'outils « Modifier les tiers », à droite du titre « Tier list », passe le tableau en édition et devient « Terminé » (`Échap` sort aussi). Pendant l'édition, rien ne se glisse et rien ne se classe ; les cases d'opening restent visibles.
+- **Case de tier en édition :** remplacée par un éditeur sur fond carte (17rem de large ; toute la largeur de la rangée sous 860px, les cases d'opening en dessous). Première ligne : la pastille de couleur puis le champ du libellé ; seconde ligne : « Monter », « Descendre », « Supprimer » en boutons d'outils, trois colonnes égales, écart 0.35rem. Un bouton désactivé passe son texte en gris discret.
+- **Champ de texte (choix minimal, à valider) :** fond carte, filet de 1px, coins de 6px, hauteur minimale 2.5rem, Hanken Grotesk 600 à 16px (pas de zoom iOS), bordure gris discret au survol, anneau encre de 2px décalé de 2px au focus. Pas d'état d'erreur : un libellé vide reprend l'ancien, et le champ refuse le 13e caractère (graphème).
+- **Pastille et palette (choix minimal, à valider) :** la pastille est un carré de 2.5rem, coins de 6px, filet de 1px, fond pastel du tier : c'est la seule place de la couleur de tier en édition. Elle ouvre une palette sous elle : surface fond carte, filet de 1px, coins de 10px, sans ombre, grille de 5 × 2 pastilles de 2.5rem, écart 0.35rem. La couleur choisie porte une coche en encre de tier. Flèches pour se déplacer, Entrée ou Espace pour choisir ; choisir, `Échap`, Tab ou un clic dehors la ferme.
+- **Ajouter :** « + Ajouter un tier » sous le tableau, bouton d'outils. À 10 tiers il est désactivé, suivi de « 10 tiers maximum » en gris discret.
+- **Supprimer :** passe par le toast « Tier « X » supprimé » avec « Annuler », pas par une modale.
+
 ### Mouvement
 Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.5s (arrivée d'une case). Tout mouvement est coupé quand l'utilisateur demande moins d'animations.
 
@@ -345,7 +366,7 @@ Les pages accueil, paramètres, critères et tier list complète n'existent pas 
 - **Sections :** titre en Title (700, 1rem), contenu dans une carte (fond carte, filet, 12px) ou une surface à 10px.
 - **Confirmation et annulation :** le toast inversé, pas une modale.
 
-Non décidé (ne pas inventer sans validation) : un bouton principal plein (l'inversion encre du toast est la piste la plus proche, mais elle n'est pas établie comme bouton), les champs de saisie et leurs états d'erreur, les cases à cocher et interrupteurs, la navigation entre pages, la mise en page de l'accueil, les états vides avec texte, les états de chargement et d'erreur réseau.
+Non décidé (ne pas inventer sans validation) : un bouton principal plein (l'inversion encre du toast est la piste la plus proche, mais elle n'est pas établie comme bouton), les champs de saisie au-delà du champ minimal de l'édition des tiers et leurs états d'erreur, les cases à cocher et interrupteurs, la navigation entre pages, la mise en page de l'accueil, les états vides avec texte, les états de chargement et d'erreur réseau.
 
 ## Do's and Don'ts
 

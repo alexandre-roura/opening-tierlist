@@ -161,6 +161,34 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await expect(title(page)).not.toHaveText(first);
   });
 
+  test("rename and add a tier then rank into it", async ({ page }) => {
+    await setup(page);
+    await page.getByRole("button", { name: "Modifier les tiers" }).click();
+    const s = page.getByRole("textbox", { name: "Nom du tier S" });
+    await s.fill("GOAT");
+    await s.press("Enter");
+    await expect(page.getByRole("textbox", { name: "Nom du tier GOAT" })).toHaveValue("GOAT");
+
+    await page.getByRole("button", { name: "Ajouter un tier" }).click();
+    const added = page.getByRole("textbox", { name: "Nom du tier Nouveau" });
+    await expect(added).toBeFocused();
+    // the field's text is selected: typing replaces it
+    await page.keyboard.type("Pépites");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("textbox", { name: "Nom du tier Pépites" })).toBeVisible();
+    await page.getByRole("button", { name: "Terminé" }).click();
+
+    const label = page.getByRole("button", { name: "Classer en Pépites" });
+    await expect(label).toBeVisible();
+    await expect(page.getByRole("button", { name: "Classer en GOAT" })).toBeVisible();
+    const id = await page.locator("[data-tier]").filter({ has: label }).getAttribute("data-tier");
+    expect(id).toBeTruthy();
+    const song = (await title(page).textContent()) ?? "";
+    await page.keyboard.press("6");
+    await expect(tiles(page, id as string)).toHaveCount(1);
+    await expect(toast(page)).toContainText(`« ${song} » en Pépites`);
+  });
+
   test("player floats bottom-right while scrolled and comes back at the top", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1000 });
     await setup(page);
