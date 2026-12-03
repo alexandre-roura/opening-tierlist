@@ -175,11 +175,88 @@ describe("ensureCurrent", () => {
     expect(x).toBe(y);
   });
 
+  it("clears history when migrating, re-keying the placement", async () => {
+    const snapshot = { song: "s", anime: "a", thumb: "t" };
+    await db.placements.put({ themeId: "old-id", tier: "A", order: "a0", snapshot });
+    await db.history.add({
+      at: 1,
+      kind: "move",
+      themeId: "old-id",
+      before: null,
+      after: null,
+      queueBefore: { seed: 1, draws: 0, current: null, lastFranchise: null },
+      skippedBefore: null,
+    });
+    await ensureCurrent();
+    expect(await db.history.count()).toBe(0);
+    expect((await db.placements.get("T00-OP1"))?.tier).toBe("A");
+  });
+
+  it("alias collision: existing target wins", async () => {
+    const snapshot = { song: "s", anime: "a", thumb: "t" };
+    await db.placements.put({ themeId: "old-id", tier: "A", order: "a0", snapshot });
+    await db.placements.put({ themeId: "T00-OP1", tier: "S", order: "a0", snapshot });
+    await ensureCurrent();
+    expect(await db.placements.get("old-id")).toBeUndefined();
+    expect((await db.placements.get("T00-OP1"))?.tier).toBe("S");
+  });
+
+  it("migrates skipped entries", async () => {
+    await db.skipped.put({ themeId: "old-id", atRanked: 3 });
+    await ensureCurrent();
+    expect(await db.skipped.get("old-id")).toBeUndefined();
+    expect(await db.skipped.get("T00-OP1")).toEqual({ themeId: "T00-OP1", atRanked: 3 });
+  });
+
+  it("migrates an aliased current", async () => {
+    await db.meta.put({ key: "queue", value: { seed: 1, draws: 0, current: "old-id", lastFranchise: null } });
+    expect(await ensureCurrent()).toBe("T00-OP1");
+  });
+
   it("migrates aliased placement", async () => {
     const snapshot = { song: "s", anime: "a", thumb: "t" };
     await db.placements.put({ themeId: "old-id", tier: "A", order: "a0", snapshot });
     await ensureCurrent();
     expect(await db.placements.get("old-id")).toBeUndefined();
     expect((await db.placements.get("T00-OP1"))?.tier).toBe("A");
+  });
+});
+
+describe("hardening", () => {
+  it("rank of an unknown, unplaced theme throws and writes nothing", async () => {
+    await ensureCurrent();
+    await expect(rank("ghost", "S")).rejects.toThrow();
+    expect(await db.placements.get("ghost")).toBeUndefined();
+    expect(await db.history.count()).toBe(0);
+  });
+
+  it("move of an uncatalogued theme keeps its snapshot", async () => {
+    await ensureCurrent();
+    const snapshot = { song: "s", anime: "a", thumb: "t" };
+    await db.placements.put({ themeId: "ghost", tier: "A", order: "a0", snapshot });
+    await move("ghost", "B", 0);
+    expect((await db.placements.get("ghost"))?.snapshot).toEqual(snapshot);
+  });
+
+  it("rank without index appends at the end of a non-empty tier", async () => {
+    const a = (await ensureCurrent()) as string;
+    await rank(a, "S");
+    const b = (await ensureCurrent()) as string;
+    await rank(b, "S");
+    const c = (await ensureCurrent()) as string;
+    await rank(c, "S");
+    const rows = (await db.placements.where("tier").equals("S").toArray()).sort((x, y) =>
+      x.order < y.order ? -1 : 1,
+    );
+    expect(rows.map((r) => r.themeId)).toEqual([a, b, c]);
+  });
+
+  it("undo of a move keeps an existing skip entry", async () => {
+    const a = (await ensureCurrent()) as string;
+    await rank(a, "S");
+    await db.skipped.put({ themeId: a, atRanked: 0 });
+    await move(a, "B", 0);
+    await undo();
+    expect(await db.skipped.get(a)).toEqual({ themeId: a, atRanked: 0 });
   });
 });

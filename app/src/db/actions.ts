@@ -58,32 +58,41 @@ function newSeed(): number {
 export function ensureCurrent(): Promise<string | null> {
   return db.transaction("rw", tables(), async () => {
     const { aliases, byId } = catalog;
-    let state = (await db.meta.get("queue"))?.value ?? {
-      seed: newSeed(),
-      draws: 0,
-      current: null,
-      lastFranchise: null,
-    };
+    const stored = (await db.meta.get("queue"))?.value;
+    let state: QueueState = stored ?? { seed: newSeed(), draws: 0, current: null, lastFranchise: null };
+    let migrated = false;
 
     for (const p of await db.placements.toArray()) {
       const target = resolveId(p.themeId, aliases);
       if (target === p.themeId) continue;
+      migrated = true;
       await db.placements.delete(p.themeId);
       if (!(await db.placements.get(target))) await db.placements.put({ ...p, themeId: target });
     }
     for (const s of await db.skipped.toArray()) {
       const target = resolveId(s.themeId, aliases);
       if (target === s.themeId) continue;
+      migrated = true;
       await db.skipped.delete(s.themeId);
       if (!(await db.skipped.get(target))) await db.skipped.put({ ...s, themeId: target });
     }
-    if (state.current) state = { ...state, current: resolveId(state.current, aliases) };
+    if (state.current) {
+      const target = resolveId(state.current, aliases);
+      if (target !== state.current) {
+        migrated = true;
+        state = { ...state, current: target };
+      }
+    }
+    // Undo across a catalog id change is not supported.
+    if (migrated) await db.history.clear();
 
     const placed = state.current ? await db.placements.get(state.current) : undefined;
     if (state.current === null || placed || !byId.has(state.current)) {
       state = { ...state, current: await draw(state) };
     }
-    await db.meta.put({ key: "queue", value: state });
+    if (!stored || JSON.stringify(stored) !== JSON.stringify(state)) {
+      await db.meta.put({ key: "queue", value: state });
+    }
     return state.current;
   });
 }
@@ -94,13 +103,10 @@ export function rank(themeId: string, tier: Tier, index?: number): Promise<void>
     const before = (await db.placements.get(themeId)) ?? null;
     const skippedBefore = (await db.skipped.get(themeId)) ?? null;
     const theme = catalog.byId.get(themeId);
+    const snapshot = theme ? snapshotOf(theme) : before?.snapshot;
+    if (!snapshot) throw new Error(`cannot rank unknown theme: ${themeId}`);
     const keys = await orderedKeys(tier, themeId);
-    const after: Placement = {
-      themeId,
-      tier,
-      order: keyAt(keys, index ?? keys.length),
-      snapshot: theme ? snapshotOf(theme) : (before?.snapshot as Snapshot),
-    };
+    const after: Placement = { themeId, tier, order: keyAt(keys, index ?? keys.length), snapshot };
     await db.placements.put(after);
     await db.skipped.delete(themeId);
     const next: QueueState = {
@@ -153,10 +159,14 @@ export function undo(): Promise<HistoryEntry | null> {
   return db.transaction("rw", tables(), async () => {
     const last = await db.history.orderBy("id").last();
     if (!last) return null;
-    if (last.before) await db.placements.put(last.before);
-    else await db.placements.delete(last.themeId);
-    if (last.skippedBefore) await db.skipped.put(last.skippedBefore);
-    else await db.skipped.delete(last.themeId);
+    if (last.kind !== "skip") {
+      if (last.before) await db.placements.put(last.before);
+      else await db.placements.delete(last.themeId);
+    }
+    if (last.kind !== "move") {
+      if (last.skippedBefore) await db.skipped.put(last.skippedBefore);
+      else await db.skipped.delete(last.themeId);
+    }
     await db.meta.put({ key: "queue", value: last.queueBefore });
     await db.history.delete(last.id as number);
     return last;
