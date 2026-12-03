@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Openings</title>
+  <rect width="512" height="512" fill="#f4f3f1"/>
+  <rect x="96" y="120" width="72" height="72" rx="10" fill="#f68482"/>
+  <rect x="188" y="120" width="228" height="72" rx="10" fill="#171613"/>
+  <rect x="96" y="220" width="72" height="72" rx="10" fill="#f2dc70"/>
+  <rect x="188" y="220" width="170" height="72" rx="10" fill="#171613"/>
+  <rect x="96" y="320" width="72" height="72" rx="10" fill="#82c7f0"/>
+  <rect x="188" y="320" width="114" height="72" rx="10" fill="#171613"/>
+</svg>
