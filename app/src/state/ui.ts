@@ -30,7 +30,7 @@ export const FRESH_MS = 600;
 let toastCounter = 0;
 let freshTimer: ReturnType<typeof setTimeout> | undefined;
 
-export const useUi = create<UiState>((set, get) => ({
+export const initialUiState = {
   mode: "clip",
   clipPos: null,
   playing: false,
@@ -38,6 +38,10 @@ export const useUi = create<UiState>((set, get) => ({
   toast: null,
   drag: null,
   freshId: null,
+} satisfies Partial<UiState>;
+
+export const useUi = create<UiState>((set, get) => ({
+  ...initialUiState,
   setMode: (mode) => set({ mode }),
   showToast: (text, undoable = true) => set({ toast: { id: Date.now() + ++toastCounter, text, undoable } }),
   clearToast: () => set({ toast: null }),
