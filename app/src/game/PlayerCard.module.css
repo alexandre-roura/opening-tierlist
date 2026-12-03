@@ -106,7 +106,7 @@
   .card.floating {
     grid-template-columns: 1fr;
     gap: 0.5rem;
-    padding: 0.5rem;
+    padding: var(--float-pad);
     box-shadow: var(--shadow-float);
   }
 
@@ -131,7 +131,7 @@
     }
 
     .card.floating {
-      grid-template-columns: 7.5rem 1fr;
+      grid-template-columns: var(--float-video-mobile) 1fr;
       align-items: center;
     }
 

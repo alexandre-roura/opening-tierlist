@@ -40,6 +40,13 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --tile: 5.5rem;
   --tier-col: 5.5rem;
+
+  /* Floating player on mobile: inset from the screen edges, video width, and the card's resulting height
+     (16:9 video + 0.5rem padding on each side + 1px borders). The undo toast sits above it. */
+  --float-inset-mobile: 0.5rem;
+  --float-video-mobile: 7.5rem;
+  --float-pad: 0.5rem;
+  --float-h-mobile: calc(var(--float-video-mobile) * 9 / 16 + 2 * var(--float-pad) + 2px);
 }
 
 @media (max-width: 860px) {

@@ -10,7 +10,7 @@ export function App() {
         <Link to="/" className={styles.brand}>
           Openings
         </Link>
-        <span className={styles.counter}>{`${ranked} ${ranked === 1 ? "classé" : "classés"}`}</span>
+        <span className={styles.counter}>{`${ranked} ${ranked < 2 ? "classé" : "classés"}`}</span>
       </header>
       <Outlet />
     </div>

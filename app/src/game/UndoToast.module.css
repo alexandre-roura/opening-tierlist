@@ -50,7 +50,7 @@
   /* Mobile: the floating player spans the bottom of the screen; the toast sits above it, never under it. */
   @media (max-width: 860px) {
     :global(html[data-player-floating]) .region {
-      bottom: 7rem;
+      bottom: calc(var(--float-inset-mobile) + var(--float-h-mobile) + 0.75rem);
     }
   }
 

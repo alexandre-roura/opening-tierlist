@@ -23,9 +23,9 @@
 
   @media (max-width: 860px) {
     .floating {
-      left: 0.5rem;
-      right: 0.5rem;
-      bottom: 0.5rem;
+      left: var(--float-inset-mobile);
+      right: var(--float-inset-mobile);
+      bottom: var(--float-inset-mobile);
       width: auto;
     }
   }

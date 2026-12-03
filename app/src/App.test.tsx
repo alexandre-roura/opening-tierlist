@@ -39,7 +39,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { level: 2, name: "Tier list" })).toBeInTheDocument();
     const banner = screen.getByRole("banner");
     expect(within(banner).getByRole("link", { name: "Openings" })).toHaveAttribute("href", "/");
-    expect(within(banner).getByText("0 classés")).toBeInTheDocument();
+    expect(within(banner).getByText("0 classé")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/partie");
   });
 

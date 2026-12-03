@@ -10,7 +10,10 @@ import { useShortcuts } from "./useShortcuts";
 
 /** The game screen: the opening being played, then the tier list. Every action targets the opening on screen. */
 export function GamePage() {
-  const [ready, setReady] = useState(false);
+  // The id `ensureCurrent()` settled on: nothing is shown until the live queue agrees, so a stale opening
+  // never flashes on screen (or the empty message before the first draw).
+  const [ensured, setEnsured] = useState<{ id: string | null } | null>(null);
+  const [synced, setSynced] = useState(false);
   const queue = useQueueState();
   const placements = usePlacements();
   const controls = useRef<PlayerControls>(null);
@@ -18,14 +21,16 @@ export function GamePage() {
   useEffect(() => {
     let alive = true;
     ensureCurrent()
-      .then(() => {
-        if (alive) setReady(true);
+      .then((id) => {
+        if (alive) setEnsured({ id });
       })
       .catch(console.error);
     return () => {
       alive = false;
     };
   }, []);
+
+  if (!synced && ensured && queue !== undefined && queue.current === ensured.id) setSynced(true);
 
   const { byId } = getCatalog();
   const currentId = queue?.current ?? null;
@@ -47,7 +52,7 @@ export function GamePage() {
     },
   });
 
-  if (!ready || queue === undefined || placements === undefined) return null;
+  if (!synced || placements === undefined) return null;
 
   return (
     <main>
