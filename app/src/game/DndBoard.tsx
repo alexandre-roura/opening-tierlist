@@ -1,0 +1,400 @@
+import {
+  type Announcements,
+  type CollisionDetection,
+  DndContext,
+  type DragEndEvent,
+  type DragMoveEvent,
+  DragOverlay,
+  type DragStartEvent,
+  KeyboardSensor,
+  type MeasuringConfiguration,
+  MouseSensor,
+  type MouseSensorOptions,
+  type ScreenReaderInstructions,
+  TouchSensor,
+  type TouchSensorOptions,
+  useDraggable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { getEventCoordinates } from "@dnd-kit/utilities";
+import type { MouseEvent as ReactMouseEvent, ReactNode, TouchEvent as ReactTouchEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Board } from "../board/Board";
+import type { Theme } from "../catalog/types";
+import type { Placement } from "../db/db";
+import { insertionIndex, type Point, tilePx } from "../domain/insertion";
+import { TIERS, type Tier } from "../domain/tiers";
+import { type DragInfo, useUi } from "../state/ui";
+import { moveTile, rankCurrent } from "./commands";
+import { captureFrame, DragGhost, GHOST_MAX_W } from "./DragGhost";
+import { PlayerCard } from "./PlayerCard";
+
+export const CARD_ID = "current";
+export const DROP_MS = 200;
+const SCROLL_EDGE = 60;
+const SCROLL_STEP = 12;
+const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+
+// --- Sensors: the seek bar (and anything marked data-no-drag) never starts a drag ---------------------------
+
+const NO_DRAG = "[role=slider], [data-no-drag]";
+const blocked = (target: EventTarget | null) => target instanceof Element && target.closest(NO_DRAG) !== null;
+
+export class GuardedMouseSensor extends MouseSensor {
+  static activators = [
+    {
+      eventName: "onMouseDown" as const,
+      handler: (event: ReactMouseEvent, options: MouseSensorOptions) =>
+        !blocked(event.target) && (MouseSensor.activators[0]?.handler(event, options) ?? false),
+    },
+  ];
+}
+
+export class GuardedTouchSensor extends TouchSensor {
+  static activators = [
+    {
+      eventName: "onTouchStart" as const,
+      handler: (event: ReactTouchEvent, options: TouchSensorOptions) =>
+        !blocked(event.target) && (TouchSensor.activators[0]?.handler(event, options) ?? false),
+    },
+  ];
+}
+
+// --- Helpers ------------------------------------------------------------------------------------------------
+
+const reducedMotion = () =>
+  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const isTier = (id: unknown): id is Tier => (TIERS as readonly unknown[]).includes(id);
+
+type Ghost = {
+  kind: DragInfo["kind"];
+  frame: HTMLCanvasElement | null;
+  thumb?: string;
+  /** Large size (card frame); tiles are always tile-sized. */
+  width: number;
+  height: number;
+  /** Pointer position inside the overlay wrapper (which has the dragged element's size). */
+  anchor: Point;
+};
+
+type Landing = { ghost: Ghost; from: DOMRect; to: DOMRect };
+
+// The ghost shrinks around its centre: measure the overlay as a point at that centre, so the collision rect
+// (used for keyboard drags, which have no pointer) follows what the user sees.
+const measuring: MeasuringConfiguration = {
+  dragOverlay: {
+    measure: (el) => {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      return { left: x, right: x, top: y, bottom: y, width: 0, height: 0 };
+    },
+  },
+};
+
+const instructions: ScreenReaderInstructions = {
+  draggable:
+    "Pour saisir, appuyez sur Espace ou Entrée. Déplacez avec les flèches, puis Espace ou Entrée pour déposer, Échap pour annuler.",
+};
+
+// --- The card, as a draggable -------------------------------------------------------------------------------
+
+function DraggableCard({ theme, children }: { theme: Theme; children: ReactNode }) {
+  const lifted = useUi((s) => s.drag?.kind === "current");
+  const { attributes, listeners, setNodeRef } = useDraggable({
+    id: CARD_ID,
+    data: { kind: "current" },
+    attributes: { role: "group", roleDescription: "carte déplaçable" },
+  });
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a dnd-kit draggable wrapper, not a form fieldset
+    <div
+      ref={setNodeRef}
+      {...attributes}
+      {...listeners}
+      role="group"
+      aria-label={`Opening en cours : ${theme.song.title}`}
+      style={{ opacity: lifted ? 0.35 : undefined }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// --- DndBoard -----------------------------------------------------------------------------------------------
+
+type Props = {
+  current: Theme | null;
+  placements: Placement[];
+  byId: Map<string, Theme>;
+  onSkip: () => void;
+};
+
+/** The player card and the board in one DndContext: drag the card (or a tile) onto a row to rank (or move) it. */
+export function DndBoard({ current, placements, byId, onSkip }: Props) {
+  const drag = useUi((s) => s.drag);
+  const freshId = useUi((s) => s.freshId);
+  const setDrag = useUi((s) => s.setDrag);
+
+  const [ghost, setGhost] = useState<Ghost | null>(null);
+  const [landing, setLanding] = useState<Landing | null>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const point = useRef<Point | null>(null);
+  const fromPointer = useRef(false);
+  const tile = useRef(82.5);
+  const raf = useRef(0);
+  const placementsRef = useRef(placements);
+  useLayoutEffect(() => {
+    placementsRef.current = placements;
+  });
+
+  const sensors = useSensors(
+    useSensor(GuardedMouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(GuardedTouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+    useSensor(KeyboardSensor),
+  );
+
+  // Rows are hit-tested live against the pointer (rows grow when the hole wraps, the page auto-scrolls).
+  // Keyboard drags have no pointer: the ghost's centre stands in for it.
+  const collision: CollisionDetection = useCallback(
+    ({ droppableContainers, pointerCoordinates, collisionRect }) => {
+      fromPointer.current = pointerCoordinates != null;
+      const p = pointerCoordinates ?? {
+        x: collisionRect.left + collisionRect.width / 2,
+        y: collisionRect.top + collisionRect.height / 2,
+      };
+      point.current = p;
+      for (const c of droppableContainers) {
+        const r = c.node.current?.getBoundingClientRect();
+        if (r && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom) {
+          return [{ id: c.id, data: { droppableContainer: c, value: 0 } }];
+        }
+      }
+      return [];
+    },
+    [],
+  );
+
+  const stopScroll = useCallback(() => {
+    cancelAnimationFrame(raf.current);
+    raf.current = 0;
+  }, []);
+
+  const startScroll = useCallback(() => {
+    const step = () => {
+      const p = point.current;
+      if (p && fromPointer.current) {
+        if (p.y < SCROLL_EDGE) window.scrollBy(0, -SCROLL_STEP);
+        else if (p.y > window.innerHeight - SCROLL_EDGE) window.scrollBy(0, SCROLL_STEP);
+      }
+      raf.current = requestAnimationFrame(step);
+    };
+    stopScroll();
+    raf.current = requestAnimationFrame(step);
+  }, [stopScroll]);
+
+  const endDrag = useCallback(() => {
+    stopScroll();
+    delete document.body.dataset.dragging;
+    setGhost(null);
+  }, [stopScroll]);
+
+  useEffect(
+    () => () => {
+      endDrag();
+      useUi.getState().setDrag(null);
+    },
+    [endDrag],
+  );
+
+  const onDragStart = ({ active, activatorEvent }: DragStartEvent) => {
+    const kind: DragInfo["kind"] = active.id === CARD_ID ? "current" : "tile";
+    const themeId = kind === "current" ? (current?.id ?? "") : String(active.id);
+    // dnd-kit has not measured the active node yet at this point: measure the same box ourselves.
+    const node =
+      kind === "current"
+        ? cardRef.current
+        : boardRef.current?.querySelector(`[data-theme-id="${CSS.escape(themeId)}"]`);
+    const rect = node?.getBoundingClientRect() ?? new DOMRect();
+    const at = getEventCoordinates(activatorEvent);
+    const anchor = at
+      ? { x: at.x - rect.left, y: at.y - rect.top }
+      : { x: rect.width / 2, y: rect.height / 2 };
+    tile.current = tilePx();
+    point.current = at;
+    fromPointer.current = at != null;
+
+    if (kind === "current") {
+      const video = cardRef.current?.querySelector("video") ?? null;
+      const vw = video?.getBoundingClientRect().width || GHOST_MAX_W;
+      const width = Math.min(vw, GHOST_MAX_W);
+      const height = (width * 9) / 16;
+      setGhost({ kind, frame: captureFrame(video, width, height), width, height, anchor });
+    } else {
+      const thumb = (active.data.current as { thumb?: string } | undefined)?.thumb;
+      setGhost({ kind, frame: null, thumb, width: tile.current, height: tile.current, anchor });
+    }
+    setLanding(null);
+    setDrag({ kind, themeId, overTier: null, index: null });
+    document.body.dataset.dragging = "";
+    startScroll();
+  };
+
+  const track = ({ over }: DragMoveEvent) => {
+    const d = useUi.getState().drag;
+    if (!d) return;
+    const overId = over?.id;
+    const tier = isTier(overId) ? overId : null;
+    let index: number | null = null;
+    const zone = tier && boardRef.current?.querySelector(`[data-tier="${tier}"] [data-tiles]`);
+    if (tier && zone && point.current) {
+      const count = placementsRef.current.filter((p) => p.tier === tier && p.themeId !== d.themeId).length;
+      index = insertionIndex(point.current, zone.getBoundingClientRect(), tile.current, count);
+    }
+    if (tier !== d.overTier || index !== d.index) setDrag({ ...d, overTier: tier, index });
+  };
+
+  const onDragEnd = (_: DragEndEvent) => {
+    const d = useUi.getState().drag;
+    const holeRect = boardRef.current?.querySelector("[data-hole]")?.getBoundingClientRect();
+    const ghostRect = ghostRef.current?.getBoundingClientRect();
+    const g = ghost;
+    endDrag();
+    if (!d || d.overTier == null || d.index == null) {
+      setDrag(null);
+      return;
+    }
+    const { overTier: tier, index } = d;
+    let commit: (() => Promise<void>) | null;
+    if (d.kind === "current") {
+      commit = () => rankCurrent(tier, index);
+    } else {
+      const same = placementsRef.current.filter((p) => p.tier === tier && p.themeId !== d.themeId);
+      const was = placementsRef.current.find((p) => p.themeId === d.themeId);
+      const unchanged = was?.tier === tier && same.filter((p) => p.order < was.order).length === index;
+      commit = unchanged ? null : () => moveTile(d.themeId, tier, index);
+    }
+    const finish = () => {
+      if (useUi.getState().drag === d) setDrag(null);
+    };
+    const run = () => {
+      setLanding(null);
+      if (commit) commit().catch(console.error).finally(finish);
+      else finish();
+    };
+    if (g && holeRect && ghostRect && !reducedMotion()) {
+      setLanding({ ghost: g, from: ghostRect, to: holeRect });
+      setTimeout(run, DROP_MS);
+    } else {
+      run();
+    }
+  };
+
+  const onDragCancel = () => {
+    endDrag();
+    setDrag(null);
+  };
+
+  const name = (id: string | number) =>
+    id === CARD_ID ? (current?.song.title ?? "") : (byId.get(String(id))?.song.title ?? String(id));
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `« ${name(active.id)} » saisi.`,
+    onDragOver: ({ over }) => (over ? `Au-dessus du tier ${over.id}.` : "Hors du tableau."),
+    onDragEnd: ({ active, over }) =>
+      over ? `« ${name(active.id)} » déposé en ${over.id}.` : `« ${name(active.id)} » reposé.`,
+    onDragCancel: ({ active }) => `Glisser de « ${name(active.id)} » annulé.`,
+  };
+
+  const small = ghost?.kind === "tile" || drag?.overTier != null;
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={collision}
+      measuring={measuring}
+      autoScroll={false}
+      accessibility={{ announcements, screenReaderInstructions: instructions }}
+      onDragStart={onDragStart}
+      onDragMove={track}
+      onDragOver={track}
+      onDragEnd={onDragEnd}
+      onDragCancel={onDragCancel}
+    >
+      {current && (
+        <div ref={cardRef}>
+          <DraggableCard theme={current}>
+            <PlayerCard theme={current} onSkip={onSkip} />
+          </DraggableCard>
+        </div>
+      )}
+      <div ref={boardRef}>
+        <Board
+          dnd
+          placements={placements}
+          byId={byId}
+          onLabel={current ? (tier) => void rankCurrent(tier) : undefined}
+          hole={
+            drag?.overTier != null && drag.index != null ? { tier: drag.overTier, index: drag.index } : null
+          }
+          hiddenId={drag?.kind === "tile" ? drag.themeId : null}
+          freshId={freshId}
+        />
+      </div>
+      {createPortal(
+        <DragOverlay dropAnimation={null} style={{ pointerEvents: "none" }}>
+          {ghost && (
+            <DragGhost
+              ref={ghostRef}
+              frame={ghost.frame}
+              thumb={ghost.thumb}
+              width={small ? tile.current : ghost.width}
+              height={small ? tile.current : ghost.height}
+              small={small}
+              style={{ left: ghost.anchor.x, top: ghost.anchor.y, translate: "-50% -50%" }}
+            />
+          )}
+        </DragOverlay>,
+        document.body,
+      )}
+      {landing && createPortal(<LandingGhost landing={landing} />, document.body)}
+    </DndContext>
+  );
+}
+
+/** After the drop, the ghost glides into the hole (0.2s) before the tile appears. */
+function LandingGhost({ landing }: { landing: Landing }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { from, to, ghost } = landing;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof el.animate !== "function") return;
+    el.animate(
+      [
+        {
+          left: `${from.left}px`,
+          top: `${from.top}px`,
+          width: `${from.width}px`,
+          height: `${from.height}px`,
+        },
+        { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` },
+      ],
+      { duration: DROP_MS, easing: EASE, fill: "forwards" },
+    );
+  }, [from, to]);
+  return (
+    <DragGhost
+      ref={ref}
+      frame={ghost.frame}
+      thumb={ghost.thumb}
+      width={from.width}
+      height={from.height}
+      small
+      style={{ position: "fixed", left: from.left, top: from.top, zIndex: 1000, transition: "none" }}
+    />
+  );
+}

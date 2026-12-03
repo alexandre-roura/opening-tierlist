@@ -72,7 +72,9 @@ describe("Board", () => {
       <Board placements={ps} byId={byId(["x0", "x1"])} hiddenId="x0" hole={{ tier: "A", index: 1 }} />,
     );
     const tiles = container.querySelector('[data-tier="A"] [data-tiles]') as HTMLElement;
-    expect(container.querySelector('[data-theme-id="x0"]')).toBeNull();
+    // stays mounted (dnd-kit keeps the active node) but hidden, after the visible tiles
+    expect(container.querySelector('[data-theme-id="x0"]')).not.toBeVisible();
+    expect(tiles.children[0]?.getAttribute("data-theme-id")).toBe("x1");
     expect(tiles.children[1]?.hasAttribute("data-hole")).toBe(true);
   });
 

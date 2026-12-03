@@ -18,6 +18,7 @@
   --color-on-media: oklch(1 0 0);
   --color-hole-fill: oklch(0.2 0 0 / 0.08);
   --color-hole-line: oklch(0.2 0 0 / 0.35);
+  --color-toast-action: oklch(1 0 0 / 0.14);
 
   --radius-tile: 0px;
   --radius-ghost-small: 4px;

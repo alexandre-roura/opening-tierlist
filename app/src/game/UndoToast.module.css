@@ -1,0 +1,53 @@
+@layer components {
+  .region {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    translate: -50% 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .toast {
+    display: flex;
+    gap: var(--space-base);
+    align-items: center;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    padding: 0.55rem 0.6rem 0.55rem 1rem;
+    border-radius: var(--radius-surface);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    pointer-events: auto;
+    animation: rise 0.2s var(--ease);
+  }
+
+  .toast button {
+    background: var(--color-toast-action);
+    color: var(--color-paper);
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .toast button:focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 2px;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast {
+      animation: none;
+    }
+  }
+}

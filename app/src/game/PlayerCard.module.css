@@ -9,7 +9,9 @@
     border-radius: var(--radius-card);
     padding: var(--space-card-pad);
     cursor: grab;
-    touch-action: none;
+    /* a quick swipe scrolls the page; a 250ms press starts the drag */
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
     user-select: none;
   }
 

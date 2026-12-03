@@ -1,0 +1,39 @@
+@layer components {
+  .ghost {
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--color-screen);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--shadow-lift);
+    transition:
+      width 0.28s var(--ease),
+      height 0.28s var(--ease),
+      border-radius 0.28s var(--ease);
+  }
+
+  .small {
+    border-radius: var(--radius-ghost-small);
+  }
+
+  .ghost img,
+  .frame,
+  .frame canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  :global(body[data-dragging]),
+  :global(body[data-dragging] *) {
+    cursor: grabbing !important;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ghost {
+      transition: none;
+    }
+  }
+}

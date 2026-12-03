@@ -14,25 +14,39 @@ type UiState = {
   clipPos: number | null;
   playing: boolean;
   videoError: boolean;
-  toast: { id: number; text: string } | null;
+  toast: { id: number; text: string; undoable: boolean } | null;
   drag: DragInfo | null;
+  /** Tile that just landed (arrival animation); cleared after FRESH_MS. */
+  freshId: string | null;
   setMode(m: Mode): void;
-  showToast(text: string): void;
+  showToast(text: string, undoable?: boolean): void;
   clearToast(): void;
   setDrag(d: DragInfo | null): void;
+  markFresh(themeId: string): void;
 };
 
-let toastCounter = 0;
+export const FRESH_MS = 600;
 
-export const useUi = create<UiState>((set) => ({
+let toastCounter = 0;
+let freshTimer: ReturnType<typeof setTimeout> | undefined;
+
+export const useUi = create<UiState>((set, get) => ({
   mode: "clip",
   clipPos: null,
   playing: false,
   videoError: false,
   toast: null,
   drag: null,
+  freshId: null,
   setMode: (mode) => set({ mode }),
-  showToast: (text) => set({ toast: { id: Date.now() + ++toastCounter, text } }),
+  showToast: (text, undoable = true) => set({ toast: { id: Date.now() + ++toastCounter, text, undoable } }),
   clearToast: () => set({ toast: null }),
   setDrag: (drag) => set({ drag }),
+  markFresh: (themeId) => {
+    clearTimeout(freshTimer);
+    set({ freshId: themeId });
+    freshTimer = setTimeout(() => {
+      if (get().freshId === themeId) set({ freshId: null });
+    }, FRESH_MS);
+  },
 }));

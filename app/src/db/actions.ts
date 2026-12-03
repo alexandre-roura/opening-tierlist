@@ -11,6 +11,10 @@ export function setCatalog(c: ReturnType<typeof loadCatalog>): void {
   catalog = c;
 }
 
+export function getCatalog(): ReturnType<typeof loadCatalog> {
+  return catalog;
+}
+
 const tables = () => [db.placements, db.history, db.skipped, db.meta];
 
 function snapshotOf(t: Theme): Snapshot {

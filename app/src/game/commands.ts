@@ -1,0 +1,64 @@
+import { getCatalog, move, rank, skip, undo } from "../db/actions";
+import { db } from "../db/db";
+import type { Tier } from "../domain/tiers";
+import { useUi } from "../state/ui";
+
+// One path for drag-and-drop, tier-letter clicks and keyboard shortcuts: same db action, same toast,
+// same undo. Commands run one after another so a burst of keys never ranks the same theme twice.
+let chain: Promise<unknown> = Promise.resolve();
+
+function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const run = chain.then(fn);
+  chain = run.catch(() => undefined);
+  return run;
+}
+
+async function currentId(): Promise<string | null> {
+  return (await db.meta.get("queue"))?.value.current ?? null;
+}
+
+async function songOf(themeId: string): Promise<string> {
+  const theme = getCatalog().byId.get(themeId);
+  if (theme) return theme.song.title;
+  return (await db.placements.get(themeId))?.snapshot.song ?? themeId;
+}
+
+const ui = () => useUi.getState();
+
+/** Ranks the opening being played; `index` omitted = end of the tier. */
+export function rankCurrent(tier: Tier, index?: number): Promise<void> {
+  return serial(async () => {
+    const id = await currentId();
+    if (!id) return;
+    const song = await songOf(id);
+    await rank(id, tier, index);
+    ui().markFresh(id);
+    ui().showToast(`« ${song} » en ${tier}`);
+  });
+}
+
+export function moveTile(themeId: string, tier: Tier, index: number): Promise<void> {
+  return serial(async () => {
+    const song = await songOf(themeId);
+    await move(themeId, tier, index);
+    ui().markFresh(themeId);
+    ui().showToast(`« ${song} » déplacé en ${tier}`);
+  });
+}
+
+export function skipCurrent(): Promise<void> {
+  return serial(async () => {
+    const id = await currentId();
+    if (!id) return;
+    const song = await songOf(id);
+    await skip(id);
+    ui().showToast(`« ${song} » passé`);
+  });
+}
+
+export function undoLast(): Promise<void> {
+  return serial(async () => {
+    const undone = await undo();
+    if (undone) ui().showToast("Annulé", false);
+  });
+}

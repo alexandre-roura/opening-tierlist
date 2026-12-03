@@ -84,6 +84,26 @@
     overflow: hidden;
   }
 
+  .tile[hidden] {
+    display: none;
+  }
+
+  .tile[aria-roledescription] {
+    cursor: grab;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .tile[aria-roledescription]:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+  }
+
+  .over .tiles {
+    background: var(--color-row-over);
+  }
+
   .fresh {
     animation: land 0.5s var(--ease);
   }
