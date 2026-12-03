@@ -20,6 +20,7 @@ export function Board({ placements, byId, onLabel, hole, hiddenId, freshId }: Pr
         <TierRow
           key={tier}
           tier={tier}
+          count={placements.filter((p) => p.tier === tier).length}
           placements={placements.filter((p) => p.tier === tier && p.themeId !== hiddenId)}
           byId={byId}
           onLabel={onLabel}

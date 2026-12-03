@@ -6,6 +6,7 @@ import { Tile } from "./Tile";
 
 type Props = {
   tier: Tier;
+  count: number;
   placements: Placement[];
   byId: Map<string, Theme>;
   onLabel?: (tier: Tier) => void;
@@ -13,7 +14,7 @@ type Props = {
   freshId?: string | null;
 };
 
-export function TierRow({ tier, placements, byId, onLabel, holeIndex, freshId }: Props) {
+export function TierRow({ tier, count, placements, byId, onLabel, holeIndex, freshId }: Props) {
   const children = placements.map((p) => (
     <Tile key={p.themeId} placement={p} theme={byId.get(p.themeId)} fresh={p.themeId === freshId} />
   ));
@@ -27,7 +28,7 @@ export function TierRow({ tier, placements, byId, onLabel, holeIndex, freshId }:
   const inner = (
     <>
       <span className={styles.letter}>{tier}</span>
-      <small className={styles.count}>{placements.length}</small>
+      <small className={styles.count}>{count}</small>
     </>
   );
   return (

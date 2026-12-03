@@ -75,4 +75,25 @@ describe("Board", () => {
     expect(container.querySelector('[data-theme-id="x0"]')).toBeNull();
     expect(tiles.children[1]?.hasAttribute("data-hole")).toBe(true);
   });
+
+  it("counter includes the hidden tile", () => {
+    const ps = [place("x0", "A", "a0"), place("x1", "A", "a1")];
+    const { container } = render(<Board placements={ps} byId={byId(["x0", "x1"])} hiddenId="x0" />);
+    const row = container.querySelector('[data-tier="A"]') as HTMLElement;
+    expect(within(row).getByText("2")).toBeTruthy();
+  });
+
+  it("freshId applies the arrival class", () => {
+    const ps = [place("x0", "A", "a0"), place("x1", "A", "a1")];
+    const { container } = render(<Board placements={ps} byId={byId(["x0", "x1"])} freshId="x1" />);
+    const fresh = container.querySelector('[data-theme-id="x1"]') as HTMLElement;
+    const other = container.querySelector('[data-theme-id="x0"]') as HTMLElement;
+    expect(fresh.className).toContain("fresh");
+    expect(other.className).not.toContain("fresh");
+  });
+
+  it("renders no button without onLabel", () => {
+    render(<Board placements={[]} byId={new Map()} />);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
 });

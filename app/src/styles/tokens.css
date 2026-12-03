@@ -13,6 +13,11 @@
   --color-tier-c: oklch(0.85 0.13 145);
   --color-tier-d: oklch(0.8 0.09 235);
   --color-screen: #000000;
+  --color-tile-fallback: oklch(0.85 0.004 90);
+  --color-veil: oklch(0 0 0 / 0.78);
+  --color-on-media: oklch(1 0 0);
+  --color-hole-fill: oklch(0.2 0 0 / 0.08);
+  --color-hole-line: oklch(0.2 0 0 / 0.35);
 
   --radius-tile: 0px;
   --radius-ghost-small: 4px;
