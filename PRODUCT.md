@@ -33,7 +33,8 @@ Contrairement à TierMaker, où l'on glisse des images, ici on écoute et on reg
 
 - Vidéos : AnimeThemes.moe (webm sans générique, liés aux ID MAL/AniList). La version TV d'environ 1 min 30 sert de version « complète ».
 - Extrait « moment fort » : zone par défaut, puis détection automatique (pic du graphique « Les plus revus » de YouTube calé sur la vidéo, ou analyse audio), puis corrections manuelles (exemple : Unravel commence à 0:00). Correction possible en direct dans l'app.
-- Lecteur : barre de lecture comme un lecteur classique, en extrait comme en complet. L'extrait et le complet gardent chacun leur position.
+- Lecteur : trois versions, Intro (les 10 premières secondes, comme le démarrage d'un blind test), Extrait (moment fort) et Complet, avec une barre de lecture classique. Chaque version garde sa position.
+- Réécoute : on peut revoir et réécouter un opening déjà classé dans le lecteur principal, puis revenir à la partie.
 - Catalogue : les OP les plus populaires (AniList/MAL et vues YouTube), mélangés avec ceux qu'ils ont vus. L'un a un compte MAL, l'autre non (sélection à la main). Des séries qu'aucun des deux n'a vues entrent aussi. Les séries longues (Naruto, One Piece) peuvent garder bien plus de 3 OP, mais pas forcément tous : la popularité de chaque OP décide. Un fichier de curation à la main permet d'ajouter, d'exclure et de corriger.
 - Tier list façon TierMaker : une couleur par tier, une image par opening, tout visible d'un coup. On classe et on reclasse par glisser-déposer : toute la carte de l'opening se glisse, et elle rétrécit à la taille d'une case au-dessus d'un tier.
 - Les badges « vu par » ont peu d'importance.

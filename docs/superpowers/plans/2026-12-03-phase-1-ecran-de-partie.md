@@ -370,6 +370,95 @@ Les tests unitaires sont posés à côté du fichier testé (`order.test.ts` à 
 
 ---
 
+### Task 11 : Version « Intro » (10 premières secondes)
+
+Ajout demandé par l'utilisateur après la tâche 9. Les trois versions du lecteur deviennent Intro (le démarrage, façon blind test), Extrait et Complet.
+
+**Files :**
+- Modify : `app/src/player/clip.ts` (+ test), `app/src/state/ui.ts`, `app/src/game/usePlayer.ts` (+ test), `app/src/game/PlayerCard.tsx` (+ css, + test), `app/src/game/useShortcuts.ts` (+ test), `app/src/game/GamePage.tsx`, `app/e2e/game.spec.ts`
+
+**Interfaces :**
+- `type Mode = "intro" | "clip" | "full"`, `INTRO_LEN = 10`.
+- `clipRange("intro", start, clipLen, d)` → `[0, min(10, d)]` (`[0, 10]` si la durée est inconnue). L'intro boucle comme l'extrait (`shouldLoop`).
+- La mémoire de position se généralise : `useUi.positions: Partial<Record<Mode, number>>` remplace `clipPos`. Revenir à une version reprend à sa position si elle est encore dans sa fenêtre, sinon au début de la fenêtre (`resumeAt(t, saved, range)` remplace `resumeClipAt`). Les positions sont remises à zéro à chaque changement d'opening.
+- Le bouton Extrait/Complet devient un groupe de trois boutons (`role="group"`, `aria-label="Version"`), chacun avec `aria-pressed`. Les libellés sont « Intro », « Extrait » et « Complet ». La version par défaut au chargement d'un opening reste l'extrait.
+- Raccourcis : `I` → Intro, `F` → bascule entre Extrait et Complet (depuis Intro, `F` passe à Extrait).
+- Le lecteur flottant ne montre pas ce groupe (pas de changement).
+
+- [ ] **Step 1 : Tests qui échouent.**
+  - `clipRange › intro` : `clipRange("intro", 36, 25, 90)` → `[0, 10]`, et `clipRange("intro", 0, 25, 6)` → `[0, 6]`.
+  - `usePlayer › intro loops at 10s`.
+  - `usePlayer › each mode keeps its position` : intro 0:04, puis extrait, puis complet 1:05, puis retour à l'intro → 0:04.
+  - `PlayerCard › version group` : trois boutons, un seul a `aria-pressed="true"`.
+  - `shortcuts › "i" selects intro`.
+  - e2e `desktop › intro button plays 0:00–0:10`.
+- [ ] **Step 2 :** FAIL.
+- [ ] **Step 3 : Implémenter.**
+- [ ] **Step 4 :** PASS (unit + e2e).
+- [ ] **Step 5 : Commit** `feat(player): intro version (first 10 seconds)`.
+
+---
+
+### Task 12 : Réécouter un opening déjà classé
+
+Ajout demandé par l'utilisateur. Cliquer une case du tableau charge cet opening dans le lecteur principal. L'opening en cours est mis de côté et reprend exactement où il était quand on revient à la partie.
+
+**Files :**
+- Modify : `app/src/state/ui.ts`, `app/src/game/GamePage.tsx`, `app/src/game/DndBoard.tsx`, `app/src/game/PlayerCard.tsx` (+ css), `app/src/game/usePlayer.ts`, `app/src/game/useShortcuts.ts`, `app/src/game/commands.ts`, `app/src/board/Tile.tsx` (+ css) ; tests à côté ; `app/e2e/game.spec.ts`
+
+**Interfaces et comportement :**
+- `useUi.replay: { themeId: string; resume: { mode: Mode; time: number } } | null`, avec `startReplay(themeId, resume)` et `endReplay()`.
+- Entrée en réécoute :
+  - un clic sur une case (le seuil de 6 px sépare clic et glisser) ;
+  - au clavier, `R` sur une case qui a le focus.
+  - On ne peut pas réécouter une case retirée du catalogue : pas de vidéo, rien ne se passe, et le curseur reste normal.
+- Pendant la réécoute :
+  - La carte affiche le thème réécouté, en extrait par défaut, avec Intro, Extrait et Complet disponibles.
+  - Au-dessus du titre, un bandeau d'une ligne : « Réécoute · classé en {tier} » et un bouton « Retour à la partie ». Le bandeau est sobre : texte gris discret et bouton d'outils, sans couleur de tier hormis une pastille de la lettre du tier, autorisée par la règle de la couleur aux tiers.
+  - La case réécoutée est entourée d'un anneau encre de 2 px dans le tableau.
+  - Glisser la carte dans un tier, toucher une lettre ou appuyer sur `1`–`5` **déplace** l'opening réécouté (`moveTile`, toast « déplacé en X »). On reste en réécoute, et le bandeau suit le nouveau tier.
+  - « Passer » est remplacé par « Retour à la partie ». `→`, `Échap` et ce bouton terminent la réécoute.
+  - Si la case réécoutée disparaît (Annuler), la réécoute se termine.
+- Retour à la partie : l'opening en cours revient dans la même `<video>`, dans sa version et à son temps d'avant (`resume`). Rien n'est classé ni passé.
+- Le suspense reste intact : seuls les openings déjà classés sont réécoutables.
+
+- [ ] **Step 1 : Tests qui échouent.**
+  - `GamePage › click tile starts replay` : le titre de la case s'affiche, le bandeau contient « classé en A », et le titre de l'opening en cours n'est plus dans le DOM.
+  - `GamePage › key 2 during replay moves the replayed tile to A, current untouched` : le placement de l'opening en cours n'existe pas, et le compteur ne bouge pas.
+  - `GamePage › Retour restores current with its mode and time` (`currentTime` mocké).
+  - `GamePage › Escape ends replay`, puis `GamePage › undo removing replayed tile ends replay`.
+  - `Tile › removed-from-catalog tile is not replayable`.
+  - e2e `desktop › replay a ranked opening then return` : classer A, cliquer sa case, vérifier le bandeau, la déplacer en S avec `1`, faire Retour, et retrouver l'opening en cours.
+- [ ] **Step 2 :** FAIL.
+- [ ] **Step 3 : Implémenter.**
+- [ ] **Step 4 :** PASS (unit + e2e).
+- [ ] **Step 5 : Commit** `feat(game): replay an already ranked opening`.
+
+---
+
+### Task 13 : Bouton de réinitialisation en développement
+
+Demandé par l'utilisateur, pour tester. Ce bouton n'existe qu'en dev (`import.meta.env.DEV`) et n'apparaît jamais dans le build. La réinitialisation pour de vrai, avec confirmation, viendra dans la page Paramètres à l'étape 3.
+
+**Files :**
+- Create : `app/src/dev/DevReset.tsx` (+ test)
+- Modify : `app/src/App.tsx` (rendu seulement si `import.meta.env.DEV`)
+
+**Interfaces et comportement :**
+- `resetLocalData(): Promise<void>` : `db.delete()`, puis `db.open()`, puis `useUi` remis à son état initial.
+- Bouton d'outils « Réinitialiser (dev) » dans l'en-tête, à gauche du compteur. Un clic demande `window.confirm("Effacer toute la progression locale ?")`, puis appelle `resetLocalData()` et recharge la page (`location.reload()`).
+- Il n'est pas importé statiquement hors dev : `App.tsx` le charge sous `import.meta.env.DEV && <DevReset/>`, pour que Vite l'élimine du build.
+
+- [ ] **Step 1 : Tests qui échouent.**
+  - `resetLocalData › clears placements, history, skipped and queue`.
+  - `DevReset › cancel keeps data` (`confirm` mocké à `false`).
+- [ ] **Step 2 :** FAIL.
+- [ ] **Step 3 : Implémenter.**
+- [ ] **Step 4 :** PASS. `npm run build` ne doit pas contenir la chaîne « Réinitialiser (dev) » (`grep -r` sur `dist/`).
+- [ ] **Step 5 : Commit** `feat(dev): reset local data button in dev builds`.
+
+---
+
 ## Après cette étape
 
 Chaque étape suivante a son propre plan, écrit au moment de la commencer (elle dépend de ce que la précédente aura appris) :

@@ -110,6 +110,8 @@ L'identifiant est stable d'une version du catalogue à l'autre. C'est lui qui ga
 - Extrait : fenêtre `[highlight.start, +durée]`. Lecture en boucle seulement quand on sort de la fenêtre par la fin. Chaque version garde sa propre position.
 - Barre de lecture : clic, glisser, flèches ← et → (5 s), temps écoulé et durée.
 - Raccourcis : 1 à 5 pour classer, Espace pour pause, F pour extrait/complet, → pour passer. Ils sont désactivés quand on est dans un champ ou sur la barre de lecture.
+- Trois versions : **Intro** (0:00–0:10, le démarrage façon blind test), **Extrait** (moment fort) et **Complet**. Raccourcis I pour Intro, F pour Extrait/Complet. Chaque version garde sa position.
+- **Réécoute** : cliquer un opening déjà classé le charge dans le lecteur principal (bandeau « Réécoute · classé en X », « Retour à la partie »). On peut le déplacer depuis là. L'opening en cours reprend où il était.
 - « Moment fort ici » : enregistre une correction locale, qui pourra être exportée pour alimenter la curation.
 
 ### 5.6 Pages
