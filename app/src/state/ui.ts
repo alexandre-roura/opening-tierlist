@@ -63,6 +63,8 @@ type UiState = {
 };
 
 export const FRESH_MS = 600;
+/** Heavy actions (wipe, import): their toast stays longer, to change one's mind. */
+export const LONG_TOAST_MS = 8000;
 
 let toastCounter = 0;
 let freshTimer: ReturnType<typeof setTimeout> | undefined;

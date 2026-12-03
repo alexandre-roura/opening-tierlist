@@ -1,0 +1,149 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renameTier } from "../db/actions";
+import { exportBackup } from "../db/backup";
+import { db, type Placement } from "../db/db";
+import { useUi } from "../state/ui";
+import { SettingsPage } from "./SettingsPage";
+import { readSettings } from "./settings";
+
+function placement(themeId: string, tier: string): Placement {
+  return { themeId, tier, order: "a0", snapshot: { song: `Song ${themeId}`, anime: "x", thumb: "t" } };
+}
+
+function renderPage() {
+  const router = createMemoryRouter([{ path: "/parametres", element: <SettingsPage /> }], {
+    initialEntries: ["/parametres"],
+  });
+  return render(<RouterProvider router={router} />);
+}
+
+const settings = async () => readSettings(await db.settings.toArray());
+const tierOf = async (id: string) => (await db.placements.get(id))?.tier;
+
+/** Imports `text` as the chosen file. */
+function importFile(container: HTMLElement, text: string) {
+  const input = container.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) throw new Error("no file input");
+  const file = new File([text], "sauvegarde.json", { type: "application/json" });
+  fireEvent.change(input, { target: { files: [file] } });
+}
+
+beforeEach(async () => {
+  await db.delete();
+  await db.open();
+  useUi.setState({ toast: null, replay: null, returning: null });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  const url = URL as Partial<Pick<typeof URL, "createObjectURL" | "revokeObjectURL">>;
+  delete url.createObjectURL;
+  delete url.revokeObjectURL;
+});
+
+describe("SettingsPage", () => {
+  it("title and sections", async () => {
+    renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Paramètres" })).toBeInTheDocument();
+    for (const name of ["Partie", "Tiers", "Sauvegarde"]) {
+      expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
+    }
+    expect(document.title).toBe("Paramètres · Openings");
+  });
+
+  it("clip length saves", async () => {
+    renderPage();
+    const group = await screen.findByRole("group", { name: "Durée de l'extrait" });
+    expect(group).toHaveTextContent("15 s20 s25 s30 s");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "25 s" })).toHaveAttribute("aria-pressed", "true"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "15 s" }));
+    await waitFor(async () => expect((await settings()).clipLen).toBe(15));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "15 s" })).toHaveAttribute("aria-pressed", "true"),
+    );
+  });
+
+  it("start version saves", async () => {
+    renderPage();
+    await screen.findByRole("group", { name: "Version au lancement" });
+    fireEvent.click(screen.getByRole("button", { name: "Complet" }));
+    await waitFor(async () => expect((await settings()).startMode).toBe("full"));
+  });
+
+  it("tier names", async () => {
+    await renameTier("S", "GOAT");
+    renderPage();
+    expect(await screen.findByText("GOAT, A, B, C, D")).toBeInTheDocument();
+  });
+
+  it("export downloads a dated file", async () => {
+    const createObjectURL = vi.fn(() => "blob:x");
+    const revokeObjectURL = vi.fn();
+    // jsdom has neither: defined for this test, removed after it.
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+    const clicked: HTMLAnchorElement[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this);
+    });
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Exporter" }));
+    await waitFor(() => expect(clicked).toHaveLength(1));
+    expect(clicked[0]?.download).toMatch(/^opening-tierlist-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(clicked[0]?.href).toBe("blob:x");
+    await waitFor(() => expect(revokeObjectURL).toHaveBeenCalledWith("blob:x"));
+  });
+
+  it("import replaces then Annuler restores", async () => {
+    await db.placements.put(placement("x", "A"));
+    const file = { ...(await exportBackup()), placements: [placement("y", "S")] };
+    const { container } = renderPage();
+    importFile(container, JSON.stringify(file));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Sauvegarde importée"));
+    expect((await db.placements.toArray()).map((p) => [p.themeId, p.tier])).toEqual([["y", "S"]]);
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]');
+    expect(input?.value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    await waitFor(async () => expect(await tierOf("x")).toBe("A"));
+    expect(await db.placements.count()).toBe(1);
+  });
+
+  it("bad file changes nothing", async () => {
+    await db.placements.put(placement("x", "A"));
+    const { container } = renderPage();
+    importFile(container, "pas du json");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Fichier non reconnu"));
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+    expect(await tierOf("x")).toBe("A");
+    expect(await db.placements.count()).toBe(1);
+  });
+
+  it("wipe then Annuler", async () => {
+    await db.placements.bulkPut([placement("x", "A"), placement("y", "S")]);
+    const tiers = await db.tiers.toArray();
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Tout effacer" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Tier list effacée"));
+    expect(await db.placements.count()).toBe(0);
+    expect(await db.tiers.toArray()).toEqual(tiers);
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    await waitFor(async () => expect(await db.placements.count()).toBe(2));
+    await act(async () => {});
+  });
+
+  it("links", () => {
+    renderPage();
+    expect(screen.getByRole("link", { name: "Revoir l'intro" })).toHaveAttribute("href", "/intro");
+    expect(screen.getByRole("link", { name: "Modifier les tiers" })).toHaveAttribute("href", "/partie");
+  });
+
+  it("no helper text under the labels", async () => {
+    const { container } = renderPage();
+    await screen.findByText("S, A, B, C, D");
+    expect(container.querySelector("p")).toBeNull();
+    expect(screen.queryByText(/Classés|Dernière partie/)).toBeNull();
+  });
+});

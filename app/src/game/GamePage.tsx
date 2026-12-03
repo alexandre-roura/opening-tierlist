@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { AddTierButton, EditTiersButton, type FocusRequest, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { db } from "../db/db";
@@ -28,6 +29,12 @@ export function GamePage() {
   const tiers = useTiers();
   const settings = useSettings();
   const controls = useRef<PlayerControls>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const navigate = useNavigate();
+  // « Modifier les tiers » in Paramètres: the page opens in tier edit mode, scrolled to the tier list. Read once,
+  // at mount; the request is then dropped from the history entry, so a reload does not reopen the editor.
+  const location = useLocation();
+  const editRequest = useRef<boolean>((location.state as { editTiers?: unknown } | null)?.editTiers === true);
   const editing = useUi((s) => s.editingTiers);
   const replayState = useUi((s) => s.replay);
   // Edit mode: whose label field takes the focus (a tier just added, selected; the heir of a deleted one).
@@ -82,14 +89,22 @@ export function GamePage() {
       alive = false;
     };
   }, [gone, replayId]);
-  // Leaving the page ends a replay, without a resume left over for the next visit.
+  // Leaving the page ends a replay, without a resume left over for the next visit, and the tier edit mode.
+  // Here rather than in the edit button: that one mounts with the board, after an edit request from Paramètres
+  // turned the mode on, and StrictMode's remount of it would turn the mode off again.
   useEffect(
     () => () => {
       useUi.getState().endReplay();
-      useUi.setState({ returning: null });
+      useUi.setState({ returning: null, editingTiers: false });
     },
     [],
   );
+
+  useEffect(() => {
+    if (!editRequest.current) return;
+    useUi.getState().setEditingTiers(true);
+    navigate(".", { replace: true, state: null });
+  }, [navigate]);
 
   const skip = () => {
     if (current) skipCurrent(current.id).catch(console.error);
@@ -135,6 +150,13 @@ export function GamePage() {
     tiers ?? [],
   );
 
+  // Once the board is on screen, the requested edit mode brings its heading into view (once).
+  useEffect(() => {
+    if (!live || !editRequest.current) return;
+    editRequest.current = false;
+    heading.current?.scrollIntoView?.({ block: "start" });
+  }, [live]);
+
   if (!live) return null;
 
   // Its tiles go to the next tier (the previous one for the last): that tier's label field takes the focus.
@@ -164,7 +186,9 @@ export function GamePage() {
         empty={<h1 className={styles.empty}>Tout est classé pour l'instant</h1>}
         heading={
           <div className={styles.headingRow}>
-            <h2 className={styles.heading}>Tier list</h2>
+            <h2 ref={heading} className={styles.heading}>
+              Tier list
+            </h2>
             <EditTiersButton />
           </div>
         }

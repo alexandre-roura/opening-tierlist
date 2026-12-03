@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { StrictMode } from "react";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
@@ -37,6 +39,15 @@ const titles = IDS.map((id) => `Song ${id}`);
 async function currentTitle(): Promise<string> {
   const h1 = await screen.findByRole("heading", { level: 1 });
   return h1.textContent ?? "";
+}
+
+/** The page at /partie in a memory router, with the navigation `state` given (none by default). */
+function renderGame(state: unknown = null, strict = false) {
+  const router = createMemoryRouter([{ path: "/partie", element: <GamePage /> }], {
+    initialEntries: [{ pathname: "/partie", state }],
+  });
+  const app = <RouterProvider router={router} />;
+  return { ...render(strict ? <StrictMode>{app}</StrictMode> : app), router };
 }
 
 const tilesOf = (container: HTMLElement, tier: string) =>
@@ -79,13 +90,13 @@ describe("GamePage", () => {
   it("uses saved settings", async () => {
     await saveSetting("clipLen", 15);
     await saveSetting("startMode", "intro");
-    render(<GamePage />);
+    renderGame();
     await currentTitle();
     expect(screen.getByRole("button", { name: "Intro" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("shows current opening title", async () => {
-    render(<GamePage />);
+    renderGame();
     const title = await currentTitle();
     expect(titles).toContain(title);
     for (const other of titles.filter((t) => t !== title)) {
@@ -96,7 +107,7 @@ describe("GamePage", () => {
   });
 
   it("keyboard rank then undo", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const title = await currentTitle();
 
     fireEvent.keyDown(document.body, { key: "1" });
@@ -114,7 +125,7 @@ describe("GamePage", () => {
   it("renders the tiers from the database: an added tier is a row and gets a digit", async () => {
     await db.tiers.update("S", { label: "Dieu" });
     await db.tiers.put({ id: "t-new", label: "Pépites", color: "violet", order: "a9" });
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const title = await currentTitle();
     expect(screen.getByRole("button", { name: "Classer en Pépites" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Classer en Dieu" })).toBeInTheDocument();
@@ -127,7 +138,7 @@ describe("GamePage", () => {
     const { ensureCurrent, rank } = await import("../db/actions");
     const first = (await ensureCurrent()) as string;
     await rank(first, "S");
-    render(<GamePage />);
+    renderGame();
     fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
     fireEvent.keyDown(document.body, { key: "2" });
     await currentTitle();
@@ -146,7 +157,7 @@ describe("GamePage", () => {
         snapshot: { song: `Song ${id}`, anime: `Anime ${id}`, thumb: `/t/${id}.jpg` },
       })),
     );
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     expect(await screen.findByText("Tout est classé pour l'instant")).toBeInTheDocument();
     // the page keeps one h1: the empty message takes the title's place
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tout est classé pour l'instant");
@@ -160,7 +171,7 @@ const rowIds = (container: HTMLElement) =>
   [...container.querySelectorAll("[data-tier]")].map((r) => r.getAttribute("data-tier"));
 
 async function enterEdit() {
-  const page = render(<GamePage />);
+  const page = renderGame();
   await currentTitle();
   fireEvent.click(screen.getByRole("button", { name: "Modifier les tiers" }));
   return page;
@@ -284,6 +295,26 @@ describe("GamePage: editing the tiers", () => {
     expect(screen.getByRole("button", { name: "Modifier les tiers" })).toBeInTheDocument();
   });
 
+  it("opens in tier edit mode from settings, then forgets the request", async () => {
+    const { router } = renderGame({ editTiers: true });
+    expect(await screen.findByRole("button", { name: "Terminé" })).toBeInTheDocument();
+    expect(useUi.getState().editingTiers).toBe(true);
+    await waitFor(() => expect(router.state.location.state).toBeNull());
+    expect(router.state.location.pathname).toBe("/partie");
+  });
+
+  it("the edit request survives StrictMode's double mount", async () => {
+    renderGame({ editTiers: true }, true);
+    expect(await screen.findByRole("button", { name: "Terminé" })).toBeInTheDocument();
+    await act(async () => {});
+    expect(useUi.getState().editingTiers).toBe(true);
+  });
+
+  it("without the request, the page opens out of edit mode", async () => {
+    renderGame();
+    expect(await screen.findByRole("button", { name: "Modifier les tiers" })).toBeInTheDocument();
+  });
+
   it("leaving the page leaves edit mode", async () => {
     const { unmount } = await enterEdit();
     unmount();
@@ -316,7 +347,7 @@ const banner = () => screen.getByText(/^Réécoute · classé en/).closest("p") 
 
 describe("GamePage: replay a ranked opening", () => {
   it("click tile starts replay", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const { ranked, current } = await replayAfterRank(container, "2", "A");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(ranked);
     expect(banner()).toHaveTextContent("Réécoute · classé en A");
@@ -331,7 +362,7 @@ describe("GamePage: replay a ranked opening", () => {
   });
 
   it("key 2 during replay moves the replayed tile to A, current untouched", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const { ranked, current } = await replayAfterRank(container, "1", "S");
     const currentId = IDS[titles.indexOf(current)] as string;
     fireEvent.keyDown(document.body, { key: "2" });
@@ -347,7 +378,7 @@ describe("GamePage: replay a ranked opening", () => {
   });
 
   it("Retour restores current with its mode and time", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const { ranked, current } = await rankWith(container, "2", "A");
     const video = container.querySelector("video") as HTMLVideoElement;
     let at = 0;
@@ -384,7 +415,7 @@ describe("GamePage: replay a ranked opening", () => {
   });
 
   it("Retour brings back the positions the current opening had before the replay", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const { ranked } = await rankWith(container, "2", "A");
     useUi.setState({ positions: { intro: 4 } });
     await clickTile(container, "A", ranked);
@@ -397,7 +428,7 @@ describe("GamePage: replay a ranked opening", () => {
   });
 
   it("Escape ends replay", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const { current } = await replayAfterRank(container, "2", "A");
     fireEvent.keyDown(document.body, { key: "Escape" });
     await waitFor(async () => expect(await currentTitle()).toBe(current));
@@ -406,7 +437,7 @@ describe("GamePage: replay a ranked opening", () => {
   });
 
   it("ArrowRight ends replay without skipping", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const { current } = await replayAfterRank(container, "2", "A");
     fireEvent.keyDown(document.body, { key: "ArrowRight" });
     await waitFor(async () => expect(await currentTitle()).toBe(current));
@@ -414,7 +445,7 @@ describe("GamePage: replay a ranked opening", () => {
   });
 
   it("undo removing replayed tile ends replay", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const { ranked } = await rankWith(container, "2", "A");
     // the opening waiting during the replay was in Complet
     fireEvent.click(screen.getByRole("button", { name: "Complet" }));
@@ -438,7 +469,7 @@ describe("GamePage: replay a ranked opening", () => {
   });
 
   it("Retour keeps a paused opening paused, and a playing one playing", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const { ranked, current } = await rankWith(container, "2", "A");
     const play = vi.mocked(HTMLMediaElement.prototype.play);
 
@@ -461,7 +492,7 @@ describe("GamePage: replay a ranked opening", () => {
   });
 
   it("a tier-letter click moves the replayed tile; while editing the tiers a tile click does nothing", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     const { ranked } = await replayAfterRank(container, "2", "A");
     fireEvent.click(screen.getByRole("button", { name: "Déplacer en C" }));
     await waitFor(() => expect(tilesOf(container, "C")).toHaveLength(1));
@@ -477,7 +508,7 @@ describe("GamePage: replay a ranked opening", () => {
   });
 
   it("the banner follows a renamed tier", async () => {
-    const { container } = render(<GamePage />);
+    const { container } = renderGame();
     await replayAfterRank(container, "2", "A");
     await db.tiers.update("A", { label: "Top" });
     await waitFor(() => expect(banner()).toHaveTextContent("Réécoute · classé en Top"));

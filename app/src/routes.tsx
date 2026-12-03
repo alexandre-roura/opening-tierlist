@@ -4,13 +4,7 @@ import { CriteriaPage } from "./criteria/CriteriaPage";
 import { GamePage } from "./game/GamePage";
 import { HomePage } from "./home/HomePage";
 import { IntroPage } from "./intro/IntroPage";
-import { usePageTitle } from "./ui/usePageTitle";
-
-// Placeholder, replaced by the settings page (Task 9).
-function Placeholder({ title }: { title: string }) {
-  usePageTitle(title);
-  return <h1>{title}</h1>;
-}
+import { SettingsPage } from "./settings/SettingsPage";
 
 export const routes: RouteObject[] = [
   { path: "/", element: <HomePage /> },
@@ -19,7 +13,7 @@ export const routes: RouteObject[] = [
     element: <App />,
     children: [
       { path: "partie", element: <GamePage /> },
-      { path: "parametres", element: <Placeholder title="Paramètres" /> },
+      { path: "parametres", element: <SettingsPage /> },
       { path: "criteres", element: <CriteriaPage /> },
     ],
   },

@@ -66,6 +66,15 @@ function isPlacement(v: unknown, tierIds: Set<string>): v is Placement {
   return isObj(s) && isStr(s.song) && isStr(s.anime) && isStr(s.thumb);
 }
 
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isStrOrNull = (v: unknown) => v === null || isStr(v);
+
+function isQueue(v: unknown): v is QueueState {
+  return (
+    isObj(v) && isNum(v.seed) && isNum(v.draws) && isStrOrNull(v.current) && isStrOrNull(v.lastFranchise)
+  );
+}
+
 /** The backup in `text`, or null when it is not one this app can restore. */
 export function parseBackup(text: string): Backup | null {
   let data: unknown;
@@ -77,6 +86,7 @@ export function parseBackup(text: string): Backup | null {
   if (!isObj(data) || data.app !== "opening-tierlist" || data.schemaVersion !== BACKUP_SCHEMA) return null;
   const { tiers, placements, history, skipped, settings, highlightOverrides } = data;
   if (![tiers, placements, history, skipped, settings, highlightOverrides].every(Array.isArray)) return null;
+  if (data.queue !== null && !isQueue(data.queue)) return null;
   const tierList = tiers as unknown[];
   if (tierList.length === 0 || tierList.length > MAX_TIERS || !tierList.every(isTier)) return null;
   const ids = new Set(tierList.map((t) => t.id));
@@ -106,6 +116,15 @@ export function wipeProgress(): Promise<Backup> {
   return db.transaction("rw", ALL_TABLES(), async () => {
     const before = await exportBackup();
     await Promise.all([db.placements.clear(), db.history.clear(), db.skipped.clear(), db.meta.clear()]);
+    return before;
+  });
+}
+
+/** Replaces every table with the backup's rows; snapshot and replacing share one transaction. Resolves to the state before. */
+export function replaceWithBackup(b: Backup): Promise<Backup> {
+  return db.transaction("rw", ALL_TABLES(), async () => {
+    const before = await exportBackup();
+    await restoreBackup(b);
     return before;
   });
 }

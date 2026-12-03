@@ -188,7 +188,7 @@ export function AddTierButton({
 
 /**
  * « Modifier les tiers » / « Terminé », by the board's heading. Escape also leaves the edit mode (unless a
- * field or the palette used it first), and leaving the page does too.
+ * field or the palette used it first); leaving the page does too (GamePage).
  */
 export function EditTiersButton() {
   const editing = useUi((s) => s.editingTiers);
@@ -205,8 +205,6 @@ export function EditTiersButton() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [editing, setEditing]);
-
-  useEffect(() => () => useUi.getState().setEditingTiers(false), []);
 
   return (
     <button ref={self} type="button" className={styles.tool} onClick={() => setEditing(!editing)}>

@@ -2,9 +2,20 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
 import { ensureCurrent, renameTier, setCatalog } from "../db/actions";
+import { exportBackup } from "../db/backup";
 import { db } from "../db/db";
 import { useUi } from "../state/ui";
-import { moveReplayed, moveTile, rankCurrent, removeTier, skipCurrent, undoLast } from "./commands";
+import {
+  importBackup,
+  moveReplayed,
+  moveTile,
+  rankCurrent,
+  removeTier,
+  skipCurrent,
+  undoLast,
+  wipeTierList,
+} from "./commands";
+import { LONG_TOAST_MS } from "./UndoToast";
 
 function theme(id: string): Theme {
   return {
@@ -163,5 +174,77 @@ describe("commands", () => {
     expect(await db.placements.get(first)).toEqual(before);
     expect(await db.history.count()).toBe(history);
     expect(toast()).toBeNull();
+  });
+});
+
+const resume = { mode: "clip" as const, time: 0, themeId: null, positions: {}, playing: true };
+/** The game's replay and pending resume, as a visit to /partie leaves them. */
+function staleGameUi() {
+  useUi.setState({ replay: { themeId: "a", resume }, returning: resume });
+}
+
+describe("wipe and import", () => {
+  it("wipeTierList empties the progress, keeps the tiers, toasts 8 s; Annuler restores", async () => {
+    await ensureCurrent();
+    await rankCurrent("S");
+    await ensureCurrent();
+    await rankCurrent("A");
+    const tiers = await db.tiers.toArray();
+    staleGameUi();
+    await wipeTierList();
+    expect(await db.placements.count()).toBe(0);
+    expect(await db.tiers.toArray()).toEqual(tiers);
+    expect(toast()?.text).toBe("Tier list effacée");
+    expect(toast()?.undoable).toBe(true);
+    expect(toast()?.ms).toBe(LONG_TOAST_MS);
+    expect(useUi.getState().replay).toBeNull();
+    expect(useUi.getState().returning).toBeNull();
+    staleGameUi();
+    await toast()?.onUndo?.();
+    expect(await db.placements.count()).toBe(2);
+    expect(useUi.getState().replay).toBeNull();
+    expect(useUi.getState().returning).toBeNull();
+  });
+
+  it("importBackup replaces everything, toasts 8 s; Annuler brings the previous state back", async () => {
+    const cur = (await ensureCurrent()) as string;
+    await rankCurrent("A");
+    const before = await exportBackup();
+    const other = { ...before, placements: before.placements.map((p) => ({ ...p, tier: "S" })) };
+    staleGameUi();
+    await importBackup(other);
+    expect((await db.placements.get(cur))?.tier).toBe("S");
+    expect(toast()?.text).toBe("Sauvegarde importée");
+    expect(toast()?.ms).toBe(LONG_TOAST_MS);
+    expect(useUi.getState().replay).toBeNull();
+    expect(useUi.getState().returning).toBeNull();
+    await toast()?.onUndo?.();
+    expect((await db.placements.get(cur))?.tier).toBe("A");
+  });
+
+  it("the wipe and its Annuler wait for a game command already queued", async () => {
+    await ensureCurrent();
+    const ranking = rankCurrent("S");
+    const wiping = wipeTierList();
+    await Promise.all([ranking, wiping]);
+    expect(await db.placements.count()).toBe(0);
+    expect(toast()?.text).toBe("Tier list effacée");
+    const undo = toast()?.onUndo;
+    await ensureCurrent();
+    const again = rankCurrent("B");
+    await Promise.all([again, undo?.()]);
+    // The rank ran first, then the restore put back the state before the wipe: one placement, in S.
+    const rows = await db.placements.toArray();
+    expect(rows.map((p) => p.tier)).toEqual(["S"]);
+  });
+
+  it("the import waits for a game command already queued", async () => {
+    await ensureCurrent();
+    const empty = await exportBackup();
+    const ranking = rankCurrent("S");
+    const importing = importBackup(empty);
+    await Promise.all([ranking, importing]);
+    expect(await db.placements.count()).toBe(0);
+    expect(toast()?.text).toBe("Sauvegarde importée");
   });
 });

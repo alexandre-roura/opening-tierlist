@@ -1,7 +1,8 @@
 import { deleteTier, getCatalog, move, rank, skip, undo } from "../db/actions";
+import { type Backup, replaceWithBackup, restoreBackup, wipeProgress } from "../db/backup";
 import { db } from "../db/db";
 import type { Tier } from "../domain/tiers";
-import { useUi } from "../state/ui";
+import { LONG_TOAST_MS, useUi } from "../state/ui";
 
 // One path for drag-and-drop, tier-letter clicks and keyboard shortcuts: same db action, same toast,
 // same undo. Commands run one after another so a burst of keys never ranks the same theme twice.
@@ -107,5 +108,42 @@ export function undoLast(): Promise<void> {
   return serial(async () => {
     const undone = await undo();
     if (undone) ui().showToast("Annulé", false);
+  });
+}
+
+// --- Whole-database actions (Paramètres): in the same chain, so a game command never runs in between. ------
+
+/**
+ * The game's memory of the opening on screen (a replay, a resume point) refers to the database as it was: once
+ * the database is replaced, it goes.
+ */
+function forgetGameUi(): void {
+  ui().endReplay({ restore: false });
+  useUi.setState({ returning: null });
+}
+
+/** Puts back the database as it was in `snapshot` (the « Annuler » of a wipe or an import). */
+function restoreSnapshot(snapshot: Backup): Promise<void> {
+  return serial(async () => {
+    await restoreBackup(snapshot);
+    forgetGameUi();
+  });
+}
+
+/** Clears the tier list and the progress (tiers and settings stay), with an 8 s undoable toast. */
+export function wipeTierList(): Promise<void> {
+  return serial(async () => {
+    const before = await wipeProgress();
+    forgetGameUi();
+    ui().showActionToast("Tier list effacée", () => restoreSnapshot(before), LONG_TOAST_MS);
+  });
+}
+
+/** Replaces everything with `backup`, with an 8 s undoable toast. */
+export function importBackup(backup: Backup): Promise<void> {
+  return serial(async () => {
+    const before = await replaceWithBackup(backup);
+    forgetGameUi();
+    ui().showActionToast("Sauvegarde importée", () => restoreSnapshot(before), LONG_TOAST_MS);
   });
 }

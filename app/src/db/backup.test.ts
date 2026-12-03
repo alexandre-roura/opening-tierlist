@@ -3,7 +3,14 @@ import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
 import { saveSetting } from "../settings/settings";
 import { ensureCurrent, rank, renameTier, setCatalog } from "./actions";
-import { backupFileName, exportBackup, parseBackup, restoreBackup, wipeProgress } from "./backup";
+import {
+  backupFileName,
+  exportBackup,
+  parseBackup,
+  replaceWithBackup,
+  restoreBackup,
+  wipeProgress,
+} from "./backup";
 import { db } from "./db";
 
 function theme(id: string): Theme {
@@ -133,6 +140,27 @@ describe("parseBackup", () => {
     expect(
       parseBackup(JSON.stringify({ ...ok, tiers: [{ ...tiers[0], color: "gold" }, ...tiers.slice(1)] })),
     ).toBeNull();
+  });
+
+  it("queue: null or a queue state, nothing else", async () => {
+    const ok = await valid();
+    const queue = ok.queue as Record<string, unknown>;
+    expect(parseBackup(JSON.stringify({ ...ok, queue: null }))).not.toBeNull();
+    for (const bad of [undefined, 3, "q", [], {}, { ...queue, seed: "1" }, { ...queue, current: 4 }]) {
+      expect(parseBackup(JSON.stringify({ ...ok, queue: bad }))).toBeNull();
+    }
+  });
+});
+
+describe("replaceWithBackup", () => {
+  it("replaces everything and resolves to the state before", async () => {
+    const cur = (await ensureCurrent()) as string;
+    await rank(cur, "A");
+    const before = await exportBackup();
+    const other = { ...before, placements: before.placements.map((p) => ({ ...p, tier: "S" })) };
+    const returned = await replaceWithBackup(other);
+    expect((await db.placements.get(cur))?.tier).toBe("S");
+    expect(returned.placements).toEqual(before.placements);
   });
 });
 

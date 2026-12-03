@@ -103,6 +103,22 @@ describe("UndoToast", () => {
     expect(screen.getByRole("status")).not.toHaveTextContent("Tier list effacée");
   });
 
+  it("a failed Annuler shows a plain toast, without Annuler", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<UndoToast />);
+    act(() =>
+      useUi
+        .getState()
+        .showActionToast("Tier list effacée", () => Promise.reject(new Error("x")), LONG_TOAST_MS),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    await act(async () => {});
+    expect(screen.getByRole("status")).toHaveTextContent("Annulation impossible");
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
+
   it("custom duration", () => {
     vi.useFakeTimers();
     render(<UndoToast />);

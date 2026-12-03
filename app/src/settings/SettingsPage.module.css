@@ -1,0 +1,67 @@
+@layer components {
+  .page {
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+
+  .title {
+    margin: var(--space-section) 0 0.4rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .section {
+    margin: var(--space-section) 0 0.6rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+  }
+
+  .set {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1.5rem;
+    align-items: center;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .set:last-child {
+    border-bottom: 0;
+  }
+
+  .label {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-tight);
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 560px) {
+    .set {
+      grid-template-columns: 1fr;
+    }
+
+    .set > :last-child {
+      margin-top: 0.5rem;
+      justify-self: start;
+    }
+
+    .acts {
+      justify-content: flex-start;
+    }
+  }
+}

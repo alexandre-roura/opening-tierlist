@@ -3,9 +3,11 @@ import { useUi } from "../state/ui";
 import { undoLast } from "./commands";
 import styles from "./UndoToast.module.css";
 
+export { LONG_TOAST_MS } from "../state/ui";
+
 export const TOAST_MS = 3500;
-/** Heavy actions (wipe, import): longer to change one's mind. */
-export const LONG_TOAST_MS = 8000;
+/** Shown when an « Annuler » fails: nothing to undo from there. */
+export const UNDO_FAILED = "Annulation impossible";
 
 /** Inverted toast after each rank, move or skip (or a heavier action with its own undo), with « Annuler ». The live region stays mounted. */
 export function UndoToast() {
@@ -52,7 +54,10 @@ export function UndoToast() {
               type="button"
               onClick={() => {
                 clearToast();
-                void (toast.onUndo ? toast.onUndo() : undoLast());
+                (toast.onUndo ? toast.onUndo() : undoLast()).catch((e: unknown) => {
+                  console.error(e);
+                  useUi.getState().showToast(UNDO_FAILED, false);
+                });
               }}
             >
               Annuler

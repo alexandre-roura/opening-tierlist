@@ -1,0 +1,132 @@
+import { type ChangeEvent, type ReactNode, useRef } from "react";
+import { Link } from "react-router";
+import { backupFileName, exportBackup, parseBackup } from "../db/backup";
+import { useTiers } from "../db/hooks";
+import { importBackup, wipeTierList } from "../game/commands";
+import { UndoToast } from "../game/UndoToast";
+import type { Mode } from "../player/clip";
+import { useUi } from "../state/ui";
+import buttons from "../ui/buttons.module.css";
+import { usePageTitle } from "../ui/usePageTitle";
+import { Segmented } from "./Segmented";
+import styles from "./SettingsPage.module.css";
+import { CLIP_LENS, type ClipLen, saveSetting } from "./settings";
+import { useSettings } from "./useSettings";
+
+const CLIP_OPTIONS = CLIP_LENS.map((n) => ({ value: n, label: `${n} s` }));
+const MODE_OPTIONS: { value: Mode; label: string }[] = [
+  { value: "intro", label: "Intro" },
+  { value: "clip", label: "Extrait" },
+  { value: "full", label: "Complet" },
+];
+
+function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className={styles.set}>
+      <span className={styles.label}>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className={styles.section}>{title}</h2>
+      <div className={styles.card}>{children}</div>
+    </section>
+  );
+}
+
+async function download(): Promise<void> {
+  const backup = await exportBackup();
+  const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = backupFileName(new Date());
+  document.body.append(a);
+  a.click();
+  a.remove();
+  // Revoked once the click has handed the file to the browser.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+async function importFile(file: File): Promise<void> {
+  const backup = parseBackup(await file.text());
+  if (!backup) useUi.getState().showToast("Fichier non reconnu", false);
+  else await importBackup(backup);
+}
+
+export function SettingsPage() {
+  usePageTitle("Paramètres");
+  const settings = useSettings();
+  const tiers = useTiers();
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const onFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    // Emptied at once: choosing the same file again fires `change` again.
+    input.value = "";
+    if (file) importFile(file).catch(console.error);
+  };
+
+  return (
+    <main className={styles.page}>
+      <h1 className={styles.title}>Paramètres</h1>
+
+      <Section title="Partie">
+        <Row label="Durée de l'extrait">
+          <Segmented<ClipLen>
+            label="Durée de l'extrait"
+            options={CLIP_OPTIONS}
+            value={settings?.clipLen}
+            onChange={(n) => saveSetting("clipLen", n).catch(console.error)}
+          />
+        </Row>
+        <Row label="Version au lancement">
+          <Segmented<Mode>
+            label="Version au lancement"
+            options={MODE_OPTIONS}
+            value={settings?.startMode}
+            onChange={(m) => saveSetting("startMode", m).catch(console.error)}
+          />
+        </Row>
+        <Row label="L'intro">
+          <Link className={buttons.tool} to="/intro">
+            Revoir l'intro
+          </Link>
+        </Row>
+      </Section>
+
+      <Section title="Tiers">
+        <Row label={tiers?.map((t) => t.label).join(", ")}>
+          <Link className={buttons.tool} to="/partie" state={{ editTiers: true }}>
+            Modifier les tiers
+          </Link>
+        </Row>
+      </Section>
+
+      <Section title="Sauvegarde">
+        <Row label="Export / import">
+          <div className={styles.acts}>
+            <button type="button" className={buttons.tool} onClick={() => download().catch(console.error)}>
+              Exporter
+            </button>
+            <button type="button" className={buttons.tool} onClick={() => fileInput.current?.click()}>
+              Importer
+            </button>
+            <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={onFile} />
+          </div>
+        </Row>
+        <Row label="Tout recommencer">
+          <button type="button" className={buttons.tool} onClick={() => wipeTierList().catch(console.error)}>
+            Tout effacer
+          </button>
+        </Row>
+      </Section>
+
+      <UndoToast />
+    </main>
+  );
+}
