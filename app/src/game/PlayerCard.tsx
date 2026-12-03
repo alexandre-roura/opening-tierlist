@@ -1,6 +1,7 @@
 import { type CSSProperties, type Ref, useImperativeHandle, useRef } from "react";
 import type { Theme } from "../catalog/types";
 import type { TierColor } from "../domain/tiers";
+import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
 import styles from "./PlayerCard.module.css";
 import { SeekBar } from "./SeekBar";
@@ -22,6 +23,8 @@ type Props = {
   theme: Theme;
   onSkip: () => void;
   clipLen?: number;
+  /** The version a new opening starts in. */
+  startMode?: Mode;
   /** Floating mode: only the video, the title, Lecture and Passer. The <video> element stays the same. */
   floating?: boolean;
   controls?: Ref<PlayerControls>;
@@ -34,13 +37,14 @@ export function PlayerCard({
   theme,
   onSkip,
   clipLen = 25,
+  startMode = "clip",
   floating = false,
   controls,
   replay = null,
   onBack,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const player = usePlayer(videoRef, theme, clipLen);
+  const player = usePlayer(videoRef, theme, clipLen, startMode);
   const mode = useUi((s) => s.mode);
   const playing = useUi((s) => s.playing);
   const videoError = useUi((s) => s.videoError);

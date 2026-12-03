@@ -3,6 +3,7 @@ import { AddTierButton, EditTiersButton, type FocusRequest, TierEditor } from ".
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { db } from "../db/db";
 import { usePlacements, useQueueState, useTiers } from "../db/hooks";
+import { useSettings } from "../settings/useSettings";
 import { useUi } from "../state/ui";
 import { moveReplayed, rankCurrent, removeTier, skipCurrent, undoLast } from "./commands";
 import { DndBoard } from "./DndBoard";
@@ -23,6 +24,7 @@ export function GamePage() {
   const queue = useQueueState();
   const placements = usePlacements();
   const tiers = useTiers();
+  const settings = useSettings();
   const controls = useRef<PlayerControls>(null);
   const editing = useUi((s) => s.editingTiers);
   const replayState = useUi((s) => s.replay);
@@ -104,7 +106,7 @@ export function GamePage() {
   };
 
   // Until the page shows the live queue (and its tiers), shortcuts do nothing: no rank, skip or undo blind.
-  const live = synced && placements !== undefined && tiers !== undefined;
+  const live = synced && placements !== undefined && tiers !== undefined && settings !== undefined;
   const ifLive =
     <A extends unknown[]>(fn: (...args: A) => void) =>
     (...args: A) => {
@@ -152,6 +154,8 @@ export function GamePage() {
         byId={byId}
         onSkip={skip}
         controls={controls}
+        clipLen={settings.clipLen}
+        startMode={settings.startMode}
         replay={replay}
         onReplay={startReplay}
         onBack={back}

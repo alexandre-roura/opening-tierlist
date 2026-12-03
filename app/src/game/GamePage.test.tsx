@@ -4,6 +4,7 @@ import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
 import { setCatalog } from "../db/actions";
 import { db } from "../db/db";
+import { saveSetting } from "../settings/settings";
 import { useUi } from "../state/ui";
 import { GamePage } from "./GamePage";
 
@@ -75,6 +76,14 @@ afterEach(() => {
 });
 
 describe("GamePage", () => {
+  it("uses saved settings", async () => {
+    await saveSetting("clipLen", 15);
+    await saveSetting("startMode", "intro");
+    render(<GamePage />);
+    await currentTitle();
+    expect(screen.getByRole("button", { name: "Intro" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("shows current opening title", async () => {
     render(<GamePage />);
     const title = await currentTitle();

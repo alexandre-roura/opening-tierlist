@@ -6,7 +6,12 @@ import { useUi } from "../state/ui";
 const finiteOrUndefined = (d: number) => (Number.isFinite(d) ? d : undefined);
 const isMuteForced = () => new URLSearchParams(location.search).has("mute");
 
-export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Theme | null, clipLen = 25) {
+export function usePlayer(
+  video: RefObject<HTMLVideoElement | null>,
+  theme: Theme | null,
+  clipLen = 25,
+  startMode: Mode = "clip",
+) {
   const mode = useUi((s) => s.mode);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState<number | undefined>(undefined);
@@ -14,6 +19,8 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
   const startAt = useRef<number | null>(null);
   const themeRef = useRef(theme);
   themeRef.current = theme;
+  const startModeRef = useRef(startMode);
+  startModeRef.current = startMode;
 
   const rangeFor = useCallback(
     (m: Mode, d: number | undefined): Range =>
@@ -74,6 +81,8 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
     const back = useUi.getState().returning;
     const resume = back?.themeId === th.id ? back : null;
     useUi.setState({ videoError: false, positions: resume?.positions ?? {}, returning: null });
+    // A new opening starts in the chosen version; a resume and a replay (always Extrait) keep theirs.
+    if (!resume && useUi.getState().replay?.themeId !== th.id) useUi.setState({ mode: startModeRef.current });
     setDuration(undefined);
     setTime(0);
     startAt.current = resume ? resume.time : useUi.getState().mode === "clip" ? th.highlight.start : 0;

@@ -34,6 +34,7 @@ import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import { insertionIndex, type Point, tilePx } from "../domain/insertion";
 import type { Tier, TierDef } from "../domain/tiers";
+import type { Mode } from "../player/clip";
 import { type DragInfo, useUi } from "../state/ui";
 import { moveReplayed, moveTile, rankCurrent } from "./commands";
 import styles from "./DndBoard.module.css";
@@ -186,6 +187,9 @@ type Props = {
   /** Rendered between the card and the board (the section title). */
   heading?: ReactNode;
   controls?: Ref<PlayerControls>;
+  /** Passed on to the card. */
+  clipLen?: number;
+  startMode?: Mode;
   /** Edit mode (useUi.editingTiers): each tier cell's editor. */
   tierEditor?: (tier: TierDef, index: number) => ReactNode;
   /** A ranked opening replayed in the card instead of `current`; dropping the card moves it. */
@@ -206,6 +210,8 @@ export function DndBoard({
   empty,
   heading,
   controls,
+  clipLen,
+  startMode,
   tierEditor,
   replay = null,
   onReplay,
@@ -473,6 +479,8 @@ export function DndBoard({
               onSkip={onSkip}
               floating={floating}
               controls={controls}
+              clipLen={clipLen}
+              startMode={startMode}
               replay={replay?.info ?? null}
               onBack={onBack}
             />

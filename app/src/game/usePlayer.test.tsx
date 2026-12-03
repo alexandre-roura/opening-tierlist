@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
+import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
 import { usePlayer } from "./usePlayer";
 
@@ -18,13 +19,16 @@ const mk = (id: string): Theme => ({
   wave: 1,
 });
 
-function setup(play: () => Promise<void>, theme = mk("a")) {
+type Opts = { clipLen?: number; startMode?: Mode };
+function setup(play: () => Promise<void>, theme = mk("a"), opts: Opts = {}) {
   const video = document.createElement("video");
   vi.spyOn(video, "play").mockImplementation(play);
   vi.spyOn(video, "pause").mockImplementation(() => {});
   Object.defineProperty(video, "duration", { value: 100, configurable: true });
   const ref = { current: video };
-  const hook = renderHook(({ t }) => usePlayer(ref, t), { initialProps: { t: theme } });
+  const hook = renderHook(({ t }) => usePlayer(ref, t, opts.clipLen, opts.startMode), {
+    initialProps: { t: theme },
+  });
   return { video, hook };
 }
 const reject = (name: string) => () => Promise.reject(Object.assign(new Error(name), { name }));
@@ -157,5 +161,58 @@ describe("usePlayer", () => {
     act(() => hook.result.current.setMode("full"));
     expect(video.currentTime).toBe(90);
     expect(hook.result.current.time).toBe(90);
+  });
+
+  it("new opening starts in startMode", async () => {
+    const { video } = setup(() => Promise.resolve(), mk("a"), { startMode: "full" });
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    expect(useUi.getState().mode).toBe("full");
+    expect(video.currentTime).toBe(0);
+  });
+
+  it("next opening resets to startMode", async () => {
+    const { video, hook } = setup(() => Promise.resolve(), mk("a"), { startMode: "clip" });
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    act(() => hook.result.current.setMode("full"));
+    hook.rerender({ t: mk("b") });
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    expect(useUi.getState().mode).toBe("clip");
+    expect(video.currentTime).toBe(30);
+  });
+
+  it("replayed opening still starts in clip", async () => {
+    useUi.setState({
+      replay: {
+        themeId: "a",
+        resume: { mode: "clip", time: 0, themeId: null, positions: {}, playing: true },
+      },
+      mode: "clip",
+    });
+    setup(() => Promise.resolve(), mk("a"), { startMode: "intro" });
+    await flush();
+    expect(useUi.getState().mode).toBe("clip");
+    useUi.setState({ replay: null });
+  });
+
+  it("clipLen sets the window", async () => {
+    const { video, hook } = setup(
+      () => Promise.resolve(),
+      { ...mk("a"), highlight: { start: 36, source: "default" } },
+      { clipLen: 15 },
+    );
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    expect(hook.result.current.range).toEqual([36, 51]);
   });
 });
