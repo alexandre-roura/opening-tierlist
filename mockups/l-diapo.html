@@ -120,14 +120,11 @@
   .nav .tool { min-width: 6.5rem; }
   .nav .go { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 
-  /* Le menu Transitions, version propre */
+  /* Transition : la diapo tombe et rebondit */
   .slide.in { animation: var(--tr) both; }
   .slide.was.out { animation: hold .7s both; }
   @keyframes hold { to { opacity: 1; } }
   @keyframes fadein { from { opacity: 0; } }
-  [data-tr="fondu"] { --tr: fadein .6s var(--ease); }
-  [data-tr="volet"] { --tr: volet .65s var(--ease); }
-  @keyframes volet { from { clip-path: inset(0 100% 0 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
   [data-tr="rebond"] { --tr: rebond .85s linear; }
   @keyframes rebond {
     0% { transform: translateY(-105%); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
@@ -136,18 +133,6 @@
     86% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .4, .5, 1); }
     93% { transform: translateY(-1.5%); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
     100% { transform: none; }
-  }
-  [data-tr="cercle"] { --tr: cercle .7s var(--ease); }
-  @keyframes cercle { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
-  @property --b { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
-  [data-tr="store"] { --tr: store .75s var(--ease); -webkit-mask: repeating-linear-gradient(#000 0 var(--b), transparent var(--b) 12.5%); mask: repeating-linear-gradient(#000 0 var(--b), transparent var(--b) 12.5%); }
-  @keyframes store { from { --b: 0%; } to { --b: 12.5%; } }
-  [data-tr="zoom"] { --tr: zoom .6s var(--ease); }
-  @keyframes zoom { from { transform: scale(.3); opacity: 0; } }
-  [data-tr="losange"] { --tr: losange .8s var(--ease); }
-  @keyframes losange {
-    from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
-    to { clip-path: polygon(50% -55%, 155% 50%, 50% 155%, -55% 50%); }
   }
 
   @media (max-width: 860px) {
@@ -183,7 +168,7 @@
 <div class="wrap">
   <main class="home">
     <section class="titleslide" aria-labelledby="ttl">
-      <h1 id="ttl">Tier list d'openings</h1>
+      <h1 id="ttl">Tier list Openings</h1>
       <nav class="homemenu" aria-label="Menu principal">
         <button class="primary" id="start">Commencer la Tierlist</button>
         <a class="tool" href="k-tiermaker.html">Tier list</a>
@@ -216,8 +201,8 @@
   <div class="showtop"><span>Intro</span><button class="skip" id="skip">Passer l'intro</button></div>
   <div class="stage" id="stage">
     <div class="deck" id="deck">
-      <article class="slide" data-tr="fondu" data-name="Fondu">
-        <h2>Tier list d'openings</h2>
+      <article class="slide" data-tr="rebond">
+        <h2>Tier list Openings</h2>
         <div class="body solo"><ul class="bul">
           <li>5 tiers : S, A, B, C, D, réglables.</li>
           <li>Les openings arrivent de manière aléatoire.</li>
@@ -226,34 +211,34 @@
           <li>Quelques critères de notation existent, mais peuvent être omis si nécessaire.</li>
         </ul></div>
       </article>
-      <article class="slide" data-tr="volet" data-name="Volet">
+      <article class="slide" data-tr="rebond">
         <h2><span class="n">1.</span>La musicalité</h2>
         <div class="body crit"><span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><img src="media/musicalite.gif" alt="" onerror="this.remove()"></span></div>
       </article>
-      <article class="slide" data-tr="rebond" data-name="Rebond">
+      <article class="slide" data-tr="rebond">
         <h2><span class="n">2.</span>Les émotions</h2>
         <div class="body crit"><span class="media"><span>[GIF Zidane — « les émotions »]<code>media/zidane-emotions.gif</code></span><img src="media/zidane-emotions.gif" alt="" onerror="this.remove()"></span></div>
       </article>
-      <article class="slide" data-tr="cercle" data-name="Cercle">
+      <article class="slide" data-tr="rebond">
         <h2><span class="n">3.</span>Le trigger, l'intro</h2>
         <div class="body crit"><span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span><img src="media/trigger.gif" alt="" onerror="this.remove()"></span></div>
       </article>
-      <article class="slide" data-tr="store" data-name="Store vénitien">
+      <article class="slide" data-tr="rebond">
         <h2><span class="n">4.</span>Le visuel</h2>
         <div class="body crit"><span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><img src="media/visuel.gif" alt="" onerror="this.remove()"></span></div>
       </article>
-      <article class="slide" data-tr="zoom" data-name="Zoom">
+      <article class="slide" data-tr="rebond">
         <h2><span class="n">5.</span>La cohérence avec son anime</h2>
         <div class="body crit"><span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span><img src="media/coherence.gif" alt="" onerror="this.remove()"></span></div>
       </article>
-      <article class="slide end" data-tr="losange" data-name="Losange">
+      <article class="slide end" data-tr="rebond">
         <h2>C'est parti !! 🥳🥳🤪</h2>
         <p>Clic ou → pour lancer la partie</p>
       </article>
     </div>
   </div>
   <div class="showbar">
-    <p class="meta" aria-live="polite"><i id="cnt">Diapositive 1 sur 7</i><i id="trn">Transition : Fondu</i></p>
+    <p class="meta" aria-live="polite"><i id="cnt">Diapositive 1 sur 7</i></p>
     <div class="dots" id="dots" role="group" aria-label="Diapositives"></div>
     <div class="nav"><button class="tool back" id="prev">Précédent</button><button class="tool" id="next">Suivant</button></div>
   </div>
@@ -290,7 +275,6 @@
     cur = n;
     dots.forEach((d, k) => d.setAttribute("aria-current", k === n));
     $("cnt").textContent = `Diapositive ${n + 1} sur ${slides.length}`;
-    $("trn").textContent = `Transition : ${s.dataset.name}`;
     $("prev").disabled = n === 0;
     $("next").textContent = n === slides.length - 1 ? "Lancer la partie" : "Suivant";
     $("next").classList.toggle("go", n === slides.length - 1);
