@@ -11,6 +11,27 @@ const PIXEL = Buffer.from(
 
 async function setup(page: Page, { media = "ok" }: { media?: "ok" | "fail" } = {}) {
   const fail = media === "fail";
+  // Flows that reach /partie through in-app links lose ?mute: every media element is kept muted, as ?mute would.
+  await page.addInitScript(() => {
+    const proto = HTMLMediaElement.prototype;
+    const muted = Object.getOwnPropertyDescriptor(proto, "muted");
+    if (!muted?.get || !muted.set) return;
+    const { get, set } = muted;
+    Object.defineProperty(proto, "muted", {
+      configurable: true,
+      get() {
+        return get.call(this);
+      },
+      set() {
+        set.call(this, true);
+      },
+    });
+    const play = proto.play;
+    proto.play = function (this: HTMLMediaElement) {
+      set.call(this, true);
+      return play.call(this);
+    };
+  });
   // Registered first so the specific routes below take precedence.
   await page.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await page.route("https://v.animethemes.moe/**", (route) => {
@@ -96,6 +117,9 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await dialog(page).getByRole("button", { name: "J'ai déjà joué à ce jeu avant" }).click();
     await expect(page).toHaveURL(/\/partie$/);
     await expect(gameCard(page)).toBeVisible();
+    // Reached by a link, without ?mute: the game's video is muted all the same.
+    const video = gameCard(page).locator("video");
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(true);
   });
 
   test("Fermer closes the dialog", async ({ page }) => {
@@ -196,6 +220,20 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await expect(toast(page)).toContainText("Sauvegarde importée");
     await openGame(page);
     await expect(tiles(page, "A")).toHaveCount(1);
+  });
+
+  test("the wipe's toast follows in-app navigation, once, then expires", async ({ page }) => {
+    await setup(page);
+    await page.goto("parametres");
+    await page.getByRole("button", { name: "Tout effacer" }).click();
+    await expect(toast(page)).toContainText("Tier list effacée");
+    const menu = page.getByRole("navigation", { name: "Menu principal" });
+    for (const link of ["Critères", "Partie"]) {
+      await menu.getByRole("link", { name: link }).click();
+      await expect(toast(page)).toHaveCount(1);
+      await expect(toast(page).getByRole("button", { name: "Annuler" })).toBeInViewport();
+    }
+    await expect(toast(page)).toBeEmpty({ timeout: 12_000 });
   });
 
   test("Modifier les tiers opens the editor", async ({ page }) => {

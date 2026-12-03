@@ -3,7 +3,6 @@ import { Link } from "react-router";
 import { backupFileName, exportBackup, parseBackup } from "../db/backup";
 import { useTiers } from "../db/hooks";
 import { importBackup, wipeTierList } from "../game/commands";
-import { UndoToast } from "../game/UndoToast";
 import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
@@ -51,10 +50,18 @@ async function download(): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
+const UNRECOGNIZED = "Fichier non reconnu";
+
+/** A file that is not a backup, or one whose import fails (nothing written then): « Fichier non reconnu ». */
 async function importFile(file: File): Promise<void> {
-  const backup = parseBackup(await file.text());
-  if (!backup) useUi.getState().showToast("Fichier non reconnu", false);
-  else await importBackup(backup);
+  try {
+    const backup = parseBackup(await file.text());
+    if (!backup) useUi.getState().showToast(UNRECOGNIZED, false);
+    else await importBackup(backup);
+  } catch (e) {
+    console.error(e);
+    useUi.getState().showToast(UNRECOGNIZED, false);
+  }
 }
 
 export function SettingsPage() {
@@ -68,7 +75,7 @@ export function SettingsPage() {
     const file = input.files?.[0];
     // Emptied at once: choosing the same file again fires `change` again.
     input.value = "";
-    if (file) importFile(file).catch(console.error);
+    if (file) void importFile(file);
   };
 
   return (
@@ -125,8 +132,6 @@ export function SettingsPage() {
           </button>
         </Row>
       </Section>
-
-      <UndoToast />
     </main>
   );
 }

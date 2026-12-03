@@ -353,13 +353,18 @@ test.describe("mobile", { tag: "@mobile" }, () => {
     await expect(page.locator("[data-theme-id]")).toHaveCount(0);
     await expect(toast(page)).toBeEmpty();
 
-    // Long press (300 ms, past the 250 ms delay) then move to C: ranked in C.
-    await page.evaluate(() => scrollTo(0, 0));
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    // Long press (held until the drag activates, past the 250 ms delay) then move to C: ranked in C.
+    // Scrolled 100 px: at the very top, C sits in the bottom 60 px where a drag auto-scrolls the page, so the
+    // finger resting on C would end up over D. The card stays in the flow (not floating) at 100 px.
+    await page.evaluate(() => scrollTo(0, 100));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(100);
+    // The card leaves its floating frame once back up: measured only then.
+    await expect.poll(() => isFloating(page)).toBe(false);
     const a = await center(title(page));
     const b = await center(zone(page, "C"));
+    expect(b.y).toBeLessThan((page.viewportSize()?.height ?? 0) - 60);
     await touch(cdp, "touchStart", a);
-    await page.waitForTimeout(300);
+    await expect(page.locator("body[data-dragging]")).toHaveCount(1);
     await touchPath(cdp, a, b, 12);
     await expect(page.locator('[data-tier="C"] [data-hole]')).toBeVisible();
     await expectGhostSize(page, 60);

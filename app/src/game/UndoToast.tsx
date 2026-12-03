@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { useUi } from "../state/ui";
-import { undoLast } from "./commands";
+import { undoLast, undoWithFeedback } from "./commands";
 import styles from "./UndoToast.module.css";
 
 export { LONG_TOAST_MS } from "../state/ui";
+export { UNDO_FAILED } from "./commands";
 
 export const TOAST_MS = 3500;
-/** Shown when an « Annuler » fails: nothing to undo from there. */
-export const UNDO_FAILED = "Annulation impossible";
 
 /** Inverted toast after each rank, move or skip (or a heavier action with its own undo), with « Annuler ». The live region stays mounted. */
 export function UndoToast() {
@@ -54,10 +53,7 @@ export function UndoToast() {
               type="button"
               onClick={() => {
                 clearToast();
-                (toast.onUndo ? toast.onUndo() : undoLast()).catch((e: unknown) => {
-                  console.error(e);
-                  useUi.getState().showToast(UNDO_FAILED, false);
-                });
+                undoWithFeedback(toast.onUndo ?? undoLast);
               }}
             >
               Annuler

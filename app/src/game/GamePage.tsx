@@ -7,11 +7,10 @@ import { usePlacements, useQueueState, useTiers } from "../db/hooks";
 import { useSettings } from "../settings/useSettings";
 import { useUi } from "../state/ui";
 import { usePageTitle } from "../ui/usePageTitle";
-import { moveReplayed, rankCurrent, removeTier, skipCurrent, undoLast } from "./commands";
+import { moveReplayed, rankCurrent, removeTier, skipCurrent, undoLast, undoWithFeedback } from "./commands";
 import { DndBoard } from "./DndBoard";
 import styles from "./GamePage.module.css";
 import type { PlayerControls, ReplayInfo } from "./PlayerCard";
-import { UndoToast } from "./UndoToast";
 import { useShortcuts } from "./useShortcuts";
 
 /**
@@ -141,9 +140,7 @@ export function GamePage() {
       onMode: ifLive(() => controls.current?.switchMode()),
       onIntro: ifLive(() => controls.current?.selectIntro()),
       onSkip: ifLive(() => (useUi.getState().replay ? back() : skip())),
-      onUndo: ifLive(() => {
-        undoLast().catch(console.error);
-      }),
+      onUndo: ifLive(() => undoWithFeedback(undoLast)),
       onReplay: ifLive(startReplay),
       onBack: ifLive(back),
     },
@@ -203,7 +200,6 @@ export function GamePage() {
         )}
       />
       {editing && <AddTierButton tiers={tiers} onAdded={(id) => focusOn(id, true)} />}
-      <UndoToast />
     </main>
   );
 }

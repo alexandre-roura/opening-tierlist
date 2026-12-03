@@ -1,8 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "./db/db";
 import { routes } from "./routes";
+import { useUi } from "./state/ui";
 
 beforeEach(async () => {
   await db.delete();
@@ -54,6 +55,13 @@ describe("routes", () => {
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
     expect(document.title).toBe("Intro · Openings");
   });
+
+  it("/intro has a visually hidden level 1 heading", async () => {
+    renderAt("/intro");
+
+    const h1 = await screen.findByRole("heading", { level: 1, name: "Intro" });
+    expect(h1.className).toMatch(/_sr_/);
+  });
 });
 
 describe("App", () => {
@@ -88,5 +96,38 @@ describe("App", () => {
     expect(within(banner).queryByRole("navigation")).not.toBeInTheDocument();
     expect(within(banner).queryByText(/classé/)).not.toBeInTheDocument();
     expect(document.title).toBe("Partie · Openings");
+  });
+
+  it("/partie/ (trailing slash) is the game too: no menu", async () => {
+    renderAt("/partie/");
+
+    expect(await screen.findByRole("heading", { level: 2, name: "Tier list" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).queryByRole("navigation")).not.toBeInTheDocument();
+  });
+});
+
+/** The app's toast regions (dnd-kit adds its own status region on the game page). */
+const toastRegions = () => screen.queryAllByRole("status").filter((el) => !el.id.startsWith("DndLiveRegion"));
+
+describe("toast", () => {
+  it("one toast for the whole app: it follows navigation and still expires on time", async () => {
+    const router = renderAt("/parametres");
+    await screen.findByRole("heading", { level: 1, name: "Paramètres" });
+    act(() => useUi.getState().showActionToast("Tier list effacée", async () => {}, 1500));
+    expect(toastRegions()[0]).toHaveTextContent("Tier list effacée");
+
+    for (const path of ["/criteres", "/", "/intro"]) {
+      await act(() => router.navigate(path));
+      expect(toastRegions()).toHaveLength(1);
+      expect(toastRegions()[0]).toHaveTextContent("Tier list effacée");
+    }
+    await waitFor(() => expect(toastRegions()[0]).toBeEmptyDOMElement(), { timeout: 4000 });
+    expect(useUi.getState().toast).toBeNull();
+  });
+
+  it("the game page has a single toast region", async () => {
+    renderAt("/partie");
+    await screen.findByRole("heading", { level: 2, name: "Tier list" });
+    expect(toastRegions()).toHaveLength(1);
   });
 });

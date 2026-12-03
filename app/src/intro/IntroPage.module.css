@@ -196,6 +196,14 @@
     min-width: 6.5rem;
   }
 
+  /* Last slide: the same tool button, inverted (mockup L .nav .go): the bar keeps its height. */
+  .go,
+  .go:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+
   .back:disabled {
     color: var(--color-mute);
     border-color: var(--color-hairline);

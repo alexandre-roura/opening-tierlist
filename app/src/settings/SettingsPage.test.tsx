@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renameTier } from "../db/actions";
 import { exportBackup } from "../db/backup";
 import { db, type Placement } from "../db/db";
+import { UndoToast } from "../game/UndoToast";
 import { useUi } from "../state/ui";
 import { SettingsPage } from "./SettingsPage";
 import { readSettings } from "./settings";
@@ -13,7 +14,13 @@ function placement(themeId: string, tier: string): Placement {
 }
 
 function renderPage() {
-  const router = createMemoryRouter([{ path: "/parametres", element: <SettingsPage /> }], {
+  const page = (
+    <>
+      <SettingsPage />
+      <UndoToast />
+    </>
+  );
+  const router = createMemoryRouter([{ path: "/parametres", element: page }], {
     initialEntries: ["/parametres"],
   });
   return render(<RouterProvider router={router} />);
@@ -119,6 +126,18 @@ describe("SettingsPage", () => {
     expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
     expect(await tierOf("x")).toBe("A");
     expect(await db.placements.count()).toBe(1);
+  });
+
+  it("an import that fails changes nothing: « Fichier non reconnu », no Annuler", async () => {
+    await db.placements.put(placement("x", "A"));
+    const file = { ...(await exportBackup()), placements: [placement("y", "S")] };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(db, "transaction").mockRejectedValueOnce(new Error("quota"));
+    const { container } = renderPage();
+    importFile(container, JSON.stringify(file));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Fichier non reconnu"));
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+    expect((await db.placements.toArray()).map((p) => [p.themeId, p.tier])).toEqual([["x", "A"]]);
   });
 
   it("wipe then Annuler", async () => {

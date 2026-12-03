@@ -4,6 +4,7 @@ import type { Catalog, Theme } from "../catalog/types";
 import { ensureCurrent, renameTier, setCatalog } from "../db/actions";
 import { exportBackup } from "../db/backup";
 import { db } from "../db/db";
+import { saveSetting } from "../settings/settings";
 import { useUi } from "../state/ui";
 import {
   importBackup,
@@ -236,6 +237,58 @@ describe("wipe and import", () => {
     // The rank ran first, then the restore put back the state before the wipe: one placement, in S.
     const rows = await db.placements.toArray();
     expect(rows.map((p) => p.tier)).toEqual(["S"]);
+  });
+
+  it("wipe twice while the toast is live: Annuler restores the state before the first wipe", async () => {
+    await ensureCurrent();
+    await rankCurrent("S");
+    await ensureCurrent();
+    await rankCurrent("A");
+    await wipeTierList();
+    await wipeTierList();
+    expect(toast()?.text).toBe("Tier list effacée");
+    await toast()?.onUndo?.();
+    expect(await db.placements.count()).toBe(2);
+  });
+
+  it("import twice while the toast is live: Annuler restores the state before the first import", async () => {
+    const cur = (await ensureCurrent()) as string;
+    await rankCurrent("A");
+    const before = await exportBackup();
+    const inS = { ...before, placements: before.placements.map((p) => ({ ...p, tier: "S" })) };
+    const inB = { ...before, placements: before.placements.map((p) => ({ ...p, tier: "B" })) };
+    await importBackup(inS);
+    await importBackup(inB);
+    expect((await db.placements.get(cur))?.tier).toBe("B");
+    await toast()?.onUndo?.();
+    expect((await db.placements.get(cur))?.tier).toBe("A");
+  });
+
+  it("a wipe after the first toast was replaced takes a fresh snapshot", async () => {
+    await ensureCurrent();
+    await rankCurrent("S");
+    await wipeTierList();
+    useUi.getState().showToast("autre");
+    await ensureCurrent();
+    await rankCurrent("B");
+    await wipeTierList();
+    await toast()?.onUndo?.();
+    const rows = await db.placements.toArray();
+    expect(rows.map((p) => p.tier)).toEqual(["B"]);
+  });
+
+  it("the wipe's Annuler restores only the progress: a setting changed meanwhile stays", async () => {
+    await ensureCurrent();
+    await rankCurrent("S");
+    await ensureCurrent();
+    await rankCurrent("A");
+    await wipeTierList();
+    await saveSetting("clipLen", 15);
+    await renameTier("B", "Moyen");
+    await toast()?.onUndo?.();
+    expect(await db.placements.count()).toBe(2);
+    expect((await db.settings.get("clipLen"))?.value).toBe(15);
+    expect((await db.tiers.get("B"))?.label).toBe("Moyen");
   });
 
   it("the import waits for a game command already queued", async () => {

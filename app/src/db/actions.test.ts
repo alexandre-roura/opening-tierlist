@@ -287,8 +287,10 @@ describe("hardening", () => {
     await rank(a, "S");
     expect(await move(a, "B", 0)).toBe(true);
     const history = await db.history.count();
-    expect(await move("T11-OP1", "B", 0)).toBe(false);
-    expect(await db.placements.get("T11-OP1")).toBeUndefined();
+    // Never the one just ranked: the draw is random.
+    const unplaced = ids.find((id) => id !== a) as string;
+    expect(await move(unplaced, "B", 0)).toBe(false);
+    expect(await db.placements.get(unplaced)).toBeUndefined();
     expect(await db.history.count()).toBe(history);
   });
 

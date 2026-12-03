@@ -56,6 +56,28 @@ describe("IntroPage", () => {
     expect(screen.getByRole("button", { name: "Diapositive 1" })).toHaveAttribute("aria-current", "true");
   });
 
+  it("Précédent disabled while focused hands the focus to Suivant", async () => {
+    const user = userEvent.setup();
+    renderIntro();
+    key("ArrowRight");
+    const back = screen.getByRole("button", { name: "Précédent" });
+    back.focus();
+    await user.click(back);
+    expect(back).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Suivant" })).toHaveFocus();
+  });
+
+  it("the last slide's button keeps the tool size (inverted), no primary button", async () => {
+    const user = userEvent.setup();
+    renderIntro();
+    const dots = screen.getByRole("group", { name: "Diapositives" });
+    await user.click(within(dots).getByRole("button", { name: "Diapositive 7" }));
+    const go = screen.getByRole("button", { name: "Lancer la partie" });
+    expect(go.className).toMatch(/_tool_/);
+    expect(go.className).toMatch(/_go_/);
+    expect(go.className).not.toMatch(/_primary_/);
+  });
+
   it("last slide then next goes to game", async () => {
     const user = userEvent.setup();
     const router = renderIntro();

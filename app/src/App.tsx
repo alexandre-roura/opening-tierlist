@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useMatch } from "react-router";
 import styles from "./App.module.css";
 import { DevReset } from "./dev/DevReset";
 
@@ -10,7 +10,7 @@ const MENU = [
 
 export function App() {
   // The game keeps its bare header (name only); the other app pages get the menu of mockup O.
-  const inGame = useLocation().pathname === "/partie";
+  const inGame = useMatch("/partie") !== null;
 
   return (
     <div className={styles.shell}>

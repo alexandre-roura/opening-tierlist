@@ -139,7 +139,54 @@ describe("MediaFrame", () => {
   });
 });
 
+describe("MediaFrame youtube failures", () => {
+  it("the API script fails to load: the iframe goes, the frame stays", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { container } = render(<MediaFrame media={musicalite} active />);
+    expect(container.querySelector("iframe")).not.toBeNull();
+    const script = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+    await act(async () => {
+      script?.dispatchEvent(new Event("error"));
+    });
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(screen.getByRole("img", { name: musicalite.label })).toBeInTheDocument();
+  });
+
+  it("the player reports an error: the iframe goes, the frame stays", async () => {
+    let opts: YTPlayerOptions | undefined;
+    window.YT = {
+      PlayerState: { ENDED: 0 },
+      Player: vi.fn(function (this: unknown, _el: HTMLElement, o: YTPlayerOptions) {
+        opts = o;
+        return { mute: vi.fn(), playVideo: vi.fn(), seekTo: vi.fn(), destroy: vi.fn() };
+      }) as unknown as NonNullable<Window["YT"]>["Player"],
+    };
+    const { container } = render(<MediaFrame media={musicalite} active />);
+    await act(async () => {});
+    expect(opts?.events?.onError).toBeTypeOf("function");
+    act(() => opts?.events?.onError?.({ target: {} as YTPlayerEvent["target"], data: 150 }));
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(screen.getByRole("img", { name: musicalite.label })).toBeInTheDocument();
+  });
+});
+
 describe("loadYouTubeApi", () => {
+  it("a script that fails to load rejects; the next call tries again", async () => {
+    const a = loadYouTubeApi();
+    const first = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+    first?.dispatchEvent(new Event("error"));
+    await expect(a).rejects.toThrow();
+    const b = loadYouTubeApi();
+    const scripts = document.querySelectorAll('script[src="https://www.youtube.com/iframe_api"]');
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]).not.toBe(first);
+    const api = { PlayerState: { ENDED: 0 }, Player: vi.fn() } as unknown as NonNullable<Window["YT"]>;
+    window.YT = api;
+    window.onYouTubeIframeAPIReady?.();
+    await expect(b).resolves.toBe(api);
+    delete window.YT;
+  });
+
   it("adds the script once, resolves when the API calls back", async () => {
     const a = loadYouTubeApi();
     const b = loadYouTubeApi();

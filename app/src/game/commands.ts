@@ -1,5 +1,5 @@
 import { deleteTier, getCatalog, move, rank, skip, undo } from "../db/actions";
-import { type Backup, replaceWithBackup, restoreBackup, wipeProgress } from "../db/backup";
+import { type Backup, replaceWithBackup, restoreBackup, restoreProgress, wipeProgress } from "../db/backup";
 import { db } from "../db/db";
 import type { Tier } from "../domain/tiers";
 import { LONG_TOAST_MS, useUi } from "../state/ui";
@@ -111,6 +111,20 @@ export function undoLast(): Promise<void> {
   });
 }
 
+/** Shown when an « Annuler » fails: nothing to undo from there. */
+export const UNDO_FAILED = "Annulation impossible";
+
+/**
+ * « Annuler » from the toast button or Ctrl+Z: runs `onUndo` (the game's undo, or a heavy action's own); a failure
+ * shows « Annulation impossible ».
+ */
+export function undoWithFeedback(onUndo: () => Promise<void>): void {
+  onUndo().catch((e: unknown) => {
+    console.error(e);
+    ui().showToast(UNDO_FAILED, false);
+  });
+}
+
 // --- Whole-database actions (Paramètres): in the same chain, so a game command never runs in between. ------
 
 /**
@@ -122,28 +136,48 @@ function forgetGameUi(): void {
   useUi.setState({ returning: null });
 }
 
-/** Puts back the database as it was in `snapshot` (the « Annuler » of a wipe or an import). */
-function restoreSnapshot(snapshot: Backup): Promise<void> {
+/**
+ * The state before a chain of wipes and imports whose toast is still on screen. A second wipe (or import) while
+ * that toast is live keeps the first snapshot: its « Annuler » goes back to before the first one, never to the
+ * already emptied state. `full`: an import is in the chain, so « Annuler » puts back every table.
+ */
+let pending: { toastId: number; snapshot: Backup; full: boolean } | null = null;
+
+/** The snapshot to keep for a new heavy action: the pending one while its toast is still the one shown. */
+function livePending(): typeof pending {
+  return pending && ui().toast?.id === pending.toastId ? pending : null;
+}
+
+/** Puts back the database as it was before the chain (the « Annuler » of a wipe or an import). */
+function restoreSnapshot(snapshot: Backup, full: boolean): Promise<void> {
   return serial(async () => {
-    await restoreBackup(snapshot);
+    pending = null;
+    await (full ? restoreBackup(snapshot) : restoreProgress(snapshot));
     forgetGameUi();
   });
+}
+
+function heavyToast(text: string, snapshot: Backup, full: boolean): void {
+  ui().showActionToast(text, () => restoreSnapshot(snapshot, full), LONG_TOAST_MS);
+  pending = { toastId: ui().toast?.id ?? -1, snapshot, full };
 }
 
 /** Clears the tier list and the progress (tiers and settings stay), with an 8 s undoable toast. */
 export function wipeTierList(): Promise<void> {
   return serial(async () => {
+    const live = livePending();
     const before = await wipeProgress();
     forgetGameUi();
-    ui().showActionToast("Tier list effacée", () => restoreSnapshot(before), LONG_TOAST_MS);
+    heavyToast("Tier list effacée", live?.snapshot ?? before, live?.full ?? false);
   });
 }
 
 /** Replaces everything with `backup`, with an 8 s undoable toast. */
 export function importBackup(backup: Backup): Promise<void> {
   return serial(async () => {
+    const live = livePending();
     const before = await replaceWithBackup(backup);
     forgetGameUi();
-    ui().showActionToast("Sauvegarde importée", () => restoreSnapshot(before), LONG_TOAST_MS);
+    heavyToast("Sauvegarde importée", live?.snapshot ?? before, true);
   });
 }

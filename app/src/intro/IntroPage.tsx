@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef } from "react";
 import { useNavigate } from "react-router";
 import { MediaFrame } from "../content/MediaFrame";
 import buttons from "../ui/buttons.module.css";
@@ -34,6 +34,7 @@ export function IntroPage() {
   const navigate = useNavigate();
   const [{ index, leaving, done }, dispatch] = useReducer(reduce, { index: 0, leaving: null, done: false });
   const nextRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
   const activeRef = useRef<HTMLElement>(null);
   const left = useRef(false);
   const last = index === COUNT - 1;
@@ -41,6 +42,11 @@ export function IntroPage() {
   useEffect(() => {
     nextRef.current?.focus();
   }, []);
+
+  // « Précédent » just got disabled under the focus (first slide): the focus goes to « Suivant », not to the page.
+  useLayoutEffect(() => {
+    if (index === 0 && document.activeElement === backRef.current) nextRef.current?.focus();
+  }, [index]);
 
   useEffect(() => {
     if (!done || left.current) return;
@@ -81,6 +87,7 @@ export function IntroPage() {
 
   return (
     <section className={styles.show} aria-roledescription="diaporama" aria-label="Intro" data-own-motion="">
+      <h1 className={styles.sr}>Intro</h1>
       <div className={styles.top}>
         <button type="button" className={styles.skip} onClick={() => dispatch("exit")}>
           Passer l'intro
@@ -125,6 +132,7 @@ export function IntroPage() {
         </div>
         <div className={styles.nav}>
           <button
+            ref={backRef}
             type="button"
             className={`${buttons.tool} ${styles.navButton} ${styles.back}`}
             disabled={index === 0}
@@ -135,7 +143,7 @@ export function IntroPage() {
           <button
             ref={nextRef}
             type="button"
-            className={`${last ? buttons.primary : buttons.tool} ${styles.navButton}`}
+            className={`${buttons.tool} ${styles.navButton} ${last ? styles.go : ""}`}
             onClick={() => dispatch("next")}
           >
             {last ? "Lancer la partie" : "Suivant"}

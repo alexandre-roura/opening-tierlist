@@ -4,7 +4,10 @@ import { useUi } from "../state/ui";
 import { LONG_TOAST_MS, UndoToast } from "./UndoToast";
 
 const undoLast = vi.hoisted(() => vi.fn(() => Promise.resolve()));
-vi.mock("./commands", () => ({ undoLast }));
+vi.mock("./commands", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./commands")>()),
+  undoLast,
+}));
 
 beforeEach(() => {
   undoLast.mockClear();

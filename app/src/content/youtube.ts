@@ -7,7 +7,11 @@ export type YTPlayer = {
 };
 export type YTPlayerEvent = { target: YTPlayer; data: number };
 export type YTPlayerOptions = {
-  events?: { onReady?: (e: YTPlayerEvent) => void; onStateChange?: (e: YTPlayerEvent) => void };
+  events?: {
+    onReady?: (e: YTPlayerEvent) => void;
+    onStateChange?: (e: YTPlayerEvent) => void;
+    onError?: (e: YTPlayerEvent) => void;
+  };
 };
 export type YTApi = {
   Player: new (el: HTMLElement, opts: YTPlayerOptions) => YTPlayer;
@@ -24,19 +28,27 @@ declare global {
 export const YOUTUBE_API_SRC = "https://www.youtube.com/iframe_api";
 let pending: Promise<YTApi> | null = null;
 
-/** Loads the IFrame API script once, on demand. */
+/** Loads the IFrame API script once, on demand. A script that fails to load rejects; the next call tries again. */
 export function loadYouTubeApi(): Promise<YTApi> {
   const ready = window.YT;
   if (ready?.Player) return Promise.resolve(ready);
-  pending ??= new Promise<YTApi>((resolve) => {
+  pending ??= new Promise<YTApi>((resolve, reject) => {
     const previous = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
       previous?.();
-      if (window.YT) resolve(window.YT);
+      if (!window.YT) return;
+      // From now on `window.YT` answers directly.
+      pending = null;
+      resolve(window.YT);
     };
     const script = document.createElement("script");
     script.src = YOUTUBE_API_SRC;
     script.async = true;
+    script.onerror = () => {
+      script.remove();
+      pending = null;
+      reject(new Error("YouTube IFrame API failed to load"));
+    };
     document.head.append(script);
   });
   return pending;

@@ -75,6 +75,35 @@ function isQueue(v: unknown): v is QueueState {
   );
 }
 
+/** A placement's shape, whatever its tier (a history entry may name a tier deleted since). */
+function isPlacementShape(v: unknown): v is Placement {
+  return isObj(v) && isStr(v.tier) && isPlacement(v, new Set([v.tier]));
+}
+
+function isSkip(v: unknown): v is SkipEntry {
+  return isObj(v) && isStr(v.themeId) && isNum(v.atRanked);
+}
+
+const isSetting = (v: unknown): v is SettingRow => isObj(v) && isStr(v.key);
+const isOverride = (v: unknown): v is HighlightOverride => isObj(v) && isStr(v.themeId) && isNum(v.start);
+
+/** What `undo()` reads of an entry. */
+function isHistory(v: unknown): v is HistoryEntry {
+  if (!isObj(v) || (v.id !== undefined && !isNum(v.id))) return false;
+  if (v.kind === "tier-delete") {
+    return isTier(v.tier) && Array.isArray(v.moved) && v.moved.every(isPlacementShape);
+  }
+  const placementOrNull = (p: unknown) => p === null || isPlacementShape(p);
+  return (
+    (v.kind === "rank" || v.kind === "move" || v.kind === "skip") &&
+    isStr(v.themeId) &&
+    placementOrNull(v.before) &&
+    placementOrNull(v.after) &&
+    isQueue(v.queueBefore) &&
+    (v.skippedBefore === null || isSkip(v.skippedBefore))
+  );
+}
+
 /** The backup in `text`, or null when it is not one this app can restore. */
 export function parseBackup(text: string): Backup | null {
   let data: unknown;
@@ -91,6 +120,10 @@ export function parseBackup(text: string): Backup | null {
   if (tierList.length === 0 || tierList.length > MAX_TIERS || !tierList.every(isTier)) return null;
   const ids = new Set(tierList.map((t) => t.id));
   if (!(placements as unknown[]).every((p) => isPlacement(p, ids))) return null;
+  if (!(history as unknown[]).every(isHistory)) return null;
+  if (!(skipped as unknown[]).every(isSkip)) return null;
+  if (!(settings as unknown[]).every(isSetting)) return null;
+  if (!(highlightOverrides as unknown[]).every(isOverride)) return null;
   return data as Backup;
 }
 
@@ -105,6 +138,24 @@ export function restoreBackup(b: Backup): Promise<void> {
     if (b.queue !== null) await db.meta.put({ key: "queue", value: b.queue });
     await db.settings.bulkPut(b.settings);
     await db.highlightOverrides.bulkPut(b.highlightOverrides);
+  });
+}
+
+/**
+ * Puts back only the progress of `b` (placements, history, skipped openings, queue): the « Annuler » of a wipe, so
+ * settings, tiers and highlight overrides changed meanwhile stay. A tier its placements need, deleted meanwhile,
+ * comes back from `b`.
+ */
+export function restoreProgress(b: Backup): Promise<void> {
+  return db.transaction("rw", ALL_TABLES(), async () => {
+    await Promise.all([db.placements.clear(), db.history.clear(), db.skipped.clear(), db.meta.clear()]);
+    const present = new Set(await db.tiers.toCollection().primaryKeys());
+    const needed = new Set(b.placements.map((p) => p.tier));
+    await db.tiers.bulkPut(b.tiers.filter((t) => needed.has(t.id) && !present.has(t.id)));
+    await db.placements.bulkPut(b.placements);
+    await db.history.bulkPut(b.history);
+    await db.skipped.bulkPut(b.skipped);
+    if (b.queue !== null) await db.meta.put({ key: "queue", value: b.queue });
   });
 }
 

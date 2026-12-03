@@ -9,6 +9,7 @@ import { db } from "../db/db";
 import { saveSetting } from "../settings/settings";
 import { useUi } from "../state/ui";
 import { GamePage } from "./GamePage";
+import { UndoToast } from "./UndoToast";
 
 function theme(id: string): Theme {
   return {
@@ -43,7 +44,13 @@ async function currentTitle(): Promise<string> {
 
 /** The page at /partie in a memory router, with the navigation `state` given (none by default). */
 function renderGame(state: unknown = null, strict = false) {
-  const router = createMemoryRouter([{ path: "/partie", element: <GamePage /> }], {
+  const page = (
+    <>
+      <GamePage />
+      <UndoToast />
+    </>
+  );
+  const router = createMemoryRouter([{ path: "/partie", element: page }], {
     initialEntries: [{ pathname: "/partie", state }],
   });
   const app = <RouterProvider router={router} />;
@@ -132,6 +139,21 @@ describe("GamePage", () => {
     fireEvent.keyDown(document.body, { key: "6" });
     expect(await screen.findByText(`« ${title} » en Pépites`)).toBeInTheDocument();
     await waitFor(() => expect(tilesOf(container, "t-new")).toHaveLength(1));
+  });
+
+  it("a Ctrl+Z that fails shows « Annulation impossible », as the toast's button", async () => {
+    const { container } = renderGame();
+    await currentTitle();
+    fireEvent.keyDown(document.body, { key: "1" });
+    await screen.findByText(/en S$/);
+    await waitFor(() => expect(tilesOf(container, "S")).toHaveLength(1));
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const tx = vi.spyOn(db, "transaction").mockRejectedValueOnce(new Error("bloquée"));
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    expect(await screen.findByText("Annulation impossible")).toBeInTheDocument();
+    expect(tilesOf(container, "S")).toHaveLength(1);
+    tx.mockRestore();
+    error.mockRestore();
   });
 
   it("shortcuts do nothing until the page has synced (an early Ctrl+Z does not undo)", async () => {

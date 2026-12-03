@@ -9,6 +9,7 @@ import {
   parseBackup,
   replaceWithBackup,
   restoreBackup,
+  restoreProgress,
   wipeProgress,
 } from "./backup";
 import { db } from "./db";
@@ -142,6 +143,46 @@ describe("parseBackup", () => {
     ).toBeNull();
   });
 
+  it("rejects skipped, settings and highlight override rows without their key fields", async () => {
+    const ok = await valid();
+    const bad = (patch: Record<string, unknown>) => parseBackup(JSON.stringify({ ...ok, ...patch }));
+    expect(bad({ skipped: [{ themeId: "T01-OP1", atRanked: 1 }] })).not.toBeNull();
+    expect(bad({ skipped: [{ atRanked: 1 }] })).toBeNull();
+    expect(bad({ skipped: [{ themeId: "T01-OP1", atRanked: "1" }] })).toBeNull();
+    expect(bad({ skipped: [null] })).toBeNull();
+    expect(bad({ settings: [{ key: "clipLen", value: 15 }] })).not.toBeNull();
+    expect(bad({ settings: [{ value: 15 }] })).toBeNull();
+    expect(bad({ settings: [{ key: 3, value: 15 }] })).toBeNull();
+    expect(bad({ highlightOverrides: [{ themeId: "T01-OP1", start: 12 }] })).not.toBeNull();
+    expect(bad({ highlightOverrides: [{ start: 12 }] })).toBeNull();
+    expect(bad({ highlightOverrides: [{ themeId: "T01-OP1", start: "12" }] })).toBeNull();
+  });
+
+  it("rejects history entries that undo could not read", async () => {
+    const ok = await valid();
+    const entry = (ok.history as Record<string, unknown>[])[0] as Record<string, unknown>;
+    const tier = (ok.tiers as Record<string, unknown>[])[0];
+    const placement = (ok.placements as Record<string, unknown>[])[0];
+    const bad = (e: unknown) => parseBackup(JSON.stringify({ ...ok, history: [e] }));
+    expect(entry.kind).toBe("rank");
+    expect(bad({ ...entry, kind: "move" })).not.toBeNull();
+    expect(bad({ ...entry, kind: undefined })).toBeNull();
+    expect(bad({ ...entry, kind: "autre" })).toBeNull();
+    expect(bad({ ...entry, themeId: undefined })).toBeNull();
+    expect(bad({ ...entry, queueBefore: undefined })).toBeNull();
+    expect(bad({ ...entry, queueBefore: { seed: 1 } })).toBeNull();
+    expect(bad({ ...entry, before: undefined })).toBeNull();
+    expect(bad({ ...entry, after: { themeId: "x" } })).toBeNull();
+    expect(bad({ ...entry, skippedBefore: { themeId: 1 } })).toBeNull();
+    expect(bad({ ...entry, id: "1" })).toBeNull();
+    expect(bad("rank")).toBeNull();
+    const del = { id: 2, at: 1, kind: "tier-delete", tier, moved: [placement] };
+    expect(bad(del)).not.toBeNull();
+    expect(bad({ ...del, tier: { id: "S" } })).toBeNull();
+    expect(bad({ ...del, moved: undefined })).toBeNull();
+    expect(bad({ ...del, moved: [{ themeId: "x" }] })).toBeNull();
+  });
+
   it("queue: null or a queue state, nothing else", async () => {
     const ok = await valid();
     const queue = ok.queue as Record<string, unknown>;
@@ -149,6 +190,24 @@ describe("parseBackup", () => {
     for (const bad of [undefined, 3, "q", [], {}, { ...queue, seed: "1" }, { ...queue, current: 4 }]) {
       expect(parseBackup(JSON.stringify({ ...ok, queue: bad }))).toBeNull();
     }
+  });
+});
+
+describe("restoreProgress", () => {
+  it("puts back the progress only; a tier its placements need comes back", async () => {
+    const cur = (await ensureCurrent()) as string;
+    await rank(cur, "B");
+    const snap = await wipeProgress();
+    await saveSetting("clipLen", 15);
+    await renameTier("S", "Dieu");
+    await db.tiers.delete("B");
+    await restoreProgress(snap);
+    expect((await db.placements.get(cur))?.tier).toBe("B");
+    expect(await db.history.count()).toBe(1);
+    expect(await db.meta.get("queue")).toBeDefined();
+    expect((await db.tiers.get("B"))?.label).toBe("B");
+    expect((await db.tiers.get("S"))?.label).toBe("Dieu");
+    expect((await db.settings.get("clipLen"))?.value).toBe(15);
   });
 });
 
