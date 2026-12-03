@@ -81,6 +81,7 @@
     .acts { justify-content: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .media video, .media iframe { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -131,13 +132,13 @@
     <p class="lead">Quelques critères de notation. Facultatifs.</p>
     <section style="margin-top:1.5rem">
       <article class="crit"><div><h2><span>1</span>La musicalité</h2></div>
-        <span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><img src="https://media.tenor.com/tXvb0uj5_pcAAAAd/hayashi-dandadan.gif" alt="" onerror="this.remove()"></span></article>
+        <span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><iframe src="https://www.youtube-nocookie.com/embed/XM6aRpeXh-M?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=XM6aRpeXh-M&amp;controls=0&amp;end=105&amp;playsinline=1&amp;rel=0" title="Dandadan, le concert" allow="autoplay; encrypted-media" tabindex="-1"></iframe></span></article>
       <article class="crit"><div><h2><span>2</span>Les émotions</h2></div>
         <span class="media"><span>[GIF Zidane — « les émotions »]<code>media/zidane-emotions.gif</code></span><img src="https://media.tenor.com/cdkTE6EwKFAAAAAd/zidane-c%27est-les-%C3%A9motions.gif" alt="" onerror="this.remove()"></span></article>
       <article class="crit"><div><h2><span>3</span>Le trigger, l'intro</h2></div>
         <span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span><img src="https://media.tenor.com/WBxYk7FAy_MAAAAd/unravel.gif" alt="" onerror="this.remove()"></span></article>
       <article class="crit"><div><h2><span>4</span>Le visuel</h2></div>
-        <span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><img src="https://media.tenor.com/sWgDA45-m6wAAAAd/maomao-the-apothecary-diaries.gif" alt="" onerror="this.remove()"></span></article>
+        <span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><video src="https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1.webm" muted autoplay loop playsinline aria-hidden="true"></video></span></article>
       <article class="crit"><div><h2><span>5</span>La cohérence avec son anime</h2></div>
         <span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span><img src="https://media.tenor.com/IToy-Y410oUAAAAd/chainsaw-man-denji.gif" alt="" onerror="this.remove()"></span></article>
     </section>

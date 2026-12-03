@@ -23,8 +23,8 @@ Pour la maquette L et la page O, les images pointent pour l'instant directement 
 |---|---|
 | Popup, « Je n'ai jamais joué » | Squid Game, joueurs qui célèbrent |
 | Popup, « J'ai déjà joué à ce jeu avant » | Squid Game saison 2, Gi-hun dans la foule (sans texte incrusté) |
-| 1. La musicalité | Dandadan, le concert |
+| 1. La musicalité | Dandadan, le concert : extrait YouTube officiel Netflix Anime (XM6aRpeXh-M), muet, en boucle sur 0:00–1:45 |
 | 2. Les émotions | Zidane, « c'est les émotions » |
 | 3. Le trigger, l'intro | Tokyo Ghoul, début de l'opening Unravel |
-| 4. Le visuel | Les Carnets de l'apothicaire, opening Hana ni Natte |
+| 4. Le visuel | Les Carnets de l'apothicaire, opening Hana ni Natte en entier : vidéo AnimeThemes (KusuriyaNoHitorigoto-OP1.webm), muette, en boucle |
 | 5. La cohérence avec son anime | Chainsaw Man, opening |
