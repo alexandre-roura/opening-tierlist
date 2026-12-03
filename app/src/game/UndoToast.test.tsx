@@ -75,6 +75,16 @@ describe("UndoToast", () => {
     expect(screen.getByRole("status")).not.toHaveTextContent("Gurenge");
   });
 
+  it("a new toast replacing a focused one still auto hides", () => {
+    vi.useFakeTimers();
+    render(<UndoToast />);
+    act(() => useUi.getState().showToast("first"));
+    act(() => screen.getByRole("button", { name: "Annuler" }).focus());
+    act(() => useUi.getState().showToast("second"));
+    act(() => vi.advanceTimersByTime(3500));
+    expect(screen.getByRole("status")).not.toHaveTextContent("second");
+  });
+
   it("no Annuler button on a non-undoable toast", () => {
     render(<UndoToast />);
     act(() => useUi.getState().showToast("Annulé", false));

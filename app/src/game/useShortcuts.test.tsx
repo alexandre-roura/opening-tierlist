@@ -151,6 +151,10 @@ describe("shortcuts", () => {
     expect(h.onRank).toHaveBeenLastCalledWith("A");
     fireEvent.keyDown(window, { key: "3", code: "Numpad3" });
     expect(h.onRank).toHaveBeenLastCalledWith("B");
+    // NumLock off: numpad keys send navigation keys, which never rank
+    fireEvent.keyDown(window, { key: "End", code: "Numpad1" });
+    fireEvent.keyDown(window, { key: "ArrowDown", code: "Numpad2" });
+    expect(h.onRank).toHaveBeenCalledTimes(3);
     // letters still match labels; F, I and R keep their player meaning
     fireEvent.keyDown(window, { key: "c", code: "KeyC" });
     expect(h.onRank).toHaveBeenLastCalledWith("C");

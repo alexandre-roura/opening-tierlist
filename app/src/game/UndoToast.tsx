@@ -11,7 +11,9 @@ export function UndoToast() {
   const clearToast = useUi((s) => s.clearToast);
   // Hovered or holding the focus (on « Annuler »): the toast stays; it gets a full 3.5s again once left.
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
+  // Keyed by toast id: a new toast replaces the focused one without any blur event.
+  const [focusedId, setFocusedId] = useState<number | null>(null);
+  const focused = toast != null && focusedId === toast.id;
   const held = hovered || focused;
 
   useEffect(() => {
@@ -23,9 +25,9 @@ export function UndoToast() {
   }, [toast, clearToast, held]);
 
   // The toast element goes away with its pointer and focus: no leave or blur event may follow.
-  if (!toast && (hovered || focused)) {
+  if (!toast && (hovered || focusedId !== null)) {
     setHovered(false);
-    setFocused(false);
+    setFocusedId(null);
   }
 
   return (
@@ -37,9 +39,9 @@ export function UndoToast() {
           className={styles.toast}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          onFocus={() => setFocused(true)}
+          onFocus={() => setFocusedId(toast.id)}
           onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusedId(null);
           }}
         >
           <span>{toast.text}</span>

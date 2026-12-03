@@ -104,7 +104,8 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         return;
       }
       // Digits by physical key: on AZERTY the top row types & é " … without Shift.
-      const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
+      // Printable keys only: NumLock-off numpad keys send End, ArrowDown… and must not rank.
+      const digit = e.key.length === 1 ? /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1] : undefined;
       const tier = tierFromKey(digit ?? e.key, tiersRef.current);
       if (tier) {
         e.preventDefault();
