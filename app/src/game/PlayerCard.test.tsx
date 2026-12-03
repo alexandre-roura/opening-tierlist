@@ -47,10 +47,10 @@ describe("PlayerCard", () => {
   it("toggle label", async () => {
     render(<PlayerCard theme={theme} onSkip={() => {}} />);
     const btn = screen.getByRole("button", { name: "Extrait" });
-    expect(btn).toHaveAttribute("aria-pressed", "true");
+    expect(btn).not.toHaveAttribute("aria-pressed");
     await userEvent.click(btn);
-    const full = screen.getByRole("button", { name: "Complet" });
-    expect(full).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Complet" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Extrait" })).toBeNull();
   });
 
   it("keeps the same video element when theme changes", () => {

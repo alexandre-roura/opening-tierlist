@@ -27,7 +27,7 @@ export function PlayerCard({ theme, onSkip, clipLen = 25 }: Props) {
         </div>
         <SeekBar range={player.range} time={player.time} onSeek={player.seekFrac} />
       </div>
-      <div className={styles.side}>
+      <div>
         <h1 className={styles.title}>{theme.song.title}</h1>
         <p className={styles.artist}>{theme.song.artists.join(", ")}</p>
         <dl className={styles.meta}>
@@ -42,7 +42,7 @@ export function PlayerCard({ theme, onSkip, clipLen = 25 }: Props) {
           <button type="button" onClick={player.toggle}>
             {playing ? "Pause" : "Lecture"}
           </button>
-          <button type="button" aria-pressed="true" onClick={() => player.setMode(clip ? "full" : "clip")}>
+          <button type="button" onClick={() => player.setMode(clip ? "full" : "clip")}>
             {clip ? "Extrait" : "Complet"}
           </button>
           <button type="button" onClick={onSkip}>

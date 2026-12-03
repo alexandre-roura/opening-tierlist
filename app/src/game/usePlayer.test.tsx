@@ -1,0 +1,102 @@
+import { act, renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Theme } from "../catalog/types";
+import { useUi } from "../state/ui";
+import { usePlayer } from "./usePlayer";
+
+const mk = (id: string): Theme => ({
+  id,
+  kind: "OP",
+  anime: { title: "A", anilistId: 1, franchise: "f", cover: "c" },
+  song: { title: "S", artists: ["X"] },
+  sequence: 1,
+  year: 2020,
+  video: { url: `/${id}.webm` },
+  highlight: { start: 30, source: "default" },
+  thumb: "t",
+  popularity: { anilist: 1, score: 1 },
+  wave: 1,
+});
+
+function setup(play: () => Promise<void>, theme = mk("a")) {
+  const video = document.createElement("video");
+  vi.spyOn(video, "play").mockImplementation(play);
+  vi.spyOn(video, "pause").mockImplementation(() => {});
+  Object.defineProperty(video, "duration", { value: 100, configurable: true });
+  const ref = { current: video };
+  const hook = renderHook(({ t }) => usePlayer(ref, t), { initialProps: { t: theme } });
+  return { video, hook };
+}
+const reject = (name: string) => () => Promise.reject(Object.assign(new Error(name), { name }));
+const flush = () => act(async () => {});
+
+beforeEach(() => {
+  useUi.setState({ mode: "clip", clipPos: null, playing: false, videoError: false });
+});
+
+describe("usePlayer", () => {
+  it("AbortError rejection does not mute", async () => {
+    const { video } = setup(reject("AbortError"));
+    await flush();
+    expect(video.muted).toBe(false);
+  });
+
+  it("NotAllowedError mutes then unmutes on first pointerdown", async () => {
+    const { video } = setup(reject("NotAllowedError"));
+    await flush();
+    expect(video.muted).toBe(true);
+    act(() => {
+      window.dispatchEvent(new Event("pointerdown"));
+    });
+    expect(video.muted).toBe(false);
+  });
+
+  it("removes listeners on unmount", async () => {
+    const add = vi.spyOn(window, "addEventListener");
+    const remove = vi.spyOn(window, "removeEventListener");
+    const { hook } = setup(reject("NotAllowedError"));
+    await flush();
+    hook.unmount();
+    for (const type of ["pointerdown", "keydown"]) {
+      const added = add.mock.calls.find((c) => c[0] === type)?.[1];
+      expect(added).toBeDefined();
+      expect(remove.mock.calls.some((c) => c[0] === type && c[1] === added)).toBe(true);
+    }
+  });
+
+  it("loops the clip on timeupdate", async () => {
+    const { video } = setup(() => Promise.resolve());
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    expect(video.currentTime).toBe(30);
+    act(() => {
+      video.currentTime = 54.9;
+      video.dispatchEvent(new Event("timeupdate"));
+    });
+    act(() => {
+      video.currentTime = 55.2;
+      video.dispatchEvent(new Event("timeupdate"));
+    });
+    expect(video.currentTime).toBe(30);
+  });
+
+  it("mode switch keeps per-mode position", async () => {
+    const { video, hook } = setup(() => Promise.resolve());
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    act(() => {
+      video.currentTime = 40;
+    });
+    act(() => hook.result.current.setMode("full"));
+    expect(video.currentTime).toBe(40);
+    act(() => {
+      video.currentTime = 80;
+    });
+    act(() => hook.result.current.setMode("clip"));
+    expect(video.currentTime).toBe(40);
+  });
+});

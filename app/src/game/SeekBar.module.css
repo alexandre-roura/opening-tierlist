@@ -60,7 +60,9 @@
   }
 
   .track:hover::before,
-  .track[data-active]::before {
+  .track[data-active]::before,
+  .track:hover .fill,
+  .track[data-active] .fill {
     height: 6px;
   }
 

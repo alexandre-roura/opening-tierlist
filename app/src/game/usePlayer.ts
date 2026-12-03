@@ -75,27 +75,27 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
     setTime(0);
     startAt.current = useUi.getState().mode === "clip" ? th.highlight.start : 0;
     prev.current = startAt.current;
-    if (isMuteForced()) v.muted = true;
+    v.muted = isMuteForced();
     v.src = th.video.url;
-    let cleanup: (() => void) | undefined;
-    v.play().catch(() => {
+    let cancelled = false;
+    const unmute = () => {
+      if (!isMuteForced()) v.muted = false;
+      removeEventListener("pointerdown", unmute);
+      removeEventListener("keydown", unmute);
+    };
+    v.play().catch((err: unknown) => {
+      // Stale rejection (src changed before play settled), or not an autoplay refusal.
+      if (cancelled || (err as { name?: string })?.name !== "NotAllowedError") return;
       // Autoplay with sound refused: start muted, restore sound on first gesture.
       v.muted = true;
       v.play().catch(() => {});
-      const unmute = () => {
-        if (!isMuteForced()) v.muted = false;
-        removeEventListener("pointerdown", unmute);
-        removeEventListener("keydown", unmute);
-      };
       addEventListener("pointerdown", unmute);
       addEventListener("keydown", unmute);
-      cleanup = unmute;
     });
     return () => {
-      if (cleanup) {
-        removeEventListener("pointerdown", cleanup);
-        removeEventListener("keydown", cleanup);
-      }
+      cancelled = true;
+      removeEventListener("pointerdown", unmute);
+      removeEventListener("keydown", unmute);
     };
   }, [themeId, video]);
 

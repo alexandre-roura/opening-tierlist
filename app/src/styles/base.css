@@ -12,6 +12,15 @@
   p {
     margin: 0;
   }
+
+  button {
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
 }
 
 @layer base {
