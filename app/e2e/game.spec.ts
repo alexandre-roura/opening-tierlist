@@ -154,6 +154,60 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await expect(slider.locator("xpath=preceding-sibling::span[1]")).not.toHaveText("0:00");
   });
 
+  test("replay a ranked opening then return", async ({ page }) => {
+    await setup(page);
+    const ranked = (await title(page).textContent()) ?? "";
+    await page.getByRole("button", { name: "Classer en A" }).click();
+    await expect(tiles(page, "A")).toHaveCount(1);
+    await expect(title(page)).not.toHaveText(ranked);
+    const current = (await title(page).textContent()) ?? "";
+
+    // the current opening, in Complet, around 0:45
+    const video = card(page).locator("video");
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(1);
+    const version = card(page).getByRole("group", { name: "Version" });
+    await version.getByRole("button", { name: "Complet" }).click();
+    const slider = page.getByRole("slider");
+    const box = await slider.boundingBox();
+    if (!box) throw new Error("slider not visible");
+    await slider.click({ position: { x: box.width / 2, y: box.height / 2 } });
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(40);
+    const before = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
+
+    await tiles(page, "A").first().click();
+    await expect(title(page)).toHaveText(ranked);
+    const banner = card(page).locator("p", { hasText: "Réécoute · classé en" });
+    // Reaching the tile scrolled the page: the floating card has no banner, and « Retour » instead of Passer.
+    if (await isFloating(page)) {
+      await expect(banner).toHaveCount(0);
+      await expect(card(page).getByRole("button", { name: "Retour", exact: true })).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(() => isFloating(page)).toBe(false);
+    }
+    await expect(banner).toHaveText(/^Réécoute · classé en A/);
+    await expect(version.getByRole("button", { name: "Extrait" })).toHaveAttribute("aria-pressed", "true");
+    await expect(tiles(page, "A").first()).toHaveAttribute("data-replaying");
+    await expect(card(page).getByRole("button", { name: "Passer" })).toHaveCount(0);
+
+    await page.keyboard.press("1");
+    await expect(tiles(page, "S")).toHaveCount(1);
+    await expect(tiles(page, "A")).toHaveCount(0);
+    await expect(toast(page)).toContainText("déplacé en S");
+    await expect(banner).toHaveText(/^Réécoute · classé en S/);
+    await expect(title(page)).toHaveText(ranked);
+
+    await banner.getByRole("button", { name: "Retour à la partie" }).click();
+    await expect(title(page)).toHaveText(current);
+    await expect(banner).toHaveCount(0);
+    await expect(version.getByRole("button", { name: "Complet" })).toHaveAttribute("aria-pressed", "true");
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThanOrEqual(before - 0.5);
+    expect(await video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeLessThan(before + 10);
+    await expect(page.locator("[data-theme-id]")).toHaveCount(1);
+    await expect(card(page).getByRole("button", { name: "Passer" })).toBeVisible();
+  });
+
   test("intro button plays 0:00–0:10", async ({ page }) => {
     await setup(page);
     const video = card(page).locator("video");

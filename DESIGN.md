@@ -313,6 +313,7 @@ La carte entière (vidéo, titre, boutons) est la chose qu'on attrape.
 - **Contenu :** écran vidéo 16:9 à coins de 8px ; sous la vidéo, la barre de lecture ; à côté, titre de la chanson (Headline), artiste (gris discret), liste de métadonnées en deux colonnes (intitulé gris, valeur encre), puis les boutons.
 - **Glisser :** le curseur est une main ouverte ; le glisser démarre après 6px de mouvement, pour que les clics (sur la vidéo : lecture/pause) restent possibles. Pendant le glisser, la carte reste en place à 35 % d'opacité.
 - **Flottant :** voir Layout ; entre avec une montée de 1rem et un fondu (0.35s).
+- **Réécoute :** un clic sur une case d'opening (ou `R` sur la case qui a le focus) charge cet opening dans la carte, en extrait ; l'opening en cours attend et reprend dans sa version et à son temps au retour. Au-dessus du titre, un bandeau d'une ligne : « Réécoute · classé en » en gris discret (0.8rem) suivi d'une pastille du libellé du tier (fond pastel du tier, encre de tier, 700, coins de 6px : la seule couleur de tier hors du tableau, permise parce qu'elle désigne un rang), et à droite un bouton d'outils « Retour à la partie ». Passer disparaît (Lecture/Pause prend la rangée) ; dans le lecteur flottant, sans bandeau, sa place devient « Retour ». La case réécoutée porte un anneau encre de 2px, à l'intérieur de la case. Classer (glisser la carte, case de tier, chiffres, lettre) déplace l'opening réécouté ; `→`, `Échap` et « Retour à la partie » reviennent à la partie. Une case retirée du catalogue (sans vidéo) ne se réécoute pas.
 
 ### Barre de lecture
 Comme dans un lecteur ordinaire.
@@ -334,6 +335,7 @@ Comme dans un lecteur ordinaire.
 - **Titre :** en bas, sur un voile dégradé du transparent vers `oklch(0 0 0 / .78)`, texte blanc 600, deux lignes max.
 - **Fond de repli :** gris neutre tant que l'image n'est pas chargée.
 - **Glisser :** chaque case classée se reprend pour être reclassée ; elle disparaît de sa place pendant le glisser.
+- **Clic :** réécoute l'opening (voir Carte du lecteur) ; curseur main pointée. Pas en édition des tiers.
 - **Trou de dépôt :** une case fantôme à fond `oklch(0.2 0 0 / .08)` et contour pointillé de 2px `oklch(0.2 0 0 / .35)` rentré de 4px, à l'endroit exact où l'opening tombera.
 - **Arrivée :** la case posée part de 125 % et revient à sa taille (0.5s).
 

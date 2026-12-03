@@ -9,6 +9,15 @@ export type DragInfo = {
   index: number | null;
 };
 
+/** Where the current opening was when a replay started: back to it on `endReplay`. */
+export type Resume = {
+  mode: Mode;
+  time: number;
+  /** The opening that was current; the resume only applies if it is still the current one. */
+  themeId: string | null;
+  positions: Partial<Record<Mode, number>>;
+};
+
 type UiState = {
   mode: Mode;
   /** Last position of each version, restored when coming back to it. */
@@ -21,12 +30,19 @@ type UiState = {
   freshId: string | null;
   /** « Modifier les tiers »: no drag, no rank (click or key), no skip key while true. */
   editingTiers: boolean;
+  /** An already ranked opening replayed in the main player; the current one waits in `resume`. */
+  replay: { themeId: string; resume: Resume } | null;
+  /** Set by `endReplay`, consumed by the player when it loads the current opening back. */
+  returning: Resume | null;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;
   clearToast(): void;
   setDrag(d: DragInfo | null): void;
   markFresh(themeId: string): void;
   setEditingTiers(on: boolean): void;
+  /** Replays a ranked opening, in clip. Switching to another one keeps the first resume point. */
+  startReplay(themeId: string, resume: Resume): void;
+  endReplay(): void;
 };
 
 export const FRESH_MS = 600;
@@ -43,6 +59,8 @@ export const initialUiState = {
   drag: null,
   freshId: null,
   editingTiers: false,
+  replay: null,
+  returning: null,
 } satisfies Partial<UiState>;
 
 export const useUi = create<UiState>((set, get) => ({
@@ -52,6 +70,16 @@ export const useUi = create<UiState>((set, get) => ({
   clearToast: () => set({ toast: null }),
   setDrag: (drag) => set({ drag }),
   setEditingTiers: (editingTiers) => set({ editingTiers }),
+  startReplay: (themeId, resume) => {
+    const was = get().replay;
+    if (was?.themeId === themeId) return;
+    set({ replay: { themeId, resume: was?.resume ?? resume }, mode: "clip" });
+  },
+  endReplay: () => {
+    const was = get().replay;
+    if (!was) return;
+    set({ replay: null, returning: was.resume, mode: was.resume.mode });
+  },
   markFresh: (themeId) => {
     clearTimeout(freshTimer);
     set({ freshId: themeId });

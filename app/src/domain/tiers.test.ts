@@ -25,10 +25,11 @@ describe("tierFromKey", () => {
     expect(tierFromKey("z", tiers)).toBeNull();
   });
 
-  it("F and I are player keys: never a tier letter", () => {
-    const tiers = [def("t1", "F", "a0"), def("t2", "I", "a1"), def("t3", "x", "a2")];
+  it("F, I and R are player keys: never a tier letter", () => {
+    const tiers = [def("t1", "F", "a0"), def("t2", "I", "a1"), def("t3", "x", "a2"), def("t4", "R", "a3")];
     expect(tierFromKey("f", tiers)).toBeNull();
     expect(tierFromKey("I", tiers)).toBeNull();
+    expect(tierFromKey("r", tiers)).toBeNull();
     expect(tierFromKey("x", tiers)).toBe("t3");
     expect(tierFromKey("2", tiers)).toBe("t2");
   });

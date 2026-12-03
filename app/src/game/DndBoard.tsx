@@ -35,10 +35,10 @@ import type { Placement } from "../db/db";
 import { insertionIndex, type Point, tilePx } from "../domain/insertion";
 import type { Tier, TierDef } from "../domain/tiers";
 import { type DragInfo, useUi } from "../state/ui";
-import { moveTile, rankCurrent } from "./commands";
+import { moveReplayed, moveTile, rankCurrent } from "./commands";
 import styles from "./DndBoard.module.css";
 import { captureFrame, DragGhost, GHOST_MAX_W } from "./DragGhost";
-import { PlayerCard, type PlayerControls } from "./PlayerCard";
+import { PlayerCard, type PlayerControls, type ReplayInfo } from "./PlayerCard";
 import { useFloating } from "./useFloating";
 
 export const CARD_ID = "current";
@@ -132,10 +132,12 @@ const instructions: ScreenReaderInstructions = {
 function DraggableCard({
   theme,
   floating,
+  replaying,
   children,
 }: {
   theme: Theme;
   floating: boolean;
+  replaying: boolean;
   children: ReactNode;
 }) {
   const lifted = useUi((s) => s.drag?.kind === "current");
@@ -151,7 +153,7 @@ function DraggableCard({
       {...attributes}
       {...listeners}
       role="group"
-      aria-label={`Opening en cours : ${theme.song.title}`}
+      aria-label={`${replaying ? "Réécoute" : "Opening en cours"} : ${theme.song.title}`}
       className={floating ? styles.floating : undefined}
       style={{ opacity: lifted ? 0.35 : undefined }}
     >
@@ -176,6 +178,12 @@ type Props = {
   controls?: Ref<PlayerControls>;
   /** Edit mode (useUi.editingTiers): each tier cell's editor. */
   tierEditor?: (tier: TierDef, index: number) => ReactNode;
+  /** A ranked opening replayed in the card instead of `current`; dropping the card moves it. */
+  replay?: { theme: Theme; info: ReplayInfo } | null;
+  /** A tile click (not a drag): replay that opening. */
+  onReplay?: (themeId: string) => void;
+  /** « Retour à la partie ». */
+  onBack?: () => void;
 };
 
 /** The player card and the board in one DndContext: drag the card (or a tile) onto a row to rank (or move) it. */
@@ -189,6 +197,9 @@ export function DndBoard({
   heading,
   controls,
   tierEditor,
+  replay = null,
+  onReplay,
+  onBack,
 }: Props) {
   const drag = useUi((s) => s.drag);
   const editing = useUi((s) => s.editingTiers);
@@ -199,7 +210,9 @@ export function DndBoard({
   const [landing, setLanding] = useState<Landing | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const floating = useFloating(cardRef, drag !== null, current !== null);
+  // The theme in the card: the replayed one, else the opening being played.
+  const shown = replay?.theme ?? current;
+  const floating = useFloating(cardRef, drag !== null, shown !== null);
   const ghostRef = useRef<HTMLDivElement>(null);
   const point = useRef<Point | null>(null);
   const fromPointer = useRef(false);
@@ -292,7 +305,7 @@ export function DndBoard({
 
   const onDragStart = ({ active, activatorEvent }: DragStartEvent) => {
     const kind: DragInfo["kind"] = active.id === CARD_ID ? "current" : "tile";
-    const themeId = kind === "current" ? (current?.id ?? "") : String(active.id);
+    const themeId = kind === "current" ? (shown?.id ?? "") : String(active.id);
     // dnd-kit has not measured the active node yet at this point: measure the same box ourselves.
     // The card is measured on the draggable itself, which is the fixed frame when floating.
     const node =
@@ -350,14 +363,20 @@ export function DndBoard({
     }
     const { overTier: tier, index } = d;
     let commit: (() => Promise<boolean>) | null;
-    if (d.kind === "current") {
+    // The card during a replay moves the replayed tile (if that replay is still on), like a tile drag.
+    const replayed = d.kind === "current" && useUi.getState().replay?.themeId === d.themeId;
+    if (d.kind === "current" && !replayed) {
       // the theme captured at drag start: if the queue moved on meanwhile, nothing is ranked
       commit = () => rankCurrent(tier, index, d.themeId);
     } else {
       const same = placementsRef.current.filter((p) => p.tier === tier && p.themeId !== d.themeId);
       const was = placementsRef.current.find((p) => p.themeId === d.themeId);
       const unchanged = was?.tier === tier && same.filter((p) => p.order < was.order).length === index;
-      commit = unchanged ? null : () => moveTile(d.themeId, tier, index);
+      commit = unchanged
+        ? null
+        : replayed
+          ? () => moveReplayed(tier, index, d.themeId)
+          : () => moveTile(d.themeId, tier, index);
     }
     let cleared = false;
     const finish = () => {
@@ -396,14 +415,22 @@ export function DndBoard({
     setDrag(null);
   };
 
-  // A tier-letter click ranks the opening on screen, never one that replaced it, and waits for a drop to settle.
+  // A tier-letter click ranks the opening on screen (moves it when replayed), never one that replaced it, and
+  // waits for a drop to settle.
   const rankOnScreen = (tier: Tier) => {
-    if (!current || busy()) return;
-    rankCurrent(tier, undefined, current.id).catch(console.error);
+    if (!shown || busy()) return;
+    const run = replay ? moveReplayed(tier, undefined, shown.id) : rankCurrent(tier, undefined, shown.id);
+    run.catch(console.error);
+  };
+
+  // A click that ends a drag (or lands while a drop settles) is not a replay request.
+  const replayTile = (themeId: string) => {
+    if (busy()) return;
+    onReplay?.(themeId);
   };
 
   const name = (id: string | number) =>
-    id === CARD_ID ? (current?.song.title ?? "") : (byId.get(String(id))?.song.title ?? String(id));
+    id === CARD_ID ? (shown?.song.title ?? "") : (byId.get(String(id))?.song.title ?? String(id));
   const label = (id: string | number) => tiers.find((t) => t.id === id)?.label ?? String(id);
   const announcements: Announcements = {
     onDragStart: ({ active }) => `« ${name(active.id)} » saisi.`,
@@ -429,9 +456,16 @@ export function DndBoard({
       onDragCancel={onDragCancel}
     >
       <div ref={cardRef} className={styles.slot}>
-        {current ? (
-          <DraggableCard theme={current} floating={floating}>
-            <PlayerCard theme={current} onSkip={onSkip} floating={floating} controls={controls} />
+        {shown ? (
+          <DraggableCard theme={shown} floating={floating} replaying={replay !== null}>
+            <PlayerCard
+              theme={shown}
+              onSkip={onSkip}
+              floating={floating}
+              controls={controls}
+              replay={replay?.info ?? null}
+              onBack={onBack}
+            />
           </DraggableCard>
         ) : (
           empty
@@ -444,13 +478,16 @@ export function DndBoard({
           tiers={tiers}
           placements={placements}
           byId={byId}
-          onLabel={current && !editing ? (tier) => rankOnScreen(tier) : undefined}
+          onLabel={shown && !editing ? (tier) => rankOnScreen(tier) : undefined}
           editor={editing ? tierEditor : undefined}
           hole={
             drag?.overTier != null && drag.index != null ? { tier: drag.overTier, index: drag.index } : null
           }
-          hiddenId={drag?.kind === "tile" ? drag.themeId : null}
+          // A dragged tile leaves its place, and so does a replayed one dragged by the card.
+          hiddenId={drag && (drag.kind === "tile" || drag.themeId === replay?.theme.id) ? drag.themeId : null}
           freshId={freshId}
+          onReplay={editing || !onReplay ? undefined : replayTile}
+          replayId={replay?.theme.id ?? null}
         />
       </div>
       {createPortal(

@@ -108,6 +108,16 @@
     -webkit-touch-callout: none;
   }
 
+  .tile[data-replayable] {
+    cursor: pointer;
+  }
+
+  /* Drawn inside: the board clips its overflow. */
+  .tile[data-replaying] {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+  }
+
   .tile[aria-roledescription]:focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: -2px;

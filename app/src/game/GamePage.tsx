@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AddTierButton, EditTiersButton, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { usePlacements, useQueueState, useTiers } from "../db/hooks";
 import { useUi } from "../state/ui";
-import { rankCurrent, skipCurrent, undoLast } from "./commands";
+import { moveReplayed, rankCurrent, skipCurrent, undoLast } from "./commands";
 import { DndBoard } from "./DndBoard";
 import styles from "./GamePage.module.css";
-import type { PlayerControls } from "./PlayerCard";
+import type { PlayerControls, ReplayInfo } from "./PlayerCard";
 import { UndoToast } from "./UndoToast";
 import { useShortcuts } from "./useShortcuts";
 
-/** The game screen: the opening being played, then the tier list. Every action targets the opening on screen. */
+/**
+ * The game screen: the opening being played, then the tier list. Every action targets the opening on screen: the
+ * current one, or a ranked one being replayed (then ranking keys move it, and nothing is ranked nor skipped).
+ */
 export function GamePage() {
   // The id `ensureCurrent()` settled on: nothing is shown until the live queue agrees, so a stale opening
   // never flashes on screen (or the empty message before the first draw).
@@ -21,6 +24,7 @@ export function GamePage() {
   const tiers = useTiers();
   const controls = useRef<PlayerControls>(null);
   const editing = useUi((s) => s.editingTiers);
+  const replayState = useUi((s) => s.replay);
   // The tier just added: its label field takes the focus once its row shows up.
   const [added, setAdded] = useState<string | null>(null);
   if (!editing && added !== null) setAdded(null);
@@ -43,22 +47,62 @@ export function GamePage() {
   const currentId = queue?.current ?? null;
   const current = currentId ? (byId.get(currentId) ?? null) : null;
 
+  // The replayed opening, its tile and its tier, read live: the banner follows a move, a rename or a recolour.
+  const replayId = replayState?.themeId ?? null;
+  const replayTheme = replayId ? byId.get(replayId) : undefined;
+  const replayPlacement = replayId ? placements?.find((p) => p.themeId === replayId) : undefined;
+  const replayTier = replayPlacement && tiers?.find((t) => t.id === replayPlacement.tier);
+  // Two live queries (tiers, placements) may land one render apart: keep the last tier seen meanwhile.
+  const lastInfo = useRef<ReplayInfo | null>(null);
+  if (replayTier) lastInfo.current = { label: replayTier.label, color: replayTier.color };
+  const info = replayPlacement ? lastInfo.current : null;
+  const replay = replayTheme && replayPlacement && info ? { theme: replayTheme, info } : null;
+
+  // The replayed tile is gone (Annuler took its placement back): the replay ends.
+  const gone = replayId !== null && placements !== undefined && (!replayTheme || !replayPlacement);
+  useLayoutEffect(() => {
+    if (gone) useUi.getState().endReplay();
+  }, [gone]);
+  // Leaving the page ends a replay, without a resume left over for the next visit.
+  useEffect(
+    () => () => {
+      useUi.getState().endReplay();
+      useUi.setState({ returning: null });
+    },
+    [],
+  );
+
   const skip = () => {
     if (current) skipCurrent(current.id).catch(console.error);
+  };
+  const back = () => useUi.getState().endReplay();
+  const startReplay = (themeId: string) => {
+    const ui = useUi.getState();
+    if (ui.editingTiers || !byId.has(themeId) || !placements?.some((p) => p.themeId === themeId)) return;
+    ui.startReplay(themeId, {
+      mode: ui.mode,
+      time: controls.current?.position() ?? 0,
+      themeId: current?.id ?? null,
+      positions: ui.positions,
+    });
   };
 
   useShortcuts(
     {
       onRank: (tier) => {
-        if (current) rankCurrent(tier, undefined, current.id).catch(console.error);
+        const replaying = useUi.getState().replay?.themeId;
+        if (replaying) moveReplayed(tier, undefined, replaying).catch(console.error);
+        else if (current) rankCurrent(tier, undefined, current.id).catch(console.error);
       },
       onToggle: () => controls.current?.toggle(),
       onMode: () => controls.current?.switchMode(),
       onIntro: () => controls.current?.selectIntro(),
-      onSkip: skip,
+      onSkip: () => (useUi.getState().replay ? back() : skip()),
       onUndo: () => {
         undoLast().catch(console.error);
       },
+      onReplay: startReplay,
+      onBack: back,
     },
     tiers ?? [],
   );
@@ -74,6 +118,9 @@ export function GamePage() {
         byId={byId}
         onSkip={skip}
         controls={controls}
+        replay={replay}
+        onReplay={startReplay}
+        onBack={back}
         empty={<p className={styles.empty}>Tout est classé pour l'instant</p>}
         heading={
           <div className={styles.headingRow}>

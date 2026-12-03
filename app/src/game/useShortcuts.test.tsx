@@ -12,6 +12,8 @@ function handlers(): ShortcutHandlers {
     onIntro: vi.fn(),
     onSkip: vi.fn(),
     onUndo: vi.fn(),
+    onReplay: vi.fn(),
+    onBack: vi.fn(),
   };
 }
 
@@ -34,6 +36,7 @@ function Harness({
       <button type="button" data-testid="label">
         B
       </button>
+      <button type="button" data-theme-id="x0" data-testid="tile" />
     </div>
   );
 }
@@ -43,6 +46,28 @@ afterEach(() => {
 });
 
 describe("shortcuts", () => {
+  it("R on a focused tile replays it; R elsewhere does nothing", () => {
+    const h = handlers();
+    const { getByTestId } = render(<Harness h={h} />);
+    fireEvent.keyDown(window, { key: "r" });
+    expect(h.onReplay).not.toHaveBeenCalled();
+    fireEvent.keyDown(getByTestId("tile"), { key: "R" });
+    expect(h.onReplay).toHaveBeenCalledWith("x0");
+    expect(h.onRank).not.toHaveBeenCalled();
+  });
+
+  it("Escape goes back to the game, except while editing the tiers", () => {
+    const h = handlers();
+    const { getByTestId } = render(<Harness h={h} />);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(h.onBack).toHaveBeenCalledTimes(1);
+    useUi.setState({ editingTiers: true });
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(getByTestId("tile"), { key: "r" });
+    expect(h.onBack).toHaveBeenCalledTimes(1);
+    expect(h.onReplay).not.toHaveBeenCalled();
+  });
+
   it('"3" ranks in B', () => {
     const h = handlers();
     render(<Harness h={h} />);

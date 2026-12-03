@@ -18,6 +18,10 @@ type Props = {
   editor?: (tier: TierDef, index: number) => ReactNode;
   /** Rows become dnd-kit droppables and tiles draggables (needs a surrounding DndContext). */
   dnd?: boolean;
+  /** A tile click replays that opening (tiles still in the catalogue only). */
+  onReplay?: (themeId: string) => void;
+  /** The opening being replayed: its tile gets an ink ring. */
+  replayId?: string | null;
 };
 
 export function Board({
@@ -30,6 +34,8 @@ export function Board({
   hiddenId,
   freshId,
   dnd = false,
+  onReplay,
+  replayId,
 }: Props) {
   return (
     <div className={styles.board}>
@@ -45,6 +51,8 @@ export function Board({
           hiddenId={hiddenId}
           freshId={freshId}
           dnd={dnd}
+          onReplay={onReplay}
+          replayId={replayId}
         />
       ))}
     </div>

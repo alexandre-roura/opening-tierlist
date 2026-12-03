@@ -70,10 +70,13 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
     const v = video.current;
     const th = themeRef.current;
     if (!v || !th) return;
-    useUi.setState({ videoError: false, positions: {} });
+    // Back from a replay: the current opening picks up where it was (version, time, saved positions).
+    const back = useUi.getState().returning;
+    const resume = back?.themeId === th.id ? back : null;
+    useUi.setState({ videoError: false, positions: resume?.positions ?? {}, returning: null });
     setDuration(undefined);
     setTime(0);
-    startAt.current = useUi.getState().mode === "clip" ? th.highlight.start : 0;
+    startAt.current = resume ? resume.time : useUi.getState().mode === "clip" ? th.highlight.start : 0;
     prev.current = startAt.current;
     v.muted = isMuteForced();
     v.src = th.video.url;
@@ -140,5 +143,8 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
     [video, rangeNow],
   );
 
-  return { time, range: rangeFor(mode, duration), toggle, seekFrac, setMode };
+  /** The playback position, or the one about to be applied once the metadata is in. */
+  const position = useCallback(() => startAt.current ?? video.current?.currentTime ?? 0, [video]);
+
+  return { time, range: rangeFor(mode, duration), toggle, seekFrac, setMode, position };
 }

@@ -4,7 +4,7 @@ import type { Catalog, Theme } from "../catalog/types";
 import { ensureCurrent, renameTier, setCatalog } from "../db/actions";
 import { db } from "../db/db";
 import { useUi } from "../state/ui";
-import { moveTile, rankCurrent, removeTier, skipCurrent, undoLast } from "./commands";
+import { moveReplayed, moveTile, rankCurrent, removeTier, skipCurrent, undoLast } from "./commands";
 
 function theme(id: string): Theme {
   return {
@@ -35,7 +35,7 @@ beforeEach(async () => {
   await db.delete();
   await db.open();
   setCatalog(loadCatalog(fixture()));
-  useUi.setState({ toast: null, freshId: null });
+  useUi.setState({ toast: null, freshId: null, replay: null });
 });
 
 describe("commands", () => {
@@ -110,5 +110,34 @@ describe("commands", () => {
     expect(toast()?.undoable).toBe(true);
     await undoLast();
     expect((await db.tiers.get("B"))?.label).toBe("Moyen");
+  });
+
+  it("moveReplayed moves the replayed opening to the end of a tier; the current one is untouched", async () => {
+    const first = (await ensureCurrent()) as string;
+    await rankCurrent("S");
+    const second = (await ensureCurrent()) as string;
+    await rankCurrent("A");
+    const cur = (await ensureCurrent()) as string;
+    const resume = { mode: "clip" as const, time: 0, themeId: cur, positions: {} };
+    useUi.getState().startReplay(first, resume);
+    expect(await moveReplayed("A", undefined, first)).toBe(true);
+    const inA = (await db.placements.where("tier").equals("A").sortBy("order")).map((p) => p.themeId);
+    expect(inA).toEqual([second, first]);
+    expect(toast()?.text).toBe(`« Song ${first} » déplacé en A`);
+    expect(await db.placements.get(cur)).toBeUndefined();
+    expect((await db.meta.get("queue"))?.value.current).toBe(cur);
+  });
+
+  it("moveReplayed does nothing (no toast) without a replay, for another theme, or once unranked", async () => {
+    const first = (await ensureCurrent()) as string;
+    expect(await moveReplayed("A")).toBe(false);
+    await rankCurrent("S");
+    useUi.setState({ toast: null });
+    const resume = { mode: "clip" as const, time: 0, themeId: null, positions: {} };
+    useUi.getState().startReplay(first, resume);
+    expect(await moveReplayed("A", undefined, "other")).toBe(false);
+    await db.placements.delete(first);
+    expect(await moveReplayed("A", undefined, first)).toBe(false);
+    expect(toast()).toBeNull();
   });
 });

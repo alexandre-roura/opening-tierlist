@@ -12,6 +12,7 @@ import { useShortcuts } from "./useShortcuts";
 const cmd = vi.hoisted(() => ({
   rankCurrent: vi.fn(() => Promise.resolve(true)),
   moveTile: vi.fn(() => Promise.resolve(true)),
+  moveReplayed: vi.fn(() => Promise.resolve(true)),
 }));
 vi.mock("./commands", () => cmd);
 
@@ -84,10 +85,11 @@ beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-  useUi.setState({ drag: null, freshId: null, toast: null, editingTiers: false });
+  useUi.setState({ drag: null, freshId: null, toast: null, editingTiers: false, replay: null });
   rowIds = ["S", "A", "B", "C", "D"];
   cmd.rankCurrent.mockClear();
   cmd.moveTile.mockClear();
+  cmd.moveReplayed.mockClear();
   onToggle.mockClear();
 });
 
@@ -322,5 +324,93 @@ describe("DndBoard", () => {
       />,
     );
     expect(screen.getAllByTestId("ed")).toHaveLength(5);
+  });
+});
+
+describe("DndBoard: replay", () => {
+  const replayed = { theme: theme("a"), info: { label: "B", color: "yellow" as const } };
+  function replaySetup(onReplay = vi.fn()) {
+    useUi.setState({
+      replay: { themeId: "a", resume: { mode: "clip", time: 0, themeId: "cur", positions: {} } },
+    });
+    const page = render(
+      <DndBoard
+        tiers={DEFAULT_TIERS}
+        current={current}
+        placements={ps}
+        byId={byId}
+        onSkip={() => {}}
+        replay={replayed}
+        onReplay={onReplay}
+        onBack={() => {}}
+      />,
+    );
+    return { ...page, onReplay };
+  }
+
+  it("a tile click asks to replay it; the replayed tile has the ring; not while editing", () => {
+    const onReplay = vi.fn();
+    const { container, rerender } = render(
+      <DndBoard
+        tiers={DEFAULT_TIERS}
+        current={current}
+        placements={ps}
+        byId={byId}
+        onSkip={() => {}}
+        onReplay={onReplay}
+      />,
+    );
+    fireEvent.click(container.querySelector('[data-theme-id="b"]') as HTMLElement);
+    expect(onReplay).toHaveBeenCalledWith("b");
+    expect(container.querySelector("[data-replaying]")).toBeNull();
+    useUi.setState({ editingTiers: true });
+    rerender(
+      <DndBoard
+        tiers={DEFAULT_TIERS}
+        current={current}
+        placements={ps}
+        byId={byId}
+        onSkip={() => {}}
+        onReplay={onReplay}
+      />,
+    );
+    fireEvent.click(container.querySelector('[data-theme-id="c"]') as HTMLElement);
+    expect(onReplay).toHaveBeenCalledTimes(1);
+  });
+
+  it("the card shows the replayed opening, with the banner and its ringed tile", () => {
+    const { container } = replaySetup();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Song a");
+    expect(screen.getByText(/^Réécoute · classé en/).closest("p")).toHaveTextContent(
+      "Réécoute · classé en B",
+    );
+    expect(container.querySelector("[data-replaying]")?.getAttribute("data-theme-id")).toBe("a");
+    expect(document.body.textContent).not.toContain("Song cur");
+  });
+
+  it("a tier-letter click moves the replayed opening, never ranks the current one", () => {
+    replaySetup();
+    fireEvent.click(screen.getByRole("button", { name: "Classer en S" }));
+    expect(cmd.moveReplayed).toHaveBeenCalledWith("S", undefined, "a");
+    expect(cmd.rankCurrent).not.toHaveBeenCalled();
+  });
+
+  it("dropping the card moves the replayed opening (its tile leaves its place meanwhile)", async () => {
+    vi.useFakeTimers();
+    fakeLayout();
+    const { container } = replaySetup();
+    const card = container.querySelector("[data-drag-handle]") as HTMLElement;
+    fireEvent.mouseDown(card, { button: 0, clientX: 20, clientY: 20 });
+    fireEvent.mouseMove(document, { clientX: 30, clientY: 30 });
+    expect(useUi.getState().drag).toMatchObject({ kind: "current", themeId: "a" });
+    expect(container.querySelector('[data-theme-id="a"]')).not.toBeVisible();
+    fireEvent.mouseMove(document, { clientX: 100 + TILE * 0.2, clientY: rowTop("S") + 20 });
+    fireEvent.mouseUp(document, { clientX: 100 + TILE * 0.2, clientY: rowTop("S") + 20 });
+    await act(async () => {
+      vi.advanceTimersByTime(DROP_MS);
+    });
+    expect(cmd.moveReplayed).toHaveBeenCalledWith("S", 0, "a");
+    expect(cmd.rankCurrent).not.toHaveBeenCalled();
+    expect(cmd.moveTile).not.toHaveBeenCalled();
   });
 });

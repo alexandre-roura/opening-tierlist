@@ -9,6 +9,10 @@ export type ShortcutHandlers = {
   onIntro(): void;
   onSkip(): void;
   onUndo(): void;
+  /** R on a focused tile: replay that opening. */
+  onReplay?(themeId: string): void;
+  /** Escape: back to the game from a replay. */
+  onBack?(): void;
 };
 
 // Widgets that own their keys: text fields, the seek bar, the tier colour picker (arrows, Space, Enter).
@@ -24,8 +28,9 @@ export const focusFromKeyboard = (): boolean => keyboardFocus;
 
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
- * label (see tierFromKey), Space play/pause, I intro, F clip/full, → skip, Ctrl/Cmd+Z undo. While the tiers are being
- * edited, ranking and skipping keys are off.
+ * label (see tierFromKey), Space play/pause, I intro, F clip/full, → skip, Ctrl/Cmd+Z undo, R on a focused tile
+ * replay it, Escape back from a replay. While the tiers are being edited, ranking, skipping and replay keys are off
+ * (Escape then leaves the edit mode).
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
   const ref = useRef(handlers);
@@ -75,6 +80,10 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         if (!e.repeat) h.onSkip();
         return;
       }
+      if (e.key === "Escape") {
+        if (!editing) h.onBack?.();
+        return;
+      }
       if (e.repeat) return;
       if (e.key === "f" || e.key === "F") {
         h.onMode();
@@ -85,6 +94,14 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         return;
       }
       if (editing) return;
+      if (e.key === "r" || e.key === "R") {
+        const id = target?.closest("[data-theme-id]")?.getAttribute("data-theme-id");
+        if (id) {
+          e.preventDefault();
+          h.onReplay?.(id);
+        }
+        return;
+      }
       const tier = tierFromKey(e.key, tiersRef.current);
       if (tier) {
         e.preventDefault();

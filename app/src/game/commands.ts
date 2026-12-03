@@ -58,6 +58,27 @@ export function moveTile(themeId: string, tier: Tier, index: number): Promise<bo
   });
 }
 
+/**
+ * Moves the opening being replayed (`index` omitted = end of the tier). A replay never ranks nor skips the current
+ * opening. With `expectedId`, a no-op (no toast) unless that theme is still the one replayed; and once its
+ * placement is gone (Annuler), nothing moves.
+ */
+export function moveReplayed(tier: Tier, index?: number, expectedId?: string): Promise<boolean> {
+  return serial(async () => {
+    const id = ui().replay?.themeId;
+    if (!id || (expectedId !== undefined && id !== expectedId)) return false;
+    const placed = await db.placements.get(id);
+    if (!placed) return false;
+    const song = await songOf(id);
+    const label = await labelOf(tier);
+    const end = (await db.placements.where("tier").equals(tier).count()) - (placed.tier === tier ? 1 : 0);
+    await move(id, tier, index ?? end);
+    ui().markFresh(id);
+    ui().showToast(`« ${song} » déplacé en ${label}`);
+    return true;
+  });
+}
+
 /** Skips the current opening; with `expectedId`, only if that theme is still the current one. */
 export function skipCurrent(expectedId?: string): Promise<boolean> {
   return serial(async () => {

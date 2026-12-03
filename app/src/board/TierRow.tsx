@@ -17,6 +17,8 @@ type Props = {
   hiddenId?: string | null;
   freshId?: string | null;
   dnd?: boolean;
+  onReplay?: (themeId: string) => void;
+  replayId?: string | null;
 };
 
 export function TierRow({
@@ -29,6 +31,8 @@ export function TierRow({
   hiddenId,
   freshId,
   dnd,
+  onReplay,
+  replayId,
 }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: tier.id, disabled: !dnd });
   const tile = (p: Placement) => (
@@ -39,6 +43,8 @@ export function TierRow({
       fresh={p.themeId === freshId}
       draggable={dnd}
       hidden={p.themeId === hiddenId}
+      onReplay={onReplay}
+      replaying={p.themeId === replayId}
     />
   );
   // The dragged tile stays mounted (hidden) so dnd-kit keeps its node; the hole is indexed among the others.

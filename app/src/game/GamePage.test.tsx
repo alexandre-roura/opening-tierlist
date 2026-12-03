@@ -53,6 +53,8 @@ beforeEach(async () => {
     toast: null,
     drag: null,
     editingTiers: false,
+    replay: null,
+    returning: null,
   });
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
@@ -247,5 +249,162 @@ describe("GamePage: editing the tiers", () => {
     const { unmount } = await enterEdit();
     unmount();
     expect(useUi.getState().editingTiers).toBe(false);
+  });
+});
+
+/** Ranks the current opening with `key`: resolves to its title and the next current one's. */
+async function rankWith(container: HTMLElement, key: string, tier: string) {
+  const ranked = await currentTitle();
+  fireEvent.keyDown(document.body, { key });
+  await waitFor(() => expect(tilesOf(container, tier)).toHaveLength(1));
+  await waitFor(async () => expect(await currentTitle()).not.toBe(ranked));
+  return { ranked, current: await currentTitle() };
+}
+
+async function clickTile(container: HTMLElement, tier: string, title: string) {
+  fireEvent.click(tilesOf(container, tier)[0] as HTMLElement);
+  await waitFor(async () => expect(await currentTitle()).toBe(title));
+}
+
+/** Ranks the current opening with `key`, then clicks its tile: resolves to the replayed and current titles. */
+async function replayAfterRank(container: HTMLElement, key: string, tier: string) {
+  const titles = await rankWith(container, key, tier);
+  await clickTile(container, tier, titles.ranked);
+  return titles;
+}
+
+const banner = () => screen.getByText(/^Réécoute · classé en/).closest("p") as HTMLElement;
+
+describe("GamePage: replay a ranked opening", () => {
+  it("click tile starts replay", async () => {
+    const { container } = render(<GamePage />);
+    const { ranked, current } = await replayAfterRank(container, "2", "A");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(ranked);
+    expect(banner()).toHaveTextContent("Réécoute · classé en A");
+    expect(within(banner()).getByRole("button", { name: "Retour à la partie" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Passer" })).toBeNull();
+    expect(document.body.textContent).not.toContain(current);
+    expect(tilesOf(container, "A")[0]).toHaveAttribute("data-replaying");
+    expect(useUi.getState().mode).toBe("clip");
+    for (const name of ["Intro", "Extrait", "Complet"]) {
+      expect(screen.getByRole("button", { name })).toBeEnabled();
+    }
+  });
+
+  it("key 2 during replay moves the replayed tile to A, current untouched", async () => {
+    const { container } = render(<GamePage />);
+    const { ranked, current } = await replayAfterRank(container, "1", "S");
+    const currentId = IDS[titles.indexOf(current)] as string;
+    fireEvent.keyDown(document.body, { key: "2" });
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(1));
+    expect(tilesOf(container, "S")).toHaveLength(0);
+    expect(await screen.findByText(`« ${ranked} » déplacé en A`)).toBeInTheDocument();
+    expect(await db.placements.get(currentId)).toBeUndefined();
+    expect(await db.placements.count()).toBe(1);
+    expect((await db.meta.get("queue"))?.value.current).toBe(currentId);
+    // still replaying, and the banner follows the new tier
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(ranked);
+    await waitFor(() => expect(banner()).toHaveTextContent("Réécoute · classé en A"));
+  });
+
+  it("Retour restores current with its mode and time", async () => {
+    const { container } = render(<GamePage />);
+    const { ranked, current } = await rankWith(container, "2", "A");
+    const video = container.querySelector("video") as HTMLVideoElement;
+    let at = 0;
+    Object.defineProperty(video, "currentTime", {
+      configurable: true,
+      get: () => at,
+      set: (t: number) => {
+        at = t;
+      },
+    });
+    Object.defineProperty(video, "duration", { configurable: true, value: 90 });
+    fireEvent.loadedMetadata(video);
+    fireEvent.click(screen.getByRole("button", { name: "Complet" }));
+    at = 42;
+
+    await clickTile(container, "A", ranked);
+    expect(useUi.getState().mode).toBe("clip");
+    fireEvent.loadedMetadata(video);
+    expect(at).toBe(0);
+    at = 12;
+
+    // the current opening comes back in the same <video>, in its version and at its time
+    fireEvent.click(screen.getByRole("button", { name: "Retour à la partie" }));
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+    expect(container.querySelector("video")).toBe(video);
+    expect(useUi.getState().replay).toBeNull();
+    expect(useUi.getState().mode).toBe("full");
+    fireEvent.loadedMetadata(video);
+    expect(at).toBe(42);
+    expect(screen.getByRole("button", { name: "Passer" })).toBeInTheDocument();
+    expect(screen.queryByText(/^Réécoute/)).toBeNull();
+    expect(await db.placements.count()).toBe(1);
+    expect(await db.skipped.count()).toBe(0);
+  });
+
+  it("Retour brings back the positions the current opening had before the replay", async () => {
+    const { container } = render(<GamePage />);
+    const { ranked } = await rankWith(container, "2", "A");
+    useUi.setState({ positions: { intro: 4 } });
+    await clickTile(container, "A", ranked);
+    expect(useUi.getState().positions).toEqual({});
+    useUi.setState({ positions: { full: 70 } });
+    fireEvent.click(screen.getByRole("button", { name: "Retour à la partie" }));
+    await waitFor(() => expect(useUi.getState().replay).toBeNull());
+    await act(async () => {});
+    expect(useUi.getState().positions).toEqual({ intro: 4 });
+  });
+
+  it("Escape ends replay", async () => {
+    const { container } = render(<GamePage />);
+    const { current } = await replayAfterRank(container, "2", "A");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+    expect(useUi.getState().replay).toBeNull();
+    expect(tilesOf(container, "A")[0]).not.toHaveAttribute("data-replaying");
+  });
+
+  it("ArrowRight ends replay without skipping", async () => {
+    const { container } = render(<GamePage />);
+    const { current } = await replayAfterRank(container, "2", "A");
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+    expect(await db.skipped.count()).toBe(0);
+  });
+
+  it("undo removing replayed tile ends replay", async () => {
+    const { container } = render(<GamePage />);
+    const { ranked } = await replayAfterRank(container, "2", "A");
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(0));
+    await waitFor(() => expect(useUi.getState().replay).toBeNull());
+    // the undone rank put that opening back as the current one
+    await waitFor(async () => expect(await currentTitle()).toBe(ranked));
+    expect(screen.queryByText(/^Réécoute/)).toBeNull();
+  });
+
+  it("a tier-letter click moves the replayed tile; while editing the tiers a tile click does nothing", async () => {
+    const { container } = render(<GamePage />);
+    const { ranked } = await replayAfterRank(container, "2", "A");
+    fireEvent.click(screen.getByRole("button", { name: "Classer en C" }));
+    await waitFor(() => expect(tilesOf(container, "C")).toHaveLength(1));
+    expect(await db.placements.count()).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "Retour à la partie" }));
+    await waitFor(() => expect(useUi.getState().replay).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "Modifier les tiers" }));
+    fireEvent.click(tilesOf(container, "C")[0] as HTMLElement);
+    await act(async () => {});
+    expect(useUi.getState().replay).toBeNull();
+    expect(await currentTitle()).not.toBe(ranked);
+  });
+
+  it("the banner follows a renamed tier", async () => {
+    const { container } = render(<GamePage />);
+    await replayAfterRank(container, "2", "A");
+    await db.tiers.update("A", { label: "Top" });
+    await waitFor(() => expect(banner()).toHaveTextContent("Réécoute · classé en Top"));
   });
 });

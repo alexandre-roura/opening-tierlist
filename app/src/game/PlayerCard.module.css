@@ -82,7 +82,42 @@
     margin-top: var(--space-base);
   }
 
-  .tools button {
+  /* Replay: one quiet line above the title, the tier as a small pastille, then « Retour à la partie ». */
+  .banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-tight);
+    margin: 0 0 var(--space-base);
+    color: var(--color-mute);
+    font-size: 0.8rem;
+  }
+
+  .bannerText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pastille {
+    display: inline-block;
+    min-width: 1.4rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: var(--radius-control);
+    background: var(--c);
+    color: var(--color-tier-ink);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .tools .wide {
+    grid-column: 1 / -1;
+  }
+
+  .tools button,
+  .banner button {
     padding: 0.5rem 0.4rem;
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-control);
@@ -93,11 +128,19 @@
     cursor: pointer;
   }
 
-  .tools button:hover {
+  .banner button {
+    flex: none;
+    white-space: nowrap;
+    padding-inline: 0.75rem;
+  }
+
+  .tools button:hover,
+  .banner button:hover {
     border-color: var(--color-mute);
   }
 
-  .tools button:focus-visible {
+  .tools button:focus-visible,
+  .banner button:focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
