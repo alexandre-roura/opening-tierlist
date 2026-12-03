@@ -1,0 +1,143 @@
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import type { Theme } from "../catalog/types";
+import { clipRange, fromFrac, type Mode, type Range, resumeClipAt, shouldLoop } from "../player/clip";
+import { useUi } from "../state/ui";
+
+const finiteOrUndefined = (d: number) => (Number.isFinite(d) ? d : undefined);
+const isMuteForced = () => new URLSearchParams(location.search).has("mute");
+
+export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Theme | null, clipLen = 25) {
+  const mode = useUi((s) => s.mode);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState<number | undefined>(undefined);
+  const prev = useRef(0);
+  const startAt = useRef<number | null>(null);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+
+  const rangeFor = useCallback(
+    (m: Mode, d: number | undefined): Range =>
+      clipRange(m, themeRef.current?.highlight.start ?? 0, clipLen, d),
+    [clipLen],
+  );
+  const rangeNow = useCallback(
+    (m: Mode): Range => rangeFor(m, video.current ? finiteOrUndefined(video.current.duration) : undefined),
+    [rangeFor, video],
+  );
+
+  // Listeners, bound once per <video> element.
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const onMeta = () => {
+      setDuration(finiteOrUndefined(v.duration));
+      if (startAt.current !== null) {
+        v.currentTime = startAt.current;
+        prev.current = startAt.current;
+        startAt.current = null;
+      }
+    };
+    const onTime = () => {
+      const t = v.currentTime;
+      const range = rangeNow(useUi.getState().mode);
+      if (useUi.getState().mode === "clip" && shouldLoop(prev.current, t, range)) v.currentTime = range[0];
+      prev.current = v.currentTime;
+      setTime(v.currentTime);
+    };
+    const onPlay = () => useUi.setState({ playing: true });
+    const onPause = () => useUi.setState({ playing: false });
+    const onError = () => useUi.setState({ videoError: true });
+    v.addEventListener("loadedmetadata", onMeta);
+    v.addEventListener("durationchange", onMeta);
+    v.addEventListener("timeupdate", onTime);
+    v.addEventListener("play", onPlay);
+    v.addEventListener("pause", onPause);
+    v.addEventListener("error", onError);
+    return () => {
+      v.removeEventListener("loadedmetadata", onMeta);
+      v.removeEventListener("durationchange", onMeta);
+      v.removeEventListener("timeupdate", onTime);
+      v.removeEventListener("play", onPlay);
+      v.removeEventListener("pause", onPause);
+      v.removeEventListener("error", onError);
+    };
+  }, [video, rangeNow]);
+
+  // Load a new theme into the same element.
+  const themeId = theme?.id;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload only when the theme id changes
+  useEffect(() => {
+    const v = video.current;
+    const th = themeRef.current;
+    if (!v || !th) return;
+    useUi.setState({ videoError: false, clipPos: null });
+    setDuration(undefined);
+    setTime(0);
+    startAt.current = useUi.getState().mode === "clip" ? th.highlight.start : 0;
+    prev.current = startAt.current;
+    if (isMuteForced()) v.muted = true;
+    v.src = th.video.url;
+    let cleanup: (() => void) | undefined;
+    v.play().catch(() => {
+      // Autoplay with sound refused: start muted, restore sound on first gesture.
+      v.muted = true;
+      v.play().catch(() => {});
+      const unmute = () => {
+        if (!isMuteForced()) v.muted = false;
+        removeEventListener("pointerdown", unmute);
+        removeEventListener("keydown", unmute);
+      };
+      addEventListener("pointerdown", unmute);
+      addEventListener("keydown", unmute);
+      cleanup = unmute;
+    });
+    return () => {
+      if (cleanup) {
+        removeEventListener("pointerdown", cleanup);
+        removeEventListener("keydown", cleanup);
+      }
+    };
+  }, [themeId, video]);
+
+  const toggle = useCallback(() => {
+    const v = video.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  }, [video]);
+
+  const seekFrac = useCallback(
+    (f: number) => {
+      const v = video.current;
+      if (!v) return;
+      const t = fromFrac(f, rangeNow(useUi.getState().mode));
+      v.currentTime = t;
+      prev.current = t;
+      setTime(t);
+    },
+    [video, rangeNow],
+  );
+
+  const setMode = useCallback(
+    (m: Mode) => {
+      const v = video.current;
+      const ui = useUi.getState();
+      if (!v) {
+        ui.setMode(m);
+        return;
+      }
+      const t = v.currentTime;
+      if (ui.mode === "clip") useUi.setState({ clipPos: t });
+      if (m === "clip") {
+        const next = resumeClipAt(t, useUi.getState().clipPos, rangeNow("clip"));
+        v.currentTime = next;
+        prev.current = next;
+        setTime(next);
+      }
+      ui.setMode(m);
+    },
+    [video, rangeNow],
+  );
+
+  return { time, range: rangeFor(mode, duration), toggle, seekFrac, setMode };
+}

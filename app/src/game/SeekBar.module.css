@@ -1,0 +1,78 @@
+@layer components {
+  .seek {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--color-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    position: relative;
+    flex: 1;
+    height: 1.25rem;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .track::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 4px;
+    translate: 0 -50%;
+    border-radius: var(--radius-pill);
+    background: var(--color-hairline);
+  }
+
+  .fill {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 4px;
+    translate: 0 -50%;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    width: calc(var(--p, 0) * 100%);
+  }
+
+  .knob {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--p, 0) * 100%);
+    width: 12px;
+    height: 12px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--color-ink);
+    transform: scale(0);
+    transition: transform 0.15s var(--ease);
+  }
+
+  .track:hover .knob,
+  .track[data-active] .knob,
+  .track:focus-visible .knob {
+    transform: scale(1);
+  }
+
+  .track:hover::before,
+  .track[data-active]::before {
+    height: 6px;
+  }
+
+  .track:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: var(--radius-control);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .knob {
+      transition: none;
+    }
+  }
+}
