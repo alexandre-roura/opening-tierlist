@@ -124,7 +124,8 @@ const measuring: MeasuringConfiguration = {
 
 const instructions: ScreenReaderInstructions = {
   draggable:
-    "Pour saisir, appuyez sur Entrée. Déplacez avec les flèches, puis Entrée pour déposer, Échap pour annuler.",
+    "Pour saisir, appuyez sur Entrée. Déplacez avec les flèches, puis Entrée pour déposer, Échap pour annuler. " +
+    "Sur une case, R pour réécouter.",
 };
 
 // --- The card, as a draggable -------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AddTierButton, EditTiersButton, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
+import { db } from "../db/db";
 import { usePlacements, useQueueState, useTiers } from "../db/hooks";
 import { useUi } from "../state/ui";
 import { moveReplayed, rankCurrent, skipCurrent, undoLast } from "./commands";
@@ -55,14 +56,27 @@ export function GamePage() {
   // Two live queries (tiers, placements) may land one render apart: keep the last tier seen meanwhile.
   const lastInfo = useRef<ReplayInfo | null>(null);
   if (replayTier) lastInfo.current = { label: replayTier.label, color: replayTier.color };
-  const info = replayPlacement ? lastInfo.current : null;
-  const replay = replayTheme && replayPlacement && info ? { theme: replayTheme, info } : null;
+  // Until the replay ends, the card keeps the replayed opening (even once its tile is gone): no other one loads.
+  const info = replayId ? lastInfo.current : null;
+  const replay = replayTheme && info ? { theme: replayTheme, info } : null;
 
-  // The replayed tile is gone (Annuler took its placement back): the replay ends.
+  // The replayed tile is gone (Annuler took its placement back): the replay ends. Undoing its rank makes it the
+  // current opening again: it then keeps playing as is, and the opening that was waiting is not resumed.
   const gone = replayId !== null && placements !== undefined && (!replayTheme || !replayPlacement);
   useLayoutEffect(() => {
-    if (gone) useUi.getState().endReplay();
-  }, [gone]);
+    if (!gone || !replayId) return;
+    let alive = true;
+    db.meta
+      .get("queue")
+      .then((q) => {
+        if (!alive || useUi.getState().replay?.themeId !== replayId) return;
+        useUi.getState().endReplay({ restore: q?.value.current !== replayId });
+      })
+      .catch(console.error);
+    return () => {
+      alive = false;
+    };
+  }, [gone, replayId]);
   // Leaving the page ends a replay, without a resume left over for the next visit.
   useEffect(
     () => () => {
@@ -84,6 +98,7 @@ export function GamePage() {
       time: controls.current?.position() ?? 0,
       themeId: current?.id ?? null,
       positions: ui.positions,
+      playing: ui.playing,
     });
   };
 

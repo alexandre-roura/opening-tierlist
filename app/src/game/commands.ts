@@ -71,7 +71,10 @@ export function moveReplayed(tier: Tier, index?: number, expectedId?: string): P
     if (!placed) return false;
     const song = await songOf(id);
     const label = await labelOf(tier);
-    const end = (await db.placements.where("tier").equals(tier).count()) - (placed.tier === tier ? 1 : 0);
+    const inTier = await db.placements.where("tier").equals(tier).sortBy("order");
+    // Its own tier, already last: nothing to move (no write, no undo entry, no toast).
+    if (index === undefined && inTier.at(-1)?.themeId === id) return false;
+    const end = inTier.length - (placed.tier === tier ? 1 : 0);
     await move(id, tier, index ?? end);
     ui().markFresh(id);
     ui().showToast(`« ${song} » déplacé en ${label}`);

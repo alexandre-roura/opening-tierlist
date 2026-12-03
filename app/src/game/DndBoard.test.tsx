@@ -331,7 +331,10 @@ describe("DndBoard: replay", () => {
   const replayed = { theme: theme("a"), info: { label: "B", color: "yellow" as const } };
   function replaySetup(onReplay = vi.fn()) {
     useUi.setState({
-      replay: { themeId: "a", resume: { mode: "clip", time: 0, themeId: "cur", positions: {} } },
+      replay: {
+        themeId: "a",
+        resume: { mode: "clip", time: 0, themeId: "cur", positions: {}, playing: true },
+      },
     });
     const page = render(
       <DndBoard
@@ -386,6 +389,11 @@ describe("DndBoard: replay", () => {
     );
     expect(container.querySelector("[data-replaying]")?.getAttribute("data-theme-id")).toBe("a");
     expect(document.body.textContent).not.toContain("Song cur");
+  });
+
+  it("the screen reader instructions mention R to replay a tile", () => {
+    replaySetup();
+    expect(document.querySelector('[id^="DndDescribedBy"]')?.textContent).toContain("R pour réécouter");
   });
 
   it("a tier-letter click moves the replayed opening, never ranks the current one", () => {

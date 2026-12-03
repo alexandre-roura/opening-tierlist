@@ -48,6 +48,7 @@ export function Tile({
       data-theme-id={placement.themeId}
       data-replayable={replayable || undefined}
       data-replaying={replaying || undefined}
+      aria-keyshortcuts={replayable ? "R" : undefined}
       onClick={replayable ? () => onReplay(placement.themeId) : undefined}
       hidden={hidden}
       className={fresh ? `${styles.tile} ${styles.fresh}` : styles.tile}

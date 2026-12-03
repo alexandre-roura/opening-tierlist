@@ -31,6 +31,7 @@ describe("Tile", () => {
     const onReplay = vi.fn();
     const { container } = render(<Tile placement={placement} theme={theme} draggable onReplay={onReplay} />);
     expect(tileOf(container)).toHaveAttribute("data-replayable");
+    expect(tileOf(container)).toHaveAttribute("aria-keyshortcuts", "R");
     fireEvent.click(tileOf(container));
     expect(onReplay).toHaveBeenCalledWith("x0");
   });
@@ -41,6 +42,7 @@ describe("Tile", () => {
     fireEvent.click(tileOf(container));
     expect(onReplay).not.toHaveBeenCalled();
     expect(tileOf(container)).not.toHaveAttribute("data-replayable");
+    expect(tileOf(container)).not.toHaveAttribute("aria-keyshortcuts");
   });
 
   it("the replayed tile is marked (ink ring)", () => {

@@ -80,6 +80,11 @@ export function usePlayer(video: RefObject<HTMLVideoElement | null>, theme: Them
     prev.current = startAt.current;
     v.muted = isMuteForced();
     v.src = th.video.url;
+    // A paused opening comes back from a replay paused (a new src pauses without a pause event: say so).
+    if (resume && !resume.playing) {
+      useUi.setState({ playing: false });
+      return;
+    }
     let cancelled = false;
     const unmute = () => {
       if (!isMuteForced()) v.muted = false;

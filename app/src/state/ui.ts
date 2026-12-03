@@ -16,6 +16,8 @@ export type Resume = {
   /** The opening that was current; the resume only applies if it is still the current one. */
   themeId: string | null;
   positions: Partial<Record<Mode, number>>;
+  /** Paused stays paused on return. */
+  playing: boolean;
 };
 
 type UiState = {
@@ -42,7 +44,11 @@ type UiState = {
   setEditingTiers(on: boolean): void;
   /** Replays a ranked opening, in clip. Switching to another one keeps the first resume point. */
   startReplay(themeId: string, resume: Resume): void;
-  endReplay(): void;
+  /**
+   * Back to the game. With `restore: false` (the replayed opening is the current one again, after an Undo), the
+   * replay just stops: the card keeps playing that opening as it is, nothing is resumed.
+   */
+  endReplay(opts?: { restore?: boolean }): void;
 };
 
 export const FRESH_MS = 600;
@@ -75,10 +81,11 @@ export const useUi = create<UiState>((set, get) => ({
     if (was?.themeId === themeId) return;
     set({ replay: { themeId, resume: was?.resume ?? resume }, mode: "clip" });
   },
-  endReplay: () => {
+  endReplay: ({ restore = true } = {}) => {
     const was = get().replay;
     if (!was) return;
-    set({ replay: null, returning: was.resume, mode: was.resume.mode });
+    if (!restore) set({ replay: null, returning: null });
+    else set({ replay: null, returning: was.resume, mode: was.resume.mode });
   },
   markFresh: (themeId) => {
     clearTimeout(freshTimer);

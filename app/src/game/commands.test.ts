@@ -118,7 +118,7 @@ describe("commands", () => {
     const second = (await ensureCurrent()) as string;
     await rankCurrent("A");
     const cur = (await ensureCurrent()) as string;
-    const resume = { mode: "clip" as const, time: 0, themeId: cur, positions: {} };
+    const resume = { mode: "clip" as const, time: 0, themeId: cur, positions: {}, playing: true };
     useUi.getState().startReplay(first, resume);
     expect(await moveReplayed("A", undefined, first)).toBe(true);
     const inA = (await db.placements.where("tier").equals("A").sortBy("order")).map((p) => p.themeId);
@@ -133,11 +133,27 @@ describe("commands", () => {
     expect(await moveReplayed("A")).toBe(false);
     await rankCurrent("S");
     useUi.setState({ toast: null });
-    const resume = { mode: "clip" as const, time: 0, themeId: null, positions: {} };
+    const resume = { mode: "clip" as const, time: 0, themeId: null, positions: {}, playing: true };
     useUi.getState().startReplay(first, resume);
     expect(await moveReplayed("A", undefined, "other")).toBe(false);
     await db.placements.delete(first);
     expect(await moveReplayed("A", undefined, first)).toBe(false);
+    expect(toast()).toBeNull();
+  });
+
+  it("moveReplayed to its own tier when already last is a no-op: no write, no undo entry, no toast", async () => {
+    const first = (await ensureCurrent()) as string;
+    await rankCurrent("S");
+    const cur = (await ensureCurrent()) as string;
+    useUi
+      .getState()
+      .startReplay(first, { mode: "clip", time: 0, themeId: cur, positions: {}, playing: true });
+    useUi.setState({ toast: null });
+    const history = await db.history.count();
+    const before = await db.placements.get(first);
+    expect(await moveReplayed("S", undefined, first)).toBe(false);
+    expect(await db.placements.get(first)).toEqual(before);
+    expect(await db.history.count()).toBe(history);
     expect(toast()).toBeNull();
   });
 });

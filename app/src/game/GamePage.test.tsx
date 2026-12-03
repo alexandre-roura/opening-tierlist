@@ -376,13 +376,49 @@ describe("GamePage: replay a ranked opening", () => {
 
   it("undo removing replayed tile ends replay", async () => {
     const { container } = render(<GamePage />);
-    const { ranked } = await replayAfterRank(container, "2", "A");
+    const { ranked } = await rankWith(container, "2", "A");
+    // the opening waiting during the replay was in Complet
+    fireEvent.click(screen.getByRole("button", { name: "Complet" }));
+    await clickTile(container, "A", ranked);
+    fireEvent.click(screen.getByRole("button", { name: "Intro" }));
+    const video = container.querySelector("video") as HTMLVideoElement;
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    const plays = play.mock.calls.length;
+
     fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
     await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(0));
     await waitFor(() => expect(useUi.getState().replay).toBeNull());
-    // the undone rank put that opening back as the current one
+    // the undone rank put that opening back as the current one: it keeps playing as it was, nothing restored
     await waitFor(async () => expect(await currentTitle()).toBe(ranked));
+    await act(async () => {});
     expect(screen.queryByText(/^Réécoute/)).toBeNull();
+    expect(useUi.getState().mode).toBe("intro");
+    expect(useUi.getState().returning).toBeNull();
+    expect(container.querySelector("video")).toBe(video);
+    expect(play.mock.calls.length).toBe(plays);
+  });
+
+  it("Retour keeps a paused opening paused, and a playing one playing", async () => {
+    const { container } = render(<GamePage />);
+    const { ranked, current } = await rankWith(container, "2", "A");
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+
+    useUi.setState({ playing: false });
+    await clickTile(container, "A", ranked);
+    let plays = play.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Retour à la partie" }));
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+    await act(async () => {});
+    expect(play.mock.calls.length).toBe(plays);
+    expect(screen.getByRole("button", { name: "Lecture" })).toBeInTheDocument();
+
+    useUi.setState({ playing: true });
+    await clickTile(container, "A", ranked);
+    plays = play.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Retour à la partie" }));
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+    await act(async () => {});
+    expect(play.mock.calls.length).toBeGreaterThan(plays);
   });
 
   it("a tier-letter click moves the replayed tile; while editing the tiers a tile click does nothing", async () => {

@@ -177,13 +177,15 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await tiles(page, "A").first().click();
     await expect(title(page)).toHaveText(ranked);
     const banner = card(page).locator("p", { hasText: "Réécoute · classé en" });
-    // Reaching the tile scrolled the page: the floating card has no banner, and « Retour » instead of Passer.
-    if (await isFloating(page)) {
-      await expect(banner).toHaveCount(0);
-      await expect(card(page).getByRole("button", { name: "Retour", exact: true })).toBeVisible();
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await expect.poll(() => isFloating(page)).toBe(false);
-    }
+    // Both card states, whatever the viewport: floating (scrolled down) has no banner and « Retour » in place
+    // of Passer; at the top, the banner.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => isFloating(page)).toBe(true);
+    await expect(banner).toHaveCount(0);
+    await expect(card(page).getByRole("button", { name: "Retour", exact: true })).toBeVisible();
+    await expect(card(page).getByRole("button", { name: "Passer" })).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => isFloating(page)).toBe(false);
     await expect(banner).toHaveText(/^Réécoute · classé en A/);
     await expect(version.getByRole("button", { name: "Extrait" })).toHaveAttribute("aria-pressed", "true");
     await expect(tiles(page, "A").first()).toHaveAttribute("data-replaying");
