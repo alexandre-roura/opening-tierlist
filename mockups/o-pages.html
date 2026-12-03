@@ -28,7 +28,7 @@
   .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   .top a.home { font-weight: 700; text-decoration: none; }
   .menu { display: flex; gap: .35rem; }
-  .menu a { min-height: 2.5rem; display: inline-flex; align-items: center; padding: .4rem .75rem; border-radius: 6px; font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--mute); border: 1px solid transparent; }
+  .menu a { min-height: 2.5rem; display: inline-flex; align-items: center; padding: .4rem .75rem; border-radius: 6px; font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--fg); border: 1px solid transparent; }
   .menu a:hover { color: var(--fg); border-color: var(--line); }
   .menu a[aria-current="page"] { color: var(--fg); border-color: var(--fg); }
 
@@ -42,10 +42,10 @@
   .set p { color: var(--mute); font-size: .875rem; grid-column: 1; }
   .set > :last-child { grid-row: 1 / span 2; grid-column: 2; }
   .seg { display: flex; border: 1px solid var(--line); border-radius: 6px; padding: 2px; gap: 2px; }
-  .seg button { min-height: 2.25rem; padding: .3rem .7rem; border-radius: 4px; font-size: .8rem; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .seg button { min-height: 2.25rem; padding: .3rem .7rem; border-radius: 4px; font-size: .8rem; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
   .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
   .acts { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
-  .danger { color: oklch(0.45 0.12 25); }
+  .danger { color: var(--fg); }
   .stats { display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; font-size: .875rem; padding: .9rem 1rem; font-variant-numeric: tabular-nums; }
   .stats dt { color: var(--mute); }
 
@@ -53,7 +53,7 @@
   .crit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 1.5rem; align-items: center; padding: 1.25rem 0; border-top: 1px solid var(--line); }
   .crit:first-of-type { border-top: 0; }
   .crit h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; display: flex; gap: .6rem; align-items: baseline; }
-  .crit h2 span { color: var(--mute); font-variant-numeric: tabular-nums; }
+  .crit h2 span { color: var(--fg); font-variant-numeric: tabular-nums; }
   .crit p { margin-top: .4rem; max-width: 34rem; }
   .crit p.q { color: var(--mute); }
   .media { background: var(--row); display: grid; place-items: center; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 8px; }
@@ -100,28 +100,27 @@
 
     <section><h2>Partie</h2>
       <div class="card">
-        <div class="set"><b>Durée de l'extrait</b><p>Le moment fort joué avant de classer.</p>
+        <div class="set"><b>Durée de l'extrait</b>
           <div class="seg" role="group" aria-label="Durée de l'extrait"><button aria-pressed="false">15 s</button><button aria-pressed="true">20 s</button><button aria-pressed="false">30 s</button></div></div>
-        <div class="set"><b>Version au lancement</b><p>Ce qui joue en premier.</p>
+        <div class="set"><b>Version au lancement</b>
           <div class="seg" role="group" aria-label="Version au lancement"><button aria-pressed="false">Intro</button><button aria-pressed="true">Extrait</button><button aria-pressed="false">Complet</button></div></div>
-        <div class="set"><b>L'intro</b><p>Les 7 diapos du début.</p>
+        <div class="set"><b>L'intro</b>
           <a class="tool" href="l-diapo.html">Revoir l'intro</a></div>
       </div>
     </section>
 
     <section><h2>Tiers</h2>
       <div class="card">
-        <div class="set"><b>S, A, B, C, D</b><p>Renommer, recolorer, réordonner, jusqu'à 10 tiers.</p>
+        <div class="set"><b>S, A, B, C, D</b>
           <a class="tool" href="k-tiermaker.html">Modifier les tiers</a></div>
       </div>
     </section>
 
     <section><h2>Sauvegarde</h2>
       <div class="card">
-        <dl class="stats"><dt>Classés</dt><dd>42 sur 180</dd><dt>Dernière partie</dt><dd>hier, 23 h 40</dd></dl>
-        <div class="set"><b>Export / import</b><p>Fichier JSON : tier list et progression.</p>
+        <div class="set"><b>Export / import</b>
           <div class="acts"><button class="tool">Exporter</button><button class="tool">Importer</button></div></div>
-        <div class="set"><b>Tout recommencer</b><p>Vide la tier list.</p>
+        <div class="set"><b>Tout recommencer</b>
           <button class="tool danger" id="reset">Tout effacer</button></div>
       </div>
     </section>
@@ -129,20 +128,18 @@
 
   <main id="criteres" data-page hidden>
     <h1>Critères</h1>
-    <p class="lead">Quelques critères de notation. Facultatifs.</p>
     <section style="margin-top:1.5rem">
       <article class="crit"><div><h2><span>1</span>La musicalité</h2></div>
-        <span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><div class="yt" data-yt="XM6aRpeXh-M" data-start="20" data-end="50" title="Dandadan, le concert"></div></span></article>
+        <span class="media"><div class="yt" data-yt="XM6aRpeXh-M" data-start="20" data-end="50" title="Dandadan, le concert"></div></span></article>
       <article class="crit"><div><h2><span>2</span>Les émotions</h2></div>
-        <span class="media"><span>[GIF Zidane — « les émotions »]<code>media/zidane-emotions.gif</code></span><img src="https://media.tenor.com/cdkTE6EwKFAAAAAd/zidane-c%27est-les-%C3%A9motions.gif" alt="" onerror="this.remove()"></span></article>
+        <span class="media"><img src="https://media.tenor.com/cdkTE6EwKFAAAAAd/zidane-c%27est-les-%C3%A9motions.gif" alt="" onerror="this.remove()"></span></article>
       <article class="crit"><div><h2><span>3</span>Le trigger, l'intro</h2></div>
-        <span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span></span></article>
+        <span class="media"></span></article>
       <article class="crit"><div><h2><span>4</span>Le visuel</h2></div>
-        <span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><video src="https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm" data-start="58" data-end="72.5" muted autoplay playsinline aria-hidden="true"></video></span></article>
+        <span class="media"><video src="https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm" data-start="58" data-end="72.5" muted autoplay playsinline aria-hidden="true"></video></span></article>
       <article class="crit"><div><h2><span>5</span>La cohérence avec son anime</h2></div>
-        <span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span></span></article>
+        <span class="media"></span></article>
     </section>
-    <p class="note">Le texte de chaque critère sera fourni plus tard.</p>
   </main>
 </div>
 <div class="toast" id="toast" role="status"><span>Tier list effacée</span><button id="undo">Annuler</button></div>
