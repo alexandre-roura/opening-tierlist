@@ -7,6 +7,7 @@ export default defineConfig({
   server: { fs: { allow: [".."] } },
   css: { modules: { localsConvention: "camelCaseOnly" } },
   test: {
+    globals: true,
     environment: "jsdom",
     setupFiles: ["./test/setup.ts"],
     exclude: ["e2e/**", "node_modules/**"],
