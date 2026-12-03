@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T00:00:00Z",
+  "waves": [
+    1
+  ],
+  "aliases": {},
+  "themes": [
+    {
+      "id": "TokyoGhoul-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Tokyo Ghoul",
+        "anilistId": 20605,
+        "franchise": "tokyo-ghoul",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b20605-k665mVkSug8D.jpg"
+      },
+      "song": {
+        "title": "unravel",
+        "artists": [
+          "TK from 凛として時雨"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/TokyoGhoul-OP1.webm"
+      },
+      "highlight": {
+        "start": 0,
+        "source": "manual"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b20605-k665mVkSug8D.jpg",
+      "popularity": {
+        "anilist": 0,
+        "score": 0
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "ShingekiNoKyojin-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Shingeki no Kyojin",
+        "anilistId": 16498,
+        "franchise": "attack-on-titan",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg"
+      },
+      "song": {
+        "title": "Guren no Yumiya",
+        "artists": [
+          "Linked Horizon"
+        ]
+      },
+      "sequence": 1,
+      "year": 2013,
+      "video": {
+        "url": "https://v.animethemes.moe/ShingekiNoKyojin-OP1.webm"
+      },
+      "highlight": {
+        "start": 36,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg",
+      "popularity": {
+        "anilist": 0,
+        "score": 0
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex",
+        "Ami"
+      ]
+    },
+    {
+      "id": "ChainsawMan-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Chainsaw Man",
+        "anilistId": 127230,
+        "franchise": "chainsaw-man",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127230-DdP4vAdssLoz.png"
+      },
+      "song": {
+        "title": "KICK BACK",
+        "artists": [
+          "Kenshi Yonezu"
+        ]
+      },
+      "sequence": 1,
+      "year": 2022,
+      "video": {
+        "url": "https://v.animethemes.moe/ChainsawMan-OP1.webm"
+      },
+      "highlight": {
+        "start": 50,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127230-DdP4vAdssLoz.png",
+      "popularity": {
+        "anilist": 0,
+        "score": 0
+      },
+      "wave": 1,
+      "seenBy": [
+        "Ami"
+      ]
+    },
+    {
+      "id": "JujutsuKaisen-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Jujutsu Kaisen",
+        "anilistId": 113415,
+        "franchise": "jujutsu-kaisen",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg"
+      },
+      "song": {
+        "title": "Kaikai Kitan",
+        "artists": [
+          "Eve"
+        ]
+      },
+      "sequence": 1,
+      "year": 2020,
+      "video": {
+        "url": "https://v.animethemes.moe/JujutsuKaisen-OP1.webm"
+      },
+      "highlight": {
+        "start": 44,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
+      "popularity": {
+        "anilist": 0,
+        "score": 0
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex",
+        "Ami"
+      ]
+    },
+    {
+      "id": "KimetsuNoYaiba-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kimetsu no Yaiba",
+        "anilistId": 101922,
+        "franchise": "demon-slayer",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg"
+      },
+      "song": {
+        "title": "Gurenge",
+        "artists": [
+          "LiSA"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/KimetsuNoYaiba-OP1.webm"
+      },
+      "highlight": {
+        "start": 55,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg",
+      "popularity": {
+        "anilist": 0,
+        "score": 0
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NarutoShippuuden-OP3",
+      "kind": "OP",
+      "anime": {
+        "title": "Naruto: Shippuuden",
+        "anilistId": 1735,
+        "franchise": "naruto",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png"
+      },
+      "song": {
+        "title": "Blue Bird",
+        "artists": [
+          "Ikimono-gakari"
+        ]
+      },
+      "sequence": 3,
+      "year": 2008,
+      "video": {
+        "url": "https://v.animethemes.moe/NarutoShippuuden-OP3.webm"
+      },
+      "highlight": {
+        "start": 42,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png",
+      "popularity": {
+        "anilist": 0,
+        "score": 0
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex",
+        "Ami"
+      ]
+    }
+  ]
+}
