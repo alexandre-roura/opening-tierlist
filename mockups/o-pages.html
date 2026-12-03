@@ -136,11 +136,11 @@
       <article class="crit"><div><h2><span>2</span>Les émotions</h2></div>
         <span class="media"><span>[GIF Zidane — « les émotions »]<code>media/zidane-emotions.gif</code></span><img src="https://media.tenor.com/cdkTE6EwKFAAAAAd/zidane-c%27est-les-%C3%A9motions.gif" alt="" onerror="this.remove()"></span></article>
       <article class="crit"><div><h2><span>3</span>Le trigger, l'intro</h2></div>
-        <span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span><img src="https://media.tenor.com/WBxYk7FAy_MAAAAd/unravel.gif" alt="" onerror="this.remove()"></span></article>
+        <span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span></span></article>
       <article class="crit"><div><h2><span>4</span>Le visuel</h2></div>
-        <span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><video src="https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm#t=58,72.5" data-start="58" data-end="72.5" muted autoplay playsinline aria-hidden="true"></video></span></article>
+        <span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><video src="https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm" data-start="58" data-end="72.5" muted autoplay playsinline aria-hidden="true"></video></span></article>
       <article class="crit"><div><h2><span>5</span>La cohérence avec son anime</h2></div>
-        <span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span><img src="https://media.tenor.com/IToy-Y410oUAAAAd/chainsaw-man-denji.gif" alt="" onerror="this.remove()"></span></article>
+        <span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span></span></article>
     </section>
     <p class="note">Le texte de chaque critère sera fourni plus tard.</p>
   </main>
@@ -171,8 +171,10 @@
   document.querySelectorAll("video[data-start]").forEach((v) => {
     const a = +v.dataset.start, b = +v.dataset.end;
     v.addEventListener("loadedmetadata", () => { v.currentTime = a; v.play().catch(() => {}); });
-    v.addEventListener("timeupdate", () => { if (v.currentTime >= b || v.currentTime < a - 1) v.currentTime = a; });
-    v.addEventListener("pause", () => { if (v.currentTime >= b - 0.3) { v.currentTime = a; v.play().catch(() => {}); } });
+    v.addEventListener("timeupdate", () => {
+      if (v.currentTime >= b || v.currentTime < a - 1) { v.currentTime = a; v.play().catch(() => {}); }
+    });
+    v.addEventListener("ended", () => { v.currentTime = a; v.play().catch(() => {}); });
   });
   window.onYouTubeIframeAPIReady = () => {
     document.querySelectorAll("[data-yt]").forEach((el) => {

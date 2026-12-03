@@ -69,10 +69,8 @@
   .choice:hover .media { transform: scale(1.04); }
   .choice .cap { position: absolute; inset: auto 0 0 0; padding: 3rem 1rem 1rem; background: linear-gradient(transparent, oklch(0 0 0 / .78)); color: white; }
   .choice .cap b { display: block; font-size: 1.35rem; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
-  .choice .cap small { display: block; font-size: .85rem; opacity: .85; margin-top: .3rem; }
   .choice.meme .cap { inset: 0; padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(oklch(0 0 0 / .1), transparent 40%, transparent 55%, oklch(0 0 0 / .7)); }
   .choice.meme .cap b { font-size: 1.5rem; text-align: center; text-transform: uppercase; letter-spacing: .01em; -webkit-text-stroke: 4px oklch(0.12 0 0); paint-order: stroke fill; }
-  .choice.meme .cap small { text-align: left; }
 
   /* Médias : cadre neutre + légende, l'image s'y pose quand le fichier existe */
   .media { background: var(--row); display: grid; place-items: center; overflow: hidden; }
@@ -185,13 +183,13 @@
   <div class="dbody">
     <h2 id="askT">Avez-vous déjà joué avant ?</h2>
     <div class="choices">
-      <button class="choice" id="never">
+      <button class="choice meme" id="never">
         <span class="media"><span>[Image — personnage de Squid Game, content]<code>media/squid-content.jpg</code></span><img src="https://media.tenor.com/dGx7QjIRZ7wAAAAd/me-and-bro-celebrating.gif" alt="" onerror="this.remove()"></span>
-        <span class="cap"><b>Je n'ai jamais joué</b><small>Voir l'intro (7 diapos)</small></span>
+        <span class="cap"><b>Je n'ai jamais joué</b></span>
       </button>
       <button class="choice meme" id="already">
         <span class="media"><span>[GIF — « J'ai déjà joué à ce jeu avant »]<code>media/deja-joue.gif</code></span><img src="https://media.tenor.com/RjDeK3TpvXIAAAAd/squid-game-i%27ve-played-these-games-before.gif" alt="" onerror="this.remove()"></span>
-        <span class="cap"><b>J'ai déjà joué à ce jeu avant</b><small>Aller directement à la partie</small></span>
+        <span class="cap"><b>J'ai déjà joué à ce jeu avant</b></span>
       </button>
     </div>
   </div>
@@ -221,15 +219,15 @@
       </article>
       <article class="slide" data-tr="rebond">
         <h2><span class="n">3.</span>Le trigger, l'intro</h2>
-        <div class="body crit"><span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span><img src="https://media.tenor.com/WBxYk7FAy_MAAAAd/unravel.gif" alt="" onerror="this.remove()"></span></div>
+        <div class="body crit"><span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span></span></div>
       </article>
       <article class="slide" data-tr="rebond">
         <h2><span class="n">4.</span>Le visuel</h2>
-        <div class="body crit"><span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><video src="https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm#t=58,72.5" data-start="58" data-end="72.5" muted autoplay playsinline aria-hidden="true"></video></span></div>
+        <div class="body crit"><span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><video src="https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm" data-start="58" data-end="72.5" muted autoplay playsinline aria-hidden="true"></video></span></div>
       </article>
       <article class="slide" data-tr="rebond">
         <h2><span class="n">5.</span>La cohérence avec son anime</h2>
-        <div class="body crit"><span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span><img src="https://media.tenor.com/IToy-Y410oUAAAAd/chainsaw-man-denji.gif" alt="" onerror="this.remove()"></span></div>
+        <div class="body crit"><span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span></span></div>
       </article>
       <article class="slide end" data-tr="rebond">
         <h2>C'est parti !! 🥳🥳🤪</h2>
@@ -272,6 +270,7 @@
     if (cur >= 0) slides[cur].classList.add("was", "out");
     slides.forEach((s, k) => { s.classList.toggle("on", k === n); s.setAttribute("aria-hidden", k !== n); });
     const s = slides[n]; void s.offsetWidth; s.classList.add("in");
+    s.querySelectorAll("video").forEach((v) => v.play().catch(() => {}));
     cur = n;
     dots.forEach((d, k) => d.setAttribute("aria-current", k === n));
     $("cnt").textContent = `Diapositive ${n + 1} sur ${slides.length}`;
@@ -296,8 +295,10 @@
   document.querySelectorAll("video[data-start]").forEach((v) => {
     const a = +v.dataset.start, b = +v.dataset.end;
     v.addEventListener("loadedmetadata", () => { v.currentTime = a; v.play().catch(() => {}); });
-    v.addEventListener("timeupdate", () => { if (v.currentTime >= b || v.currentTime < a - 1) v.currentTime = a; });
-    v.addEventListener("pause", () => { if (v.currentTime >= b - 0.3) { v.currentTime = a; v.play().catch(() => {}); } });
+    v.addEventListener("timeupdate", () => {
+      if (v.currentTime >= b || v.currentTime < a - 1) { v.currentTime = a; v.play().catch(() => {}); }
+    });
+    v.addEventListener("ended", () => { v.currentTime = a; v.play().catch(() => {}); });
   });
   window.onYouTubeIframeAPIReady = () => {
     document.querySelectorAll("[data-yt]").forEach((el) => {
