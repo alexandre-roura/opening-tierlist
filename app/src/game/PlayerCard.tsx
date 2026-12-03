@@ -89,17 +89,7 @@ export function PlayerCard({
           </p>
         )}
         <h1 className={styles.title}>{theme.song.title}</h1>
-        {!floating && <p className={styles.artist}>{theme.song.artists.join(", ")}</p>}
-        {!floating && (
-          <dl className={styles.meta}>
-            <dt>Anime</dt>
-            <dd>{theme.anime.titleFr ?? theme.anime.title}</dd>
-            <dt>Année</dt>
-            <dd>{theme.year}</dd>
-            <dt>Séquence</dt>
-            <dd>{`${theme.kind} ${theme.sequence}`}</dd>
-          </dl>
-        )}
+        {!floating && <p className={styles.anime}>{theme.anime.titleFr ?? theme.anime.title}</p>}
         <div className={styles.tools}>
           <button type="button" onClick={toggle} className={replay && !floating ? styles.wide : undefined}>
             {playing ? "Pause" : "Lecture"}

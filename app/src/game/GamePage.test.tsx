@@ -198,7 +198,9 @@ describe("GamePage: editing the tiers", () => {
     await enterEdit();
     const add = screen.getByRole("button", { name: /Ajouter un tier/ });
     expect(add).toBeDisabled();
-    expect(screen.getByText("10 tiers maximum")).toBeInTheDocument();
+    // the reason is for screen readers (and a tooltip) only
+    expect(add).toHaveAccessibleDescription("10 tiers maximum");
+    expect(add).toHaveAttribute("title", "10 tiers maximum");
   });
 
   it("Monter / Descendre change the order", async () => {

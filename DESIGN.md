@@ -233,7 +233,7 @@ Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'e
 - **Rangée survolée** (`row-over`) : fond d'une rangée pendant qu'on glisse un opening au-dessus.
 - **Filet** (`hairline`) : bordures de 1px des cartes, du tableau et des boutons ; piste de la barre de lecture.
 - **Encre** (`ink`) : texte principal, remplissage et curseur de la barre de lecture, anneau de focus, fond du toast, sélection de texte.
-- **Gris discret** (`mute`) : texte secondaire (artiste, intitulés de métadonnées, temps, compteur), bordure des boutons au survol.
+- **Gris discret** (`mute`) : bordure des boutons au survol et texte d'un bouton désactivé. Jamais un texte secondaire.
 - **Écran** (`screen`) : fond noir de la vidéo et du fantôme de glisser.
 
 ### Named Rules
@@ -252,20 +252,20 @@ Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'e
 - **Lettre de tier** (700, 1.75rem ; 1.35rem sur mobile) : le libellé dans les cases de tier (S, A, B, C, D par défaut). Un libellé de plus de 2 caractères passe à 1rem et va à la ligne dans la colonne.
 - **Title** (700, 1rem) : titres de section (« Tier list ») et nom de l'app dans l'en-tête.
 - **Body** (400, 15px, interlignage 1.45) : base de tout le document. La taille racine est 15px, donc `1rem` = 15px dans ce système.
-- **Body small** (400, 0.85 à 0.9rem) : artiste, métadonnées, compteur, message du toast. Chiffres tabulaires pour les compteurs.
+- **Body small** (400, 0.85 à 0.9rem) : nom de l'anime, message du toast.
 - **Label** (600, 0.8rem) : texte des boutons d'outils et de l'action du toast.
-- **Meta** (400, 0.75rem, chiffres tabulaires, gris discret) : temps écoulé et durée de part et d'autre de la barre de lecture.
+- **Meta** (400, 0.75rem, chiffres tabulaires) : réservé, plus utilisé sur l'écran de partie.
 
 ### Named Rules
 **La règle de la voix unique.** Une seule famille. La hiérarchie se fait par la taille, la graisse et le gris, jamais par une deuxième police.
 
-**La règle des chiffres tabulaires.** Tout chiffre qui change en direct (temps, compteurs) est en `tabular-nums` pour ne pas trembler.
+**La règle des chiffres tabulaires.** Tout chiffre qui change en direct (compteurs, temps) est en `tabular-nums` pour ne pas trembler.
 
 ## Layout
 
 Une colonne centrée, largeur max 1320px, marges latérales `clamp(1rem, 3vw, 2rem)`, 1rem en haut et 6rem en bas (place pour le lecteur flottant et le toast).
 
-Ordre de l'écran de partie : en-tête d'une ligne (nom à gauche, compteur « N classés » à droite, alignés sur la ligne de base), puis la carte du lecteur, puis l'en-tête du tableau 2.25rem plus bas, puis le tableau.
+Ordre de l'écran de partie : en-tête d'une ligne (nom à gauche, aucun compteur), puis la carte du lecteur, puis l'en-tête du tableau 2.25rem plus bas, puis le tableau.
 
 **Lecteur (desktop) :** grille à deux colonnes, vidéo `minmax(0, 34rem)` et panneau `minmax(16rem, 22rem)`, écart 1.5rem, alignés en bas. **Mobile (≤ 860px) :** une colonne, écart 0.75rem, la liste de métadonnées est masquée.
 
@@ -276,7 +276,9 @@ Ordre de l'écran de partie : en-tête d'une ligne (nom à gauche, compteur « N
 **Rythme d'espacement :** 0.35rem entre boutons d'un groupe, 0.75rem de marge interne des cartes, 1rem entre blocs d'un panneau, 1.5rem entre colonnes, 2.25rem entre sections.
 
 ### Named Rules
-**La règle de l'invisible à venir.** On ne montre jamais les prochains openings : ni file d'attente, ni vignettes « à suivre », ni compte à rebours du prochain titre. Seul le compteur de ceux déjà classés est visible.
+**La règle du texte sans gris.** Aucun petit texte gris secondaire : libellés et commandes seulement, en encre.
+
+**La règle de l'invisible à venir.** On ne montre jamais les prochains openings : ni file d'attente, ni vignettes « à suivre », ni compte à rebours du prochain titre. Aucun compteur n'est affiché.
 
 ## Elevation & Depth
 
@@ -310,17 +312,17 @@ Discrets, au contour fin, pour les actions du lecteur (Lecture/Pause, Passer, et
 ### Carte du lecteur (composant signature)
 La carte entière (vidéo, titre, boutons) est la chose qu'on attrape.
 - **Surface :** fond carte, filet de 1px, coins de 12px, marge interne 0.75rem.
-- **Contenu :** écran vidéo 16:9 à coins de 8px ; sous la vidéo, la barre de lecture ; à côté, titre de la chanson (Headline), artiste (gris discret), liste de métadonnées en deux colonnes (intitulé gris, valeur encre), puis les boutons.
+- **Contenu :** écran vidéo 16:9 à coins de 8px ; sous la vidéo, la barre de lecture ; à côté, titre de la chanson (Headline), nom de l'anime en encre (ni artiste, ni année, ni séquence, ni intitulés), puis les boutons.
 - **Glisser :** le curseur est une main ouverte ; le glisser démarre après 6px de mouvement, pour que les clics (sur la vidéo : lecture/pause) restent possibles. Pendant le glisser, la carte reste en place à 35 % d'opacité.
 - **Flottant :** voir Layout ; entre avec une montée de 1rem et un fondu (0.35s).
-- **Réécoute :** un clic sur une case d'opening (ou `R` sur la case qui a le focus) charge cet opening dans la carte, en extrait ; l'opening en cours attend et reprend dans sa version et à son temps au retour. Au-dessus du titre, un bandeau d'une ligne : « Réécoute · classé en » en gris discret (0.8rem) suivi d'une pastille du libellé du tier (fond pastel du tier, encre de tier, 700, coins de 6px : la seule couleur de tier hors du tableau, permise parce qu'elle désigne un rang), et à droite un bouton d'outils « Retour à la partie ». Passer disparaît (Lecture/Pause prend la rangée) ; dans le lecteur flottant, sans bandeau, sa place devient « Retour ». La case réécoutée porte un anneau encre de 2px, à l'intérieur de la case. Classer (glisser la carte, case de tier, chiffres, lettre) déplace l'opening réécouté ; `→`, `Échap` et « Retour à la partie » reviennent à la partie. Une case retirée du catalogue (sans vidéo) ne se réécoute pas.
+- **Réécoute :** un clic sur une case d'opening (ou `R` sur la case qui a le focus) charge cet opening dans la carte, en extrait ; l'opening en cours attend et reprend dans sa version et à son temps au retour. Au-dessus du titre, un bandeau d'une ligne : « Réécoute · classé en » en encre (0.8rem) suivi d'une pastille du libellé du tier (fond pastel du tier, encre de tier, 700, coins de 6px : la seule couleur de tier hors du tableau, permise parce qu'elle désigne un rang), et à droite un bouton d'outils « Retour à la partie ». Passer disparaît (Lecture/Pause prend la rangée) ; dans le lecteur flottant, sans bandeau, sa place devient « Retour ». La case réécoutée porte un anneau encre de 2px, à l'intérieur de la case. Classer (glisser la carte, case de tier, chiffres, lettre) déplace l'opening réécouté ; `→`, `Échap` et « Retour à la partie » reviennent à la partie. Une case retirée du catalogue (sans vidéo) ne se réécoute pas.
 
 ### Barre de lecture
 Comme dans un lecteur ordinaire.
 - **Piste :** 4px, pilule, couleur filet ; passe à 6px au survol ou pendant qu'on cherche. Zone cliquable de 1.25rem de haut.
 - **Remplissage :** encre, même épaisseur.
 - **Curseur :** disque encre de 12px, invisible au repos, apparaît (mise à l'échelle 0,15s) au survol, au focus et pendant qu'on cherche.
-- **Temps :** à gauche le temps écoulé, à droite la durée, en Meta. En extrait, la barre couvre la fenêtre de l'extrait ; en complet, toute la vidéo. Chaque version garde sa position.
+- **Temps :** aucun texte visible ; la barre annonce le temps écoulé et la durée aux lecteurs d'écran (`aria-valuetext`). En extrait, la barre couvre la fenêtre de l'extrait ; en complet, toute la vidéo. Chaque version garde sa position.
 - **Clavier :** flèches gauche/droite par pas de 5 s.
 
 ### Tableau de tiers (composant signature)
@@ -354,7 +356,7 @@ Le bouton d'outils « Modifier les tiers », à droite du titre « Tier list »,
 - **Case de tier en édition :** remplacée par un éditeur sur fond carte (17rem de large ; toute la largeur de la rangée sous 860px, les cases d'opening en dessous). Première ligne : la pastille de couleur puis le champ du libellé ; seconde ligne : « Monter », « Descendre », « Supprimer » en boutons d'outils, trois colonnes égales, écart 0.35rem. Un bouton désactivé passe son texte en gris discret.
 - **Champ de texte (choix minimal, à valider) :** fond carte, filet de 1px, coins de 6px, hauteur minimale 2.5rem, Hanken Grotesk 600 à 16px (pas de zoom iOS), bordure gris discret au survol, anneau encre de 2px décalé de 2px au focus. Pas d'état d'erreur : un libellé vide reprend l'ancien, et le champ refuse le 13e caractère (graphème).
 - **Pastille et palette (choix minimal, à valider) :** la pastille est un carré de 2.5rem, coins de 6px, filet de 1px, fond pastel du tier : c'est la seule place de la couleur de tier en édition. Elle ouvre une palette sous elle : surface fond carte, filet de 1px, coins de 10px, sans ombre, grille de 5 × 2 pastilles de 2.5rem, écart 0.35rem. La couleur choisie porte une coche en encre de tier. Flèches pour se déplacer, Entrée ou Espace pour choisir ; choisir, `Échap`, Tab ou un clic dehors la ferme.
-- **Ajouter :** « + Ajouter un tier » sous le tableau, bouton d'outils. À 10 tiers il est désactivé, suivi de « 10 tiers maximum » en gris discret.
+- **Ajouter :** « + Ajouter un tier » sous le tableau, bouton d'outils. À 10 tiers il est désactivé, sans texte visible ; « 10 tiers maximum » reste dans le titre du bouton et sa description pour lecteurs d'écran.
 - **Supprimer :** passe par le toast « Tier « X » supprimé » avec « Annuler », pas par une modale.
 
 ### Mouvement
@@ -363,7 +365,7 @@ Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce
 ### Extension aux autres pages
 Les pages accueil, paramètres, critères et tier list complète n'existent pas encore. Ce que le système livré implique clairement :
 - **Tier list complète :** le même tableau et les mêmes cases, sur toute la largeur du conteneur, sans lecteur. Les cases restent déplaçables avec le même fantôme, le même trou et le même toast.
-- **Listes de réglages et d'informations :** le motif de la liste de métadonnées (intitulé en gris discret, valeur en encre, deux colonnes) sert pour les paires clé/valeur.
+- **Listes de réglages et d'informations :** pas de motif livré ; sans petit texte gris, un intitulé de paire clé/valeur serait en encre.
 - **Actions secondaires :** le bouton d'outils (contour fin, 6px, Label) est le bouton par défaut.
 - **Sections :** titre en Title (700, 1rem), contenu dans une carte (fond carte, filet, 12px) ou une surface à 10px.
 - **Confirmation et annulation :** le toast inversé, pas une modale.

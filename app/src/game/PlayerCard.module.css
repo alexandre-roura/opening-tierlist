@@ -58,26 +58,9 @@
     margin: 0;
   }
 
-  .artist {
-    color: var(--color-mute);
+  .anime {
     margin: 0.25rem 0 0;
     font-size: 0.9rem;
-  }
-
-  .meta {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.2rem 0.8rem;
-    margin: var(--space-base) 0 0;
-    font-size: 0.85rem;
-  }
-
-  .meta dt {
-    color: var(--color-mute);
-  }
-
-  .meta dd {
-    margin: 0;
   }
 
   .tools {
@@ -87,14 +70,13 @@
     margin-top: var(--space-base);
   }
 
-  /* Replay: one quiet line above the title, the tier as a small pastille, then « Retour à la partie ». */
+  /* Replay: one line above the title, the tier as a small pastille, then « Retour à la partie ». */
   .banner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-tight);
     margin: 0 0 var(--space-base);
-    color: var(--color-mute);
     font-size: 0.8rem;
   }
 
@@ -209,10 +191,6 @@
     .card {
       grid-template-columns: 1fr;
       gap: 0.75rem;
-    }
-
-    .meta {
-      display: none;
     }
 
     .card.floating {

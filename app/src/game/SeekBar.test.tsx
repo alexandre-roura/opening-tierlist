@@ -32,10 +32,11 @@ describe("SeekBar", () => {
     expect(onSeek).toHaveBeenCalledWith(0.5);
   });
 
-  it("shows elapsed and total", () => {
-    render(<SeekBar range={[10, 35]} time={24} onSeek={() => {}} />);
-    expect(screen.getByText("0:14")).toBeInTheDocument();
-    expect(screen.getByText("0:25")).toBeInTheDocument();
+  it("shows no visible time, the slider announces it", () => {
+    const { container } = render(<SeekBar range={[10, 35]} time={24} onSeek={() => {}} />);
+    expect(screen.queryByText("0:14")).not.toBeInTheDocument();
+    expect(screen.queryByText("0:25")).not.toBeInTheDocument();
+    expect(container).toHaveTextContent("");
     expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "0:14 sur 0:25");
     expect(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "14");
   });

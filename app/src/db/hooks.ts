@@ -22,7 +22,3 @@ export function useTiers(): TierDef[] | undefined {
 export function useQueueState(): QueueState | undefined {
   return useLiveQuery(async () => (await db.meta.get("queue"))?.value);
 }
-
-export function useRankedCount(): number | undefined {
-  return useLiveQuery(() => db.placements.count());
-}

@@ -172,12 +172,13 @@ export function AddTierButton({
         className={`${styles.tool} ${styles.wide}`}
         disabled={full}
         aria-describedby={full ? reason : undefined}
+        title={full ? `${MAX_TIERS} tiers maximum` : undefined}
         onClick={add}
       >
         <span aria-hidden="true">+ </span>Ajouter un tier
       </button>
       {full && (
-        <span id={reason} className={styles.reason}>
+        <span id={reason} className={styles.srOnly}>
           {MAX_TIERS} tiers maximum
         </span>
       )}

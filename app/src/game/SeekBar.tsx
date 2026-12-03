@@ -24,7 +24,6 @@ export function SeekBar({ range, time, onSeek }: Props) {
 
   return (
     <div className={styles.seek}>
-      <span>{fmt(elapsed)}</span>
       <div
         className={styles.track}
         role="slider"
@@ -59,7 +58,6 @@ export function SeekBar({ range, time, onSeek }: Props) {
         <span className={styles.fill} />
         <span className={styles.knob} />
       </div>
-      <span>{fmt(total)}</span>
     </div>
   );
 }

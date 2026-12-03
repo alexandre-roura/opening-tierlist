@@ -26,11 +26,4 @@
     align-items: baseline;
     gap: var(--space-base);
   }
-
-  .counter {
-    color: var(--color-mute);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
 }

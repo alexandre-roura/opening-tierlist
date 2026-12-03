@@ -151,7 +151,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     const now = Number(await slider.getAttribute("aria-valuenow"));
     expect(now).toBeGreaterThanOrEqual(12);
     expect(now).toBeLessThanOrEqual(25);
-    await expect(slider.locator("xpath=preceding-sibling::span[1]")).not.toHaveText("0:00");
+    await expect(slider).not.toHaveAttribute("aria-valuetext", /^0:00 /);
   });
 
   test("replay a ranked opening then return", async ({ page }) => {
@@ -218,7 +218,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     const slider = page.getByRole("slider");
     await expect(slider).toHaveAttribute("aria-valuemin", "0");
     await expect(slider).toHaveAttribute("aria-valuemax", "10");
-    await expect(slider.locator("xpath=preceding-sibling::span[1]")).toHaveText(/^0:0/);
+    await expect(slider).toHaveAttribute("aria-valuetext", /^0:0\d sur 0:10$/);
   });
 
   test("unavailable video still lets you skip", async ({ page }) => {

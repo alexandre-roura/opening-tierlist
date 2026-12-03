@@ -29,8 +29,10 @@ describe("PlayerCard", () => {
   it("shows theme info", () => {
     render(<PlayerCard theme={theme} onSkip={() => {}} />);
     expect(screen.getByRole("heading", { name: "Yuusha" })).toBeInTheDocument();
-    expect(screen.getByText("YOASOBI, Ayase")).toBeInTheDocument();
     expect(screen.getByText("Frieren")).toBeInTheDocument();
+    // no secondary texts: no artist, no meta labels
+    expect(screen.queryByText("YOASOBI, Ayase")).not.toBeInTheDocument();
+    for (const t of ["Anime", "Année", "Séquence", "2023", "OP 1"]) expect(screen.queryByText(t)).toBeNull();
   });
 
   it("video error shows unavailable and skip still works", async () => {
