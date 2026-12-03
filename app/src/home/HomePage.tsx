@@ -1,10 +1,14 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
 import styles from "./HomePage.module.css";
+import { StartDialog } from "./StartDialog";
 
 export function HomePage() {
   usePageTitle(null);
+  // Opens on every click, even with a game in progress (decision 1).
+  const [asking, setAsking] = useState(false);
 
   return (
     <main className={styles.home}>
@@ -13,8 +17,7 @@ export function HomePage() {
           Tier list Openings
         </h1>
         <nav className={styles.menu} aria-label="Menu principal">
-          {/* No action until the "have you played before?" dialog lands (Task 6). */}
-          <button type="button" className={buttons.primary}>
+          <button type="button" className={buttons.primary} onClick={() => setAsking(true)}>
             Commencer la Tierlist
           </button>
           <Link to="/criteres" className={`${buttons.tool} ${styles.item}`}>
@@ -25,6 +28,7 @@ export function HomePage() {
           </Link>
         </nav>
       </section>
+      <StartDialog open={asking} onClose={() => setAsking(false)} />
     </main>
   );
 }

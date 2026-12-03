@@ -46,8 +46,9 @@
     color: var(--color-paper);
   }
 
+  /* A dialog keeps its own short fade (0.2s), set in its module. */
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not(dialog),
     *::before,
     *::after {
       animation-duration: 0.001ms !important;
