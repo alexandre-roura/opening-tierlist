@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L — Diapo · Openings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Direction L — « Diapo » : l'intro est un vrai diaporama de bureau, mise en page par défaut
+     (titre + filet + puces carrées) et une transition différente à chaque diapositive,
+     comme quand on découvre le menu Transitions. Exécuté proprement, nommé en bas de page. */
+  :root {
+    --bg: oklch(0.965 0.003 90); --card: oklch(0.995 0.002 90); --line: oklch(0.89 0.004 90);
+    --row: oklch(0.93 0.004 90); --fg: oklch(0.2 0.005 90); --mute: oklch(0.5 0.006 90);
+    --f: "Hanken Grotesk", system-ui, sans-serif; --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--fg); color: var(--bg); }
+  html { background: var(--bg); color: var(--fg); font: 15px/1.45 var(--f); -webkit-font-smoothing: antialiased; }
+  body { min-height: 100dvh; }
+  body.locked { overflow: hidden; }
+  button, a { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 6px; }
+
+  /* Boutons : outil (contour fin) et principal (proposition : l'inversion encre du toast) */
+  .tool { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.5rem; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 6px; font-size: .8rem; font-weight: 600; text-decoration: none; }
+  .tool:hover { border-color: var(--mute); }
+  .tool:disabled { color: var(--mute); cursor: default; border-color: var(--line); }
+  .primary { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .7rem 1.4rem; background: var(--fg); color: var(--bg); border-radius: 10px; font-size: 1rem; font-weight: 700; text-decoration: none; transition: transform .15s var(--ease); }
+  .primary:hover { background: oklch(0.3 0.005 90); }
+  .primary:active { transform: scale(.98); }
+
+  /* En-tête + menu */
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 1rem clamp(1rem, 3vw, 2rem) 3rem; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .top b { font-weight: 700; }
+  .menu { display: flex; gap: .35rem; }
+  .menu a { min-height: 2.5rem; display: inline-flex; align-items: center; padding: .4rem .75rem; border-radius: 6px; font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--mute); border: 1px solid transparent; }
+  .menu a:hover { color: var(--fg); border-color: var(--line); }
+
+  /* Accueil : une diapositive de titre, posée sur le papier */
+  .home { display: grid; place-items: center; padding: 2.5rem 0; }
+  .titleslide { width: min(100%, 52rem); aspect-ratio: 16 / 9; background: var(--card); border: 1px solid var(--line); border-radius: 12px; display: grid; place-content: center; justify-items: center; text-align: center; padding: 2rem; gap: .25rem; }
+  .titleslide h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+  .titleslide .sub { color: var(--mute); font-size: 1.1rem; margin-bottom: 1.75rem; }
+  .titleslide h1 { margin-bottom: 1.75rem; }
+  .titleslide .resume { margin-top: 1rem; color: var(--mute); font-size: .875rem; font-variant-numeric: tabular-nums; }
+  .titleslide .resume a { color: var(--fg); text-underline-offset: 3px; }
+  .homefoot { display: flex; justify-content: center; gap: 1.25rem; color: var(--mute); font-size: .75rem; font-variant-numeric: tabular-nums; }
+
+  /* Pop-up : une boîte de dialogue « à l'ancienne », barre de titre fine */
+  dialog { margin: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg); padding: 0; width: min(46rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); box-shadow: 0 20px 40px -18px oklch(0.2 0 0 / .4); }
+  dialog::backdrop { background: oklch(0.2 0.005 90 / .45); }
+  dialog[open] { animation: dlg .3s var(--ease); }
+  @keyframes dlg { from { transform: translateY(.75rem) scale(.98); opacity: 0; } }
+  .dbar { display: flex; justify-content: space-between; align-items: center; padding: .35rem .35rem .35rem .9rem; border-bottom: 1px solid var(--line); font-size: .75rem; color: var(--mute); }
+  .dbar button { width: 2.5rem; height: 2.5rem; border-radius: 6px; display: grid; place-items: center; }
+  .dbar button:hover { background: var(--row); color: var(--fg); }
+  .dbody { padding: 1.25rem; }
+  .dbody h2 { font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 1rem; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .choice { position: relative; aspect-ratio: 4 / 3.4; border-radius: 10px; overflow: hidden; text-align: left; background: var(--row); outline-offset: 3px; isolation: isolate; }
+  .choice .media { position: absolute; inset: 0; z-index: -1; transition: transform .4s var(--ease); }
+  .choice:hover .media { transform: scale(1.04); }
+  .choice .cap { position: absolute; inset: auto 0 0 0; padding: 3rem 1rem 1rem; background: linear-gradient(transparent, oklch(0 0 0 / .78)); color: white; }
+  .choice .cap b { display: block; font-size: 1.35rem; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+  .choice .cap small { display: block; font-size: .85rem; opacity: .85; margin-top: .3rem; }
+  .choice.meme .cap { inset: 0; padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(oklch(0 0 0 / .1), transparent 40%, transparent 55%, oklch(0 0 0 / .7)); }
+  .choice.meme .cap b { font-size: 1.5rem; text-align: center; text-transform: uppercase; letter-spacing: .01em; -webkit-text-stroke: 4px oklch(0.12 0 0); paint-order: stroke fill; }
+  .choice.meme .cap small { text-align: left; }
+
+  /* Médias : cadre neutre + légende, l'image s'y pose quand le fichier existe */
+  .media { background: var(--row); display: grid; place-items: center; overflow: hidden; }
+  .media > span { color: oklch(0.42 0.006 90); font-size: .8rem; font-weight: 600; text-align: center; padding: 1rem; line-height: 1.35; }
+  .media > span code { display: block; font: 400 .72rem/1.4 var(--f); margin-top: .2rem; }
+  .media img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media > * { grid-area: 1 / 1; }
+
+  /* Diaporama */
+  .show { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: grid; grid-template-rows: auto 1fr auto; padding: .75rem clamp(.75rem, 3vw, 2rem) calc(.75rem + env(safe-area-inset-bottom)); }
+  .show[hidden] { display: none; }
+  .show.enter { animation: fadein .35s var(--ease); }
+  .showtop { display: flex; justify-content: space-between; align-items: center; min-height: 2.5rem; color: var(--mute); font-size: .8rem; }
+  .skip { color: var(--mute); text-decoration: underline; text-underline-offset: 3px; padding: .5rem; border-radius: 6px; }
+  .skip:hover { color: var(--fg); }
+  .stage { display: grid; place-items: center; min-height: 0; padding: .75rem 0; cursor: pointer; }
+  .deck { display: grid; width: min(100%, 60rem, calc((100dvh - 10rem) * 16 / 9)); }
+  .slide { grid-area: 1 / 1; aspect-ratio: 16 / 9; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.25rem, 4vw, 2.75rem) clamp(1.25rem, 4.5vw, 3.25rem); visibility: hidden; display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+  .slide.on { visibility: visible; z-index: 2; }
+  .slide.was { visibility: visible; z-index: 1; }
+  .slide h2 { font-size: clamp(1.5rem, 3.4vw, 2.4rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; padding-bottom: .6rem; border-bottom: 1px solid var(--fg); margin-bottom: clamp(.9rem, 2.4vw, 1.5rem); }
+  .slide h2 .n { color: var(--mute); font-weight: 600; margin-right: .35em; font-variant-numeric: tabular-nums; }
+  .body { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3vw, 2rem); align-items: start; min-height: 0; }
+  .body.crit { grid-template-columns: 1fr; place-items: center; }
+  .body.crit .media { height: 100%; max-width: 100%; }
+  .body.solo { grid-template-columns: 1fr; max-width: 40rem; }
+  .bul { list-style: none; padding: 0; display: grid; gap: .7rem; font-size: clamp(1rem, 1.7vw, 1.2rem); line-height: 1.4; }
+  .bul li { position: relative; padding-left: 1.2em; }
+  .bul li::before { content: ""; position: absolute; left: 0; top: .5em; width: .42em; height: .42em; background: var(--fg); }
+  .bul li.sub { padding-left: 2.4em; color: var(--mute); font-size: .92em; }
+  .bul li.sub::before { left: 1.2em; background: none; border: 1.5px solid var(--mute); }
+  .slide .media { aspect-ratio: 16 / 9; border-radius: 8px; }
+  .slide.end { place-content: center; text-align: center; grid-template-rows: auto auto; gap: 1.5rem; }
+  .slide.end h2 { border: 0; font-size: clamp(2.5rem, 7vw, 5rem); letter-spacing: -.03em; margin: 0; padding: 0; }
+  .slide.end p { color: var(--mute); font-size: 1rem; }
+
+  .showbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; }
+  .meta { color: var(--mute); font-size: .75rem; font-variant-numeric: tabular-nums; line-height: 1.35; }
+  .meta i { font-style: normal; display: block; }
+  .dots { display: flex; gap: .15rem; }
+  .dots button { width: 1.5rem; height: 2.5rem; display: grid; place-items: center; }
+  .dots button::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: background .2s, width .2s var(--ease); }
+  .dots button[aria-current="true"]::before { background: var(--fg); width: 18px; }
+  .nav { display: flex; gap: .35rem; justify-content: flex-end; }
+  .nav .tool { min-width: 6.5rem; }
+  .nav .go { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+  /* Le menu Transitions, version propre */
+  .slide.in { animation: var(--tr) both; }
+  .slide.was.out { animation: hold .7s both; }
+  @keyframes hold { to { opacity: 1; } }
+  @keyframes fadein { from { opacity: 0; } }
+  [data-tr="fondu"] { --tr: fadein .6s var(--ease); }
+  [data-tr="volet"] { --tr: volet .65s var(--ease); }
+  @keyframes volet { from { clip-path: inset(0 100% 0 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
+  [data-tr="rebond"] { --tr: rebond .85s linear; }
+  @keyframes rebond {
+    0% { transform: translateY(-105%); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+    55% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .4, .5, 1); }
+    72% { transform: translateY(-7%); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+    86% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .4, .5, 1); }
+    93% { transform: translateY(-1.5%); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+    100% { transform: none; }
+  }
+  [data-tr="cercle"] { --tr: cercle .7s var(--ease); }
+  @keyframes cercle { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+  @property --b { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+  [data-tr="store"] { --tr: store .75s var(--ease); -webkit-mask: repeating-linear-gradient(#000 0 var(--b), transparent var(--b) 12.5%); mask: repeating-linear-gradient(#000 0 var(--b), transparent var(--b) 12.5%); }
+  @keyframes store { from { --b: 0%; } to { --b: 12.5%; } }
+  [data-tr="zoom"] { --tr: zoom .6s var(--ease); }
+  @keyframes zoom { from { transform: scale(.3); opacity: 0; } }
+  [data-tr="losange"] { --tr: losange .8s var(--ease); }
+  @keyframes losange {
+    from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+    to { clip-path: polygon(50% -55%, 155% 50%, 50% 155%, -55% 50%); }
+  }
+
+  @media (max-width: 860px) {
+    .menu a { padding: .4rem .5rem; }
+    .titleslide { aspect-ratio: auto; min-height: 26rem; }
+    .choices { grid-template-columns: 1fr; }
+    .choice { aspect-ratio: 16 / 8.5; }
+    .dbody h2 { font-size: 1.4rem; }
+    .deck { width: 100%; }
+    .slide { aspect-ratio: auto; min-height: 0; grid-template-rows: auto auto; align-content: start; }
+    .slide.end { align-content: center; min-height: 18rem; }
+    .body { grid-template-columns: 1fr; }
+    .body.crit .media { width: 100%; height: auto; }
+    .showbar { grid-template-columns: 1fr auto; }
+    .showbar .meta { display: none; }
+    .nav .tool { min-width: 0; }
+    .nav .back { display: none; }
+  }
+  @media (max-width: 520px) {
+    .top { flex-direction: column; align-items: stretch; gap: .25rem; }
+    .menu { justify-content: space-between; }
+    .homefoot { flex-direction: column; align-items: center; gap: .2rem; }
+  }
+  /* Mouvement réduit : toutes les transitions deviennent un fondu court */
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .slide.in { --tr: fadein .25s linear !important; transform: none !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; }
+    dialog[open], .show.enter { animation: fadein .2s linear; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <b>Openings</b>
+    <nav class="menu" aria-label="Menu principal">
+      <a href="k-tiermaker.html">Partie</a>
+      <a href="k-tiermaker.html">Tier list</a>
+      <a href="o-pages.html#criteres">Critères</a>
+      <a href="o-pages.html#parametres">Paramètres</a>
+    </nav>
+  </header>
+
+  <main class="home">
+    <section class="titleslide" aria-labelledby="ttl">
+      <h1 id="ttl">Tier list d'openings</h1>
+      <button class="primary" id="start">Commencer la Tierlist</button>
+      <p class="resume">42 classés</p>
+    </section>
+  </main>
+</div>
+
+<dialog id="ask" aria-labelledby="askT">
+  <div class="dbar"><span>Question</span><button id="askX" aria-label="Fermer"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <div class="dbody">
+    <h2 id="askT">Avez-vous déjà joué avant ?</h2>
+    <div class="choices">
+      <button class="choice" id="never">
+        <span class="media"><span>[Image — personnage de Squid Game, content]<code>media/squid-content.jpg</code></span><img src="media/squid-content.jpg" alt="" onerror="this.remove()"></span>
+        <span class="cap"><b>Je n'ai jamais joué</b><small>Voir l'intro (7 diapos)</small></span>
+      </button>
+      <button class="choice meme" id="already">
+        <span class="media"><span>[GIF — « J'ai déjà joué à ce jeu avant »]<code>media/deja-joue.gif</code></span><img src="media/deja-joue.gif" alt="" onerror="this.remove()"></span>
+        <span class="cap"><b>J'ai déjà joué à ce jeu avant</b><small>Aller directement à la partie</small></span>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<section class="show" id="show" hidden aria-roledescription="diaporama" aria-label="Intro">
+  <div class="showtop"><span>Intro</span><button class="skip" id="skip">Passer l'intro</button></div>
+  <div class="stage" id="stage">
+    <div class="deck" id="deck">
+      <article class="slide" data-tr="fondu" data-name="Fondu">
+        <h2>C'est une tier list d'openings</h2>
+        <div class="body solo"><ul class="bul">
+          <li>Il y a des critères.</li>
+          <li class="sub">Mais on peut également s'en battre les couilles.</li>
+        </ul></div>
+      </article>
+      <article class="slide" data-tr="volet" data-name="Volet">
+        <h2><span class="n">1.</span>La musicalité</h2>
+        <div class="body crit"><span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><img src="media/musicalite.gif" alt="" onerror="this.remove()"></span></div>
+      </article>
+      <article class="slide" data-tr="rebond" data-name="Rebond">
+        <h2><span class="n">2.</span>Les émotions</h2>
+        <div class="body crit"><span class="media"><span>[GIF Zidane — « les émotions »]<code>media/zidane-emotions.gif</code></span><img src="media/zidane-emotions.gif" alt="" onerror="this.remove()"></span></div>
+      </article>
+      <article class="slide" data-tr="cercle" data-name="Cercle">
+        <h2><span class="n">3.</span>Le trigger, l'intro</h2>
+        <div class="body crit"><span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span><img src="media/trigger.gif" alt="" onerror="this.remove()"></span></div>
+      </article>
+      <article class="slide" data-tr="store" data-name="Store vénitien">
+        <h2><span class="n">4.</span>Le visuel</h2>
+        <div class="body crit"><span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><img src="media/visuel.gif" alt="" onerror="this.remove()"></span></div>
+      </article>
+      <article class="slide" data-tr="zoom" data-name="Zoom">
+        <h2><span class="n">5.</span>La cohérence avec son anime</h2>
+        <div class="body crit"><span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span><img src="media/coherence.gif" alt="" onerror="this.remove()"></span></div>
+      </article>
+      <article class="slide end" data-tr="losange" data-name="Losange">
+        <h2>C'est parti !! 🥳🥳🤪</h2>
+        <p>Clic ou → pour lancer la partie</p>
+      </article>
+    </div>
+  </div>
+  <div class="showbar">
+    <p class="meta" aria-live="polite"><i id="cnt">Diapositive 1 sur 7</i><i id="trn">Transition : Fondu</i></p>
+    <div class="dots" id="dots" role="group" aria-label="Diapositives"></div>
+    <div class="nav"><button class="tool back" id="prev">Précédent</button><button class="tool" id="next">Suivant</button></div>
+  </div>
+</section>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const GAME = "k-tiermaker.html";
+  const ask = $("ask"), show = $("show");
+  const slides = [...document.querySelectorAll(".slide")];
+  let cur = 0;
+
+  $("start").onclick = () => ask.showModal();
+  $("askX").onclick = () => ask.close();
+  ask.addEventListener("click", (e) => { if (e.target === ask) ask.close(); });
+  $("already").onclick = () => { location.href = GAME; };
+  $("never").onclick = () => { ask.close(); openShow(); };
+
+  $("dots").innerHTML = slides.map((_, k) => `<button aria-label="Diapositive ${k + 1}"></button>`).join("");
+  const dots = [...$("dots").children];
+  dots.forEach((d, k) => d.onclick = () => go(k));
+
+  function openShow() {
+    show.hidden = false; show.classList.add("enter"); document.body.classList.add("locked");
+    cur = -1; go(0); $("next").focus();
+  }
+  function go(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur) return;
+    slides.forEach((s) => s.classList.remove("was", "out", "in"));
+    if (cur >= 0) slides[cur].classList.add("was", "out");
+    slides.forEach((s, k) => { s.classList.toggle("on", k === n); s.setAttribute("aria-hidden", k !== n); });
+    const s = slides[n]; void s.offsetWidth; s.classList.add("in");
+    cur = n;
+    dots.forEach((d, k) => d.setAttribute("aria-current", k === n));
+    $("cnt").textContent = `Diapositive ${n + 1} sur ${slides.length}`;
+    $("trn").textContent = `Transition : ${s.dataset.name}`;
+    $("prev").disabled = n === 0;
+    $("next").textContent = n === slides.length - 1 ? "Lancer la partie" : "Suivant";
+    $("next").classList.toggle("go", n === slides.length - 1);
+  }
+  const next = () => cur === slides.length - 1 ? (location.href = GAME) : go(cur + 1);
+  $("next").onclick = next;
+  $("prev").onclick = () => go(cur - 1);
+  $("skip").onclick = () => { location.href = GAME; };
+  $("stage").onclick = next;
+  document.addEventListener("keydown", (e) => {
+    if (show.hidden) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Escape") { location.href = GAME; }
+  });
+</script>
+</body>
+</html>

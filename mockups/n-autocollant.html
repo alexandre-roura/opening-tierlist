@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>N — Autocollant · Openings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Direction N — « Autocollant » : des étiquettes blanches un peu de travers, collées à la main,
+     des bouts de scotch sur les GIF, et chaque diapo qui se « plaque » avec un petit rebond.
+     Le WordArt n'apparaît qu'une fois, en arche, sur « C'est parti !! ». */
+  :root {
+    --bg: oklch(0.965 0.003 90); --card: oklch(0.995 0.002 90); --line: oklch(0.89 0.004 90);
+    --row: oklch(0.93 0.004 90); --fg: oklch(0.2 0.005 90); --mute: oklch(0.5 0.006 90);
+    --tier-ink: oklch(0.2 0.02 60);
+    --t-S: oklch(0.74 0.14 22); --t-A: oklch(0.81 0.13 60); --t-B: oklch(0.89 0.13 98); --t-C: oklch(0.85 0.13 145); --t-D: oklch(0.80 0.09 235);
+    --tape: oklch(0.9 0.012 90 / .72);
+    --f: "Hanken Grotesk", system-ui, sans-serif; --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--fg); color: var(--bg); }
+  html { background: var(--bg); color: var(--fg); font: 15px/1.45 var(--f); -webkit-font-smoothing: antialiased; }
+  body.locked { overflow: hidden; }
+  button, a { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 6px; }
+
+  .tool { display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 6px; font-size: .8rem; font-weight: 600; text-decoration: none; }
+  .tool:hover { border-color: var(--mute); }
+  .tool:disabled { color: var(--mute); cursor: default; border-color: var(--line); }
+  .primary { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .7rem 1.5rem; background: var(--fg); color: var(--bg); border-radius: 10px; font-size: 1rem; font-weight: 700; }
+  .primary:hover { background: oklch(0.3 0.005 90); }
+
+  /* L'étiquette : blanche, filet, un peu de travers, coin décollé */
+  .sticker { display: inline-block; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .3em .65em; rotate: var(--r, -2deg); position: relative;
+    background-image: linear-gradient(225deg, var(--bg) 0 .5rem, oklch(0.9 0.004 90) .5rem .56rem, transparent .56rem); }
+
+  /* Accueil */
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 1rem clamp(1rem, 3vw, 2rem) 3rem; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .top b { font-weight: 700; }
+  .menu { display: flex; gap: .35rem; flex-wrap: wrap; }
+  .home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; min-height: calc(100dvh - 7rem); padding: 2rem 0; }
+  .pitch h1 { font-size: clamp(2.5rem, 5.5vw, 4.25rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; text-wrap: balance; }
+  .pitch h1 .sticker { font-size: .78em; --r: -3deg; margin-top: .15em; }
+  .pitch h1 { margin-bottom: 2rem; }
+  .pitch .row2 { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .pitch .row2 span { color: var(--mute); font-size: .875rem; font-variant-numeric: tabular-nums; }
+  /* Aperçu du tableau : les rangs désignés portent leur pastel */
+  .preview { position: relative; }
+  .board { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--row); }
+  .brow { display: grid; grid-template-columns: 4.5rem 1fr; min-height: 4.5rem; border-bottom: 2px solid var(--bg); }
+  .brow:last-child { border-bottom: 0; }
+  .brow b { background: var(--c); color: var(--tier-ink); display: grid; place-items: center; font-size: 1.5rem; font-weight: 700; }
+  .brow i { display: flex; }
+  .brow i::before { content: ""; width: calc(var(--n) * 4.5rem); background: repeating-linear-gradient(90deg, oklch(0.85 0.004 90) 0 4.5rem, oklch(0.82 0.004 90) 4.5rem 9rem); }
+  .preview .sticker { position: absolute; font-weight: 700; font-size: .95rem; padding: .45rem .8rem; }
+  .preview .s1 { top: -1rem; right: 1.5rem; --r: 4deg; }
+  .preview .s2 { bottom: -1.1rem; left: 2rem; --r: -3deg; font-weight: 600; font-size: .875rem; }
+
+  /* Pop-up */
+  dialog { margin: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg); padding: 1.5rem; width: min(48rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); box-shadow: 0 20px 40px -18px oklch(0.2 0 0 / .4); overflow: visible; }
+  dialog::backdrop { background: oklch(0.2 0.005 90 / .45); }
+  dialog[open] { animation: slap .45s var(--ease); }
+  dialog h2 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin-bottom: 1.25rem; padding-right: 2.5rem; }
+  .x { position: absolute; top: .6rem; right: .6rem; width: 2.5rem; height: 2.5rem; border-radius: 6px; display: grid; place-items: center; color: var(--mute); }
+  .x:hover { background: var(--row); color: var(--fg); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .choice { position: relative; aspect-ratio: 4 / 3.6; border-radius: 10px; overflow: hidden; isolation: isolate; outline-offset: 3px; text-align: left; transition: rotate .25s var(--ease); }
+  .choice:hover { rotate: -1deg; }
+  .choice + .choice:hover { rotate: 1deg; }
+  .choice .media { position: absolute; inset: 0; z-index: -1; }
+  .choice .lab { position: absolute; left: .9rem; bottom: .9rem; right: .9rem; display: grid; justify-items: start; gap: .4rem; }
+  .choice .lab .sticker { font-size: 1.25rem; font-weight: 700; line-height: 1.15; padding: .45rem .75rem; }
+  .choice .lab small { font-size: .8rem; font-weight: 600; background: var(--fg); color: var(--bg); padding: .15rem .5rem; border-radius: 4px; }
+  .choice.meme .lab { inset: 0; padding: .9rem; display: flex; flex-direction: column; justify-content: space-between; align-items: center; background: linear-gradient(transparent 50%, oklch(0 0 0 / .55)); }
+  .choice.meme .caption { color: white; font-size: 1.45rem; font-weight: 700; line-height: 1.1; text-align: center; text-transform: uppercase; -webkit-text-stroke: 4px oklch(0.12 0 0); paint-order: stroke fill; margin-top: auto; }
+  .choice.meme .lab small { align-self: flex-start; margin-top: .6rem; }
+
+  .media { background: var(--row); display: grid; place-items: center; overflow: hidden; }
+  .media > * { grid-area: 1 / 1; }
+  .media > span { color: oklch(0.42 0.006 90); font-size: .8rem; font-weight: 600; text-align: center; padding: 1rem; line-height: 1.35; }
+  .media > span code { display: block; font: 400 .72rem/1.4 var(--f); margin-top: .2rem; }
+  .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Diaporama */
+  .show { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: grid; grid-template-rows: auto 1fr auto; padding: .75rem clamp(.75rem, 3vw, 2rem) calc(.75rem + env(safe-area-inset-bottom)); }
+  .show[hidden] { display: none; }
+  .show.enter { animation: fade .3s var(--ease); }
+  @keyframes fade { from { opacity: 0; } }
+  .showtop { display: flex; justify-content: space-between; align-items: center; min-height: 2.5rem; font-size: .8rem; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .skip { color: var(--mute); text-decoration: underline; text-underline-offset: 3px; padding: .5rem; border-radius: 6px; }
+  .skip:hover { color: var(--fg); }
+  .stage { display: grid; place-items: center; min-height: 0; cursor: pointer; padding: 1rem 0; overflow: hidden; }
+  .slides { display: grid; width: min(100%, 54rem); }
+  .slide { grid-area: 1 / 1; visibility: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  .slide.on { visibility: visible; }
+  .slide.on.in .txt { animation: slap .55s var(--ease) both; }
+  .slide.on.in .shot { animation: slap .55s var(--ease) .12s both; }
+  .slide.was { visibility: visible; animation: peel .3s var(--ease) both; }
+  @keyframes slap { 0% { transform: scale(1.18) rotate(-5deg); opacity: 0; } 55% { transform: scale(.97) rotate(.6deg); opacity: 1; } 100% { transform: none; } }
+  @keyframes peel { to { transform: translateY(-.75rem) rotate(2deg); opacity: 0; } }
+  .slide .badge { display: inline-grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--fg); color: var(--bg); font-size: 1.4rem; font-weight: 700; rotate: -8deg; margin-bottom: .9rem; font-variant-numeric: tabular-nums; }
+  .slide h2 { font-size: clamp(1.9rem, 4.6vw, 3.1rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
+  .slide h2.sticker { padding: .2em .5em; }
+  .slide p { font-size: clamp(1.05rem, 1.9vw, 1.25rem); margin-top: 1rem; max-width: 26rem; line-height: 1.45; }
+  .slide p.aside { color: var(--mute); }
+  .shot { position: relative; padding: .55rem; background: var(--card); border: 1px solid var(--line); border-radius: 4px; rotate: 1.5deg; }
+  .shot .media { aspect-ratio: 16 / 9; }
+  .shot::before, .shot::after { content: ""; position: absolute; width: 4.5rem; height: 1.4rem; background: var(--tape); border-left: 1px dashed oklch(0.82 0.006 90); border-right: 1px dashed oklch(0.82 0.006 90); }
+  .shot::before { top: -.7rem; left: -1.2rem; rotate: -35deg; }
+  .shot::after { bottom: -.7rem; right: -1.2rem; rotate: -35deg; }
+  .slide.intro, .slide.end { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .slide.intro p { margin-inline: auto; max-width: 34rem; }
+  .slide.intro p.aside .sticker { color: var(--fg); --r: 1.5deg; margin-top: .4rem; font-weight: 600; }
+  /* WordArt léger : l'arche */
+  .arch { display: flex; justify-content: center; font-size: clamp(2.8rem, 9vw, 5.75rem); font-weight: 700; letter-spacing: -.02em; line-height: 1; padding-top: .3em; }
+  .arch span { display: inline-block; transform: translateY(calc(var(--t) * var(--t) * .32em)) rotate(calc(var(--t) * 9deg)); color: var(--fg); text-shadow: .04em .05em 0 var(--line); white-space: pre; }
+  .slide p.emo { font-size: clamp(2rem, 6vw, 3.25rem); margin-top: .4rem; }
+  .tiers { display: flex; gap: .35rem; margin-top: 1.5rem; }
+  .tiers b { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; background: var(--c); color: var(--tier-ink); font-weight: 700; font-size: 1.2rem; border-radius: 4px; rotate: var(--r); }
+  .slide.end .hint { color: var(--mute); font-size: .9rem; margin-top: 1.25rem; }
+
+  .showbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; }
+  .dots { display: flex; }
+  .dots button { width: 1.6rem; height: 2.5rem; display: grid; place-items: center; }
+  .dots button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--mute); transition: background .2s, transform .2s var(--ease); }
+  .dots button[aria-current="true"]::before { background: var(--fg); border-color: var(--fg); transform: scale(1.2); }
+  .navl { display: flex; } .navr { display: flex; justify-content: flex-end; }
+  .go { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+  @media (max-width: 860px) {
+    .home { grid-template-columns: 1fr; min-height: 0; gap: 2.75rem; }
+    .brow { grid-template-columns: 3.5rem 1fr; min-height: 3.25rem; }
+    .brow b { font-size: 1.2rem; }
+    .brow i::before { width: calc(var(--n) * 3.25rem); background: repeating-linear-gradient(90deg, oklch(0.85 0.004 90) 0 3.25rem, oklch(0.82 0.004 90) 3.25rem 6.5rem); }
+    .choices { grid-template-columns: 1fr; }
+    .choice { aspect-ratio: 16 / 9; }
+    dialog { padding: 1.1rem 1rem 1rem; }
+    .slide { grid-template-columns: 1fr; gap: 1.75rem; text-align: center; justify-items: center; }
+    .slide p { margin-inline: auto; }
+    .shot { width: min(100%, 22rem); }
+    .showbar { grid-template-columns: auto 1fr auto; } .dots { justify-content: center; }
+    .dots button { width: 1.15rem; }
+  }
+  @media (max-width: 520px) {
+    .top { flex-direction: column; align-items: stretch; gap: .35rem; }
+    .menu .tool { flex: 1; padding: .5rem .3rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .slide.on.in .txt, .slide.on.in .shot { animation: fade .25s linear both; }
+    .slide.was { animation: none; visibility: hidden; }
+    dialog[open], .show.enter { animation: fade .2s linear; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <b>Openings</b>
+    <nav class="menu" aria-label="Menu principal">
+      <a class="tool" href="k-tiermaker.html">Partie</a>
+      <a class="tool" href="k-tiermaker.html">Tier list</a>
+      <a class="tool" href="o-pages.html#criteres">Critères</a>
+      <a class="tool" href="o-pages.html#parametres">Paramètres</a>
+    </nav>
+  </header>
+  <main class="home">
+    <section class="pitch" aria-labelledby="ttl">
+      <h1 id="ttl">Tier list <span class="sticker">d'openings</span></h1>
+      <div class="row2"><button class="primary" id="start">Commencer la Tierlist</button><span>42 classés</span></div>
+    </section>
+    <div class="preview" aria-hidden="true">
+      <div class="board">
+        <div class="brow" style="--c:var(--t-S)"><b>S</b><i style="--n:3"></i></div>
+        <div class="brow" style="--c:var(--t-A)"><b>A</b><i style="--n:5"></i></div>
+        <div class="brow" style="--c:var(--t-B)"><b>B</b><i style="--n:4"></i></div>
+        <div class="brow" style="--c:var(--t-C)"><b>C</b><i style="--n:2"></i></div>
+        <div class="brow" style="--c:var(--t-D)"><b>D</b><i style="--n:1"></i></div>
+      </div>
+      <span class="sticker s1">42 classés</span>
+      <span class="sticker s2">5 critères</span>
+    </div>
+  </main>
+</div>
+
+<dialog id="ask" aria-labelledby="askT">
+  <button class="x" id="askX" aria-label="Fermer"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+  <h2 id="askT">Avez-vous déjà joué avant ?</h2>
+  <div class="choices">
+    <button class="choice" id="never">
+      <span class="media"><span>[Image — personnage de Squid Game, content]<code>media/squid-content.jpg</code></span><img src="media/squid-content.jpg" alt="" onerror="this.remove()"></span>
+      <span class="lab"><span class="sticker" style="--r:-2.5deg">Je n'ai jamais joué</span><small>Voir l'intro (7 diapos)</small></span>
+    </button>
+    <button class="choice meme" id="already">
+      <span class="media"><span>[GIF — « J'ai déjà joué à ce jeu avant »]<code>media/deja-joue.gif</code></span><img src="media/deja-joue.gif" alt="" onerror="this.remove()"></span>
+      <span class="lab"><span class="caption">J'ai déjà joué à ce jeu avant</span><small>Aller directement à la partie</small></span>
+    </button>
+  </div>
+</dialog>
+
+<section class="show" id="show" hidden aria-roledescription="diaporama" aria-label="Intro">
+  <div class="showtop"><span id="cnt" aria-live="polite">1 / 7</span><button class="skip" id="skip">Passer l'intro</button></div>
+  <div class="stage" id="stage">
+    <div class="slides">
+      <article class="slide intro">
+        <div class="txt">
+          <h2 class="sticker" style="--r:-1.5deg">C'est une tier list d'openings</h2>
+          <p>Il y a des critères.</p>
+          <p class="aside"><span class="sticker">Mais on peut également s'en battre les couilles.</span></p>
+        </div>
+      </article>
+      <article class="slide">
+        <div class="txt"><span class="badge">1</span><h2>La musicalité</h2></div>
+        <figure class="shot"><span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><img src="media/musicalite.gif" alt="" onerror="this.remove()"></span></figure>
+      </article>
+      <article class="slide">
+        <div class="txt"><span class="badge">2</span><h2>Les émotions</h2></div>
+        <figure class="shot"><span class="media"><span>[GIF Zidane — « les émotions »]<code>media/zidane-emotions.gif</code></span><img src="media/zidane-emotions.gif" alt="" onerror="this.remove()"></span></figure>
+      </article>
+      <article class="slide">
+        <div class="txt"><span class="badge">3</span><h2>Le trigger, l'intro</h2></div>
+        <figure class="shot"><span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span><img src="media/trigger.gif" alt="" onerror="this.remove()"></span></figure>
+      </article>
+      <article class="slide">
+        <div class="txt"><span class="badge">4</span><h2>Le visuel</h2></div>
+        <figure class="shot"><span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><img src="media/visuel.gif" alt="" onerror="this.remove()"></span></figure>
+      </article>
+      <article class="slide">
+        <div class="txt"><span class="badge">5</span><h2>La cohérence avec son anime</h2></div>
+        <figure class="shot"><span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span><img src="media/coherence.gif" alt="" onerror="this.remove()"></span></figure>
+      </article>
+      <article class="slide end">
+        <div class="txt">
+          <h2 class="arch" aria-label="C'est parti !!">C'est parti !!</h2>
+          <p class="emo" aria-hidden="true">🥳🥳🤪</p>
+          <div class="tiers" aria-hidden="true">
+            <b style="--c:var(--t-S);--r:-4deg">S</b><b style="--c:var(--t-A);--r:3deg">A</b><b style="--c:var(--t-B);--r:-2deg">B</b><b style="--c:var(--t-C);--r:4deg">C</b><b style="--c:var(--t-D);--r:-3deg">D</b>
+          </div>
+          <p class="hint">Clic ou → pour lancer la partie</p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="showbar">
+    <div class="navl"><button class="tool" id="prev">Précédent</button></div>
+    <div class="dots" id="dots" role="group" aria-label="Diapositives"></div>
+    <div class="navr"><button class="tool" id="next">Suivant</button></div>
+  </div>
+</section>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const GAME = "k-tiermaker.html";
+  const ask = $("ask"), show = $("show");
+  const slides = [...document.querySelectorAll(".slide")];
+  let cur = -1;
+
+  // Arche WordArt : chaque lettre posée sur une parabole
+  document.querySelectorAll(".arch").forEach((el) => {
+    const ch = [...el.textContent], n = ch.length - 1;
+    el.innerHTML = ch.map((c, i) => `<span aria-hidden="true" style="--t:${(i / n * 2 - 1).toFixed(3)}">${c}</span>`).join("");
+  });
+
+  $("start").onclick = () => ask.showModal();
+  $("askX").onclick = () => ask.close();
+  ask.addEventListener("click", (e) => { if (e.target === ask) ask.close(); });
+  $("already").onclick = () => { location.href = GAME; };
+  $("never").onclick = () => { ask.close(); show.hidden = false; show.classList.add("enter"); document.body.classList.add("locked"); cur = -1; go(0); $("next").focus(); };
+
+  $("dots").innerHTML = slides.map((_, k) => `<button aria-label="Diapositive ${k + 1}"></button>`).join("");
+  const dots = [...$("dots").children];
+  dots.forEach((d, k) => d.onclick = (e) => { e.stopPropagation(); go(k); });
+
+  function go(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur) return;
+    slides.forEach((s, k) => { s.classList.remove("was", "in"); s.classList.toggle("on", k === n); s.setAttribute("aria-hidden", k !== n); });
+    if (cur >= 0) slides[cur].classList.add("was");
+    const s = slides[n]; void s.offsetWidth; s.classList.add("in");
+    cur = n;
+    dots.forEach((d, k) => d.setAttribute("aria-current", k === n));
+    $("cnt").textContent = `${n + 1} / ${slides.length}`;
+    $("prev").disabled = n === 0;
+    const last = n === slides.length - 1;
+    $("next").textContent = last ? "Lancer la partie" : "Suivant";
+    $("next").classList.toggle("go", last);
+  }
+  const next = () => cur === slides.length - 1 ? (location.href = GAME) : go(cur + 1);
+  $("next").onclick = next;
+  $("prev").onclick = () => go(cur - 1);
+  $("skip").onclick = () => { location.href = GAME; };
+  $("stage").onclick = next;
+  document.addEventListener("keydown", (e) => {
+    if (show.hidden) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Escape") { location.href = GAME; }
+  });
+</script>
+</body>
+</html>

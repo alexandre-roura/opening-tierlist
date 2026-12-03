@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M — Karaoké · Openings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Direction M — « Karaoké » : l'intro se lit comme des paroles qui s'allument mot à mot,
+     avec la petite balle qui saute d'un mot à l'autre ; les diapos montent comme un générique
+     de fin. L'accueil est un menu de générique, avec ses points de conduite. */
+  :root {
+    --bg: oklch(0.965 0.003 90); --card: oklch(0.995 0.002 90); --line: oklch(0.89 0.004 90);
+    --row: oklch(0.93 0.004 90); --fg: oklch(0.2 0.005 90); --mute: oklch(0.5 0.006 90);
+    --unlit: oklch(0.76 0.005 90);
+    --f: "Hanken Grotesk", system-ui, sans-serif; --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--fg); color: var(--bg); }
+  html { background: var(--bg); color: var(--fg); font: 15px/1.45 var(--f); -webkit-font-smoothing: antialiased; }
+  body.locked { overflow: hidden; }
+  button, a { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 6px; }
+
+  .tool { display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 6px; font-size: .8rem; font-weight: 600; }
+  .tool:hover { border-color: var(--mute); }
+  .tool:disabled { color: var(--mute); cursor: default; border-color: var(--line); }
+  .primary { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.25rem; padding: .7rem 1.4rem; background: var(--fg); color: var(--bg); border-radius: 10px; font-size: 1.05rem; font-weight: 700; }
+  .primary:hover { background: oklch(0.3 0.005 90); }
+
+  /* Karaoké : chaque mot passe de « pas encore chanté » à l'encre, la balle saute au-dessus */
+  .k .w { position: relative; display: inline-block; color: var(--unlit); animation: lit .01s linear both; animation-delay: calc(var(--d, 0s) + var(--i) * var(--step, .16s)); }
+  .k .w::before { content: ""; position: absolute; left: 50%; top: -.42em; width: .26em; height: .26em; margin-left: -.13em; border-radius: 50%; background: var(--fg); opacity: 0; animation: hop var(--step, .16s) linear both; animation-delay: inherit; }
+  .k .w.last::before { animation-name: hoplast; }
+  @keyframes lit { to { color: var(--fg); } }
+  @keyframes hop { 0% { opacity: 1; transform: translate(-.4em, .15em); } 50% { opacity: 1; transform: translateY(-.2em); } 99% { opacity: 1; transform: translate(.4em, .15em); } 100% { opacity: 0; } }
+  @keyframes hoplast { 0% { opacity: 1; transform: translate(-.4em, .15em); } 50% { opacity: 1; transform: translateY(-.2em); } 100% { opacity: 0; transform: translateY(.1em); } }
+
+  /* Accueil : un générique */
+  .home { min-height: 100dvh; display: grid; place-items: center; padding: 2rem clamp(1rem, 4vw, 2rem); }
+  .credits { width: min(100%, 30rem); text-align: center; }
+  .credits h1 { font-size: clamp(2.6rem, 8vw, 4.5rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; margin: 0 0 2rem; text-wrap: balance; }
+  .credits .sub { font-size: 1.2rem; font-weight: 600; line-height: 1.35; margin-bottom: 2rem; }
+  .menu { list-style: none; padding: 0; margin-top: 1.75rem; text-align: left; }
+  .menu a { display: flex; align-items: baseline; gap: .5rem; min-height: 2.75rem; padding: .55rem 0; text-decoration: none; font-weight: 600; border-radius: 6px; }
+  .menu a::after { content: ""; order: 2; flex: 1; border-bottom: 2px dotted var(--line); translate: 0 -.25em; }
+  .menu a span { order: 3; color: var(--mute); font-weight: 400; font-size: .875rem; font-variant-numeric: tabular-nums; }
+  .menu a:hover::after { border-color: var(--mute); }
+  .credits .foot { margin-top: 2rem; color: var(--mute); font-size: .75rem; }
+
+  /* Pop-up */
+  dialog { margin: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg); padding: 1.5rem; width: min(48rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); box-shadow: 0 20px 40px -18px oklch(0.2 0 0 / .4); text-align: center; }
+  dialog::backdrop { background: oklch(0.2 0.005 90 / .45); }
+  dialog[open] { animation: rise .35s var(--ease); }
+  @keyframes rise { from { transform: translateY(1rem); opacity: 0; } }
+  dialog h2 { font-size: clamp(1.4rem, 3.4vw, 2rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: .25rem 0 1.25rem; }
+  .x { position: absolute; top: .5rem; right: .5rem; width: 2.5rem; height: 2.5rem; border-radius: 6px; display: grid; place-items: center; color: var(--mute); }
+  .x:hover { background: var(--row); color: var(--fg); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; text-align: left; }
+  .choice { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; isolation: isolate; outline-offset: 3px; }
+  .choice .media { position: absolute; inset: 0; z-index: -1; transition: transform .4s var(--ease); }
+  .choice:hover .media { transform: scale(1.04); }
+  .choice .cap { position: absolute; inset: auto 0 0 0; padding: 3.5rem 1.1rem 1.1rem; background: linear-gradient(transparent, oklch(0 0 0 / .8)); color: white; }
+  .choice .cap b { display: block; font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+  .choice .cap small { display: block; font-size: .85rem; opacity: .85; margin-top: .35rem; }
+  /* Le mème : sous-titre de karaoké posé sur le GIF */
+  .choice.meme .cap b { font-size: 1.35rem; text-align: center; background: oklch(0 0 0 / .55); padding: .35rem .6rem; border-radius: 4px; width: fit-content; margin: 0 auto; }
+  .choice.meme .cap small { text-align: center; }
+
+  .media { background: var(--row); display: grid; place-items: center; overflow: hidden; }
+  .media > * { grid-area: 1 / 1; }
+  .media > span { color: oklch(0.42 0.006 90); font-size: .8rem; font-weight: 600; text-align: center; padding: 1rem; line-height: 1.35; }
+  .media > span code { display: block; font: 400 .72rem/1.4 var(--f); margin-top: .2rem; }
+  .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Diaporama : plein écran papier, texte centré, le générique monte */
+  .show { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: grid; grid-template-rows: auto 1fr auto; padding: .75rem clamp(.75rem, 3vw, 2rem) calc(.75rem + env(safe-area-inset-bottom)); }
+  .show[hidden] { display: none; }
+  .show.enter { animation: fade .4s var(--ease); }
+  @keyframes fade { from { opacity: 0; } }
+  .showtop { display: flex; justify-content: space-between; align-items: center; min-height: 2.5rem; }
+  .track { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .skip { color: var(--mute); text-decoration: underline; text-underline-offset: 3px; padding: .5rem; border-radius: 6px; font-size: .875rem; }
+  .skip:hover { color: var(--fg); }
+  .stage { display: grid; place-items: center; overflow: hidden; cursor: pointer; min-height: 0; }
+  .slides { display: grid; width: min(100%, 46rem); }
+  .slide { grid-area: 1 / 1; text-align: center; display: grid; justify-items: center; align-content: center; gap: 1.25rem; visibility: hidden; }
+  .slide.on { visibility: visible; }
+  .slide.on.in { animation: credit .7s var(--ease) both; }
+  .slide.was { visibility: visible; animation: creditout .45s var(--ease) both; }
+  @keyframes credit { from { transform: translateY(3rem); opacity: 0; } }
+  @keyframes creditout { to { transform: translateY(-2.5rem); opacity: 0; } }
+  .slide .num { font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .slide h2 { font-size: clamp(2rem, 6vw, 3.75rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.02; text-wrap: balance; }
+  .slide .k { font-size: clamp(1.15rem, 2.6vw, 1.55rem); font-weight: 600; line-height: 1.6; max-width: 34rem; text-wrap: balance; }
+  .slide .k + .k { margin-top: -.6rem; }
+  .slide .media { width: min(100%, 30rem); aspect-ratio: 16 / 9; border-radius: 8px; }
+  .slide .hint { color: var(--mute); font-size: .9rem; }
+  .slide.end h2 { font-size: clamp(2.75rem, 9vw, 5.5rem); }
+
+  .showbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; }
+  .dots { display: flex; justify-content: center; }
+  .dots button { height: 2.5rem; padding: 0 .2rem; display: grid; place-items: center; }
+  .dots button::before { content: ""; width: 1.4rem; height: 4px; border-radius: 99px; background: var(--line); transition: background .2s; }
+  .dots button.done::before { background: var(--mute); }
+  .dots button[aria-current="true"]::before { background: var(--fg); }
+  .navl { display: flex; } .navr { display: flex; justify-content: flex-end; }
+  .go { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+  @media (max-width: 860px) {
+    .choices { grid-template-columns: 1fr; }
+    .choice { aspect-ratio: 16 / 9; }
+    dialog { padding: 1.25rem 1rem 1rem; }
+    .showbar { grid-template-columns: auto 1fr auto; }
+    .dots button::before { width: .9rem; }
+    .slide .media { width: min(100%, 22rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .k .w { animation: none; color: var(--fg); } .k .w::before { display: none; }
+    .slide.on.in { animation: fade .25s linear both; }
+    .slide.was { animation: none; visibility: hidden; }
+    dialog[open], .show.enter { animation: fade .2s linear; }
+  }
+</style>
+</head>
+<body>
+<main class="home">
+  <section class="credits" aria-labelledby="ttl">
+    <h1 id="ttl" class="k" style="--step:.2s;--d:.3s">Tier list d'openings</h1>
+    <button class="primary" id="start">Commencer la Tierlist</button>
+    <nav aria-label="Menu principal">
+      <ul class="menu">
+        <li><a href="k-tiermaker.html">Partie<span>42 classés</span></a></li>
+        <li><a href="k-tiermaker.html">Tier list<span></span></a></li>
+        <li><a href="o-pages.html#criteres">Critères<span>5</span></a></li>
+        <li><a href="o-pages.html#parametres">Paramètres<span></span></a></li>
+      </ul>
+    </nav>
+  </section>
+</main>
+
+<dialog id="ask" aria-labelledby="askT">
+  <button class="x" id="askX" aria-label="Fermer"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+  <h2 id="askT" class="k" style="--step:.13s;--d:.2s">Avez-vous déjà joué avant ?</h2>
+  <div class="choices">
+    <button class="choice" id="never">
+      <span class="media"><span>[Image — personnage de Squid Game, content]<code>media/squid-content.jpg</code></span><img src="media/squid-content.jpg" alt="" onerror="this.remove()"></span>
+      <span class="cap"><b>Je n'ai jamais joué</b><small>Voir l'intro (7 diapos)</small></span>
+    </button>
+    <button class="choice meme" id="already">
+      <span class="media"><span>[GIF — « J'ai déjà joué à ce jeu avant »]<code>media/deja-joue.gif</code></span><img src="media/deja-joue.gif" alt="" onerror="this.remove()"></span>
+      <span class="cap"><b>J'ai déjà joué à ce jeu avant</b><small>Aller directement à la partie</small></span>
+    </button>
+  </div>
+</dialog>
+
+<section class="show" id="show" hidden aria-roledescription="diaporama" aria-label="Intro">
+  <div class="showtop"><span class="track" id="cnt" aria-live="polite">Piste 1 / 7</span><button class="skip" id="skip">Passer l'intro</button></div>
+  <div class="stage" id="stage">
+    <div class="slides">
+      <article class="slide">
+        <p class="num">Intro</p>
+        <h2>C'est une tier list d'openings</h2>
+        <p class="k" style="--d:.6s">Il y a des critères,</p>
+        <p class="k" style="--d:1.2s">mais on peut également s'en battre les couilles.</p>
+      </article>
+      <article class="slide">
+        <p class="num">Critère 1</p>
+        <h2>La musicalité</h2>
+        <span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><img src="media/musicalite.gif" alt="" onerror="this.remove()"></span>
+      </article>
+      <article class="slide">
+        <p class="num">Critère 2</p>
+        <h2>Les émotions</h2>
+        <span class="media"><span>[GIF Zidane — « les émotions »]<code>media/zidane-emotions.gif</code></span><img src="media/zidane-emotions.gif" alt="" onerror="this.remove()"></span>
+      </article>
+      <article class="slide">
+        <p class="num">Critère 3</p>
+        <h2>Le trigger, l'intro</h2>
+        <span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span><img src="media/trigger.gif" alt="" onerror="this.remove()"></span>
+      </article>
+      <article class="slide">
+        <p class="num">Critère 4</p>
+        <h2>Le visuel</h2>
+        <span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><img src="media/visuel.gif" alt="" onerror="this.remove()"></span>
+      </article>
+      <article class="slide">
+        <p class="num">Critère 5</p>
+        <h2>La cohérence avec son anime</h2>
+        <span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span><img src="media/coherence.gif" alt="" onerror="this.remove()"></span>
+      </article>
+      <article class="slide end">
+        <h2 class="k" style="--step:.22s;--d:.3s">C'est parti !! 🥳🥳🤪</h2>
+        <p class="hint">Clic ou → pour lancer la partie</p>
+      </article>
+    </div>
+  </div>
+  <div class="showbar">
+    <div class="navl"><button class="tool" id="prev">Précédent</button></div>
+    <div class="dots" id="dots" role="group" aria-label="Diapositives"></div>
+    <div class="navr"><button class="tool" id="next">Suivant</button></div>
+  </div>
+</section>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const GAME = "k-tiermaker.html";
+  const ask = $("ask"), show = $("show");
+  const slides = [...document.querySelectorAll(".slide")];
+  let cur = -1;
+
+  // Découpe en mots pour le karaoké (le texte reste lisible tel quel par les lecteurs d'écran)
+  document.querySelectorAll(".k").forEach((el) => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.setAttribute("aria-label", el.textContent.trim());
+    el.innerHTML = words.map((w, i) => `<span class="w${i === words.length - 1 ? " last" : ""}" aria-hidden="true" style="--i:${i}">${w}</span>`).join(" ");
+  });
+  const replay = (root) => root.querySelectorAll(".w").forEach((w) => { w.style.animation = "none"; void w.offsetWidth; w.style.animation = ""; });
+
+  $("start").onclick = () => { ask.showModal(); replay(ask); };
+  $("askX").onclick = () => ask.close();
+  ask.addEventListener("click", (e) => { if (e.target === ask) ask.close(); });
+  $("already").onclick = () => { location.href = GAME; };
+  $("never").onclick = () => { ask.close(); show.hidden = false; show.classList.add("enter"); document.body.classList.add("locked"); cur = -1; go(0); $("next").focus(); };
+
+  $("dots").innerHTML = slides.map((_, k) => `<button aria-label="Diapositive ${k + 1}"></button>`).join("");
+  const dots = [...$("dots").children];
+  dots.forEach((d, k) => d.onclick = (e) => { e.stopPropagation(); go(k); });
+
+  function go(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    if (n === cur) return;
+    slides.forEach((s, k) => { s.classList.remove("was", "in"); s.classList.toggle("on", k === n); s.setAttribute("aria-hidden", k !== n); });
+    if (cur >= 0) slides[cur].classList.add("was");
+    const s = slides[n]; void s.offsetWidth; s.classList.add("in"); replay(s);
+    cur = n;
+    dots.forEach((d, k) => { d.setAttribute("aria-current", k === n); d.classList.toggle("done", k < n); });
+    $("cnt").textContent = `Piste ${n + 1} / ${slides.length}`;
+    $("prev").disabled = n === 0;
+    const last = n === slides.length - 1;
+    $("next").textContent = last ? "Lancer la partie" : "Suivant";
+    $("next").classList.toggle("go", last);
+  }
+  const next = () => cur === slides.length - 1 ? (location.href = GAME) : go(cur + 1);
+  $("next").onclick = next;
+  $("prev").onclick = () => go(cur - 1);
+  $("skip").onclick = () => { location.href = GAME; };
+  $("stage").onclick = next;
+  document.addEventListener("keydown", (e) => {
+    if (show.hidden) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Escape") { location.href = GAME; }
+  });
+</script>
+</body>
+</html>

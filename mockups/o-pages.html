@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O — Paramètres et Critères · Openings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Esquisse légère, commune aux trois directions : Paramètres et Critères.
+     Motifs repris de DESIGN.md : cartes à filet, liste intitulé gris / valeur encre, boutons d'outils, toast. */
+  :root {
+    --bg: oklch(0.965 0.003 90); --card: oklch(0.995 0.002 90); --line: oklch(0.89 0.004 90);
+    --row: oklch(0.93 0.004 90); --fg: oklch(0.2 0.005 90); --mute: oklch(0.5 0.006 90);
+    --f: "Hanken Grotesk", system-ui, sans-serif; --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  ::selection { background: var(--fg); color: var(--bg); }
+  html { background: var(--bg); color: var(--fg); font: 15px/1.45 var(--f); -webkit-font-smoothing: antialiased; }
+  button, a { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 6px; }
+
+  .tool { display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 6px; font-size: .8rem; font-weight: 600; text-decoration: none; }
+  .tool:hover { border-color: var(--mute); }
+  .wrap { max-width: 52rem; margin: 0 auto; padding: 1rem clamp(1rem, 3vw, 2rem) 6rem; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .top a.home { font-weight: 700; text-decoration: none; }
+  .menu { display: flex; gap: .35rem; }
+  .menu a { min-height: 2.5rem; display: inline-flex; align-items: center; padding: .4rem .75rem; border-radius: 6px; font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--mute); border: 1px solid transparent; }
+  .menu a:hover { color: var(--fg); border-color: var(--line); }
+  .menu a[aria-current="page"] { color: var(--fg); border-color: var(--fg); }
+
+  h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 2.25rem 0 .4rem; }
+  .lead { color: var(--mute); max-width: 36rem; }
+  section > h2 { font-size: 1rem; font-weight: 700; margin: 2.25rem 0 .6rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1.5rem; align-items: center; padding: .9rem 1rem; border-bottom: 1px solid var(--line); }
+  .set:last-child { border-bottom: 0; }
+  .set b { font-weight: 600; }
+  .set p { color: var(--mute); font-size: .875rem; grid-column: 1; }
+  .set > :last-child { grid-row: 1 / span 2; grid-column: 2; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 6px; padding: 2px; gap: 2px; }
+  .seg button { min-height: 2.25rem; padding: .3rem .7rem; border-radius: 4px; font-size: .8rem; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .acts { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+  .danger { color: oklch(0.45 0.12 25); }
+  .stats { display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; font-size: .875rem; padding: .9rem 1rem; font-variant-numeric: tabular-nums; }
+  .stats dt { color: var(--mute); }
+
+  /* Critères : page de lecture */
+  .crit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); gap: 1.5rem; align-items: center; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+  .crit:first-of-type { border-top: 0; }
+  .crit h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; display: flex; gap: .6rem; align-items: baseline; }
+  .crit h2 span { color: var(--mute); font-variant-numeric: tabular-nums; }
+  .crit p { margin-top: .4rem; max-width: 34rem; }
+  .crit p.q { color: var(--mute); }
+  .media { background: var(--row); display: grid; place-items: center; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 8px; }
+  .media > * { grid-area: 1 / 1; }
+  .media > span { color: oklch(0.42 0.006 90); font-size: .75rem; font-weight: 600; text-align: center; padding: .75rem; line-height: 1.35; }
+  .media > span code { display: block; font: 400 .7rem/1.4 var(--f); margin-top: .2rem; }
+  .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .note { margin-top: 1.5rem; padding: .8rem 1rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--mute); font-size: .875rem; }
+
+  .toast { position: fixed; left: 50%; bottom: 1.25rem; translate: -50% 0; z-index: 30; display: flex; gap: 1rem; align-items: center; background: var(--fg); color: var(--bg); padding: .55rem .6rem .55rem 1rem; border-radius: 10px; font-size: .875rem; opacity: 0; transform: translateY(.5rem); transition: opacity .2s, transform .2s var(--ease); pointer-events: none; }
+  .toast.on { opacity: 1; transform: none; pointer-events: auto; }
+  .toast button { background: oklch(1 0 0 / .14); padding: .35rem .7rem; border-radius: 6px; font-weight: 600; color: var(--bg); }
+
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) {
+    .crit { grid-template-columns: 1fr; gap: .75rem; }
+    .crit .media { max-width: 22rem; }
+  }
+  @media (max-width: 560px) {
+    .top { flex-direction: column; align-items: stretch; gap: .25rem; }
+    .menu { justify-content: space-between; }
+    .menu a { padding: .4rem .45rem; }
+    .set { grid-template-columns: 1fr; }
+    .set > :last-child { grid-row: auto; grid-column: 1; margin-top: .5rem; justify-self: start; }
+    .acts { justify-content: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="home" href="l-diapo.html">Openings</a>
+    <nav class="menu" aria-label="Menu principal">
+      <a href="k-tiermaker.html">Partie</a>
+      <a href="k-tiermaker.html">Tier list</a>
+      <a href="#criteres" data-p="criteres">Critères</a>
+      <a href="#parametres" data-p="parametres">Paramètres</a>
+    </nav>
+  </header>
+
+  <main id="parametres" data-page>
+    <h1>Paramètres</h1>
+
+    <section><h2>Partie</h2>
+      <div class="card">
+        <div class="set"><b>Durée de l'extrait</b><p>Le moment fort joué avant de classer.</p>
+          <div class="seg" role="group" aria-label="Durée de l'extrait"><button aria-pressed="false">15 s</button><button aria-pressed="true">20 s</button><button aria-pressed="false">30 s</button></div></div>
+        <div class="set"><b>Version au lancement</b><p>Ce qui joue en premier.</p>
+          <div class="seg" role="group" aria-label="Version au lancement"><button aria-pressed="false">Intro</button><button aria-pressed="true">Extrait</button><button aria-pressed="false">Complet</button></div></div>
+        <div class="set"><b>L'intro</b><p>Les 7 diapos du début.</p>
+          <a class="tool" href="l-diapo.html">Revoir l'intro</a></div>
+      </div>
+    </section>
+
+    <section><h2>Tiers</h2>
+      <div class="card">
+        <div class="set"><b>S, A, B, C, D</b><p>Renommer, recolorer, réordonner, jusqu'à 10 tiers.</p>
+          <a class="tool" href="k-tiermaker.html">Modifier les tiers</a></div>
+      </div>
+    </section>
+
+    <section><h2>Sauvegarde</h2>
+      <div class="card">
+        <dl class="stats"><dt>Classés</dt><dd>42 sur 180</dd><dt>Dernière partie</dt><dd>hier, 23 h 40</dd></dl>
+        <div class="set"><b>Export / import</b><p>Fichier JSON : tier list et progression.</p>
+          <div class="acts"><button class="tool">Exporter</button><button class="tool">Importer</button></div></div>
+        <div class="set"><b>Tout recommencer</b><p>Vide la tier list.</p>
+          <button class="tool danger" id="reset">Tout effacer</button></div>
+      </div>
+    </section>
+  </main>
+
+  <main id="criteres" data-page hidden>
+    <h1>Critères</h1>
+    <p class="lead">On peut également s'en battre les couilles.</p>
+    <section style="margin-top:1.5rem">
+      <article class="crit"><div><h2><span>1</span>La musicalité</h2></div>
+        <span class="media"><span>[GIF ou image — la musicalité]<code>media/musicalite.gif</code></span><img src="media/musicalite.gif" alt="" onerror="this.remove()"></span></article>
+      <article class="crit"><div><h2><span>2</span>Les émotions</h2></div>
+        <span class="media"><span>[GIF Zidane — « les émotions »]<code>media/zidane-emotions.gif</code></span><img src="media/zidane-emotions.gif" alt="" onerror="this.remove()"></span></article>
+      <article class="crit"><div><h2><span>3</span>Le trigger, l'intro</h2></div>
+        <span class="media"><span>[GIF ou image — le trigger]<code>media/trigger.gif</code></span><img src="media/trigger.gif" alt="" onerror="this.remove()"></span></article>
+      <article class="crit"><div><h2><span>4</span>Le visuel</h2></div>
+        <span class="media"><span>[GIF ou image — le visuel]<code>media/visuel.gif</code></span><img src="media/visuel.gif" alt="" onerror="this.remove()"></span></article>
+      <article class="crit"><div><h2><span>5</span>La cohérence avec son anime</h2></div>
+        <span class="media"><span>[GIF ou image — la cohérence]<code>media/coherence.gif</code></span><img src="media/coherence.gif" alt="" onerror="this.remove()"></span></article>
+    </section>
+    <p class="note">Le texte de chaque critère sera fourni plus tard.</p>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"><span>Tier list effacée</span><button id="undo">Annuler</button></div>
+
+<script>
+  const pages = [...document.querySelectorAll("[data-page]")];
+  function route() {
+    const id = location.hash.slice(1) === "criteres" ? "criteres" : "parametres";
+    pages.forEach((p) => p.hidden = p.id !== id);
+    document.querySelectorAll("[data-p]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.p === id) || a.setAttribute("aria-current", "page"));
+    document.querySelectorAll("[data-p]").forEach((a) => a.dataset.p === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    document.title = (id === "criteres" ? "Critères" : "Paramètres") + " · Openings";
+    scrollTo(0, 0);
+  }
+  addEventListener("hashchange", route); route();
+  document.querySelectorAll(".seg").forEach((g) => g.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  }));
+  let t; const toast = document.getElementById("toast");
+  document.getElementById("reset").onclick = () => { toast.classList.add("on"); clearTimeout(t); t = setTimeout(() => toast.classList.remove("on"), 3500); };
+  document.getElementById("undo").onclick = () => toast.classList.remove("on");
+</script>
+</body>
+</html>
