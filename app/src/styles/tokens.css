@@ -5,6 +5,7 @@
   --color-row-over: oklch(0.9 0.006 90);
   --color-hairline: oklch(0.89 0.004 90);
   --color-ink: oklch(0.2 0.005 90);
+  --color-ink-hover: oklch(0.3 0.005 90);
   --color-mute: oklch(0.5 0.006 90);
   --color-tier-ink: oklch(0.2 0.02 60);
   /* Tier palette: a tier's colour is one of these ten, picked by name (TierColor). Tier cells only. */
@@ -25,6 +26,8 @@
   --color-hole-fill: oklch(0.2 0 0 / 0.08);
   --color-hole-line: oklch(0.2 0 0 / 0.35);
   --color-toast-action: oklch(1 0 0 / 0.14);
+  --color-backdrop: oklch(0.2 0.005 90 / 0.45);
+  --color-meme-stroke: oklch(0.12 0 0);
 
   --radius-tile: 0px;
   --radius-ghost-small: 4px;

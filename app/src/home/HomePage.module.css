@@ -1,0 +1,47 @@
+@layer components {
+  .home {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 2.5rem clamp(1rem, 3vw, 2rem);
+  }
+
+  .titleslide {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: min(100%, 52rem);
+    aspect-ratio: 16 / 9;
+    padding: 2rem;
+    background: var(--color-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+    text-align: center;
+  }
+
+  .title {
+    margin-bottom: 1.75rem;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .menu {
+    display: grid;
+    gap: 0.5rem;
+    width: min(100%, 18rem);
+  }
+
+  .item {
+    min-height: 2.75rem;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 860px) {
+    .titleslide {
+      aspect-ratio: auto;
+      min-height: 26rem;
+    }
+  }
+}

@@ -7,7 +7,7 @@
 
   .header {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-base);
     margin-bottom: var(--space-base);
@@ -23,7 +23,58 @@
 
   .tools {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: var(--space-base);
+  }
+
+  /* Menu of mockup O: ink labels, hairline on hover, ink outline for the current page. */
+  .menu {
+    display: flex;
+    gap: var(--space-tight);
+  }
+
+  .menuLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s var(--ease);
+  }
+
+  .menuLink:hover {
+    border-color: var(--color-hairline);
+  }
+
+  .menuLink[aria-current="page"] {
+    border-color: var(--color-ink);
+  }
+
+  @media (max-width: 860px) {
+    .menuLink {
+      padding: 0.4rem 0.5rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+    }
+
+    .tools,
+    .menu {
+      justify-content: space-between;
+    }
+
+    .menuLink {
+      padding: 0.4rem 0.45rem;
+    }
   }
 }

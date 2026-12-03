@@ -5,6 +5,7 @@ import { db } from "../db/db";
 import { usePlacements, useQueueState, useTiers } from "../db/hooks";
 import { useSettings } from "../settings/useSettings";
 import { useUi } from "../state/ui";
+import { usePageTitle } from "../ui/usePageTitle";
 import { moveReplayed, rankCurrent, removeTier, skipCurrent, undoLast } from "./commands";
 import { DndBoard } from "./DndBoard";
 import styles from "./GamePage.module.css";
@@ -17,6 +18,7 @@ import { useShortcuts } from "./useShortcuts";
  * current one, or a ranked one being replayed (then ranking keys move it, and nothing is ranked nor skipped).
  */
 export function GamePage() {
+  usePageTitle("Partie");
   // The id `ensureCurrent()` settled on: nothing is shown until the live queue agrees, so a stale opening
   // never flashes on screen (or the empty message before the first draw).
   const [ensured, setEnsured] = useState<{ id: string | null } | null>(null);

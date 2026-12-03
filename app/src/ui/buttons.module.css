@@ -1,0 +1,49 @@
+@layer components {
+  /* Tool button: transparent, hairline, for <button> and <a>. */
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s var(--ease);
+  }
+
+  .tool:hover {
+    border-color: var(--color-mute);
+  }
+
+  /* Primary: the ink inversion of the toast. */
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.7rem 1.4rem;
+    border-radius: var(--radius-surface);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color 0.15s var(--ease),
+      transform 0.15s var(--ease);
+  }
+
+  .primary:hover {
+    background: var(--color-ink-hover);
+  }
+
+  .primary:active {
+    transform: scale(0.98);
+  }
+}
