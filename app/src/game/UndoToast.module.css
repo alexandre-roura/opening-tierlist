@@ -4,6 +4,8 @@
     left: 50%;
     bottom: 1.25rem;
     translate: -50% 0;
+    width: max-content;
+    max-width: calc(100vw - 1rem);
     z-index: 30;
     pointer-events: none;
   }
@@ -42,6 +44,13 @@
     from {
       opacity: 0;
       transform: translateY(0.5rem);
+    }
+  }
+
+  /* Mobile: the floating player spans the bottom of the screen; the toast sits above it, never under it. */
+  @media (max-width: 860px) {
+    :global(html[data-player-floating]) .region {
+      bottom: 7rem;
     }
   }
 

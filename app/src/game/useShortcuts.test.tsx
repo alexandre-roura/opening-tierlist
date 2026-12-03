@@ -95,6 +95,20 @@ describe("shortcuts", () => {
     expect(up).toBe(false); // keyup activation of the button prevented too
   });
 
+  it("a swallowed Space keyup is forgotten after window blur or another keydown", () => {
+    const h = handlers();
+    const { getByTestId } = render(<Harness h={h} />);
+    const label = getByTestId("label");
+    fireEvent.pointerDown(label);
+    fireEvent.keyDown(label, { key: " ", code: "Space" });
+    fireEvent.blur(window);
+    expect(fireEvent.keyUp(label, { key: " ", code: "Space" })).toBe(true);
+
+    fireEvent.keyDown(label, { key: " ", code: "Space" });
+    fireEvent.keyDown(label, { key: "Shift" });
+    expect(fireEvent.keyUp(label, { key: " ", code: "Space" })).toBe(true);
+  });
+
   it("ArrowRight skips even from a focused draggable", () => {
     const h = handlers();
     const { getByTestId } = render(<Harness h={h} />);

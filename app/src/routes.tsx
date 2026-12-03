@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from "react-router";
 import { App } from "./App";
+import { GamePage } from "./game/GamePage";
 
 export const routes: RouteObject[] = [
   {
@@ -7,7 +8,7 @@ export const routes: RouteObject[] = [
     element: <App />,
     children: [
       { index: true, element: <Navigate to="/partie" replace /> },
-      { path: "partie", element: <h1>Partie</h1> },
+      { path: "partie", element: <GamePage /> },
     ],
   },
 ];

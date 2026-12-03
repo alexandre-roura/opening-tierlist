@@ -7,7 +7,7 @@
 
   .header {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--space-base);
     margin-bottom: var(--space-base);
@@ -25,6 +25,7 @@
   .counter {
     color: var(--color-mute);
     font-size: 0.875rem;
-    font-feature-settings: "tnum" 1;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
   }
 }

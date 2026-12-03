@@ -25,6 +25,7 @@ import type {
   MouseEvent as ReactMouseEvent,
   ReactNode,
   TouchEvent as ReactTouchEvent,
+  Ref,
 } from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -35,8 +36,10 @@ import { insertionIndex, type Point, tilePx } from "../domain/insertion";
 import { TIERS, type Tier } from "../domain/tiers";
 import { type DragInfo, useUi } from "../state/ui";
 import { moveTile, rankCurrent } from "./commands";
+import styles from "./DndBoard.module.css";
 import { captureFrame, DragGhost, GHOST_MAX_W } from "./DragGhost";
-import { PlayerCard } from "./PlayerCard";
+import { PlayerCard, type PlayerControls } from "./PlayerCard";
+import { useFloating } from "./useFloating";
 
 export const CARD_ID = "current";
 export const DROP_MS = 200;
@@ -123,12 +126,20 @@ const measuring: MeasuringConfiguration = {
 
 const instructions: ScreenReaderInstructions = {
   draggable:
-    "Pour saisir, appuyez sur Espace ou Entrée. Déplacez avec les flèches, puis Espace ou Entrée pour déposer, Échap pour annuler.",
+    "Pour saisir, appuyez sur Entrée. Déplacez avec les flèches, puis Entrée pour déposer, Échap pour annuler.",
 };
 
 // --- The card, as a draggable -------------------------------------------------------------------------------
 
-function DraggableCard({ theme, children }: { theme: Theme; children: ReactNode }) {
+function DraggableCard({
+  theme,
+  floating,
+  children,
+}: {
+  theme: Theme;
+  floating: boolean;
+  children: ReactNode;
+}) {
   const lifted = useUi((s) => s.drag?.kind === "current");
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: CARD_ID,
@@ -143,6 +154,7 @@ function DraggableCard({ theme, children }: { theme: Theme; children: ReactNode 
       {...listeners}
       role="group"
       aria-label={`Opening en cours : ${theme.song.title}`}
+      className={floating ? styles.floating : undefined}
       style={{ opacity: lifted ? 0.35 : undefined }}
     >
       {children}
@@ -157,10 +169,15 @@ type Props = {
   placements: Placement[];
   byId: Map<string, Theme>;
   onSkip: () => void;
+  /** Shown in the card's place when there is no current opening. */
+  empty?: ReactNode;
+  /** Rendered between the card and the board (the section title). */
+  heading?: ReactNode;
+  controls?: Ref<PlayerControls>;
 };
 
 /** The player card and the board in one DndContext: drag the card (or a tile) onto a row to rank (or move) it. */
-export function DndBoard({ current, placements, byId, onSkip }: Props) {
+export function DndBoard({ current, placements, byId, onSkip, empty, heading, controls }: Props) {
   const drag = useUi((s) => s.drag);
   const freshId = useUi((s) => s.freshId);
   const setDrag = useUi((s) => s.setDrag);
@@ -169,6 +186,7 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
   const [landing, setLanding] = useState<Landing | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const floating = useFloating(cardRef, drag !== null, current !== null);
   const ghostRef = useRef<HTMLDivElement>(null);
   const point = useRef<Point | null>(null);
   const fromPointer = useRef(false);
@@ -180,6 +198,14 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
   });
   // A committed drop waiting for its tile to show up in `placements` before the ghost and hole go away.
   const settle = useRef<{ themeId: string; tier: Tier; index: number; done: () => void } | null>(null);
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const later = useCallback((fn: () => void, ms: number) => {
+    const t = setTimeout(() => {
+      timers.current.delete(t);
+      fn();
+    }, ms);
+    timers.current.add(t);
+  }, []);
   useLayoutEffect(() => {
     const s = settle.current;
     if (!s) return;
@@ -238,21 +264,25 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
     setGhost(null);
   }, [stopScroll]);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      for (const t of pending) clearTimeout(t);
+      pending.clear();
+      settle.current = null;
       endDrag();
       useUi.getState().setDrag(null);
-    },
-    [endDrag],
-  );
+    };
+  }, [endDrag]);
 
   const onDragStart = ({ active, activatorEvent }: DragStartEvent) => {
     const kind: DragInfo["kind"] = active.id === CARD_ID ? "current" : "tile";
     const themeId = kind === "current" ? (current?.id ?? "") : String(active.id);
     // dnd-kit has not measured the active node yet at this point: measure the same box ourselves.
+    // The card is measured on the draggable itself, which is the fixed frame when floating.
     const node =
       kind === "current"
-        ? cardRef.current
+        ? cardRef.current?.firstElementChild
         : boardRef.current?.querySelector(`[data-theme-id="${CSS.escape(themeId)}"]`);
     const rect = node?.getBoundingClientRect() ?? new DOMRect();
     const at = getEventCoordinates(activatorEvent);
@@ -330,7 +360,7 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
           settle.current = { themeId: d.themeId, tier, index, done: finish };
           const ids = placementsRef.current.filter((p) => p.tier === tier).map((p) => p.themeId);
           if (ids.indexOf(d.themeId) === index) return finish();
-          setTimeout(finish, SETTLE_MS);
+          later(finish, SETTLE_MS);
         })
         .catch((e: unknown) => {
           console.error(e);
@@ -339,6 +369,7 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
     };
     if (g && holeRect && ghostRect && !reducedMotion()) {
       setLanding({ ghost: g, from: ghostRect, to: holeRect });
+      // Not cancelled on unmount: a drop the user made still lands.
       setTimeout(run, DROP_MS);
     } else {
       run();
@@ -381,13 +412,16 @@ export function DndBoard({ current, placements, byId, onSkip }: Props) {
       onDragEnd={onDragEnd}
       onDragCancel={onDragCancel}
     >
-      {current && (
-        <div ref={cardRef}>
-          <DraggableCard theme={current}>
-            <PlayerCard theme={current} onSkip={onSkip} />
+      <div ref={cardRef} className={styles.slot}>
+        {current ? (
+          <DraggableCard theme={current} floating={floating}>
+            <PlayerCard theme={current} onSkip={onSkip} floating={floating} controls={controls} />
           </DraggableCard>
-        </div>
-      )}
+        ) : (
+          empty
+        )}
+      </div>
+      {heading}
       <div ref={boardRef}>
         <Board
           dnd

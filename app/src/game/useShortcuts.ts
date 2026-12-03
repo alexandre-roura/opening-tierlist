@@ -33,6 +33,8 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
     };
     // Capture phase: runs before React's root listener, so we can keep Space from dnd-kit's activator.
     const onKeyDown = (e: KeyboardEvent) => {
+      // A Space keyup that never came (focus left the window, or another key in between) must not linger.
+      swallowSpaceUp = false;
       if (e.key === "Tab") keyboardFocus = true;
       const h = ref.current;
       const target = e.target instanceof Element ? e.target : null;
@@ -80,12 +82,17 @@ export function useShortcuts(handlers: ShortcutHandlers): void {
       e.preventDefault();
       e.stopPropagation();
     };
+    const onBlur = () => {
+      swallowSpaceUp = false;
+    };
+    window.addEventListener("blur", onBlur);
     window.addEventListener("pointerdown", onPointer, true);
     window.addEventListener("mousedown", onPointer, true);
     window.addEventListener("touchstart", onPointer, true);
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("keyup", onKeyUp, true);
     return () => {
+      window.removeEventListener("blur", onBlur);
       window.removeEventListener("pointerdown", onPointer, true);
       window.removeEventListener("mousedown", onPointer, true);
       window.removeEventListener("touchstart", onPointer, true);

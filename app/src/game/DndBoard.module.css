@@ -1,0 +1,38 @@
+@layer components {
+  /* The card's place in the page: keeps its height while the card floats, so the page does not jump. */
+  .slot {
+    min-height: var(--slot-h, auto);
+  }
+
+  /* The draggable frame of the floating card (the dnd-kit node, so the ghost starts from where it is). */
+  .floating {
+    position: fixed;
+    z-index: 20;
+    right: 1rem;
+    bottom: 1rem;
+    width: 21rem;
+    animation: float-in 0.35s var(--ease);
+  }
+
+  @keyframes float-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .floating {
+      left: 0.5rem;
+      right: 0.5rem;
+      bottom: 0.5rem;
+      width: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floating {
+      animation: none;
+    }
+  }
+}

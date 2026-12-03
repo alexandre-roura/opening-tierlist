@@ -102,6 +102,24 @@
     outline-offset: 2px;
   }
 
+  /* Floating (the frame around it is fixed by DndBoard): video, title, Lecture and Passer. */
+  .card.floating {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    box-shadow: var(--shadow-float);
+  }
+
+  .floating .title {
+    font-size: 1rem;
+    padding: 0 0.25rem;
+  }
+
+  .floating .tools {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 0.4rem;
+  }
+
   @media (max-width: 860px) {
     .card {
       grid-template-columns: 1fr;
@@ -109,6 +127,22 @@
     }
 
     .meta {
+      display: none;
+    }
+
+    .card.floating {
+      grid-template-columns: 7.5rem 1fr;
+      align-items: center;
+    }
+
+    .floating .title {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .floating .tools {
       display: none;
     }
   }
