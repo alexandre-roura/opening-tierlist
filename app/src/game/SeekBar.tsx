@@ -58,6 +58,9 @@ export function SeekBar({ range, time, onSeek }: Props) {
         <span className={styles.fill} />
         <span className={styles.knob} />
       </div>
+      <span className={styles.time} aria-hidden="true">
+        {fmt(elapsed)} / {fmt(total)}
+      </span>
     </div>
   );
 }

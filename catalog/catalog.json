@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-13T15:44:39Z",
+  "generatedAt": "2026-12-13T16:01:11Z",
   "waves": [
     1
   ],
@@ -61,7 +61,10 @@
       "sequence": 1,
       "year": 2016,
       "video": {
-        "url": "https://v.animethemes.moe/Ajin-OP1.webm"
+        "url": "https://v.animethemes.moe/Ajin-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Ajin-OP1-Lyrics.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -279,7 +282,9 @@
       "year": 2015,
       "video": {
         "url": "https://v.animethemes.moe/AnsatsuKyoushitsu-OP2.webm",
-        "duration": 90.01
+        "alternates": [
+          "https://v.animethemes.moe/AnsatsuKyoushitsu-OP2v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -319,7 +324,10 @@
       "sequence": 1,
       "year": 2016,
       "video": {
-        "url": "https://v.animethemes.moe/AnsatsuKyoushitsuS2-OP1.webm"
+        "url": "https://v.animethemes.moe/AnsatsuKyoushitsuS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/AnsatsuKyoushitsuS2-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -427,7 +435,10 @@
       "sequence": 1,
       "year": 2024,
       "video": {
-        "url": "https://v.animethemes.moe/AoNoHako-OP1.webm"
+        "url": "https://v.animethemes.moe/AoNoHako-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/AoNoHako-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -460,7 +471,11 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/BananaFish-OP1.webm"
+        "url": "https://v.animethemes.moe/BananaFish-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BananaFish-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/BananaFish-OP1-Lyrics.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -493,7 +508,10 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/Beastars-OP1.webm"
+        "url": "https://v.animethemes.moe/Beastars-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Beastars-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -527,7 +545,10 @@
       "sequence": 1,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/BlackClover-OP1.webm"
+        "url": "https://v.animethemes.moe/BlackClover-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BlackClover-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -563,7 +584,10 @@
       "sequence": 10,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/BlackClover-OP10.webm"
+        "url": "https://v.animethemes.moe/BlackClover-OP10.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BlackClover-OP10v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -599,7 +623,10 @@
       "sequence": 3,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/BlackClover-OP3.webm"
+        "url": "https://v.animethemes.moe/BlackClover-OP3.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BlackClover-OP3-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -815,7 +842,10 @@
       "sequence": 1,
       "year": 2022,
       "video": {
-        "url": "https://v.animethemes.moe/BlueLock-OP1.webm"
+        "url": "https://v.animethemes.moe/BlueLock-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BlueLock-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -848,7 +878,11 @@
       "sequence": 1,
       "year": 2016,
       "video": {
-        "url": "https://v.animethemes.moe/BokuDakeGaInaiMachi-OP1.webm"
+        "url": "https://v.animethemes.moe/BokuDakeGaInaiMachi-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BokuDakeGaInaiMachi-OP1v2.webm",
+          "https://v.animethemes.moe/BokuDakeGaInaiMachi-OP1v3.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -881,7 +915,10 @@
       "sequence": 1,
       "year": 2016,
       "video": {
-        "url": "https://v.animethemes.moe/BokuNoHeroAcademia-OP1-NCBD1080.webm"
+        "url": "https://v.animethemes.moe/BokuNoHeroAcademia-OP1-NCBD1080.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BokuNoHeroAcademia-OP1.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -918,6 +955,9 @@
       "year": 2017,
       "video": {
         "url": "https://v.animethemes.moe/BokuNoHeroAcademiaS2-OP1-NCBD1080.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BokuNoHeroAcademiaS2-OP1.webm"
+        ],
         "duration": 92.14
       },
       "highlight": {
@@ -954,7 +994,10 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/BokuNoHeroAcademiaS3-OP1.webm"
+        "url": "https://v.animethemes.moe/BokuNoHeroAcademiaS3-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BokuNoHeroAcademiaS3-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -989,7 +1032,10 @@
       "sequence": 1,
       "year": 2016,
       "video": {
-        "url": "https://v.animethemes.moe/BungouStrayDogs-OP1.webm"
+        "url": "https://v.animethemes.moe/BungouStrayDogs-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/BungouStrayDogs-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1026,7 +1072,9 @@
       "year": 2022,
       "video": {
         "url": "https://v.animethemes.moe/ChainsawMan-OP1.webm",
-        "duration": 89.97
+        "alternates": [
+          "https://v.animethemes.moe/ChainsawMan-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 50,
@@ -1098,7 +1146,10 @@
       "sequence": 1,
       "year": 2006,
       "video": {
-        "url": "https://v.animethemes.moe/CodeGeass-OP1.webm"
+        "url": "https://v.animethemes.moe/CodeGeass-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/CodeGeass-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1271,7 +1322,10 @@
       "sequence": 1,
       "year": 2024,
       "video": {
-        "url": "https://v.animethemes.moe/Dandadan-OP1.webm"
+        "url": "https://v.animethemes.moe/Dandadan-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Dandadan-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1343,7 +1397,11 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/DarlingInTheFranXX-OP1.webm"
+        "url": "https://v.animethemes.moe/DarlingInTheFranXX-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DarlingInTheFranXX-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/DarlingInTheFranXX-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1376,7 +1434,11 @@
       "sequence": 1,
       "year": 2006,
       "video": {
-        "url": "https://v.animethemes.moe/DeathNote-OP1.webm"
+        "url": "https://v.animethemes.moe/DeathNote-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DeathNote-OP1v2.webm",
+          "https://v.animethemes.moe/DeathNote-OP1v3.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1482,7 +1544,10 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/DevilmanCrybaby-OP1.webm"
+        "url": "https://v.animethemes.moe/DevilmanCrybaby-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DevilmanCrybaby-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1517,7 +1582,11 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/DomesticNaKanojo-OP1.webm"
+        "url": "https://v.animethemes.moe/DomesticNaKanojo-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DomesticNaKanojo-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/DomesticNaKanojo-OP1-UncenBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1550,7 +1619,10 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/Dororo2019-OP1.webm"
+        "url": "https://v.animethemes.moe/Dororo2019-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Dororo2019-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1586,7 +1658,10 @@
       "sequence": 2,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/Dororo2019-OP2.webm"
+        "url": "https://v.animethemes.moe/Dororo2019-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Dororo2019-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1620,7 +1695,12 @@
       "sequence": 1,
       "year": 2015,
       "video": {
-        "url": "https://v.animethemes.moe/DragonBallSuper-OP1.webm"
+        "url": "https://v.animethemes.moe/DragonBallSuper-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DragonBallSuper-OP1v2.webm",
+          "https://v.animethemes.moe/DragonBallSuper-OP1v3.webm",
+          "https://v.animethemes.moe/DragonBallSuper-OP1v4.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1656,7 +1736,10 @@
       "sequence": 1,
       "year": 1989,
       "video": {
-        "url": "https://v.animethemes.moe/DragonBallZ-OP1.webm"
+        "url": "https://v.animethemes.moe/DragonBallZ-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DragonBallZ-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1689,7 +1772,10 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/DrStone-OP1.webm"
+        "url": "https://v.animethemes.moe/DrStone-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DrStone-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1725,7 +1811,10 @@
       "sequence": 2,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/DrStone-OP2.webm"
+        "url": "https://v.animethemes.moe/DrStone-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DrStone-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1761,7 +1850,10 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/EnenNoShouboutai-OP1.webm"
+        "url": "https://v.animethemes.moe/EnenNoShouboutai-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/EnenNoShouboutai-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1797,7 +1889,10 @@
       "sequence": 2,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/EnenNoShouboutai-OP2.webm"
+        "url": "https://v.animethemes.moe/EnenNoShouboutai-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/EnenNoShouboutai-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -1833,7 +1928,12 @@
       "sequence": 1,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/EromangaSensei-OP1.webm"
+        "url": "https://v.animethemes.moe/EromangaSensei-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/EromangaSensei-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/EromangaSensei-OP1v2-NCBD1080.webm",
+          "https://v.animethemes.moe/EromangaSensei-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2321,7 +2421,8 @@
       "sequence": 5,
       "year": 2006,
       "video": {
-        "url": "https://v.animethemes.moe/Gintama-OP5.webm"
+        "url": "https://v.animethemes.moe/Gintama-OP5.webm",
+        "duration": 91.97
       },
       "highlight": {
         "start": 45,
@@ -2393,7 +2494,11 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/GoblinSlayer-OP1.webm"
+        "url": "https://v.animethemes.moe/GoblinSlayer-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/GoblinSlayer-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/GoblinSlayer-OP1-Lyrics.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2426,7 +2531,10 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/GoldenKamuy-OP1.webm"
+        "url": "https://v.animethemes.moe/GoldenKamuy-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/GoldenKamuy-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2466,7 +2574,10 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/GotoubunNoHanayome-OP1.webm"
+        "url": "https://v.animethemes.moe/GotoubunNoHanayome-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/GotoubunNoHanayome-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2535,7 +2646,10 @@
       "sequence": 1,
       "year": 2015,
       "video": {
-        "url": "https://v.animethemes.moe/HaikyuuS2-OP1.webm"
+        "url": "https://v.animethemes.moe/HaikyuuS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/HaikyuuS2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2570,7 +2684,10 @@
       "sequence": 2,
       "year": 2015,
       "video": {
-        "url": "https://v.animethemes.moe/HaikyuuS2-OP2.webm"
+        "url": "https://v.animethemes.moe/HaikyuuS2-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/HaikyuuS2-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2606,7 +2723,12 @@
       "sequence": 1,
       "year": 2013,
       "video": {
-        "url": "https://v.animethemes.moe/HatarakuMaouSama-OP1.webm"
+        "url": "https://v.animethemes.moe/HatarakuMaouSama-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/HatarakuMaouSama-OP1v2.webm",
+          "https://v.animethemes.moe/HatarakuMaouSama-OP1v3.webm",
+          "https://v.animethemes.moe/HatarakuMaouSama-OP1v4.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2636,7 +2758,12 @@
       "sequence": 1,
       "year": 2021,
       "video": {
-        "url": "https://v.animethemes.moe/Horimiya-OP1.webm"
+        "url": "https://v.animethemes.moe/Horimiya-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Horimiya-OP1-BD1080.webm",
+          "https://v.animethemes.moe/Horimiya-OP1v2-BD1080.webm",
+          "https://v.animethemes.moe/Horimiya-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2667,7 +2794,12 @@
       "sequence": 1,
       "year": 2011,
       "video": {
-        "url": "https://v.animethemes.moe/HunterHunter2011-OP1.webm"
+        "url": "https://v.animethemes.moe/HunterHunter2011-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/HunterHunter2011-OP1v2.webm",
+          "https://v.animethemes.moe/HunterHunter2011-OP1v3.webm",
+          "https://v.animethemes.moe/HunterHunter2011-OP1v4.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2703,7 +2835,10 @@
       "sequence": 1,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/Inuyashiki-OP1.webm"
+        "url": "https://v.animethemes.moe/Inuyashiki-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Inuyashiki-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2773,7 +2908,10 @@
       "sequence": 1,
       "year": 2012,
       "video": {
-        "url": "https://v.animethemes.moe/JojoNoKimyouNaBouken-OP1.webm"
+        "url": "https://v.animethemes.moe/JojoNoKimyouNaBouken-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/JojoNoKimyouNaBouken-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2808,7 +2946,10 @@
       "sequence": 2,
       "year": 2012,
       "video": {
-        "url": "https://v.animethemes.moe/JojoNoKimyouNaBouken-OP2.webm"
+        "url": "https://v.animethemes.moe/JojoNoKimyouNaBouken-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/JojoNoKimyouNaBouken-OP2v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2842,7 +2983,10 @@
       "sequence": 1,
       "year": 2014,
       "video": {
-        "url": "https://v.animethemes.moe/JojoNoKimyouNaBoukenS2-OP1.webm"
+        "url": "https://v.animethemes.moe/JojoNoKimyouNaBoukenS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/JojoNoKimyouNaBoukenS2-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2878,7 +3022,12 @@
       "sequence": 1,
       "year": 2020,
       "video": {
-        "url": "https://v.animethemes.moe/JujutsuKaisen-OP1.webm"
+        "url": "https://v.animethemes.moe/JujutsuKaisen-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/JujutsuKaisen-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/JujutsuKaisen-OP1v2-NCBD1080.webm",
+          "https://v.animethemes.moe/JujutsuKaisen-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 44,
@@ -2914,7 +3063,10 @@
       "sequence": 2,
       "year": 2020,
       "video": {
-        "url": "https://v.animethemes.moe/JujutsuKaisen-OP2.webm"
+        "url": "https://v.animethemes.moe/JujutsuKaisen-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/JujutsuKaisen-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2950,7 +3102,12 @@
       "sequence": 2,
       "year": 2023,
       "video": {
-        "url": "https://v.animethemes.moe/JujutsuKaisenS2-OP2.webm"
+        "url": "https://v.animethemes.moe/JujutsuKaisenS2-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/JujutsuKaisenS2-OP2-NCBD1080.webm",
+          "https://v.animethemes.moe/JujutsuKaisenS2-OP2v2.webm",
+          "https://v.animethemes.moe/JujutsuKaisenS2-OP2v3.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -2987,7 +3144,10 @@
       "year": 2019,
       "video": {
         "url": "https://v.animethemes.moe/KaguyaSamaWaKokurasetai-OP1.webm",
-        "duration": 89.82
+        "alternates": [
+          "https://v.animethemes.moe/KaguyaSamaWaKokurasetai-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/KaguyaSamaWaKokurasetai-OP1-Lyrics.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3024,7 +3184,10 @@
       "sequence": 1,
       "year": 2020,
       "video": {
-        "url": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiS2-OP1.webm"
+        "url": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiS2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3057,7 +3220,10 @@
       "sequence": 1,
       "year": 2024,
       "video": {
-        "url": "https://v.animethemes.moe/Kaijuu8Gou-OP1.webm"
+        "url": "https://v.animethemes.moe/Kaijuu8Gou-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Kaijuu8Gou-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3093,7 +3259,10 @@
       "sequence": 1,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/Kakegurui-OP1.webm"
+        "url": "https://v.animethemes.moe/Kakegurui-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Kakegurui-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3165,7 +3334,11 @@
       "sequence": 1,
       "year": 2020,
       "video": {
-        "url": "https://v.animethemes.moe/Kanokari-OP1.webm"
+        "url": "https://v.animethemes.moe/Kanokari-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Kanokari-OP1-NCBD1080.webm"
+        ],
+        "duration": 88.18
       },
       "highlight": {
         "start": 45,
@@ -3231,6 +3404,11 @@
       "year": 2019,
       "video": {
         "url": "https://v.animethemes.moe/KimetsuNoYaiba-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KimetsuNoYaiba-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/KimetsuNoYaiba-OP1v2.webm",
+          "https://v.animethemes.moe/KimetsuNoYaiba-OP1v3.webm"
+        ],
         "duration": 89.35
       },
       "highlight": {
@@ -3268,7 +3446,10 @@
       "sequence": 1,
       "year": 2023,
       "video": {
-        "url": "https://v.animethemes.moe/KimetsuNoYaibaKatanakajiNoSatoHen-OP1.webm"
+        "url": "https://v.animethemes.moe/KimetsuNoYaibaKatanakajiNoSatoHen-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KimetsuNoYaibaKatanakajiNoSatoHen-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3304,7 +3485,10 @@
       "sequence": 1,
       "year": 2022,
       "video": {
-        "url": "https://v.animethemes.moe/KimetsuNoYaibaYuukakuHen-OP1.webm"
+        "url": "https://v.animethemes.moe/KimetsuNoYaibaYuukakuHen-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KimetsuNoYaibaYuukakuHen-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3408,7 +3592,10 @@
       "sequence": 2,
       "year": 2014,
       "video": {
-        "url": "https://v.animethemes.moe/KimiUso-OP2.webm"
+        "url": "https://v.animethemes.moe/KimiUso-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KimiUso-OP2v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3473,7 +3660,10 @@
       "sequence": 1,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/KobayashiSanChiNoMaidDragon-OP1.webm"
+        "url": "https://v.animethemes.moe/KobayashiSanChiNoMaidDragon-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KobayashiSanChiNoMaidDragon-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3645,7 +3835,10 @@
       "sequence": 1,
       "year": 2013,
       "video": {
-        "url": "https://v.animethemes.moe/KurokoNoBasketS2-OP1.webm"
+        "url": "https://v.animethemes.moe/KurokoNoBasketS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KurokoNoBasketS2-OP1-Lyrics.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3681,7 +3874,11 @@
       "sequence": 1,
       "year": 2008,
       "video": {
-        "url": "https://v.animethemes.moe/Kuroshitsuji-OP1.webm"
+        "url": "https://v.animethemes.moe/Kuroshitsuji-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Kuroshitsuji-OP1v2.webm",
+          "https://v.animethemes.moe/Kuroshitsuji-OP1v3.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3717,7 +3914,10 @@
       "sequence": 1,
       "year": 2023,
       "video": {
-        "url": "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1.webm"
+        "url": "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3753,7 +3953,10 @@
       "sequence": 2,
       "year": 2023,
       "video": {
-        "url": "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP2.webm"
+        "url": "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3823,7 +4026,12 @@
       "sequence": 2,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/MadeInAbyss-OP2.webm"
+        "url": "https://v.animethemes.moe/MadeInAbyss-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MadeInAbyss-OP2-NCBD1080.webm",
+          "https://v.animethemes.moe/MadeInAbyss-OP2v2-NCBD1080.webm",
+          "https://v.animethemes.moe/MadeInAbyss-OP2v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3859,7 +4067,10 @@
       "sequence": 1,
       "year": 2011,
       "video": {
-        "url": "https://v.animethemes.moe/MadokaMagica-OP1-NCBD1080.webm"
+        "url": "https://v.animethemes.moe/MadokaMagica-OP1-NCBD1080.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MadokaMagica-OP1.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3892,7 +4103,10 @@
       "sequence": 1,
       "year": 2012,
       "video": {
-        "url": "https://v.animethemes.moe/MagiLabyrinthOfMagic-OP1.webm"
+        "url": "https://v.animethemes.moe/MagiLabyrinthOfMagic-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MagiLabyrinthOfMagic-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3961,7 +4175,11 @@
       "sequence": 1,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/MahoutsukaiNoYome-OP1.webm"
+        "url": "https://v.animethemes.moe/MahoutsukaiNoYome-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MahoutsukaiNoYome-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/MahoutsukaiNoYome-OP1-Lyrics.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -3994,7 +4212,10 @@
       "sequence": 1,
       "year": 2024,
       "video": {
-        "url": "https://v.animethemes.moe/MashleS2-OP1.webm"
+        "url": "https://v.animethemes.moe/MashleS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MashleS2-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4093,7 +4314,11 @@
       "sequence": 1,
       "year": 2016,
       "video": {
-        "url": "https://v.animethemes.moe/MobPsycho100-OP1.webm"
+        "url": "https://v.animethemes.moe/MobPsycho100-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MobPsycho100-OP1-BD1080.webm",
+          "https://v.animethemes.moe/MobPsycho100-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4131,7 +4356,10 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/MobPsycho100S2-OP1.webm"
+        "url": "https://v.animethemes.moe/MobPsycho100S2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MobPsycho100S2-OP1-BD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4165,7 +4393,10 @@
       "sequence": 1,
       "year": 2004,
       "video": {
-        "url": "https://v.animethemes.moe/Monster-OP1.webm"
+        "url": "https://v.animethemes.moe/Monster-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Monster-OP1-NCDVD480.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4201,7 +4432,10 @@
       "sequence": 1,
       "year": 2021,
       "video": {
-        "url": "https://v.animethemes.moe/MushokuTensei-OP1.webm"
+        "url": "https://v.animethemes.moe/MushokuTensei-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MushokuTensei-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4237,7 +4471,10 @@
       "sequence": 1,
       "year": 2021,
       "video": {
-        "url": "https://v.animethemes.moe/MushokuTenseiPart2-OP1.webm"
+        "url": "https://v.animethemes.moe/MushokuTenseiPart2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MushokuTenseiPart2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4272,7 +4509,10 @@
       "sequence": 1,
       "year": 2023,
       "video": {
-        "url": "https://v.animethemes.moe/MushokuTenseiS2-OP1.webm"
+        "url": "https://v.animethemes.moe/MushokuTenseiS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/MushokuTenseiS2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4381,7 +4621,10 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-OP1.webm"
+        "url": "https://v.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4486,7 +4729,10 @@
       "sequence": 4,
       "year": 2002,
       "video": {
-        "url": "https://v.animethemes.moe/Naruto-OP4.webm"
+        "url": "https://v.animethemes.moe/Naruto-OP4.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Naruto-OP4v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4803,7 +5049,10 @@
       "sequence": 1,
       "year": 2015,
       "video": {
-        "url": "https://v.animethemes.moe/NoragamiAragoto-OP1.webm"
+        "url": "https://v.animethemes.moe/NoragamiAragoto-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/NoragamiAragoto-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4836,7 +5085,11 @@
       "sequence": 1,
       "year": 1999,
       "video": {
-        "url": "https://v.animethemes.moe/OnePiece-OP1.webm"
+        "url": "https://v.animethemes.moe/OnePiece-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OnePiece-OP1-NCDVD480.webm",
+          "https://v.animethemes.moe/OnePiece-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4870,7 +5123,10 @@
       "sequence": 13,
       "year": 1999,
       "video": {
-        "url": "https://v.animethemes.moe/OnePiece-OP13.webm"
+        "url": "https://v.animethemes.moe/OnePiece-OP13.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OnePiece-OP13-NCBD.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4906,7 +5162,10 @@
       "sequence": 15,
       "year": 1999,
       "video": {
-        "url": "https://v.animethemes.moe/OnePiece-OP15.webm"
+        "url": "https://v.animethemes.moe/OnePiece-OP15.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OnePiece-OP15-NCBD.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -4941,7 +5200,10 @@
       "sequence": 2,
       "year": 1999,
       "video": {
-        "url": "https://v.animethemes.moe/OnePiece-OP2.webm"
+        "url": "https://v.animethemes.moe/OnePiece-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OnePiece-OP2-NCDVD480.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5009,7 +5271,10 @@
       "sequence": 5,
       "year": 1999,
       "video": {
-        "url": "https://v.animethemes.moe/OnePiece-OP5.webm"
+        "url": "https://v.animethemes.moe/OnePiece-OP5.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OnePiece-OP5-NCDVD480.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5043,7 +5308,10 @@
       "sequence": 6,
       "year": 1999,
       "video": {
-        "url": "https://v.animethemes.moe/OnePiece-OP6.webm"
+        "url": "https://v.animethemes.moe/OnePiece-OP6.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OnePiece-OP6-NCDVD480.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5076,7 +5344,10 @@
       "sequence": 9,
       "year": 1999,
       "video": {
-        "url": "https://v.animethemes.moe/OnePiece-OP9.webm"
+        "url": "https://v.animethemes.moe/OnePiece-OP9.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OnePiece-OP9-NCDVD480.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5116,8 +5387,7 @@
       "sequence": 1,
       "year": 2015,
       "video": {
-        "url": "https://v.animethemes.moe/OnePunchMan-OP1.webm",
-        "duration": 90.14
+        "url": "https://v.animethemes.moe/OnePunchMan-OP1.webm"
       },
       "highlight": {
         "start": 45,
@@ -5157,7 +5427,10 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/OnePunchManS2-OP1.webm"
+        "url": "https://v.animethemes.moe/OnePunchManS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OnePunchManS2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5193,7 +5466,10 @@
       "sequence": 1,
       "year": 2023,
       "video": {
-        "url": "https://v.animethemes.moe/OshiNoKo-OP1.webm"
+        "url": "https://v.animethemes.moe/OshiNoKo-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OshiNoKo-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5226,7 +5502,10 @@
       "sequence": 1,
       "year": 2024,
       "video": {
-        "url": "https://v.animethemes.moe/OshiNoKoS2-OP1.webm"
+        "url": "https://v.animethemes.moe/OshiNoKoS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OshiNoKoS2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5259,7 +5538,10 @@
       "sequence": 1,
       "year": 2021,
       "video": {
-        "url": "https://v.animethemes.moe/OusamaRanking-OP1.webm"
+        "url": "https://v.animethemes.moe/OusamaRanking-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OusamaRanking-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5295,7 +5577,10 @@
       "sequence": 2,
       "year": 2021,
       "video": {
-        "url": "https://v.animethemes.moe/OusamaRanking-OP2.webm"
+        "url": "https://v.animethemes.moe/OusamaRanking-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OusamaRanking-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5367,7 +5652,10 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/OverlordS3-OP1.webm"
+        "url": "https://v.animethemes.moe/OverlordS3-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/OverlordS3-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5403,7 +5691,10 @@
       "sequence": 1,
       "year": 1997,
       "video": {
-        "url": "https://v.animethemes.moe/Pokemon-OP1.webm"
+        "url": "https://v.animethemes.moe/Pokemon-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Pokemon-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5439,7 +5730,10 @@
       "sequence": 1,
       "year": 2020,
       "video": {
-        "url": "https://v.animethemes.moe/ReZeroS2-OP1.webm"
+        "url": "https://v.animethemes.moe/ReZeroS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/ReZeroS2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5474,7 +5768,10 @@
       "sequence": 1,
       "year": 2021,
       "video": {
-        "url": "https://v.animethemes.moe/ReZeroS2Part2-OP1.webm"
+        "url": "https://v.animethemes.moe/ReZeroS2Part2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/ReZeroS2Part2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5509,7 +5806,11 @@
       "sequence": 1,
       "year": 2024,
       "video": {
-        "url": "https://v.animethemes.moe/ReZeroS3-OP1.webm"
+        "url": "https://v.animethemes.moe/ReZeroS3-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/ReZeroS3-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/ReZeroS3-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5576,7 +5877,10 @@
       "sequence": 1,
       "year": 2004,
       "video": {
-        "url": "https://v.animethemes.moe/SamuraiChamploo-OP1.webm"
+        "url": "https://v.animethemes.moe/SamuraiChamploo-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/SamuraiChamploo-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5675,7 +5979,10 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/ShieldHero-OP1.webm"
+        "url": "https://v.animethemes.moe/ShieldHero-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/ShieldHero-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5711,7 +6018,10 @@
       "sequence": 2,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/ShieldHero-OP2.webm"
+        "url": "https://v.animethemes.moe/ShieldHero-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/ShieldHero-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -5747,7 +6057,10 @@
       "sequence": 1,
       "year": 2013,
       "video": {
-        "url": "https://v.animethemes.moe/ShingekiNoKyojin-OP1.webm"
+        "url": "https://v.animethemes.moe/ShingekiNoKyojin-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/ShingekiNoKyojinOVA-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 36,
@@ -5780,7 +6093,8 @@
       "sequence": 2,
       "year": 2013,
       "video": {
-        "url": "https://v.animethemes.moe/ShingekiNoKyojin-OP2.webm"
+        "url": "https://v.animethemes.moe/ShingekiNoKyojin-OP2.webm",
+        "duration": 89.93
       },
       "highlight": {
         "start": 45,
@@ -5817,6 +6131,9 @@
       "year": 2017,
       "video": {
         "url": "https://v.animethemes.moe/ShingekiNoKyojinS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/ShingekiNoKyojinS2-OP1-NCBD1080.webm"
+        ],
         "duration": 90.07
       },
       "highlight": {
@@ -5921,7 +6238,12 @@
       "sequence": 1,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/ShokugekiNoSoumaSanNoSara-OP1.webm"
+        "url": "https://v.animethemes.moe/ShokugekiNoSoumaSanNoSara-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/ShokugekiNoSoumaSanNoSara-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/ShokugekiNoSoumaSanNoSara-OP1v2-NCBD1080.webm",
+          "https://v.animethemes.moe/ShokugekiNoSoumaSanNoSara-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6139,7 +6461,10 @@
       "sequence": 1,
       "year": 2026,
       "video": {
-        "url": "https://v.animethemes.moe/SousouNoFrierenS2-OP1.webm"
+        "url": "https://v.animethemes.moe/SousouNoFrierenS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/SousouNoFrierenS2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6208,7 +6533,10 @@
       "sequence": 1,
       "year": 2022,
       "video": {
-        "url": "https://v.animethemes.moe/SpyXFamilyPart2-OP1.webm"
+        "url": "https://v.animethemes.moe/SpyXFamilyPart2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/SpyXFamilyPart2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6241,7 +6569,10 @@
       "sequence": 1,
       "year": 2011,
       "video": {
-        "url": "https://v.animethemes.moe/SteinsGate-OP1.webm"
+        "url": "https://v.animethemes.moe/SteinsGate-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/SteinsGate-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6277,7 +6608,12 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/SteinsGateZero-OP1.webm"
+        "url": "https://v.animethemes.moe/SteinsGateZero-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/SteinsGateZero-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/SteinsGateZero-OP1-NCBD1080Lyrics.webm",
+          "https://v.animethemes.moe/SteinsGateZero-OP1v2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6350,7 +6686,10 @@
       "sequence": 2,
       "year": 2012,
       "video": {
-        "url": "https://v.animethemes.moe/SwordArtOnline-OP2.webm"
+        "url": "https://v.animethemes.moe/SwordArtOnline-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/SwordArtOnline-OP2v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6422,7 +6761,11 @@
       "sequence": 1,
       "year": 2007,
       "video": {
-        "url": "https://v.animethemes.moe/TengenToppaGurrenLagann-OP1.webm"
+        "url": "https://v.animethemes.moe/TengenToppaGurrenLagann-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/TengenToppaGurrenLagann-OP1v2.webm",
+          "https://v.animethemes.moe/TengenToppaGurrenLagann-OP1v3.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6458,7 +6801,10 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/Tensura-OP1.webm"
+        "url": "https://v.animethemes.moe/Tensura-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Tensura-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6494,7 +6840,10 @@
       "sequence": 2,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/Tensura-OP2.webm"
+        "url": "https://v.animethemes.moe/Tensura-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/Tensura-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6530,7 +6879,10 @@
       "sequence": 1,
       "year": 2021,
       "video": {
-        "url": "https://v.animethemes.moe/TensuraS2Part2-OP1.webm"
+        "url": "https://v.animethemes.moe/TensuraS2Part2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/TensuraS2Part2-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6561,7 +6913,11 @@
       "sequence": 1,
       "year": 2020,
       "video": {
-        "url": "https://v.animethemes.moe/TheGodOfHighSchool-OP1.webm"
+        "url": "https://v.animethemes.moe/TheGodOfHighSchool-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/TheGodOfHighSchool-OP1-NCBD1080.webm",
+          "https://v.animethemes.moe/TheGodOfHighSchool-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6633,7 +6989,10 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/TokyoGhoulRE-OP1.webm"
+        "url": "https://v.animethemes.moe/TokyoGhoulRE-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/TokyoGhoulRE-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6666,7 +7025,10 @@
       "sequence": 1,
       "year": 2021,
       "video": {
-        "url": "https://v.animethemes.moe/TokyoRevengers-OP1.webm"
+        "url": "https://v.animethemes.moe/TokyoRevengers-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/TokyoRevengers-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6735,7 +7097,10 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/VinlandSaga-OP1.webm"
+        "url": "https://v.animethemes.moe/VinlandSaga-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/VinlandSaga-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6771,7 +7136,10 @@
       "sequence": 2,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/VinlandSaga-OP2.webm"
+        "url": "https://v.animethemes.moe/VinlandSaga-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/VinlandSaga-OP2-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6807,7 +7175,11 @@
       "sequence": 1,
       "year": 2018,
       "video": {
-        "url": "https://v.animethemes.moe/VioletEvergarden-OP1.webm"
+        "url": "https://v.animethemes.moe/VioletEvergarden-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/VioletEvergarden-OP1-Lyrics.webm",
+          "https://v.animethemes.moe/VioletEvergarden-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6843,7 +7215,11 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/YakusokuNoNeverland-OP1.webm"
+        "url": "https://v.animethemes.moe/YakusokuNoNeverland-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/YakusokuNoNeverland-OP1-Lyrics.webm",
+          "https://v.animethemes.moe/YakusokuNoNeverland-OP1-NCBD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6910,7 +7286,10 @@
       "sequence": 1,
       "year": 2022,
       "video": {
-        "url": "https://v.animethemes.moe/YofukashiNoUta-OP1.webm"
+        "url": "https://v.animethemes.moe/YofukashiNoUta-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/YofukashiNoUta-OP1-BD1080.webm"
+        ]
       },
       "highlight": {
         "start": 45,
@@ -6974,7 +7353,10 @@
       "sequence": 1,
       "year": 2016,
       "video": {
-        "url": "https://v.animethemes.moe/YuriOnIce-OP1.webm"
+        "url": "https://v.animethemes.moe/YuriOnIce-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/YuriOnIce-OP1v2.webm"
+        ]
       },
       "highlight": {
         "start": 45,

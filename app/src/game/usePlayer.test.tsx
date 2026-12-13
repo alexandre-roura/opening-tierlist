@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
 import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
-import { audioFallback, usePlayer } from "./usePlayer";
+import { audioFallback, sourcesFor, usePlayer } from "./usePlayer";
 
 const mk = (id: string): Theme => ({
   id,
@@ -225,10 +225,36 @@ describe("audio fallback", () => {
     expect(audioFallback("/local.webm")).toBeUndefined();
   });
 
-  it("switches to the audio track with the cover on video error, then reports a second error", async () => {
-    const theme = { ...mk("a"), video: { url: "https://v.animethemes.moe/Ajin-OP1.webm" } };
+  it("lists video, alternates, then audio", () => {
+    expect(
+      sourcesFor({
+        video: {
+          url: "https://v.animethemes.moe/A-OP1.webm",
+          alternates: ["https://v.animethemes.moe/A-OP1-NC.webm"],
+        },
+      }),
+    ).toEqual([
+      "https://v.animethemes.moe/A-OP1.webm",
+      "https://v.animethemes.moe/A-OP1-NC.webm",
+      "https://a.animethemes.moe/A-OP1.ogg",
+    ]);
+  });
+
+  it("tries the alternate video, then the audio with the cover, then reports the error", async () => {
+    const theme = {
+      ...mk("a"),
+      video: {
+        url: "https://v.animethemes.moe/Ajin-OP1.webm",
+        alternates: ["https://v.animethemes.moe/Ajin-OP1-NCBD1080.webm"],
+      },
+    };
     const { video } = setup(() => Promise.resolve(), theme);
     await flush();
+    act(() => {
+      video.dispatchEvent(new Event("error"));
+    });
+    expect(video.src).toBe("https://v.animethemes.moe/Ajin-OP1-NCBD1080.webm");
+    expect(video.getAttribute("poster")).toBeNull();
     act(() => {
       video.dispatchEvent(new Event("error"));
     });

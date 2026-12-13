@@ -19,6 +19,8 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Ratio de la sélection : 75 % d'animes vus, 25 % non vus (2026-12-13), car Alex a vu 76 % des franchises du top 50 AniList.
 - Naruto et One Piece : 15 OP chacun sur 500, dont 8 en vague 1 (2026-12-13). Naruto, Shippuden et Boruto forment une seule franchise.
 
+- Lecteur (2026-12-13, demandé par Alexandre) : temps « écoulé / durée » affiché à côté de la barre, bouton plein écran sur l'écran du lecteur (double-clic aussi), filets de secours quand la vidéo ne se charge pas : autres fichiers AnimeThemes du même OP (`video.alternates`), puis piste audio `a.animethemes.moe/<nom>.ogg` avec la couverture.
+
 ## Constats techniques
 
 - Liste MAL : `https://myanimelist.net/animelist/<pseudo>/load.json?status=7&offset=N` répond sans clé, 300 entrées par page. Statuts : 1 en cours, 2 terminé, 3 en pause, 4 abandonné, 6 prévu. « Vu » = 1, 2, 3, 4. (2026-12-13 : 291 entrées pour yokhinta.)
@@ -34,3 +36,4 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - API GraphQL d'AnimeThemes (`graphql.animethemes.moe`, `findAnimeByExternalSite(site: ANILIST, id: [...])`) : marchait pendant la panne de l'API REST, et donne `tracksCount` (nombre de playlists) par entrée.
 - Le ffmpeg local n'a pas l'encodeur libwebp : les vignettes passent par un PNG puis `cwebp` (installé dans /usr/local/bin).
 - Membres MAL : API officielle v2 si `MAL_CLIENT_ID` est défini (Client ID gratuit sur myanimelist.net/apiconfig), sinon Jikan, sinon les chiffres de la liste MAL.
+- Le serveur audio `a.animethemes.moe` marchait pendant la panne du serveur vidéo (2026-12-13).

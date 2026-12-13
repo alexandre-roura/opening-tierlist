@@ -1,4 +1,4 @@
-import { type AtAnime, fromGraphql, pickVideo, stableId, toRawThemes } from "./animethemes.ts";
+import { type AtAnime, alternatesFor, fromGraphql, pickVideo, stableId, toRawThemes } from "./animethemes.ts";
 
 const anime: AtAnime = {
   name: "Tokyo Ghoul",
@@ -68,6 +68,7 @@ describe("toRawThemes", () => {
         artists: ["TK from Ling tosite sigure"],
         year: 2014,
         videoUrl: "https://v.animethemes.moe/TokyoGhoul-OP1.webm",
+        alternates: ["https://v.animethemes.moe/TokyoGhoul-OP1-NCBD1080.webm"],
         hasNc: true,
         maxResolution: 1080,
       },
@@ -174,5 +175,28 @@ describe("unsafe data", () => {
     });
     expect(toRawThemes(bad("../../etc.webm"))).toEqual([]);
     expect(toRawThemes(bad("A-OP1.webm", "https://evil.example/A-OP1.webm"))).toEqual([]);
+  });
+});
+
+describe("alternatesFor", () => {
+  it("lists other files of the theme, version 1 first, best resolution first, max 3", () => {
+    const v = (basename: string, resolution: number) => ({ basename, resolution, nc: false });
+    const out = alternatesFor(
+      [
+        { version: 2, nsfw: false, videos: [v("A-OP1v2.webm", 1080)] },
+        {
+          version: 1,
+          nsfw: false,
+          videos: [v("A-OP1.webm", 720), v("A-OP1-NCBD1080.webm", 1080), v("A-OP1-BD1080.webm", 1080)],
+        },
+        { version: 3, nsfw: true, videos: [v("A-OP1v3.webm", 1080)] },
+      ],
+      "https://v.animethemes.moe/A-OP1.webm",
+    );
+    expect(out).toEqual([
+      "https://v.animethemes.moe/A-OP1-NCBD1080.webm",
+      "https://v.animethemes.moe/A-OP1-BD1080.webm",
+      "https://v.animethemes.moe/A-OP1v2.webm",
+    ]);
   });
 });

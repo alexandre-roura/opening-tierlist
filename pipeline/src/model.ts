@@ -24,6 +24,8 @@ export type RawTheme = {
   artists: string[];
   year?: number;
   videoUrl: string;
+  /** Autres fichiers du même opening, du plus proche au plus lointain. */
+  alternates?: string[];
   hasNc: boolean;
   maxResolution: number;
   /** Nombre de playlists AnimeThemes qui contiennent cet opening (signal de popularité). */

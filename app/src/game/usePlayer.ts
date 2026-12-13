@@ -6,6 +6,15 @@ import { useUi } from "../state/ui";
 const finiteOrUndefined = (d: number) => (Number.isFinite(d) ? d : undefined);
 const isMuteForced = () => new URLSearchParams(location.search).has("mute");
 
+/**
+ * Filets de secours d'un opening, dans l'ordre : la vidéo, les autres fichiers AnimeThemes du même opening,
+ * puis la piste audio.
+ */
+export function sourcesFor(theme: Pick<Theme, "video">): string[] {
+  const audio = audioFallback(theme.video.url);
+  return [theme.video.url, ...(theme.video.alternates ?? []), ...(audio ? [audio] : [])];
+}
+
 /** Piste audio AnimeThemes d'une vidéo (`v.animethemes.moe/X.webm` → `a.animethemes.moe/X.ogg`), si elle existe. */
 export function audioFallback(url: string): string | undefined {
   const m = url.match(/^https:\/\/v\.animethemes\.moe\/([^/?#]+)\.webm$/);
@@ -25,6 +34,7 @@ export function usePlayer(
   const startAt = useRef<number | null>(null);
   const themeRef = useRef(theme);
   themeRef.current = theme;
+  const attempt = useRef(0);
   const startModeRef = useRef(startMode);
   startModeRef.current = startMode;
 
@@ -59,17 +69,19 @@ export function usePlayer(
     };
     const onPlay = () => useUi.setState({ playing: true });
     const onPause = () => useUi.setState({ playing: false });
-    // Serveur vidéo en panne : on bascule sur la piste audio, avec la couverture de l'anime à l'écran.
+    // Fichier introuvable ou serveur en panne : on passe au filet de secours suivant, au même moment de l'opening.
+    // La piste audio s'affiche avec la couverture de l'anime.
     const onError = () => {
       const th = themeRef.current;
-      const audio = th && !v.src.startsWith("https://a.") ? audioFallback(th.video.url) : undefined;
-      if (!th || !audio) {
+      const next = th ? sourcesFor(th)[attempt.current + 1] : undefined;
+      if (!th || !next) {
         useUi.setState({ videoError: true });
         return;
       }
+      attempt.current += 1;
       startAt.current = prev.current;
-      v.poster = th.anime.cover;
-      v.src = audio;
+      if (next.startsWith("https://a.animethemes.moe/")) v.poster = th.anime.cover;
+      v.src = next;
       v.play().catch(() => {});
     };
     v.addEventListener("loadedmetadata", onMeta);
@@ -107,6 +119,7 @@ export function usePlayer(
     prev.current = startAt.current;
     v.muted = isMuteForced();
     v.removeAttribute("poster");
+    attempt.current = 0;
     v.src = th.video.url;
     // A paused opening comes back from a replay paused (a new src pauses without a pause event: say so).
     if (resume && !resume.playing) {

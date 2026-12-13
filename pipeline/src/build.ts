@@ -281,7 +281,11 @@ export async function buildWave(
       song: { title: c.theme.songTitle, artists: c.theme.artists },
       sequence: c.theme.sequence,
       year: c.anime.year ?? c.theme.year ?? 0,
-      video: { url: c.theme.videoUrl, ...(duration !== undefined ? { duration } : {}) },
+      video: {
+        url: c.theme.videoUrl,
+        ...(c.theme.alternates?.length ? { alternates: c.theme.alternates } : {}),
+        ...(duration !== undefined ? { duration } : {}),
+      },
       highlight: highlights.get(c.theme.id) as Theme["highlight"],
       thumb: thumbs.get(c.theme.id)?.thumb ?? c.anime.cover,
       popularity: {

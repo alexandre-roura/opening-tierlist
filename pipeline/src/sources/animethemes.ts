@@ -58,6 +58,20 @@ export function stableId(video: Pick<AtVideo, "basename" | "tags">): string {
   return tags && base.endsWith(`-${tags}`) ? base.slice(0, -(tags.length + 1)) : base;
 }
 
+/**
+ * Autres fichiers du même opening (autre résolution, sans crédits, autre version), du plus proche au plus lointain :
+ * filets de secours quand la vidéo principale ne se charge pas.
+ */
+export function alternatesFor(entries: AtEntry[], main: string, max = 3): string[] {
+  const ordered = entries
+    .filter((e) => !e.nsfw)
+    .sort((a, b) => (a.version ?? 1) - (b.version ?? 1))
+    .flatMap((e) => [...e.videos].sort((a, b) => (b.resolution ?? 0) - (a.resolution ?? 0)))
+    .map((v) => v.link ?? `https://v.animethemes.moe/${v.basename}`)
+    .filter((u) => u !== main && u.startsWith(VIDEO_HOST));
+  return [...new Set(ordered)].slice(0, max);
+}
+
 /** Openings d'un anime AnimeThemes, rattachés à son id AniList. */
 export function toRawThemes(anime: AtAnime): RawTheme[] {
   const anilistId = anime.resources?.find((r) => r.site === "AniList")?.external_id;
@@ -81,6 +95,7 @@ export function toRawThemes(anime: AtAnime): RawTheme[] {
       artists: (t.song?.artists ?? []).map((a) => a.name),
       year: anime.year ?? undefined,
       videoUrl,
+      alternates: alternatesFor(t.animethemeentries, videoUrl),
       hasNc: entry.videos.some((v) => v.nc),
       maxResolution: Math.max(0, ...entry.videos.map((v) => v.resolution ?? 0)),
       ...(entry.tracksCount !== undefined ? { playlists: entry.tracksCount } : {}),

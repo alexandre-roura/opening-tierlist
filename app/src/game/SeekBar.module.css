@@ -2,7 +2,15 @@
   .seek {
     display: flex;
     align-items: center;
+    gap: var(--space-tight);
     margin-top: 0.4rem;
+  }
+
+  .time {
+    flex: none;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
   }
 
   .track {

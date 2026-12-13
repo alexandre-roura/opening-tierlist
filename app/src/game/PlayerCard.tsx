@@ -1,4 +1,4 @@
-import { type CSSProperties, type Ref, useImperativeHandle, useRef } from "react";
+import { type CSSProperties, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { Theme } from "../catalog/types";
 import type { TierColor } from "../domain/tiers";
 import type { Mode } from "../player/clip";
@@ -44,6 +44,8 @@ export function PlayerCard({
   onBack,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const full = useFullscreen(screenRef, videoRef);
   const player = usePlayer(videoRef, theme, clipLen, startMode);
   const mode = useUi((s) => s.mode);
   const playing = useUi((s) => s.playing);
@@ -68,10 +70,30 @@ export function PlayerCard({
       <div>
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users have the Lecture/Pause button */}
         {/* biome-ignore lint/a11y/noStaticElementInteractions: same */}
-        <div className={styles.screen} onClick={toggle}>
+        <div className={styles.screen} ref={screenRef} onClick={toggle} onDoubleClick={full.toggle}>
           {/* biome-ignore lint/a11y/useMediaCaption: anime openings, no captions */}
           <video ref={videoRef} className={styles.video} playsInline preload="auto" hidden={videoError} />
           {videoError && <p className={styles.unavailable}>Vidéo indisponible</p>}
+          {!floating && (
+            <button
+              type="button"
+              className={styles.fullscreen}
+              aria-label={full.active ? "Quitter le plein écran" : "Plein écran"}
+              onClick={(e) => {
+                e.stopPropagation();
+                full.toggle();
+              }}
+              onDoubleClick={(e) => e.stopPropagation()}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {full.active ? (
+                  <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+                ) : (
+                  <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                )}
+              </svg>
+            </button>
+          )}
         </div>
         {!floating && <SeekBar range={player.range} time={player.time} onSeek={player.seekFrac} />}
       </div>
@@ -122,4 +144,32 @@ export function PlayerCard({
       </div>
     </article>
   );
+}
+
+type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
+/** Plein écran sur l'écran du lecteur ; sur iPhone (pas d'API sur les div), le plein écran natif de la vidéo. */
+function useFullscreen(
+  screen: Ref<HTMLDivElement> & { current: HTMLDivElement | null },
+  video: { current: HTMLVideoElement | null },
+) {
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    const onChange = () =>
+      setActive(document.fullscreenElement != null && document.fullscreenElement === screen.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, [screen]);
+  const toggle = () => {
+    const el = screen.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    } else {
+      (video.current as WebkitVideo | null)?.webkitEnterFullscreen?.();
+    }
+  };
+  return { active, toggle };
 }

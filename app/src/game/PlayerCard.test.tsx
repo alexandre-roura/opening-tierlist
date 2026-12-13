@@ -66,4 +66,19 @@ describe("PlayerCard", () => {
     rerender(<PlayerCard theme={{ ...theme, id: "t2", video: { url: "/w.webm" } }} onSkip={() => {}} />);
     expect(container.querySelector("video")).toBe(v);
   });
+  it("fullscreen button puts the screen in fullscreen without toggling playback", () => {
+    const request = vi.fn(() => Promise.resolve());
+    HTMLElement.prototype.requestFullscreen = request;
+    render(<PlayerCard theme={theme} onSkip={() => {}} />);
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    const before = play.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Plein écran" }));
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(play.mock.calls.length).toBe(before);
+  });
+
+  it("no fullscreen button in the floating card", () => {
+    render(<PlayerCard theme={theme} onSkip={() => {}} floating />);
+    expect(screen.queryByRole("button", { name: "Plein écran" })).toBeNull();
+  });
 });

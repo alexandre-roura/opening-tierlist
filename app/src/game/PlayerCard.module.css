@@ -40,6 +40,67 @@
     display: none;
   }
 
+  /* Plein écran : la vidéo entière (pas recadrée), sur fond noir. */
+  .screen:fullscreen {
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+
+  .screen:fullscreen .video {
+    object-fit: contain;
+  }
+
+  .fullscreen {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--color-veil);
+    color: var(--color-on-media);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s var(--ease);
+  }
+
+  .fullscreen svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .screen:hover .fullscreen,
+  .screen .fullscreen:focus-visible,
+  .screen:fullscreen .fullscreen {
+    opacity: 1;
+  }
+
+  .screen .fullscreen:focus-visible {
+    outline: 2px solid var(--color-on-media);
+    outline-offset: 2px;
+  }
+
+  @media (hover: none) {
+    .fullscreen {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fullscreen {
+      transition: none;
+    }
+  }
+
   .unavailable {
     position: absolute;
     inset: 0;

@@ -12,7 +12,8 @@ export type Theme = {
   song: { title: string; artists: string[] };
   sequence: number;
   year: number;
-  video: { url: string; duration?: number };
+  /** `alternates` : autres fichiers du même opening, essayés si `url` ne se charge pas. */
+  video: { url: string; alternates?: string[]; duration?: number };
   highlight: { start: number; source: "default" | "heatmap" | "audio" | "manual" };
   thumb: string;
   popularity: { anilist: number; youtubeViews?: number; score: number };
