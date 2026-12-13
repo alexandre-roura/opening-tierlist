@@ -134,8 +134,8 @@ test.describe("desktop", { tag: "@desktop" }, () => {
   test("a ranked tile's ghost follows the pointer", async ({ page }) => {
     await setup(page);
     await page.getByRole("button", { name: "Classer en A" }).click();
-    await page.getByRole("button", { name: "Classer en C" }).click();
-    await expect(tiles(page, "C")).toHaveCount(1);
+    await page.getByRole("button", { name: "Classer en S" }).click();
+    await expect(tiles(page, "S")).toHaveCount(1);
 
     const ghostCenter = async () => {
       const box = await page.locator("[data-ghost]").boundingBox();
@@ -150,13 +150,13 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await page.mouse.down();
     await page.mouse.move(a.x + 10, a.y + 10, { steps: 3 });
     await expect.poll(() => near(a.x + 10, a.y + 10)).toBeLessThanOrEqual(4);
-    // Over another row the hole re-renders the rows: the ghost must stay under the pointer.
-    const b = await center(zone(page, "C"));
-    await page.mouse.move(b.x + 150, b.y, { steps: 12 });
-    await expect(page.locator('[data-tier="C"] [data-hole]')).toBeVisible();
-    await expect.poll(() => near(b.x + 150, b.y)).toBeLessThanOrEqual(4);
+    // Over another row (S: away from the bottom edge, which scrolls the page) the hole re-renders the rows: the ghost must stay under the pointer.
+    const b = await center(zone(page, "S"));
+    await page.mouse.move(b.x, b.y, { steps: 12 });
+    await expect(page.locator('[data-tier="S"] [data-hole]')).toBeVisible();
+    await expect.poll(() => near(b.x, b.y)).toBeLessThanOrEqual(4);
     await page.mouse.up();
-    await expect(tiles(page, "C")).toHaveCount(2);
+    await expect(tiles(page, "S")).toHaveCount(2);
   });
 
   test("seek and mode keep position", async ({ page }) => {
