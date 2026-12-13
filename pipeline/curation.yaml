@@ -9,6 +9,9 @@ weights: { yt: 0.6, al: 0.15, mal: 0.15, at: 0.1 }
 # Alexandre a vu la plupart des animes populaires (76 % des franchises du top 50 AniList) : 75/25 (2026-12-13).
 seenShare: 0.75
 
+# Un opening compte comme vu dès qu'un joueur a vu une saison de sa franchise (décision d'Alexandre, 2026-12-13).
+seenByFranchise: true
+
 # Plafond d'openings par franchise (sinon max(1, round(1.2 × √nombre d'OP))).
 # Naruto et One Piece : 15 OP chacun visés sur 500, dont 8 en vague 1 (décision d'Alexandre, 2026-12-13).
 caps:
@@ -19,7 +22,13 @@ caps:
 franchises: {}
 
 # Ids toujours pris (hors plafond) ou jamais pris (id ou franchise).
-force: []
+# Gintama : les plus vus de toutes les saisons, plus Pray (Alexandre tient aux classiques de Gintama, 2026-12-13).
+force:
+  - GintamaS3-OP4
+  - GintamaPororiHen-OP1
+  - GintamaEnchousen-OP3
+  - Gintama-OP1-YorinukiGintamaSan
+  - Gintama-OP1
 exclude: []
 
 # Moment fort manuel, en secondes depuis le début de la vidéo.

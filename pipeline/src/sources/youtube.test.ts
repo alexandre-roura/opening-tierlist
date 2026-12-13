@@ -73,7 +73,13 @@ describe("searchQueries", () => {
 
 describe("mergeHits", () => {
   it("keeps one entry per video id", () => {
-    const out = mergeHits([[{ id: "a", title: "x", views: 1 }], [{ id: "a", title: "x", views: 1 }, { id: "b", title: "y", views: 2 }]]);
+    const out = mergeHits([
+      [{ id: "a", title: "x", views: 1 }],
+      [
+        { id: "a", title: "x", views: 1 },
+        { id: "b", title: "y", views: 2 },
+      ],
+    ]);
     expect(out.map((h) => h.id)).toEqual(["a", "b"]);
   });
 });

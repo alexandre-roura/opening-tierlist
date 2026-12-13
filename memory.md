@@ -24,6 +24,12 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Serveur vidéo `v.animethemes.moe` : pannes intermittentes (le 2026-12-13, 3 vidéos sur 12 répondaient puis tout est revenu). Gintama OP1 n'a qu'un seul fichier chez AnimeThemes.
 - Compte GitHub : seul le jeton `gh` d'`alexandre-roura` (HTTPS) mène au bon compte. Les clés SSH du Mac s'authentifient toutes en `alexandre-roura-Vtr` : ne jamais pousser en SSH.
 
+- PC serveur (2026-12-13) : le PC Windows d'Alexandre (DESKTOP-KNV16QC) sert les vidéos et l'app. Vidéos hors dépôt dans `D:/OpeningTierlist/media/<id>.webm`, en 1080p ; si AnimeThemes n'a pas de 1080p, version YouTube 1080p de même durée pour les openings récents, sinon le meilleur AnimeThemes (anciens : 720p ou moins acceptés). Durée attendue : version TV (~1 min 30), jamais une version longue.
+- Accès extérieur : Tailscale Funnel (choisi par Alexandre plutôt que Cloudflare, faute de domaine), adresse fixe https://desktop-knv16qc.tailb4162d.ts.net (app sous /opening-tierlist/, vidéos sous /media/). Le PC ne se met plus en veille sur secteur.
+- Dépôt passé en public le 2026-12-13 (accord d'Alexandre) pour GitHub Pages ; la version Pages lit d'abord les vidéos du PC (variable de dépôt MEDIA_BASE). Push sur main autorisé pour déployer, après lint, types, tests et e2e en local.
+- Vague 1 (2026-12-13) : « vraiment les plus populaires » ; toutes les saisons d'une franchise sont comparées, les places d'une franchise vont aux OP les plus vus sur YouTube (max version anime / clip de l'artiste) ; un OP compte comme vu si une saison de sa franchise est vue ; versions doublées exclues ; 5 Gintama forcés.
+- Écran Liste (tri, recherche, filtres, progression) demandé par Alexandre le 2026-12-13, même s'il montre des openings pas encore joués.
+
 ## Constats techniques
 
 - Liste MAL : `https://myanimelist.net/animelist/<pseudo>/load.json?status=7&offset=N` répond sans clé, 300 entrées par page. Statuts : 1 en cours, 2 terminé, 3 en pause, 4 abandonné, 6 prévu. « Vu » = 1, 2, 3, 4. (2026-12-13 : 291 entrées pour yokhinta.)
@@ -40,3 +46,6 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Le ffmpeg local n'a pas l'encodeur libwebp : les vignettes passent par un PNG puis `cwebp` (installé dans /usr/local/bin).
 - Membres MAL : API officielle v2 si `MAL_CLIENT_ID` est défini (Client ID gratuit sur myanimelist.net/apiconfig), sinon Jikan, sinon les chiffres de la liste MAL.
 - Le serveur audio `a.animethemes.moe` marchait pendant la panne du serveur vidéo (2026-12-13).
+- yt-dlp 2026.12.06 : `ytsearchN:` renvoie 0 résultat ; passer par l'URL https://www.youtube.com/results?search_query=… (2026-12-13).
+- Windows : Git Bash convertit `/media/` en chemin Windows dans les variables d'environnement ; préfixer par `MSYS_NO_PATHCONV=1`. Le dépôt doit être en fins de ligne LF (`core.autocrlf false` en config locale), sinon Biome signale tous les fichiers.
+- dnd-kit remesure le nœud actif à chaque changement du DOM : une tuile glissée en `display: none` envoyait le fantôme en haut à gauche ; la mesure garde le rect de départ d'une tuile masquée.

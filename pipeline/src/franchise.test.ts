@@ -1,4 +1,4 @@
-import { groupFranchises, slugify } from "./franchise.ts";
+import { groupFranchises, missingRelatives, slugify } from "./franchise.ts";
 import type { AnimeInfo } from "./model.ts";
 
 const anime = (
@@ -48,5 +48,21 @@ describe("groupFranchises", () => {
       },
     );
     expect(map.get(2)).toBe("attack-on-titan");
+  });
+});
+
+describe("missingRelatives", () => {
+  it("lists linked animes not yet known (seasons of a franchise), once", () => {
+    const known = [
+      anime(918, "Gintama", 300, [
+        { type: "SEQUEL", anilistId: 9969 },
+        { type: "CHARACTER", anilistId: 77 },
+      ]),
+      anime(20996, "Gintama°", 200, [
+        { type: "PREQUEL", anilistId: 15417 },
+        { type: "PREQUEL", anilistId: 9969 },
+      ]),
+    ];
+    expect(missingRelatives(known)).toEqual([9969, 15417]);
   });
 });

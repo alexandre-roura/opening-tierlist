@@ -28,14 +28,14 @@ Ne rien y mettre qui se lit déjà dans le code ou l'historique git.
 - **Ne JAMAIS utiliser le compte GitHub `alexandre-roura-Vtr`** (ni `alexandre-roura-vtr`). Uniquement `alexandre-roura`. Dépôt visé : `alexandre-roura/opening-tierlist` (public, GitHub Pages).
 - Pour `gh` : `GH_TOKEN=$(gh auth token --user alexandre-roura) gh …`.
 - L'identité git locale du dépôt est déjà réglée (`alexandre-roura`). Ne jamais toucher à la config git globale.
-- Commits locaux seulement. **Ne pas pousser** sans un accord explicite d'Alexandre dans la conversation en cours.
+- Pousser sur `main` déploie GitHub Pages : seulement avec l'accord d'Alexandre (donné le 2026-12-13 pour déployer), et toujours après lint, types, tests et e2e au vert en local.
 
 ## Stack
 
 - `app/` : Vite 8, React 19, TypeScript strict, React Router 7, @dnd-kit, Dexie 4, Zustand 5, CSS Modules, vite-plugin-pwa. Base `/opening-tierlist/`.
 - `pipeline/` : Node + TypeScript lancé avec `tsx`, Vitest, Biome. Construit `catalog/`.
 - `catalog/` : `catalog.json` (lu par l'app au build), `thumbs/` (vignettes webp), `reports/` (rapport par vague).
-- Node local : 20.19.3. Node 22 en CI. Ne pas monter les dépendances existantes sans raison.
+- Node local : 24 sur le PC Windows (20.19.3 sur le Mac). Node 22 en CI. Ne pas monter les dépendances existantes sans raison.
 
 ## Commandes
 
@@ -52,11 +52,17 @@ Pipeline (depuis `pipeline/`) :
 - Tests : `npx vitest run`
 - Construire une vague : `npm run build-catalog -- --wave 1` (options dans `pipeline/README.md`).
 
+## Serveur vidéo (PC Windows)
+
+- Scripts dans `server/` (Node, sans dépendance) : `plan.mjs` (choix du fichier 1080p par opening), `download.mjs`, `youtube.mjs` (1080p YouTube de même durée pour les récents sous 1080p), `verify.mjs` (manque, doublon, résolution, durée TV ; rapport `D:/OpeningTierlist/media/verify-report.md`), `serve.mjs` (port 8787, Range, CORS, app sous /opening-tierlist/), `supervise.mjs` (relance), `start.ps1` (tâche planifiée « OpeningTierlist » à l'ouverture de session).
+- Après un changement de catalogue : `node server/plan.mjs`, `node server/download.mjs`, `node server/youtube.mjs`, `node server/verify.mjs`, puis reconstruire l'app servie : `cd app && MSYS_NO_PATHCONV=1 VITE_MEDIA_BASE=/media/ npx vite build`.
+- yt-dlp et Tailscale viennent de winget ; Funnel : `tailscale funnel --bg 8787`.
+
 ## Conventions
 
 - Racine CSS à 15 px (`1rem` = 15 px, calculs JS compris). Couleurs et mesures : seulement les tokens de `DESIGN.md` / `app/src/styles/tokens.css`. La couleur est réservée aux tiers.
 - Aucun prochain opening n'apparaît dans le DOM.
 - Aucune vidéo ni image d'anime n'est téléchargée dans le dépôt. Seule exception : les vignettes produites par le pipeline (`catalog/thumbs/`, webp 200 px).
 - Les identifiants d'opening (`id`, ex. `TokyoGhoul-OP1`) sont stables. Une vague publiée est figée. Un id publié ne disparaît jamais sans alias ou retrait explicite dans `pipeline/curation.yaml`.
-- Les tests e2e ne jouent jamais de son. **Aucun test ou aperçu lancé par un agent ne doit sortir du son sur le Mac d'Alexandre** : navigateur en mode muet ou headless, URL avec `?mute`, onglet fermé dès la vérification finie.
+- Les tests e2e ne jouent jamais de son. **Aucun test ou aperçu lancé par un agent ne doit sortir du son sur les machines d'Alexandre** : navigateur en mode muet ou headless, URL avec `?mute`, onglet fermé dès la vérification finie.
 - TDD pour la logique pure (sélection, score, fusion du catalogue, file, lecteur).

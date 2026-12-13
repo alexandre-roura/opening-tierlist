@@ -1,13 +1,25 @@
 import type { Curation, Seen } from "./curation.ts";
-import { groupFranchises } from "./franchise.ts";
+import { groupFranchises, missingRelatives } from "./franchise.ts";
 import { resolveHighlight } from "./highlight.ts";
 import { type MergeDiff, mergeCatalog } from "./merge.ts";
 import type { AnimeInfo, Candidate, Catalog, RawTheme, Theme } from "./model.ts";
 import { computeScores } from "./score.ts";
-import { defaultCap, selectThemes, withWholeFranchises } from "./select.ts";
+import {
+  defaultCap,
+  isLocalizedVariant,
+  orderFranchiseByViews,
+  selectThemes,
+  withWholeFranchises,
+} from "./select.ts";
 import type { MalListEntry } from "./sources/mal.ts";
 import { SEEN_STATUSES } from "./sources/mal.ts";
-import { matchingHits, mergeHits, pickEmbeddable, searchQueries, type YoutubeHit } from "./sources/youtube.ts";
+import {
+  matchingHits,
+  mergeHits,
+  pickEmbeddable,
+  searchQueries,
+  type YoutubeHit,
+} from "./sources/youtube.ts";
 import type { ThumbJob, ThumbResult } from "./thumbs.ts";
 
 /** Tout ce qui touche au réseau ou au disque, injecté pour pouvoir tester l'enchaînement. */
@@ -45,9 +57,21 @@ export type BuildResult = {
   sources: Record<string, string>;
   /** Animes et franchises distincts vus par chaque joueur (parmi les animes connus d'AniList). */
   seenTotals: Record<string, { animes: number; franchises: number }>;
+  /** Openings comparés (avec vues et score), pour auditer la sélection franchise par franchise. */
+  audit: Array<{
+    id: string;
+    franchise: string;
+    song: string;
+    views?: number;
+    score: number;
+    picked: boolean;
+  }>;
 };
 
 export class BuildError extends Error {}
+
+/** Formats gardés pour les saisons reliées (pas de films ni de clips musicaux). */
+const SERIES = new Set(["TV", "TV_SHORT", "ONA"]);
 
 async function attempt<T>(
   label: string,
@@ -113,6 +137,16 @@ export async function buildWave(
     ...previous.themes.filter((t) => t.wave === opts.wave).map((t) => t.anime.anilistId),
   ].filter((id) => !animes.has(id));
   if (extraIds.length) for (const a of await src.animeByIds(extraIds)) animes.set(a.anilistId, a);
+  // Toutes les saisons des franchises connues (ex. Gintama', Gintama': Enchousen), même hors du top AniList.
+  for (let round = 0; round < 4; round++) {
+    const missing = missingRelatives([...animes.values()]);
+    if (!missing.length) break;
+    log(`AniList : ${missing.length} saisons reliées`);
+    for (const a of await src.animeByIds(missing)) {
+      if (a.format && !SERIES.has(a.format)) continue;
+      animes.set(a.anilistId, a);
+    }
+  }
   sources.AniList = `ok (${animes.size} animes)`;
 
   const seenBy = (a: AnimeInfo): string[] =>
@@ -136,16 +170,33 @@ export async function buildWave(
   log(`AnimeThemes : openings de ${animes.size} animes`);
   const raw = await src.themesByAnilistIds([...animes.keys()]);
   const earlierIds = new Set(previous.themes.filter((t) => t.wave < opts.wave).map((t) => t.id));
-  const fresh = raw.filter((t) => !earlierIds.has(t.id) && animes.has(t.anilistId));
+  // Les versions doublées (OnePiece-OP1-EN) doublonnent l'opening original.
+  const fresh = raw.filter(
+    (t) => !earlierIds.has(t.id) && animes.has(t.anilistId) && !isLocalizedVariant(t.id),
+  );
 
   const franchiseOf = groupFranchises([...animes.values()], curation.franchises);
+  // Option : qui a vu une saison d'une franchise compte comme l'ayant vue, pour la part vu / non vu.
+  const seenFranchises = new Map<string, Set<string>>();
+  if (curation.seenByFranchise)
+    for (const a of animes.values())
+      for (const name of seenBy(a)) {
+        const f = franchiseOf.get(a.anilistId);
+        if (f) seenFranchises.set(name, (seenFranchises.get(name) ?? new Set()).add(f));
+      }
+  const seenForSelection = (a: AnimeInfo): string[] => {
+    const f = franchiseOf.get(a.anilistId);
+    return seen.players
+      .map((p) => p.name)
+      .filter((n) => seenBy(a).includes(n) || (f !== undefined && seenFranchises.get(n)?.has(f)));
+  };
   const candidates: Candidate[] = fresh.map((theme) => {
     const anime = animes.get(theme.anilistId) as AnimeInfo;
     return {
       theme,
       anime,
       franchise: franchiseOf.get(anime.anilistId) ?? `anilist-${anime.anilistId}`,
-      seenBy: seenBy(anime),
+      seenBy: seenForSelection(anime),
       raw: { anilistPopularity: anime.popularity, malMembers: malMembers(anime) },
       score: 0,
     };
@@ -179,7 +230,9 @@ export async function buildWave(
     }).picked;
     // Tous les OP des franchises présélectionnées : chaque saison a sa chance (ex. Gintama', Gintama°).
     const shortlist = withWholeFranchises(preShortlist, candidates);
-    log(`YouTube : vues de ${shortlist.length} openings (${preShortlist.length} présélectionnés + leurs franchises)`);
+    log(
+      `YouTube : vues de ${shortlist.length} openings (${preShortlist.length} présélectionnés + leurs franchises)`,
+    );
     let found = 0;
     let done = 0;
     const queue = [...shortlist];
@@ -197,7 +250,11 @@ export async function buildWave(
           // Version anime et clip de l'artiste : on garde le plus vu des deux.
           const lists: YoutubeHit[][] = [];
           for (const q of queries) {
-            const r = await attempt(`YouTube (${cand.theme.id})`, () => (src.youtube as Sources["youtube"] & {})(q), log);
+            const r = await attempt(
+              `YouTube (${cand.theme.id})`,
+              () => (src.youtube as Sources["youtube"] & {})(q),
+              log,
+            );
             if (r) lists.push(r);
           }
           const hits = lists.length ? mergeHits(lists) : undefined;
@@ -230,6 +287,7 @@ export async function buildWave(
   pool.forEach((c, i) => {
     c.score = scores[i] as number;
   });
+  orderFranchiseByViews(pool);
   const { picked, capped } = selectThemes(pool, {
     size: opts.size,
     seenShare: curation.seenShare,
@@ -317,7 +375,7 @@ export async function buildWave(
         score: Math.round(c.score * 10_000) / 10_000,
       },
       wave: opts.wave,
-      ...(c.seenBy.length ? { seenBy: c.seenBy } : {}),
+      ...(seenBy(c.anime).length ? { seenBy: seenBy(c.anime) } : {}),
     };
   });
 
@@ -338,5 +396,14 @@ export async function buildWave(
       franchises: new Set(mine.map((a) => franchiseOf.get(a.anilistId))).size,
     };
   }
-  return { catalog, diff, candidates: candidates.length, capped, thumbFallbacks, sources, seenTotals };
+  const pickedIds = new Set(picked.map((c) => c.theme.id));
+  const audit = pool.map((c) => ({
+    id: c.theme.id,
+    franchise: c.franchise,
+    song: c.theme.songTitle,
+    ...(c.raw.youtubeViews !== undefined ? { views: c.raw.youtubeViews } : {}),
+    score: Math.round(c.score * 10_000) / 10_000,
+    picked: pickedIds.has(c.theme.id),
+  }));
+  return { catalog, diff, candidates: candidates.length, capped, thumbFallbacks, sources, seenTotals, audit };
 }

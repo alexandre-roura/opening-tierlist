@@ -67,3 +67,12 @@ export function groupFranchises(
   }
   return result;
 }
+
+/** Animes reliés (suite, préquelle, parent, histoire parallèle) absents de `animes` : les saisons à aller chercher. */
+export function missingRelatives(animes: AnimeInfo[]): number[] {
+  const known = new Set(animes.map((a) => a.anilistId));
+  const out = new Set<number>();
+  for (const a of animes)
+    for (const r of a.relations) if (LINKED.has(r.type) && !known.has(r.anilistId)) out.add(r.anilistId);
+  return [...out];
+}

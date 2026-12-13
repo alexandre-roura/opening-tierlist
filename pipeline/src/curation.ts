@@ -5,6 +5,8 @@ import { DEFAULT_WEIGHTS, type Weights } from "./model.ts";
 export type Curation = {
   weights: Weights;
   seenShare: number;
+  /** Un opening compte comme vu dès qu'un joueur a vu une saison de sa franchise (sélection seulement). */
+  seenByFranchise: boolean;
   caps: Record<string, number>;
   franchises: Record<number, string>;
   force: string[];
@@ -59,6 +61,7 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
   checkKeys(file, doc, [
     "weights",
     "seenShare",
+    "seenByFranchise",
     "caps",
     "franchises",
     "force",
@@ -71,6 +74,9 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
   checkKeys(file, weights, Object.keys(DEFAULT_WEIGHTS));
   const seenShare = doc.seenShare ?? 0.5;
   if (!isNum(seenShare) || seenShare > 1) throw new ConfigError(`${file} : seenShare doit être entre 0 et 1`);
+  const seenByFranchise = doc.seenByFranchise ?? false;
+  if (typeof seenByFranchise !== "boolean")
+    throw new ConfigError(`${file} : seenByFranchise doit être true ou false`);
   const franchisesRaw = record(file, "franchises", doc.franchises, isStr);
   const franchises: Record<number, string> = {};
   for (const [k, v] of Object.entries(franchisesRaw)) {
@@ -80,6 +86,7 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
   return {
     weights,
     seenShare,
+    seenByFranchise,
     caps: record(file, "caps", doc.caps, isNum),
     franchises,
     force: strList(file, "force", doc.force),

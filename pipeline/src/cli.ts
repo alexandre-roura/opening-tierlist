@@ -104,6 +104,8 @@ async function main() {
     seenTotals: res.seenTotals,
   });
 
+  await mkdir(cacheDir, { recursive: true });
+  await writeFile(join(cacheDir, `wave-${wave}-audit.json`), JSON.stringify(res.audit, null, 1));
   if (dry) {
     const out = join(cacheDir, `wave-${wave}-dry-run.md`);
     await mkdir(cacheDir, { recursive: true });

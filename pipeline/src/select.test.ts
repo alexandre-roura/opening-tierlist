@@ -1,5 +1,11 @@
 import type { Candidate } from "./model.ts";
-import { defaultCap, selectThemes, withWholeFranchises } from "./select.ts";
+import {
+  defaultCap,
+  isLocalizedVariant,
+  orderFranchiseByViews,
+  selectThemes,
+  withWholeFranchises,
+} from "./select.ts";
 
 let n = 0;
 function cand(franchise: string, score: number, seen = false, id?: string): Candidate {
@@ -93,5 +99,26 @@ describe("withWholeFranchises", () => {
     const b1 = cand("other", 0.2);
     const out = withWholeFranchises([a1], [a1, a2, a3, b1]);
     expect(out.map((c) => c.theme.id)).toEqual([a1, a2, a3].map((c) => c.theme.id));
+  });
+});
+
+describe("isLocalizedVariant", () => {
+  it("spots dubbed or localized copies of an opening", () => {
+    expect(isLocalizedVariant("OnePiece-OP1-EN")).toBe(true);
+    expect(isLocalizedVariant("OnePiece-OP1-EN4Kids")).toBe(true);
+    expect(isLocalizedVariant("KamiNoTou-OP1-KO")).toBe(true);
+    expect(isLocalizedVariant("OnePiece-OP1")).toBe(false);
+    expect(isLocalizedVariant("Gintama-OP1-YorinukiGintamaSan")).toBe(false);
+  });
+});
+
+describe("orderFranchiseByViews", () => {
+  it("gives a franchise's scores to its openings in YouTube views order, unknown views last", () => {
+    const a = { ...cand("aot", 0.9), raw: { youtubeViews: 10 } };
+    const b = { ...cand("aot", 0.5), raw: { youtubeViews: 100 } };
+    const c = { ...cand("aot", 0.7), raw: {} };
+    const d = { ...cand("other", 0.6), raw: { youtubeViews: 1 } };
+    orderFranchiseByViews([a, b, c, d]);
+    expect([b.score, a.score, c.score, d.score]).toEqual([0.9, 0.7, 0.5, 0.6]);
   });
 });

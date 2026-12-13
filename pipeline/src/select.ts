@@ -80,3 +80,26 @@ export function withWholeFranchises(shortlist: Candidate[], all: Candidate[]): C
   const ids = new Set(shortlist.map((c) => c.theme.id));
   return [...shortlist, ...all.filter((c) => franchises.has(c.franchise) && !ids.has(c.theme.id))];
 }
+
+/** Copie doublée ou traduite d'un opening (`OnePiece-OP1-EN`, `-EN4Kids`, `KamiNoTou-OP1-KO`) : même chanson ou presque. */
+export function isLocalizedVariant(id: string): boolean {
+  return /-OP\d+[a-z]?(?:v\d+)?-(?:EN|KO|ES|FR|DE|IT|PT|ZH|CN|RU)\w*$/i.test(id);
+}
+
+/**
+ * Dans chaque franchise, les openings les plus vus sur YouTube passent devant : on redistribue les scores de la
+ * franchise (la place de la franchise ne change pas) dans l'ordre des vues, ceux sans vues à la fin.
+ */
+export function orderFranchiseByViews(pool: Candidate[]): void {
+  const groups = new Map<string, Candidate[]>();
+  for (const c of pool) groups.set(c.franchise, [...(groups.get(c.franchise) ?? []), c]);
+  for (const list of groups.values()) {
+    const scores = list.map((c) => c.score).sort((a, b) => b - a);
+    const byViews = [...list].sort(
+      (a, b) => (b.raw.youtubeViews ?? -1) - (a.raw.youtubeViews ?? -1) || b.score - a.score,
+    );
+    byViews.forEach((c, i) => {
+      c.score = scores[i] as number;
+    });
+  }
+}

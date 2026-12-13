@@ -149,10 +149,14 @@ export class YoutubeSearch {
     }
     // `ytsearch5:` ne renvoie plus rien (yt-dlp 2026.12.06) ; la page de résultats marche.
     const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
-    const { stdout } = await run("yt-dlp", ["--flat-playlist", "--playlist-end", "8", "-J", "--no-warnings", url], {
-      maxBuffer: 20 * 1024 * 1024,
-      timeout: 60_000,
-    });
+    const { stdout } = await run(
+      "yt-dlp",
+      ["--flat-playlist", "--playlist-end", "8", "-J", "--no-warnings", url],
+      {
+        maxBuffer: 20 * 1024 * 1024,
+        timeout: 60_000,
+      },
+    );
     const data = JSON.parse(stdout) as {
       entries?: Array<{ id?: string; title?: string; view_count?: number | null }>;
     };

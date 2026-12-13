@@ -62,3 +62,11 @@ describe("parseSeen", () => {
     expect(parseSeen(text).players.find((p) => p.mal === "yokhinta")?.name).toBe("Alex");
   });
 });
+
+describe("seenByFranchise", () => {
+  it("defaults to false and reads a boolean", () => {
+    expect(parseCuration("").seenByFranchise).toBe(false);
+    expect(parseCuration("seenByFranchise: true").seenByFranchise).toBe(true);
+    expect(() => parseCuration("seenByFranchise: 3")).toThrow(/seenByFranchise/);
+  });
+});
