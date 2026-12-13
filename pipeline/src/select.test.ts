@@ -1,5 +1,5 @@
 import type { Candidate } from "./model.ts";
-import { defaultCap, selectThemes } from "./select.ts";
+import { defaultCap, selectThemes, withWholeFranchises } from "./select.ts";
 
 let n = 0;
 function cand(franchise: string, score: number, seen = false, id?: string): Candidate {
@@ -82,5 +82,16 @@ describe("selectThemes", () => {
     const pool = [cand("x", 0.1), cand("y", 0.9), cand("z", 0.5)];
     const { picked } = selectThemes(pool, { ...base, size: 2, seenShare: 0 });
     expect(picked.map((c) => c.franchise)).toEqual(["y", "z"]);
+  });
+});
+
+describe("withWholeFranchises", () => {
+  it("adds every candidate of a franchise already in the shortlist, nothing else", () => {
+    const a1 = cand("gintama", 0.9);
+    const a2 = cand("gintama", 0.1);
+    const a3 = cand("gintama", 0.05);
+    const b1 = cand("other", 0.2);
+    const out = withWholeFranchises([a1], [a1, a2, a3, b1]);
+    expect(out.map((c) => c.theme.id)).toEqual([a1, a2, a3].map((c) => c.theme.id));
   });
 });

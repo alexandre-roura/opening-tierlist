@@ -4,6 +4,7 @@ import { DevReset } from "./dev/DevReset";
 
 const MENU = [
   { to: "/partie", label: "Partie" },
+  { to: "/liste", label: "Liste" },
   { to: "/criteres", label: "Critères" },
   { to: "/parametres", label: "Paramètres" },
 ] as const;

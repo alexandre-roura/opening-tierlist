@@ -35,7 +35,9 @@ async function setup(page: Page, { video = "ok" }: { video?: "ok" | "404" } = {}
   });
   // Aucun secours réel pendant les tests : ni piste audio ni lecteur YouTube.
   await page.route("https://a.animethemes.moe/**", (route) => route.fulfill({ status: 404, body: "" }));
-  await page.route(/^https:\/\/www\.youtube(-nocookie)?\.com\//, (route) => route.fulfill({ status: 404, body: "" }));
+  await page.route(/^https:\/\/www\.youtube(-nocookie)?\.com\//, (route) =>
+    route.fulfill({ status: 404, body: "" }),
+  );
   await page.route("https://s4.anilist.co/**", (route) =>
     route.fulfill({ status: 200, headers: { "content-type": "image/png" }, body: PIXEL }),
   );

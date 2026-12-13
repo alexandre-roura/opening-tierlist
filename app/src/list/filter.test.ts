@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import type { Theme } from "../catalog/types";
+import { DEFAULT_FILTERS, filterThemes, rowsFor, tierCounts } from "./filter";
+
+const mk = (
+  id: string,
+  o: Omit<Partial<Theme>, "anime"> & { anime?: Partial<Theme["anime"]> } = {},
+): Theme => ({
+  id,
+  kind: "OP",
+  sequence: 1,
+  year: 2020,
+  video: { url: `/${id}.webm` },
+  highlight: { start: 0, source: "default" },
+  thumb: "t",
+  popularity: { anilist: 1, score: 0.5 },
+  wave: 1,
+  ...o,
+  anime: { title: id, anilistId: 1, franchise: id.toLowerCase(), cover: "c", ...o.anime },
+  song: o.song ?? { title: `Song ${id}`, artists: ["Band"] },
+});
+
+const themes = [
+  mk("Naruto-OP1", {
+    year: 2002,
+    anime: { title: "Naruto", franchise: "naruto" },
+    seenBy: ["Alex"],
+    popularity: { anilist: 1, score: 0.9 },
+  }),
+  mk("Gintama-OP1", {
+    year: 2006,
+    anime: { title: "Gintama", franchise: "gintama" },
+    song: { title: "Pray", artists: ["Tommy heavenly6"] },
+    seenBy: ["Alex", "Ami"],
+    popularity: { anilist: 1, score: 0.7 },
+  }),
+  mk("Frieren-OP1", {
+    year: 2023,
+    anime: { title: "Sousou no Frieren", titleFr: "Frieren", franchise: "frieren" },
+    wave: 2,
+    popularity: { anilist: 1, score: 0.8 },
+  }),
+];
+const placements = [{ themeId: "Gintama-OP1", tier: "S" }];
+const skipped = [{ themeId: "Naruto-OP1" }];
+const rows = rowsFor(themes, placements, skipped);
+
+describe("rowsFor", () => {
+  it("gives each theme its status and tier", () => {
+    expect(rows.map((r) => [r.theme.id, r.status, r.tier])).toEqual([
+      ["Naruto-OP1", "skipped", null],
+      ["Gintama-OP1", "ranked", "S"],
+      ["Frieren-OP1", "todo", null],
+    ]);
+  });
+});
+
+describe("filterThemes", () => {
+  const ids = (f: Partial<typeof DEFAULT_FILTERS>) =>
+    filterThemes(rows, { ...DEFAULT_FILTERS, ...f }).map((r) => r.theme.id);
+
+  it("sorts by popularity by default", () => {
+    expect(ids({})).toEqual(["Naruto-OP1", "Frieren-OP1", "Gintama-OP1"]);
+  });
+
+  it("searches anime, French title, song and artist, ignoring case and accents", () => {
+    expect(ids({ query: "gintâma" })).toEqual(["Gintama-OP1"]);
+    expect(ids({ query: "frieren" })).toEqual(["Frieren-OP1"]);
+    expect(ids({ query: "pray" })).toEqual(["Gintama-OP1"]);
+    expect(ids({ query: "tommy" })).toEqual(["Gintama-OP1"]);
+  });
+
+  it("filters by status, tier, seen, wave and decade", () => {
+    expect(ids({ status: "todo" })).toEqual(["Frieren-OP1"]);
+    expect(ids({ status: "ranked" })).toEqual(["Gintama-OP1"]);
+    expect(ids({ status: "skipped" })).toEqual(["Naruto-OP1"]);
+    expect(ids({ tier: "S" })).toEqual(["Gintama-OP1"]);
+    expect(ids({ seen: "Ami" })).toEqual(["Gintama-OP1"]);
+    expect(ids({ seen: "none" })).toEqual(["Frieren-OP1"]);
+    expect(ids({ wave: 2 })).toEqual(["Frieren-OP1"]);
+    expect(ids({ decade: 2000 })).toEqual(["Naruto-OP1", "Gintama-OP1"]);
+  });
+
+  it("sorts by anime, year (newest first) or tier", () => {
+    expect(ids({ sort: "anime" })).toEqual(["Frieren-OP1", "Gintama-OP1", "Naruto-OP1"]);
+    expect(ids({ sort: "year" })).toEqual(["Frieren-OP1", "Gintama-OP1", "Naruto-OP1"]);
+    expect(ids({ sort: "tier" })[0]).toBe("Gintama-OP1");
+  });
+});
+
+describe("tierCounts", () => {
+  it("counts placements per tier", () => {
+    expect(tierCounts(rows)).toEqual(new Map([["S", 1]]));
+  });
+});

@@ -92,6 +92,26 @@ export function searchQuery(anime: string, sequence: number, song: string, artis
   return [anime, `opening ${sequence}`, song, artist].filter(Boolean).join(" ");
 }
 
+/** Deux recherches : la version anime, puis le clip de l'artiste (souvent bien plus vu). */
+export function searchQueries(anime: string, sequence: number, song: string, artist?: string): string[] {
+  const q = [searchQuery(anime, sequence, song, artist)];
+  if (artist && song) q.push(`${artist} ${song}`);
+  return q;
+}
+
+/** Réunit plusieurs listes de résultats, une seule fois par vidéo. */
+export function mergeHits(lists: YoutubeHit[][]): YoutubeHit[] {
+  const seen = new Set<string>();
+  const out: YoutubeHit[] = [];
+  for (const h of lists.flat()) {
+    const key = h.id ?? h.title;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(h);
+  }
+  return out;
+}
+
 export type YoutubeMode = "api" | "yt-dlp" | "off";
 
 export async function detectMode(disabled: boolean): Promise<YoutubeMode> {
@@ -127,7 +147,9 @@ export class YoutubeSearch {
       const hit = await readFile(file, "utf8").catch(() => null);
       if (hit !== null) return JSON.parse(hit) as YoutubeHit[];
     }
-    const { stdout } = await run("yt-dlp", ["--flat-playlist", "-J", "--no-warnings", `ytsearch5:${query}`], {
+    // `ytsearch5:` ne renvoie plus rien (yt-dlp 2026.12.06) ; la page de résultats marche.
+    const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+    const { stdout } = await run("yt-dlp", ["--flat-playlist", "--playlist-end", "8", "-J", "--no-warnings", url], {
       maxBuffer: 20 * 1024 * 1024,
       timeout: 60_000,
     });

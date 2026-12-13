@@ -18,7 +18,9 @@ const failed = [];
 for (const p of plan) {
   if (!p.source) continue;
   const final = `${MEDIA_DIR}/${p.file}`;
-  if (sources[p.id] === p.source && (await size(final)) > 0) {
+  // Déjà là : le fichier AnimeThemes prévu, ou une version 1080p prise sur YouTube (server/youtube.mjs).
+  const have = sources[p.id] === p.source || sources[p.id]?.startsWith("youtube:");
+  if (have && (await size(final)) > 0) {
     ok++;
     continue;
   }

@@ -34,6 +34,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
       - run: npm run build
+        env:
+          # Miroir vidéo du PC (adresse Tailscale + /media/), réglé dans Settings > Variables ; vide = pas de miroir.
+          VITE_MEDIA_BASE: ${{ vars.MEDIA_BASE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/dist

@@ -4,10 +4,10 @@ import { resolveHighlight } from "./highlight.ts";
 import { type MergeDiff, mergeCatalog } from "./merge.ts";
 import type { AnimeInfo, Candidate, Catalog, RawTheme, Theme } from "./model.ts";
 import { computeScores } from "./score.ts";
-import { defaultCap, selectThemes } from "./select.ts";
+import { defaultCap, selectThemes, withWholeFranchises } from "./select.ts";
 import type { MalListEntry } from "./sources/mal.ts";
 import { SEEN_STATUSES } from "./sources/mal.ts";
-import { matchingHits, pickEmbeddable, searchQuery, type YoutubeHit } from "./sources/youtube.ts";
+import { matchingHits, mergeHits, pickEmbeddable, searchQueries, type YoutubeHit } from "./sources/youtube.ts";
 import type { ThumbJob, ThumbResult } from "./thumbs.ts";
 
 /** Tout ce qui touche au réseau ou au disque, injecté pour pouvoir tester l'enchaînement. */
@@ -168,7 +168,7 @@ export async function buildWave(
     });
     const franchiseTotals = new Map<string, number>();
     for (const c of candidates) franchiseTotals.set(c.franchise, (franchiseTotals.get(c.franchise) ?? 0) + 1);
-    const shortlist = selectThemes(candidates, {
+    const preShortlist = selectThemes(candidates, {
       size: opts.size * opts.shortlistFactor,
       seenShare: curation.seenShare,
       force,
@@ -177,7 +177,9 @@ export async function buildWave(
         [...franchiseTotals].map(([f, n]) => [f, 2 * (curation.caps[f] ?? defaultCap(n))]),
       ),
     }).picked;
-    log(`YouTube : vues de ${shortlist.length} openings présélectionnés`);
+    // Tous les OP des franchises présélectionnées : chaque saison a sa chance (ex. Gintama', Gintama°).
+    const shortlist = withWholeFranchises(preShortlist, candidates);
+    log(`YouTube : vues de ${shortlist.length} openings (${preShortlist.length} présélectionnés + leurs franchises)`);
     let found = 0;
     let done = 0;
     const queue = [...shortlist];
@@ -186,17 +188,19 @@ export async function buildWave(
       Array.from({ length: 3 }, async () => {
         for (let c = queue.shift(); c; c = queue.shift()) {
           const cand = c;
-          const query = searchQuery(
+          const queries = searchQueries(
             cand.anime.titleEnglish ?? cand.theme.animeName,
             cand.theme.sequence,
             cand.theme.songTitle,
             cand.theme.artists[0],
           );
-          const hits = await attempt(
-            `YouTube (${cand.theme.id})`,
-            () => (src.youtube as Sources["youtube"] & {})(query),
-            log,
-          );
+          // Version anime et clip de l'artiste : on garde le plus vu des deux.
+          const lists: YoutubeHit[][] = [];
+          for (const q of queries) {
+            const r = await attempt(`YouTube (${cand.theme.id})`, () => (src.youtube as Sources["youtube"] & {})(q), log);
+            if (r) lists.push(r);
+          }
+          const hits = lists.length ? mergeHits(lists) : undefined;
           const matches = hits
             ? matchingHits(
                 hits,

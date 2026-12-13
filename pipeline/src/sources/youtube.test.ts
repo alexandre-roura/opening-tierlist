@@ -1,4 +1,4 @@
-import { bestViews, matchingHits, pickEmbeddable, searchQuery } from "./youtube.ts";
+import { bestViews, matchingHits, mergeHits, pickEmbeddable, searchQueries, searchQuery } from "./youtube.ts";
 
 describe("bestViews", () => {
   it("keeps results whose title contains the song, ignores compilations", () => {
@@ -58,5 +58,22 @@ describe("matchingHits / pickEmbeddable", () => {
     const sorted = [{ id: "../x", title: "", views: 99 }, ...matchingHits(hits, "unravel")];
     expect(await pickEmbeddable(sorted, async (id) => ok.has(id))).toBe("ccccccccccc");
     expect(await pickEmbeddable(sorted, async () => false)).toBeUndefined();
+  });
+});
+
+describe("searchQueries", () => {
+  it("asks for the anime version and for the artist's own clip", () => {
+    expect(searchQueries("Gintama", 13, "Sakura Mitsutsuki", "SPYAIR")).toEqual([
+      "Gintama opening 13 Sakura Mitsutsuki SPYAIR",
+      "SPYAIR Sakura Mitsutsuki",
+    ]);
+    expect(searchQueries("Gintama", 1, "Pray")).toEqual(["Gintama opening 1 Pray"]);
+  });
+});
+
+describe("mergeHits", () => {
+  it("keeps one entry per video id", () => {
+    const out = mergeHits([[{ id: "a", title: "x", views: 1 }], [{ id: "a", title: "x", views: 1 }, { id: "b", title: "y", views: 2 }]]);
+    expect(out.map((h) => h.id)).toEqual(["a", "b"]);
   });
 });

@@ -8,9 +8,14 @@ let out = "";
 
 beforeAll(() => {
   out = mkdtempSync(join(tmpdir(), "openings-dist-"));
-  execFileSync("node_modules/.bin/vite", ["build", "--outDir", out, "--emptyOutDir"], {
-    stdio: "pipe",
-  });
+  // Le script JS de Vite lancé par Node : marche aussi sous Windows (pas de .bin/vite exécutable).
+  execFileSync(
+    process.execPath,
+    ["node_modules/vite/bin/vite.js", "build", "--outDir", out, "--emptyOutDir"],
+    {
+      stdio: "pipe",
+    },
+  );
 }, 60_000);
 
 afterAll(() => {

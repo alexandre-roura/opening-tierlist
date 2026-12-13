@@ -70,3 +70,13 @@ export function selectThemes(candidates: Candidate[], opts: SelectOptions): Sele
   }
   return { picked, capped };
 }
+
+/**
+ * Élargit une présélection à tous les openings des franchises qu'elle touche : on compare ainsi tous les OP
+ * d'une franchise (toutes saisons) avec leurs vues YouTube, pas seulement ceux que le pré-score a gardés.
+ */
+export function withWholeFranchises(shortlist: Candidate[], all: Candidate[]): Candidate[] {
+  const franchises = new Set(shortlist.map((c) => c.franchise));
+  const ids = new Set(shortlist.map((c) => c.theme.id));
+  return [...shortlist, ...all.filter((c) => franchises.has(c.franchise) && !ids.has(c.theme.id))];
+}

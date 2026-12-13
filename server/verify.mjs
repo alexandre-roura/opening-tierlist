@@ -58,10 +58,11 @@ for (const t of catalog.themes) {
     row.status = "illisible";
     problems.push(`${t.id} : pas de piste vidéo`);
   }
-  if (!(row.duration > 20)) {
+  // Version TV attendue (environ 1 min 30) : jamais une version longue de 4 min.
+  if (!(row.duration >= 45 && row.duration <= 150)) {
     row.status = "suspect";
-    problems.push(`${t.id} : durée ${row.duration}s`);
-  }
+    problems.push(`${t.id} : durée ${row.duration?.toFixed(0)} s, hors de la version TV (45 à 150 s)`);
+  } else if (row.duration > 110) row.notes.push(`un peu long (${row.duration.toFixed(0)} s)`);
   if (row.size < 1e6) {
     row.status = "suspect";
     problems.push(`${t.id} : ${row.size} octets seulement`);
@@ -83,7 +84,8 @@ for (const t of catalog.themes) {
   byHash.set(h, [...(byHash.get(h) ?? []), t.id]);
   const src = sources[t.id];
   if (src) bySource.set(src, [...(bySource.get(src) ?? []), t.id]);
-  if (src && p?.source && src !== p.source) row.notes.push("source différente du plan");
+  if (src?.startsWith("youtube:")) row.notes.push(`YouTube ${src.slice(8)}`);
+  else if (src && p?.source && src !== p.source) row.notes.push("source différente du plan");
 }
 
 for (const ids of byHash.values()) if (ids.length > 1) problems.push(`Doublon (même contenu) : ${ids.join(", ")}`);
@@ -110,11 +112,11 @@ const md = [
   "",
   `## Détail`,
   "",
-  "| id | état | hauteur | durée | Mo |",
-  "|---|---|---|---|---|",
+  "| id | état | hauteur | durée | Mo | notes |",
+  "|---|---|---|---|---|---|",
   ...rows.map(
     (r) =>
-      `| ${r.id} | ${r.status} | ${r.height ?? ""} | ${r.duration ? r.duration.toFixed(1) : ""} | ${r.size ? (r.size / 1e6).toFixed(1) : ""} |`,
+      `| ${r.id} | ${r.status} | ${r.height ?? ""} | ${r.duration ? r.duration.toFixed(1) : ""} | ${r.size ? (r.size / 1e6).toFixed(1) : ""} | ${r.notes.join(", ")} |`,
   ),
 ].join("\n");
 await writeFile(`${MEDIA_DIR}/verify-report.md`, md);
