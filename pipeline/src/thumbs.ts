@@ -86,6 +86,7 @@ export async function makeThumbs(
     while (next < jobs.length) {
       const i = next++;
       const job = jobs[i] as ThumbJob;
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(job.id)) throw new Error(`id de vignette invalide : ${job.id}`);
       const file = join(outDir, `${job.id}.webp`);
       const rel = `thumbs/${job.id}.webp`;
       const exists = await access(file).then(

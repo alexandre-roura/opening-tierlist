@@ -48,6 +48,9 @@ export function pickVideo(entries: AtEntry[]): { entry: AtEntry; video: AtVideo 
   return video ? { entry, video } : undefined;
 }
 
+const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+const VIDEO_HOST = "https://v.animethemes.moe/";
+
 /** Id stable : nom du fichier sans extension ni tags (`X-OP1-NCBD1080.webm` → `X-OP1`). */
 export function stableId(video: Pick<AtVideo, "basename" | "tags">): string {
   const base = video.basename.replace(/\.webm$/, "");
@@ -65,15 +68,19 @@ export function toRawThemes(anime: AtAnime): RawTheme[] {
     const picked = pickVideo(t.animethemeentries);
     if (!picked) continue;
     const { entry, video } = picked;
+    const id = stableId(video);
+    const videoUrl = video.link ?? `https://v.animethemes.moe/${video.basename}`;
+    // L'id sert de nom de fichier (vignette) et l'URL est passée à ffmpeg : on refuse tout ce qui sort du format attendu.
+    if (!SAFE_ID.test(id) || !videoUrl.startsWith(VIDEO_HOST)) continue;
     out.push({
-      id: stableId(video),
+      id,
       anilistId,
       animeName: anime.name,
       sequence: t.sequence ?? 1,
       songTitle: t.song?.title ?? "",
       artists: (t.song?.artists ?? []).map((a) => a.name),
       year: anime.year ?? undefined,
-      videoUrl: video.link ?? `https://v.animethemes.moe/${video.basename}`,
+      videoUrl,
       hasNc: entry.videos.some((v) => v.nc),
       maxResolution: Math.max(0, ...entry.videos.map((v) => v.resolution ?? 0)),
       ...(entry.tracksCount !== undefined ? { playlists: entry.tracksCount } : {}),

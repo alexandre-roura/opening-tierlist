@@ -155,3 +155,24 @@ describe("stableId", () => {
     expect(stableId({ basename: "A-OP1v2.webm" })).toBe("A-OP1v2");
   });
 });
+
+describe("unsafe data", () => {
+  it("skips ids that are not plain file names and foreign video hosts", () => {
+    const bad = (basename: string, link?: string): AtAnime => ({
+      ...anime,
+      animethemes: [
+        {
+          type: "OP",
+          sequence: 1,
+          slug: "OP1",
+          song: { title: "x" },
+          animethemeentries: [
+            { version: 1, nsfw: false, videos: [{ basename, link, resolution: 720, nc: false }] },
+          ],
+        },
+      ],
+    });
+    expect(toRawThemes(bad("../../etc.webm"))).toEqual([]);
+    expect(toRawThemes(bad("A-OP1.webm", "https://evil.example/A-OP1.webm"))).toEqual([]);
+  });
+});
