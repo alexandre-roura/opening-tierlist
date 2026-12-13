@@ -1,0 +1,76 @@
+import type { Candidate } from "./model.ts";
+import { defaultCap, selectThemes } from "./select.ts";
+
+let n = 0;
+function cand(franchise: string, score: number, seen = false, id?: string): Candidate {
+  n++;
+  return {
+    theme: {
+      id: id ?? `${franchise}-OP${n}`,
+      anilistId: n,
+      animeName: franchise,
+      sequence: 1,
+      songTitle: "s",
+      artists: [],
+      videoUrl: "",
+      hasNc: false,
+      maxResolution: 720,
+    },
+    anime: { anilistId: n, titleRomaji: franchise, popularity: 1, cover: "", relations: [] },
+    franchise,
+    seenBy: seen ? ["Alex"] : [],
+    raw: {},
+    score,
+  };
+}
+
+const base = { size: 10, seenShare: 0.5, force: [], exclude: [], caps: {} };
+
+describe("defaultCap", () => {
+  it("follows max(1, round(1.2 × √n))", () => {
+    expect(defaultCap(1)).toBe(1);
+    expect(defaultCap(26)).toBe(6);
+    expect(defaultCap(20)).toBe(5);
+  });
+});
+
+describe("selectThemes", () => {
+  it("caps franchises, force bypasses cap", () => {
+    const onePiece = Array.from({ length: 26 }, (_, i) =>
+      cand("one-piece", 1 - i / 100, false, `OnePiece-OP${i + 1}`),
+    );
+    const { picked, capped } = selectThemes(onePiece, { ...base, size: 20, force: ["OnePiece-OP26"] });
+    expect(picked).toHaveLength(7);
+    expect(picked.map((c) => c.theme.id)).toContain("OnePiece-OP26");
+    expect(capped.get("one-piece")).toEqual({ kept: 7, total: 26 });
+  });
+
+  it("mixes seen and unseen half and half", () => {
+    const pool = [
+      ...Array.from({ length: 10 }, (_, i) => cand(`seen${i}`, 0.9, true)),
+      ...Array.from({ length: 10 }, (_, i) => cand(`unseen${i}`, 0.95)),
+    ];
+    const { picked } = selectThemes(pool, base);
+    expect(picked).toHaveLength(10);
+    expect(picked.filter((c) => c.seenBy.length > 0)).toHaveLength(5);
+  });
+
+  it("fills with the other half when one runs short", () => {
+    const pool = [cand("s1", 0.5, true), ...Array.from({ length: 12 }, (_, i) => cand(`u${i}`, 0.4))];
+    const { picked } = selectThemes(pool, base);
+    expect(picked).toHaveLength(10);
+    expect(picked.filter((c) => c.seenBy.length > 0)).toHaveLength(1);
+  });
+
+  it("exclude by id or franchise", () => {
+    const pool = [cand("a", 0.9, false, "A-OP1"), cand("b", 0.8), cand("c", 0.7)];
+    const { picked } = selectThemes(pool, { ...base, exclude: ["A-OP1", "b"] });
+    expect(picked.map((c) => c.franchise)).toEqual(["c"]);
+  });
+
+  it("is deterministic and score-ordered", () => {
+    const pool = [cand("x", 0.1), cand("y", 0.9), cand("z", 0.5)];
+    const { picked } = selectThemes(pool, { ...base, size: 2, seenShare: 0 });
+    expect(picked.map((c) => c.franchise)).toEqual(["y", "z"]);
+  });
+});

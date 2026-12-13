@@ -1,0 +1,31 @@
+# Réglages et corrections manuelles de la sélection. Relancer le pipeline après modification.
+
+# Poids des signaux de popularité (voir docs/superpowers/plans/2026-12-13-phase-2-pipeline.md).
+# yt : vues YouTube de l'opening ; al : popularité AniList ; mal : membres MAL ; at : rang et qualité AnimeThemes.
+weights: { yt: 0.45, al: 0.2, mal: 0.2, at: 0.15 }
+
+# Part visée d'openings d'animes vus par au moins un joueur.
+seenShare: 0.5
+
+# Plafond d'openings par franchise (sinon max(1, round(1.2 × √nombre d'OP))).
+caps: {}
+
+# Nom de franchise imposé, par id AniList d'un de ses animes.
+franchises: {}
+
+# Ids toujours pris (hors plafond) ou jamais pris (id ou franchise).
+force: []
+exclude: []
+
+# Moment fort manuel, en secondes depuis le début de la vidéo.
+highlight:
+  TokyoGhoul-OP1: 0
+  ShingekiNoKyojin-OP1: 36
+  ChainsawMan-OP1: 50
+  JujutsuKaisen-OP1: 44
+  KimetsuNoYaiba-OP1: 55
+  NarutoShippuuden-OP3: 42
+
+# Ids publiés qu'on retire volontairement du catalogue, et renommages (ancien id → nouvel id).
+retire: []
+aliases: {}

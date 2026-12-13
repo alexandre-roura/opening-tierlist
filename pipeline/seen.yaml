@@ -1,0 +1,15 @@
+# Qui a vu quoi : sert à la sélection (part d'animes vus) et au champ seenBy du catalogue.
+# Corriger ici, puis relancer le pipeline. L'app n'appelle jamais MAL.
+#
+# Par joueur :
+#   name    nom affiché dans le catalogue
+#   mal     pseudo MyAnimeList (liste publique ; statuts en cours, terminé, en pause, abandonné = vu)
+#   anilist ids AniList vus, écrits à la main
+#   malIds  ids MyAnimeList vus, écrits à la main
+players:
+  - name: Alex
+    mal: yokhinta
+  - name: Ami
+    # Liste pas encore fournie.
+    anilist: []
+    malIds: []

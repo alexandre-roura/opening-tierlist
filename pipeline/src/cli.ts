@@ -1,0 +1,109 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { BuildError, buildWave, type Sources } from "./build.ts";
+import { loadConfig } from "./curation.ts";
+import { Http } from "./http.ts";
+import { MergeError } from "./merge.ts";
+import type { Catalog } from "./model.ts";
+import { renderReport } from "./report.ts";
+import * as anilist from "./sources/anilist.ts";
+import * as animethemes from "./sources/animethemes.ts";
+import * as mal from "./sources/mal.ts";
+import { detectMode, YoutubeSearch } from "./sources/youtube.ts";
+import { makeThumbs, probeDuration } from "./thumbs.ts";
+
+const PIPELINE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = resolve(PIPELINE, "..");
+const CATALOG_DIR = join(ROOT, "catalog");
+
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      wave: { type: "string" },
+      size: { type: "string", default: "200" },
+      pool: { type: "string", default: "600" },
+      shortlist: { type: "string", default: "3" },
+      "no-youtube": { type: "boolean", default: false },
+      "no-thumbs": { type: "boolean", default: false },
+      refresh: { type: "boolean", default: false },
+      "dry-run": { type: "boolean", default: false },
+    },
+  });
+  const wave = Number(values.wave);
+  if (!Number.isInteger(wave) || wave < 1) throw new BuildError("--wave <n> est obligatoire (entier ≥ 1)");
+
+  const { curation, seen } = await loadConfig(PIPELINE);
+  const cacheDir = join(PIPELINE, ".cache");
+  const http = new Http({ cacheDir, refresh: values.refresh });
+  const ytMode = await detectMode(values["no-youtube"]);
+  const yt = new YoutubeSearch(http, ytMode, cacheDir, values.refresh);
+  const dry = values["dry-run"];
+  const withThumbs = !values["no-thumbs"] && !dry;
+
+  const src: Sources = {
+    pingAnimeThemes: () => animethemes.ping(new Http({ cacheDir, refresh: true })),
+    popularAnime: (n) => anilist.popularAnime(http, n),
+    animeByMalIds: (ids) => anilist.animeByMalIds(http, ids),
+    animeByIds: (ids) => anilist.animeByIds(http, ids),
+    themesByAnilistIds: (ids) => animethemes.themesByAnilistIds(http, ids),
+    malList: (user) => mal.userList(http, user),
+    malTopMembers: (n) => mal.topMembers(http, n),
+    youtube: ytMode === "off" ? undefined : (q) => yt.search(q),
+    duration: dry ? undefined : (url) => probeDuration(url),
+    thumbs: withThumbs
+      ? (jobs) =>
+          makeThumbs(jobs, join(CATALOG_DIR, "thumbs"), {
+            onProgress: (n) => {
+              if (n % 25 === 0) console.log(`  vignettes ${n}/${jobs.length}`);
+            },
+          })
+      : undefined,
+    log: (m) => console.log(m),
+  };
+
+  const previous = JSON.parse(await readFile(join(CATALOG_DIR, "catalog.json"), "utf8")) as Catalog;
+  const generatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const res = await buildWave(previous, curation, seen, src, {
+    wave,
+    size: Number(values.size),
+    pool: Number(values.pool),
+    shortlistFactor: Number(values.shortlist),
+    generatedAt,
+  });
+  const report = renderReport({
+    wave,
+    generatedAt,
+    sources: { ...res.sources, "YouTube (mode)": ytMode },
+    candidates: res.candidates,
+    themes: res.catalog.themes,
+    diff: res.diff,
+    capped: res.capped,
+    thumbFallbacks: res.thumbFallbacks,
+    players: seen.players.map((p) => p.name),
+  });
+
+  if (dry) {
+    const out = join(cacheDir, `wave-${wave}-dry-run.md`);
+    await mkdir(cacheDir, { recursive: true });
+    await writeFile(out, report);
+    console.log(`Essai à blanc : rapport dans ${out}, catalogue inchangé.`);
+    return;
+  }
+  await mkdir(join(CATALOG_DIR, "reports"), { recursive: true });
+  await writeFile(join(CATALOG_DIR, "catalog.json"), `${JSON.stringify(res.catalog, null, 2)}\n`);
+  await writeFile(join(CATALOG_DIR, "reports", `wave-${wave}.md`), report);
+  const w = res.catalog.themes.filter((t) => t.wave === wave).length;
+  console.log(`catalog.json écrit : ${res.catalog.themes.length} openings, dont ${w} en vague ${wave}.`);
+  console.log(`Rapport : catalog/reports/wave-${wave}.md (à relire avant de commiter).`);
+}
+
+main().catch((err) => {
+  if (err instanceof BuildError || err instanceof MergeError) {
+    console.error(`Erreur : ${err.message}`);
+  } else {
+    console.error(err);
+  }
+  process.exit(1);
+});

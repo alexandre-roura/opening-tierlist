@@ -1,0 +1,64 @@
+import { readFile } from "node:fs/promises";
+import { parseCuration, parseSeen } from "./curation.ts";
+import { DEFAULT_WEIGHTS } from "./model.ts";
+
+describe("parseCuration", () => {
+  it("empty file gives defaults", () => {
+    const c = parseCuration("");
+    expect(c.weights).toEqual(DEFAULT_WEIGHTS);
+    expect(c.seenShare).toBe(0.5);
+    expect(c.force).toEqual([]);
+  });
+
+  it("reads every section", () => {
+    const c = parseCuration(`
+weights: { yt: 0.5 }
+seenShare: 0.4
+caps: { one-piece: 8 }
+franchises: { 16498: attack-on-titan }
+force: [TokyoGhoul-OP1]
+exclude: [boruto]
+highlight: { TokyoGhoul-OP1: 12.5 }
+retire: [Old-OP1]
+aliases: { Old-OP2: New-OP2 }
+`);
+    expect(c.weights.yt).toBe(0.5);
+    expect(c.weights.al).toBe(DEFAULT_WEIGHTS.al);
+    expect(c.caps["one-piece"]).toBe(8);
+    expect(c.franchises[16498]).toBe("attack-on-titan");
+    expect(c.highlight["TokyoGhoul-OP1"]).toBe(12.5);
+    expect(c.aliases["Old-OP2"]).toBe("New-OP2");
+  });
+
+  it("rejects unknown keys and bad values", () => {
+    expect(() => parseCuration("forced: [a]")).toThrow(/clé inconnue forced/);
+    expect(() => parseCuration("weights: { youtube: 1 }")).toThrow(/clé inconnue youtube/);
+    expect(() => parseCuration("highlight: { A: -3 }")).toThrow(/highlight/);
+    expect(() => parseCuration("seenShare: 2")).toThrow(/seenShare/);
+  });
+
+  it("the committed curation.yaml parses", async () => {
+    expect(() => parseCuration("")).not.toThrow();
+    const text = await readFile(new URL("../curation.yaml", import.meta.url), "utf8");
+    expect(() => parseCuration(text)).not.toThrow();
+  });
+});
+
+describe("parseSeen", () => {
+  it("reads players", () => {
+    const s = parseSeen("players:\n  - name: Alex\n    mal: yokhinta\n  - name: Ami\n    anilist: []\n");
+    expect(s.players).toEqual([
+      { name: "Alex", mal: "yokhinta", anilist: [], malIds: [] },
+      { name: "Ami", mal: undefined, anilist: [], malIds: [] },
+    ]);
+  });
+
+  it("rejects a player without name", () => {
+    expect(() => parseSeen("players:\n  - mal: x\n")).toThrow(/sans nom/);
+  });
+
+  it("the committed seen.yaml parses with yokhinta", async () => {
+    const text = await readFile(new URL("../seen.yaml", import.meta.url), "utf8");
+    expect(parseSeen(text).players.find((p) => p.mal === "yokhinta")?.name).toBe("Alex");
+  });
+});

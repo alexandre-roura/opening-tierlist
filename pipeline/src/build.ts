@@ -1,0 +1,291 @@
+import type { Curation, Seen } from "./curation.ts";
+import { groupFranchises } from "./franchise.ts";
+import { resolveHighlight } from "./highlight.ts";
+import { type MergeDiff, mergeCatalog } from "./merge.ts";
+import type { AnimeInfo, Candidate, Catalog, RawTheme, Theme } from "./model.ts";
+import { computeScores } from "./score.ts";
+import { defaultCap, selectThemes } from "./select.ts";
+import type { MalListEntry } from "./sources/mal.ts";
+import { SEEN_STATUSES } from "./sources/mal.ts";
+import { bestViews, searchQuery, type YoutubeHit } from "./sources/youtube.ts";
+import type { ThumbJob, ThumbResult } from "./thumbs.ts";
+
+/** Tout ce qui touche au réseau ou au disque, injecté pour pouvoir tester l'enchaînement. */
+export type Sources = {
+  pingAnimeThemes: () => Promise<void>;
+  popularAnime: (count: number) => Promise<AnimeInfo[]>;
+  animeByMalIds: (ids: number[]) => Promise<AnimeInfo[]>;
+  animeByIds: (ids: number[]) => Promise<AnimeInfo[]>;
+  themesByAnilistIds: (ids: number[]) => Promise<RawTheme[]>;
+  malList: (user: string) => Promise<MalListEntry[]>;
+  malTopMembers: (count: number) => Promise<Map<number, number>>;
+  youtube?: (query: string) => Promise<YoutubeHit[]>;
+  duration?: (url: string) => Promise<number | undefined>;
+  thumbs?: (jobs: ThumbJob[]) => Promise<ThumbResult[]>;
+  log: (msg: string) => void;
+};
+
+export type BuildOptions = {
+  wave: number;
+  size: number;
+  pool: number;
+  /** Nombre d'openings candidats pour lesquels on cherche les vues YouTube (présélection). */
+  shortlistFactor: number;
+  generatedAt: string;
+};
+
+export type BuildResult = {
+  catalog: Catalog;
+  diff: MergeDiff;
+  candidates: number;
+  capped: Map<string, { kept: number; total: number }>;
+  thumbFallbacks: string[];
+  sources: Record<string, string>;
+};
+
+export class BuildError extends Error {}
+
+async function attempt<T>(
+  label: string,
+  fn: () => Promise<T>,
+  log: (m: string) => void,
+): Promise<T | undefined> {
+  try {
+    return await fn();
+  } catch (err) {
+    log(`  ${label} indisponible : ${(err as Error).message}`);
+    return undefined;
+  }
+}
+
+export async function buildWave(
+  previous: Catalog,
+  curation: Curation,
+  seen: Seen,
+  src: Sources,
+  opts: BuildOptions,
+): Promise<BuildResult> {
+  const sources: Record<string, string> = {};
+  const { log } = src;
+
+  log("AnimeThemes : vérification");
+  try {
+    await src.pingAnimeThemes();
+  } catch (err) {
+    throw new BuildError(`AnimeThemes ne répond pas (${(err as Error).message}). Rien n'a été écrit.`);
+  }
+  sources.AnimeThemes = "ok";
+
+  // 1. Listes « vu » des joueurs.
+  const seenMal = new Map<string, Set<number>>();
+  const listMembers = new Map<number, number>();
+  for (const p of seen.players) {
+    const ids = new Set(p.malIds);
+    if (p.mal) {
+      log(`MAL : liste de ${p.mal}`);
+      const list = await attempt(`liste MAL de ${p.mal}`, () => src.malList(p.mal as string), log);
+      if (list) {
+        for (const e of list) {
+          if (e.members) listMembers.set(e.malId, e.members);
+          if (SEEN_STATUSES.has(e.status)) ids.add(e.malId);
+        }
+        sources[`Liste MAL ${p.mal}`] = `ok (${list.length} entrées, ${ids.size} vus)`;
+      } else {
+        sources[`Liste MAL ${p.mal}`] = "indisponible";
+      }
+    }
+    seenMal.set(p.name, ids);
+  }
+
+  // 2. Animes : populaires + vus + ceux déjà publiés dans la vague.
+  log(`AniList : ${opts.pool} animes populaires`);
+  const animes = new Map<number, AnimeInfo>();
+  for (const a of await src.popularAnime(opts.pool)) animes.set(a.anilistId, a);
+  const allSeenMal = [...new Set([...seenMal.values()].flatMap((s) => [...s]))];
+  log(`AniList : ${allSeenMal.length} animes vus`);
+  for (const a of await src.animeByMalIds(allSeenMal)) animes.set(a.anilistId, a);
+  const extraIds = [
+    ...seen.players.flatMap((p) => p.anilist),
+    ...previous.themes.filter((t) => t.wave === opts.wave).map((t) => t.anime.anilistId),
+  ].filter((id) => !animes.has(id));
+  if (extraIds.length) for (const a of await src.animeByIds(extraIds)) animes.set(a.anilistId, a);
+  sources.AniList = `ok (${animes.size} animes)`;
+
+  const seenBy = (a: AnimeInfo): string[] =>
+    seen.players
+      .filter(
+        (p) =>
+          p.anilist.includes(a.anilistId) || (a.malId !== undefined && seenMal.get(p.name)?.has(a.malId)),
+      )
+      .map((p) => p.name);
+
+  // 3. Membres MAL.
+  log("Jikan : membres MAL");
+  const members = await attempt("Jikan (membres MAL)", () => src.malTopMembers(opts.pool), log);
+  sources["MyAnimeList (membres)"] = members
+    ? `ok via Jikan (${members.size} animes)`
+    : `repli sur la liste MAL (${listMembers.size} animes)`;
+  const malMembers = (a: AnimeInfo) =>
+    a.malId === undefined ? undefined : (members?.get(a.malId) ?? listMembers.get(a.malId));
+
+  // 4. Openings AnimeThemes.
+  log(`AnimeThemes : openings de ${animes.size} animes`);
+  const raw = await src.themesByAnilistIds([...animes.keys()]);
+  const earlierIds = new Set(previous.themes.filter((t) => t.wave < opts.wave).map((t) => t.id));
+  const fresh = raw.filter((t) => !earlierIds.has(t.id) && animes.has(t.anilistId));
+
+  const franchiseOf = groupFranchises([...animes.values()], curation.franchises);
+  const candidates: Candidate[] = fresh.map((theme) => {
+    const anime = animes.get(theme.anilistId) as AnimeInfo;
+    return {
+      theme,
+      anime,
+      franchise: franchiseOf.get(anime.anilistId) ?? `anilist-${anime.anilistId}`,
+      seenBy: seenBy(anime),
+      raw: { anilistPopularity: anime.popularity, malMembers: malMembers(anime) },
+      score: 0,
+    };
+  });
+  log(`${candidates.length} openings candidats`);
+
+  // 5. Ids publiés de cette vague : toujours repris.
+  const retired = new Set(curation.retire);
+  const prevIds = previous.themes
+    .filter((t) => t.wave === opts.wave && !retired.has(t.id) && !(t.id in curation.aliases))
+    .map((t) => t.id);
+  const force = [...new Set([...curation.force, ...prevIds])];
+
+  // 6. Présélection sans YouTube, puis vues YouTube pour la présélection seulement.
+  let pool = candidates;
+  if (src.youtube) {
+    const pre = computeScores(candidates, curation.weights);
+    candidates.forEach((c, i) => {
+      c.score = pre[i] as number;
+    });
+    const franchiseTotals = new Map<string, number>();
+    for (const c of candidates) franchiseTotals.set(c.franchise, (franchiseTotals.get(c.franchise) ?? 0) + 1);
+    const shortlist = selectThemes(candidates, {
+      size: opts.size * opts.shortlistFactor,
+      seenShare: curation.seenShare,
+      force,
+      exclude: curation.exclude,
+      caps: Object.fromEntries(
+        [...franchiseTotals].map(([f, n]) => [f, 2 * (curation.caps[f] ?? defaultCap(n))]),
+      ),
+    }).picked;
+    log(`YouTube : vues de ${shortlist.length} openings présélectionnés`);
+    let found = 0;
+    let done = 0;
+    for (const c of shortlist) {
+      const query = searchQuery(
+        c.anime.titleEnglish ?? c.theme.animeName,
+        c.theme.sequence,
+        c.theme.songTitle,
+        c.theme.artists[0],
+      );
+      const hits = await attempt(
+        `YouTube (${c.theme.id})`,
+        () => (src.youtube as Sources["youtube"] & {})(query),
+        log,
+      );
+      const views = hits ? bestViews(hits, c.theme.songTitle) : undefined;
+      if (views !== undefined) {
+        c.raw.youtubeViews = views;
+        found++;
+      }
+      if (++done % 50 === 0) log(`  ${done}/${shortlist.length}`);
+    }
+    sources.YouTube = `ok (${found}/${shortlist.length} openings avec des vues)`;
+    pool = shortlist;
+  } else {
+    sources.YouTube = "désactivé (ni YOUTUBE_API_KEY ni yt-dlp, ou --no-youtube)";
+  }
+
+  // 7. Score final et sélection.
+  const scores = computeScores(pool, curation.weights);
+  pool.forEach((c, i) => {
+    c.score = scores[i] as number;
+  });
+  const { picked, capped } = selectThemes(pool, {
+    size: opts.size,
+    seenShare: curation.seenShare,
+    force,
+    exclude: curation.exclude,
+    caps: curation.caps,
+  });
+  const missingForced = force.filter((id) => !picked.some((c) => c.theme.id === id));
+  if (missingForced.length) log(`  forcés introuvables chez AnimeThemes : ${missingForced.join(", ")}`);
+  log(`${picked.length} openings retenus`);
+
+  // 8. Durée, moment fort, vignettes.
+  const durations = new Map<string, number | undefined>();
+  if (src.duration) {
+    log("ffprobe : durées");
+    const queue = [...picked];
+    await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        for (let c = queue.shift(); c; c = queue.shift()) {
+          durations.set(c.theme.id, await (src.duration as Sources["duration"] & {})(c.theme.videoUrl));
+        }
+      }),
+    );
+  }
+  const highlights = new Map(
+    picked.map((c) => [
+      c.theme.id,
+      resolveHighlight(curation.highlight[c.theme.id], durations.get(c.theme.id)),
+    ]),
+  );
+  let thumbs = new Map<string, ThumbResult>();
+  if (src.thumbs) {
+    log("ffmpeg : vignettes");
+    const results = await src.thumbs(
+      picked.map((c) => ({
+        id: c.theme.id,
+        videoUrl: c.theme.videoUrl,
+        at: (highlights.get(c.theme.id)?.start ?? 45) + 2,
+        fallback: c.anime.cover,
+      })),
+    );
+    thumbs = new Map(results.map((r) => [r.id, r]));
+  }
+
+  const built: Theme[] = picked.map((c) => {
+    const duration = durations.get(c.theme.id);
+    return {
+      id: c.theme.id,
+      kind: "OP",
+      anime: {
+        title: c.theme.animeName,
+        anilistId: c.anime.anilistId,
+        ...(c.anime.malId !== undefined ? { malId: c.anime.malId } : {}),
+        franchise: c.franchise,
+        cover: c.anime.cover,
+      },
+      song: { title: c.theme.songTitle, artists: c.theme.artists },
+      sequence: c.theme.sequence,
+      year: c.anime.year ?? c.theme.year ?? 0,
+      video: { url: c.theme.videoUrl, ...(duration !== undefined ? { duration } : {}) },
+      highlight: highlights.get(c.theme.id) as Theme["highlight"],
+      thumb: thumbs.get(c.theme.id)?.thumb ?? c.anime.cover,
+      popularity: {
+        anilist: c.anime.popularity,
+        ...(c.raw.youtubeViews !== undefined ? { youtubeViews: c.raw.youtubeViews } : {}),
+        score: Math.round(c.score * 10_000) / 10_000,
+      },
+      wave: opts.wave,
+      ...(c.seenBy.length ? { seenBy: c.seenBy } : {}),
+    };
+  });
+
+  const { catalog, diff } = mergeCatalog({
+    previous,
+    wave: opts.wave,
+    built,
+    retire: curation.retire,
+    aliases: curation.aliases,
+    generatedAt: opts.generatedAt,
+  });
+  const thumbFallbacks = src.thumbs ? [...thumbs.values()].filter((t) => t.fallback).map((t) => t.id) : [];
+  return { catalog, diff, candidates: candidates.length, capped, thumbFallbacks, sources };
+}

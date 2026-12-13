@@ -1,0 +1,105 @@
+import { BuildError, buildWave, type Sources } from "./build.ts";
+import { parseCuration, parseSeen } from "./curation.ts";
+import type { AnimeInfo, Catalog, RawTheme } from "./model.ts";
+
+const anime = (id: number, title: string, popularity: number, malId?: number): AnimeInfo => ({
+  anilistId: id,
+  malId,
+  titleRomaji: title,
+  titleEnglish: title,
+  popularity,
+  year: 2020,
+  cover: `cover-${id}`,
+  relations: [],
+});
+
+const op = (id: string, anilistId: number, sequence = 1): RawTheme => ({
+  id,
+  anilistId,
+  animeName: id.split("-")[0] as string,
+  sequence,
+  songTitle: `song ${id}`,
+  artists: ["artist"],
+  videoUrl: `https://v.animethemes.moe/${id}.webm`,
+  hasNc: true,
+  maxResolution: 1080,
+});
+
+const empty: Catalog = { schemaVersion: 1, generatedAt: "", waves: [], aliases: {}, themes: [] };
+
+function sources(over: Partial<Sources> = {}): Sources {
+  const animes = [anime(1, "Alpha", 1000, 11), anime(2, "Beta", 500, 22), anime(3, "Gamma", 100, 33)];
+  return {
+    pingAnimeThemes: async () => {},
+    popularAnime: async (n) => animes.slice(0, n),
+    animeByMalIds: async (ids) => animes.filter((a) => a.malId !== undefined && ids.includes(a.malId)),
+    animeByIds: async (ids) => animes.filter((a) => ids.includes(a.anilistId)),
+    themesByAnilistIds: async () => [
+      op("Alpha-OP1", 1),
+      op("Alpha-OP2", 1, 2),
+      op("Beta-OP1", 2),
+      op("Gamma-OP1", 3),
+    ],
+    malList: async () => [
+      { malId: 22, title: "Beta", status: 2, members: 5000 },
+      { malId: 33, title: "Gamma", status: 6 },
+    ],
+    malTopMembers: async () => {
+      throw new Error("Jikan down");
+    },
+    youtube: async (q) => [{ title: q, views: q.includes("Alpha") ? 1e8 : 1e5 }],
+    duration: async () => 90,
+    thumbs: async (jobs) =>
+      jobs.map((j) => ({ id: j.id, thumb: `thumbs/${j.id}.webp`, fallback: j.id === "Beta-OP1" })),
+    log: () => {},
+    ...over,
+  };
+}
+
+const seen = parseSeen("players:\n  - name: Alex\n    mal: yokhinta\n  - name: Ami\n");
+const opts = { wave: 1, size: 3, pool: 10, shortlistFactor: 3, generatedAt: "2026-12-13T00:00:00Z" };
+
+describe("buildWave", () => {
+  it("aborts without AnimeThemes", async () => {
+    const src = sources({
+      pingAnimeThemes: async () => {
+        throw new Error("HTTP 503");
+      },
+    });
+    await expect(buildWave(empty, parseCuration(""), seen, src, opts)).rejects.toBeInstanceOf(BuildError);
+  });
+
+  it("builds a wave with seenBy, youtube views, highlights and thumbs", async () => {
+    const res = await buildWave(empty, parseCuration(""), seen, sources(), opts);
+    const ids = res.catalog.themes.map((t) => t.id);
+    expect(ids).toHaveLength(3);
+    const beta = res.catalog.themes.find((t) => t.id === "Beta-OP1");
+    expect(beta?.seenBy).toEqual(["Alex"]);
+    expect(beta?.thumb).toBe("thumbs/Beta-OP1.webp");
+    expect(beta?.highlight).toEqual({ start: 45, source: "default" });
+    expect(beta?.video.duration).toBe(90);
+    expect(res.thumbFallbacks).toEqual(["Beta-OP1"]);
+    const alpha = res.catalog.themes.find((t) => t.id === "Alpha-OP1");
+    expect(alpha?.popularity.youtubeViews).toBe(1e8);
+    expect(alpha?.anime.malId).toBe(11);
+    expect(res.sources["MyAnimeList (membres)"]).toMatch(/repli/);
+  });
+
+  it("keeps published ids of the wave being rebuilt", async () => {
+    const res1 = await buildWave(empty, parseCuration(""), seen, sources(), { ...opts, size: 4 });
+    const gamma = res1.catalog.themes.find((t) => t.id === "Gamma-OP1");
+    expect(gamma).toBeDefined();
+    const previous: Catalog = { ...res1.catalog, themes: [gamma as NonNullable<typeof gamma>] };
+    const res2 = await buildWave(previous, parseCuration("caps: { gamma: 0 }"), seen, sources(), {
+      ...opts,
+      size: 1,
+    });
+    expect(res2.catalog.themes.map((t) => t.id)).toContain("Gamma-OP1");
+  });
+
+  it("works without YouTube", async () => {
+    const res = await buildWave(empty, parseCuration(""), seen, sources({ youtube: undefined }), opts);
+    expect(res.catalog.themes).toHaveLength(3);
+    expect(res.sources.YouTube).toMatch(/désactivé/);
+  });
+});

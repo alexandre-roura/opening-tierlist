@@ -1,0 +1,48 @@
+export type { Catalog, Theme } from "../../app/src/catalog/types.ts";
+
+/** Anime tel que vu par AniList. */
+export type AnimeInfo = {
+  anilistId: number;
+  malId?: number;
+  titleRomaji: string;
+  titleEnglish?: string;
+  popularity: number;
+  year?: number;
+  format?: string;
+  cover: string;
+  relations: Array<{ type: string; anilistId: number }>;
+};
+
+/** Opening tel que vu par AnimeThemes. */
+export type RawTheme = {
+  id: string;
+  anilistId: number;
+  /** Nom de l'anime chez AnimeThemes (titre affiché). */
+  animeName: string;
+  sequence: number;
+  songTitle: string;
+  artists: string[];
+  year?: number;
+  videoUrl: string;
+  hasNc: boolean;
+  maxResolution: number;
+};
+
+/** Valeurs brutes de popularité ; absentes quand la source n'a rien donné. */
+export type RawSignals = {
+  youtubeViews?: number;
+  anilistPopularity?: number;
+  malMembers?: number;
+};
+
+export type Candidate = {
+  theme: RawTheme;
+  anime: AnimeInfo;
+  franchise: string;
+  seenBy: string[];
+  raw: RawSignals;
+  score: number;
+};
+
+export type Weights = { yt: number; al: number; mal: number; at: number };
+export const DEFAULT_WEIGHTS: Weights = { yt: 0.45, al: 0.2, mal: 0.2, at: 0.15 };

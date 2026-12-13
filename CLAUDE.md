@@ -1,0 +1,62 @@
+# Opening Tierlist : règles de travail
+
+Tier list d'openings d'anime pour deux amis : chaque opening se joue (extrait, intro ou complet) au moment de le classer.
+
+## À lire en arrivant
+
+1. Ce fichier (règles).
+2. `memory.md` (faits durables du projet).
+3. `passation.md` (où on en est, prochaines étapes).
+4. Selon la tâche : la spec `docs/superpowers/specs/2026-12-03-opening-tierlist-design.md`, le plan de l'étape en cours dans `docs/superpowers/plans/`, `PRODUCT.md`, `DESIGN.md`.
+
+## Mise à jour obligatoire
+
+Chaque agent (ou Claude lui-même) met à jour ces trois fichiers quand c'est nécessaire, dans le même commit que le travail concerné :
+- `CLAUDE.md` quand une règle de travail, une commande ou une convention change ;
+- `memory.md` quand on apprend un fait durable (décision de l'utilisateur, contrainte d'une API, piège rencontré) ;
+- `passation.md` à la fin de chaque session de travail ou étape : état réel, ce qui reste, les blocages.
+
+Ne rien y mettre qui se lit déjà dans le code ou l'historique git.
+
+## Langue et textes
+
+- Répondre à Alexandre en français. Commits et code : messages et commentaires courts, en français ou en anglais comme le reste du fichier.
+- Interface : seulement les textes fixés par la spec (5.6) et les maquettes approuvées. Pas de slogan, pas de texte gris d'aide ou de sous-titre, jamais une phrase de chat recopiée telle quelle.
+
+## Git et GitHub
+
+- **Ne JAMAIS utiliser le compte GitHub `alexandre-roura-Vtr`** (ni `alexandre-roura-vtr`). Uniquement `alexandre-roura`. Dépôt visé : `alexandre-roura/opening-tierlist` (public, GitHub Pages).
+- Pour `gh` : `GH_TOKEN=$(gh auth token --user alexandre-roura) gh …`.
+- L'identité git locale du dépôt est déjà réglée (`alexandre-roura`). Ne jamais toucher à la config git globale.
+- Commits locaux seulement. **Ne pas pousser** sans un accord explicite d'Alexandre dans la conversation en cours.
+
+## Stack
+
+- `app/` : Vite 8, React 19, TypeScript strict, React Router 7, @dnd-kit, Dexie 4, Zustand 5, CSS Modules, vite-plugin-pwa. Base `/opening-tierlist/`.
+- `pipeline/` : Node + TypeScript lancé avec `tsx`, Vitest, Biome. Construit `catalog/`.
+- `catalog/` : `catalog.json` (lu par l'app au build), `thumbs/` (vignettes webp), `reports/` (rapport par vague).
+- Node local : 20.19.3. Node 22 en CI. Ne pas monter les dépendances existantes sans raison.
+
+## Commandes
+
+App (depuis `app/`) :
+- Lint : `node_modules/.bin/biome check .`
+- Types : `npx tsc --noEmit`
+- Tests : `npx vitest run`
+- E2E : `npx playwright test` (port 5180). **Ne jamais toucher au port 5173.**
+- Build : `npm run build`
+
+Pipeline (depuis `pipeline/`) :
+- Lint : `node_modules/.bin/biome check .`
+- Types : `npx tsc --noEmit`
+- Tests : `npx vitest run`
+- Construire une vague : `npm run build-catalog -- --wave 1` (options dans `pipeline/README.md`).
+
+## Conventions
+
+- Racine CSS à 15 px (`1rem` = 15 px, calculs JS compris). Couleurs et mesures : seulement les tokens de `DESIGN.md` / `app/src/styles/tokens.css`. La couleur est réservée aux tiers.
+- Aucun prochain opening n'apparaît dans le DOM.
+- Aucune vidéo ni image d'anime n'est téléchargée dans le dépôt. Seule exception : les vignettes produites par le pipeline (`catalog/thumbs/`, webp 200 px).
+- Les identifiants d'opening (`id`, ex. `TokyoGhoul-OP1`) sont stables. Une vague publiée est figée. Un id publié ne disparaît jamais sans alias ou retrait explicite dans `pipeline/curation.yaml`.
+- Les tests e2e ne jouent jamais de son.
+- TDD pour la logique pure (sélection, score, fusion du catalogue, file, lecteur).

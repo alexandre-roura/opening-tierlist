@@ -1,0 +1,30 @@
+# Mémoire du projet
+
+Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vient le fait (décision d'Alexandre, constat technique) et sa date.
+
+## Personnes et comptes
+
+- Joueurs : Alex (Alexandre) et son ami (« Ami » dans le catalogue). Noms affichés : `Alex`, `Ami`.
+- Pseudo MyAnimeList d'Alexandre : **yokhinta** (donné le 2026-12-13). Sa liste est publique.
+- La liste « vu » de l'ami n'est pas encore fournie (2026-12-13) : `pipeline/seen.yaml` la laisse vide.
+- GitHub : uniquement le compte `alexandre-roura`, jamais `alexandre-roura-Vtr`. Dépôt `alexandre-roura/opening-tierlist`, public, site GitHub Pages `https://alexandre-roura.github.io/opening-tierlist/`.
+
+## Décisions d'Alexandre
+
+- Sélection des openings (2026-12-13) : combiner la popularité YouTube, AnimeThemes.moe, MyAnimeList et ce qui est dans sa liste MAL.
+- Textes d'interface minimaux : pas de slogan, pas de texte gris d'aide (voir CLAUDE.md).
+- Glisser sur téléphone : appui long. Pas de page « tier list complète ».
+- Commits locaux, pas de push sans accord explicite (règle du plan d'étape 4, gardée).
+
+## Constats techniques
+
+- Liste MAL : `https://myanimelist.net/animelist/<pseudo>/load.json?status=7&offset=N` répond sans clé, 300 entrées par page. Statuts : 1 en cours, 2 terminé, 3 en pause, 4 abandonné, 6 prévu. « Vu » = 1, 2, 3, 4. (2026-12-13 : 291 entrées pour yokhinta.)
+- Jikan (`api.jikan.moe`) ne répondait pas le 2026-12-13 ; son endpoint de liste utilisateur n'est de toute façon plus fiable. Il sert seulement de repli.
+- `api.animethemes.moe` renvoyait 503 (panne côté serveur) le 2026-12-13 vers 14 h 40 UTC. Le pipeline a un cache disque et des reprises.
+- `v.animethemes.moe` répond 403 à un `curl -I` simple ; ça marche dans un navigateur. Ne pas contourner avec un faux user-agent.
+- AniList GraphQL (`graphql.anilist.co`) répond sans clé, limite d'environ 30 requêtes par minute en mode dégradé.
+- Pas de clé YouTube Data API dans l'environnement. Les vues YouTube passent par `yt-dlp` (recherche `ytsearch`) (voir plus bas).
+- `ffmpeg` est installé (`/usr/local/bin/ffmpeg`).
+- `yt-dlp` vient de `uv tool install "yt-dlp[default]"` (sans `[default]`, erreur de certificat SSL). `brew install yt-dlp` compile cmake depuis les sources sur ce Mac : à éviter.
+- `ffprobe` lit `v.animethemes.moe` avec un user-agent honnête (`opening-tierlist-pipeline/0.1`) : durée et vignettes OK.
+- Les moments forts des 6 openings des maquettes sont dans `pipeline/curation.yaml` (choisis à la main pour les maquettes).
