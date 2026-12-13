@@ -75,6 +75,7 @@ async function sendFile(req, res, path, extra) {
     ...(range ? { "content-range": `bytes ${start}-${end}/${st.size}` } : {}),
     "content-length": length,
   });
+  res.sentBytes = length;
   streams++;
   // pipeline ferme le fichier si le client coupe, et transforme une erreur de lecture en coupure propre.
   pipeline(createReadStream(path, { start, end }), res, (err) => {
@@ -102,7 +103,7 @@ const server = createServer(async (req, res) => {
       const file = MEDIA_NAME.test(name) ? inside(MEDIA_DIR, name) : null;
       const status = file && (await sendFile(req, res, file, { ...h, "cache-control": "public, max-age=3600" }));
       if (!status) res.writeHead(404, h).end();
-      log(req, status || 404, res.getHeader("content-length") ?? 0);
+      log(req, status || 404, res.sentBytes ?? 0);
       return;
     }
 
