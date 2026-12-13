@@ -27,7 +27,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      injectRegister: "auto",
+      // Enregistré dans main.tsx : une nouvelle version recharge la page dès qu'elle prend la main.
+      injectRegister: false,
       manifest: {
         name: "Tier list Openings",
         short_name: "Openings",
@@ -51,6 +52,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,woff2,svg,png,ico,json}"],
         navigateFallback: "index.html",
+        skipWaiting: true,
+        clientsClaim: true,
       },
       devOptions: { enabled: false },
     }),

@@ -37,6 +37,18 @@ describe("build PWA", () => {
     expect(existsSync(join(out, "sw.js"))).toBe(true);
   });
 
+  it("une nouvelle version prend la main et recharge la page d'elle-même", () => {
+    const sw = readFileSync(join(out, "sw.js"), "utf8");
+    expect(sw).toMatch(/skipWaiting/);
+    expect(sw).toMatch(/clientsClaim/);
+    const js = readdirSync(join(out, "assets"))
+      .filter((f) => f.endsWith(".js"))
+      .map((f) => readFileSync(join(out, "assets", f), "utf8"))
+      .join("\n");
+    // registerSW du module virtuel : recharge à l'activation du nouveau service worker (controlling)
+    expect(js).toMatch(/controlling/);
+  });
+
   it("copie index.html vers 404.html", () => {
     expect(readFileSync(join(out, "404.html"), "utf8")).toBe(readFileSync(join(out, "index.html"), "utf8"));
   });

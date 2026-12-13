@@ -222,6 +222,21 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await expect(tiles(page, "A")).toHaveCount(1);
   });
 
+  test("the same menu on every app page, the game included", async ({ page }) => {
+    await setup(page);
+    for (const path of ["partie", "liste", "criteres", "parametres"]) {
+      await page.goto(path);
+      const menu = page.getByRole("banner").getByRole("navigation", { name: "Menu principal" });
+      await expect(menu).toBeVisible();
+      for (const link of ["Partie", "Liste", "Critères", "Paramètres"])
+        await expect(menu.getByRole("link", { name: link })).toBeVisible();
+    }
+    await page.goto("./");
+    await expect(
+      page.getByRole("navigation", { name: "Menu principal" }).getByRole("link", { name: "Liste" }),
+    ).toBeVisible();
+  });
+
   test("the wipe's toast follows in-app navigation, once, then expires", async ({ page }) => {
     await setup(page);
     await page.goto("parametres");
