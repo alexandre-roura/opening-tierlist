@@ -131,6 +131,34 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await expect(toast(page)).toContainText("déplacé en S");
   });
 
+  test("a ranked tile's ghost follows the pointer", async ({ page }) => {
+    await setup(page);
+    await page.getByRole("button", { name: "Classer en A" }).click();
+    await page.getByRole("button", { name: "Classer en C" }).click();
+    await expect(tiles(page, "C")).toHaveCount(1);
+
+    const ghostCenter = async () => {
+      const box = await page.locator("[data-ghost]").boundingBox();
+      return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
+    };
+    const near = async (x: number, y: number) => {
+      const c = await ghostCenter();
+      return c ? Math.max(Math.abs(c.x - x), Math.abs(c.y - y)) : Number.POSITIVE_INFINITY;
+    };
+    const a = await center(tiles(page, "A").first());
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(a.x + 10, a.y + 10, { steps: 3 });
+    await expect.poll(() => near(a.x + 10, a.y + 10)).toBeLessThanOrEqual(4);
+    // Over another row the hole re-renders the rows: the ghost must stay under the pointer.
+    const b = await center(zone(page, "C"));
+    await page.mouse.move(b.x + 150, b.y, { steps: 12 });
+    await expect(page.locator('[data-tier="C"] [data-hole]')).toBeVisible();
+    await expect.poll(() => near(b.x + 150, b.y)).toBeLessThanOrEqual(4);
+    await page.mouse.up();
+    await expect(tiles(page, "C")).toHaveCount(2);
+  });
+
   test("seek and mode keep position", async ({ page }) => {
     await setup(page);
     const video = card(page).locator("video");

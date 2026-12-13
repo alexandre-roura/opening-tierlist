@@ -7,6 +7,7 @@ import {
   type DragMoveEvent,
   DragOverlay,
   type DragStartEvent,
+  getClientRect,
   KeyboardSensor,
   type KeyboardSensorOptions,
   type MeasuringConfiguration,
@@ -117,7 +118,22 @@ type Landing = { ghost: Ghost; from: DOMRect; to: DOMRect };
 
 // The ghost shrinks around its centre: measure the overlay as a point at that centre, so the collision rect
 // (used for keyboard drags, which have no pointer) follows what the user sees.
+/**
+ * Rect of a dragged tile at the start of its drag. The tile is then hidden (display: none) and moved to the end
+ * of its row; dnd-kit re-measures the active node on every DOM change, which would put the ghost at the top-left
+ * corner of the screen. A hidden draggable keeps its starting rect instead.
+ */
+const hiddenStart = new WeakMap<Element, ReturnType<typeof getClientRect>>();
+
 const measuring: MeasuringConfiguration = {
+  draggable: {
+    measure: (el) => {
+      if (el instanceof HTMLElement && el.hidden) return hiddenStart.get(el) ?? getClientRect(el);
+      const r = getClientRect(el);
+      hiddenStart.set(el, r);
+      return r;
+    },
+  },
   dragOverlay: {
     measure: (el) => {
       const r = el.getBoundingClientRect();
