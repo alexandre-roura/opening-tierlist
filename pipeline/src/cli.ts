@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -18,6 +18,24 @@ const PIPELINE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = resolve(PIPELINE, "..");
 const CATALOG_DIR = join(ROOT, "catalog");
 
+/** Durée de vie du cache HTTP par source : la liste MAL bouge souvent, le reste peu. */
+const HOUR = 3_600_000;
+const CACHE_MAX_AGE = {
+  mal: HOUR,
+  jikan: 7 * 24 * HOUR,
+  "mal-api": 7 * 24 * HOUR,
+  anilist: 7 * 24 * HOUR,
+  "animethemes-gql": 7 * 24 * HOUR,
+  animethemes: 7 * 24 * HOUR,
+};
+
+/** Écrit un fichier d'un coup (temporaire puis renommage). */
+async function writeAtomic(path: string, text: string): Promise<void> {
+  const tmp = `${path}.${process.pid}.tmp`;
+  await writeFile(tmp, text);
+  await rename(tmp, path);
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
@@ -28,6 +46,8 @@ async function main() {
       "no-youtube": { type: "boolean", default: false },
       "no-thumbs": { type: "boolean", default: false },
       refresh: { type: "boolean", default: false },
+      "refresh-only": { type: "string" },
+      "allow-degraded": { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
       "reset-wave": { type: "boolean", default: false },
       curation: { type: "string" },
@@ -38,9 +58,17 @@ async function main() {
 
   const { curation, seen } = await loadConfig(PIPELINE, values.curation);
   const cacheDir = join(PIPELINE, ".cache");
-  const http = new Http({ cacheDir, refresh: values.refresh });
+  const refreshOnly = values["refresh-only"]
+    ?.split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const http = new Http({
+    cacheDir,
+    refresh: values.refresh || (refreshOnly ?? false),
+    maxAge: CACHE_MAX_AGE,
+  });
   const ytMode = await detectMode(values["no-youtube"]);
-  const yt = new YoutubeSearch(http, ytMode, cacheDir, values.refresh);
+  const yt = new YoutubeSearch(http, ytMode, cacheDir, values.refresh || !!refreshOnly?.includes("youtube"));
   const dry = values["dry-run"];
   const withThumbs = !values["no-thumbs"] && !dry;
 
@@ -80,6 +108,14 @@ async function main() {
 
   const published = JSON.parse(await readFile(join(CATALOG_DIR, "catalog.json"), "utf8")) as Catalog;
   // --reset-wave : refait la vague de zéro (seulement tant qu'elle n'est pas jouée) ; ses ids ne sont plus forcés.
+  if (values["reset-wave"]) {
+    if (curation.frozenWaves.includes(wave))
+      throw new BuildError(
+        `la vague ${wave} est figée (frozenWaves dans curation.yaml) : --reset-wave refusé`,
+      );
+    const n = published.themes.filter((t) => t.wave === wave).length;
+    console.log(`--reset-wave : les ${n} ids publiés de la vague ${wave} ne sont plus gardés.`);
+  }
   const previous = values["reset-wave"]
     ? { ...published, themes: published.themes.filter((t) => t.wave !== wave) }
     : published;
@@ -90,6 +126,7 @@ async function main() {
     pool: Number(values.pool),
     shortlistFactor: Number(values.shortlist),
     generatedAt,
+    allowDegraded: values["allow-degraded"],
   });
   const report = renderReport({
     wave,
@@ -114,7 +151,7 @@ async function main() {
     return;
   }
   await mkdir(join(CATALOG_DIR, "reports"), { recursive: true });
-  await writeFile(join(CATALOG_DIR, "catalog.json"), `${JSON.stringify(res.catalog, null, 2)}\n`);
+  await writeAtomic(join(CATALOG_DIR, "catalog.json"), `${JSON.stringify(res.catalog, null, 2)}\n`);
   await writeFile(join(CATALOG_DIR, "reports", `wave-${wave}.md`), report);
   const w = res.catalog.themes.filter((t) => t.wave === wave).length;
   console.log(`catalog.json écrit : ${res.catalog.themes.length} openings, dont ${w} en vague ${wave}.`);

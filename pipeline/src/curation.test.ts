@@ -30,6 +30,12 @@ aliases: { Old-OP2: New-OP2 }
     expect(c.aliases["Old-OP2"]).toBe("New-OP2");
   });
 
+  it("reads frozen waves", () => {
+    expect(parseCuration("").frozenWaves).toEqual([]);
+    expect(parseCuration("frozenWaves: [1, 2]").frozenWaves).toEqual([1, 2]);
+    expect(() => parseCuration("frozenWaves: [un]")).toThrow(/frozenWaves/);
+  });
+
   it("rejects unknown keys and bad values", () => {
     expect(() => parseCuration("forced: [a]")).toThrow(/clé inconnue forced/);
     expect(() => parseCuration("weights: { youtube: 1 }")).toThrow(/clé inconnue youtube/);

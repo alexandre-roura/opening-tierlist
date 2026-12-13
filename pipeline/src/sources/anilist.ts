@@ -54,7 +54,8 @@ export async function popularAnime(http: Http, count: number): Promise<AnimeInfo
   for (let p = 1; out.length < count; p++) {
     const res = await page(http, query, { page: p });
     out.push(...res.data.Page.media.map(toAnimeInfo));
-    if (!res.data.Page.pageInfo.hasNextPage) break;
+    // Page vide malgré hasNextPage : on s'arrête plutôt que de boucler sans fin.
+    if (!res.data.Page.pageInfo.hasNextPage || res.data.Page.media.length === 0) break;
   }
   return out.slice(0, count);
 }

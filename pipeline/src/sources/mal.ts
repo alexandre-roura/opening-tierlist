@@ -41,7 +41,7 @@ export async function userList(http: Http, user: string): Promise<MalListEntry[]
     out.push(
       ...res.data.map((d) => ({ malId: d.anime.mal_id, title: d.anime.title, status: d.watching_status })),
     );
-    if (!res.pagination?.has_next_page) return out;
+    if (!res.pagination?.has_next_page || res.data.length === 0) return out;
   }
 }
 
@@ -57,7 +57,7 @@ export async function topMembers(http: Http, count: number): Promise<Map<number,
     const url = `https://api.jikan.moe/v4/top/anime?filter=bypopularity&page=${page}`;
     const res = await http.json<JikanTopPage>("jikan", url, jikanLimiter);
     for (const a of res.data) out.set(a.mal_id, a.members);
-    if (!res.pagination.has_next_page) break;
+    if (!res.pagination.has_next_page || res.data.length === 0) break;
   }
   return out;
 }
@@ -84,7 +84,7 @@ export async function topMembersOfficial(
       headers: { "X-MAL-CLIENT-ID": clientId },
     });
     for (const d of res.data) if (d.node.num_list_users) out.set(d.node.id, d.node.num_list_users);
-    url = res.paging?.next;
+    url = res.data.length ? res.paging?.next : undefined;
   }
   return out;
 }

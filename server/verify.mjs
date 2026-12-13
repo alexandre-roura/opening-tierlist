@@ -4,15 +4,16 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { readdir, stat, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { CATALOG, MEDIA_DIR } from "./config.mjs";
+import { readJson } from "./io.mjs";
 
 const run = promisify(execFile);
 const deep = process.argv.includes("--deep");
-const catalog = JSON.parse(await readFile(CATALOG, "utf8"));
-const plan = JSON.parse(await readFile(`${MEDIA_DIR}/plan.json`, "utf8"));
-const sources = JSON.parse(await readFile(`${MEDIA_DIR}/sources.json`, "utf8").catch(() => "{}"));
+const catalog = await readJson(CATALOG);
+const plan = await readJson(`${MEDIA_DIR}/plan.json`);
+const sources = await readJson(`${MEDIA_DIR}/sources.json`, {});
 const planById = new Map(plan.map((p) => [p.id, p]));
 const files = new Set((await readdir(MEDIA_DIR)).filter((f) => f.endsWith(".webm")));
 

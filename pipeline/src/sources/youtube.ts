@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { type Http, HttpError, RateLimiter } from "../http.ts";
@@ -8,6 +8,8 @@ import { type Http, HttpError, RateLimiter } from "../http.ts";
 const run = promisify(execFile);
 const apiLimiter = new RateLimiter(60);
 const oembedLimiter = new RateLimiter(120);
+/** yt-dlp : au plus 60 recherches par minute, pour ne pas se faire bloquer par YouTube. */
+const ytdlpLimiter = new RateLimiter(60);
 
 export type YoutubeHit = { id?: string; title: string; views: number };
 
@@ -145,13 +147,19 @@ export class YoutubeSearch {
     const file = join(this.cacheDir, "yt-dlp-v2", `${createHash("sha1").update(query).digest("hex")}.json`);
     if (!this.refresh) {
       const hit = await readFile(file, "utf8").catch(() => null);
-      if (hit !== null) return JSON.parse(hit) as YoutubeHit[];
+      // Un cache tronqué (arrêt pendant l'écriture) compte comme absent.
+      if (hit !== null) {
+        try {
+          return JSON.parse(hit) as YoutubeHit[];
+        } catch {}
+      }
     }
+    await ytdlpLimiter.wait();
     // `ytsearch5:` ne renvoie plus rien (yt-dlp 2026.12.06) ; la page de résultats marche.
     const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
     const { stdout } = await run(
       "yt-dlp",
-      ["--flat-playlist", "--playlist-end", "8", "-J", "--no-warnings", url],
+      ["--flat-playlist", "--playlist-end", "8", "-J", "--no-warnings", "--", url],
       {
         maxBuffer: 20 * 1024 * 1024,
         timeout: 60_000,
@@ -168,7 +176,9 @@ export class YoutubeSearch {
         views: e.view_count as number,
       }));
     await mkdir(join(this.cacheDir, "yt-dlp-v2"), { recursive: true });
-    await writeFile(file, JSON.stringify(hits));
+    const tmp = `${file}.${process.pid}.tmp`;
+    await writeFile(tmp, JSON.stringify(hits));
+    await rename(tmp, file);
     return hits;
   }
 

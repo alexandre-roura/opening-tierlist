@@ -3,23 +3,27 @@
 // Le fichier AnimeThemes plus petit est gardé dans <MEDIA_DIR>/../animethemes-sous-1080p/.
 // Usage : node server/youtube.mjs [--dry]   (--dry : choisit sans télécharger)
 import { execFile } from "node:child_process";
-import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { CATALOG, MEDIA_DIR } from "./config.mjs";
+import { readJson, writeJson } from "./io.mjs";
+import { sameDuration } from "./lib.mjs";
 
 const run = promisify(execFile);
 const dry = process.argv.includes("--dry");
 const YT = ["--js-runtimes", "node", "--no-warnings"];
 const TOLERANCE = 5;
 const KEEP = join(MEDIA_DIR, "..", "animethemes-sous-1080p");
+/** Téléchargements en cours hors de MEDIA_DIR : rien de partiel n'est jamais servi par le miroir. */
+const WORK = join(MEDIA_DIR, "..", "youtube-en-cours");
 
-const catalog = JSON.parse(await readFile(CATALOG, "utf8"));
+const catalog = await readJson(CATALOG);
 const themes = new Map(catalog.themes.map((t) => [t.id, t]));
-const plan = JSON.parse(await readFile(`${MEDIA_DIR}/plan.json`, "utf8"));
+const plan = await readJson(`${MEDIA_DIR}/plan.json`);
 const sourcesPath = `${MEDIA_DIR}/sources.json`;
 const choicesPath = `${MEDIA_DIR}/youtube-choices.json`;
-const choices = JSON.parse(await readFile(choicesPath, "utf8").catch(() => "{}"));
+const choices = await readJson(choicesPath, {});
 
 async function duration(path) {
   const { stdout } = await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]);
@@ -52,7 +56,7 @@ async function search(q, n = 8) {
 
 const NICE = /creditless|textless|non.?credit|ノンクレジット|\bNC\b|clean|official|公式/i;
 const BAD =
-  /full|lyrics|cover|piano|amv|reaction|nightcore|8.?bit|remix|instrumental|karaoke|歌ってみた|60\s?fps|upscal|ai\s?remaster|interpolat/i;
+  /\bfull\b|lyrics|cover|piano|amv|reaction|nightcore|8.?bit|remix|instrumental|karaoke|歌ってみた|60\s?fps|upscal|ai\s?remaster|interpolat|english|\bdub|doblaje|\bsub\b|subs?\s*(?:español|espanol|eng|fr|pt|indo)|subtitulad|legendad|vostfr|music\s*video|\bmv\b|fan.?made|edit\b|concept/i;
 /** Openings anciens : on garde AnimeThemes (une « 1080p » YouTube y serait un agrandissement). Choix d'Alexandre. */
 const OLD_BEFORE = 2010;
 
@@ -63,13 +67,17 @@ function relevant(t, title) {
   const words = [t.anime.title, ...t.anime.title.split(/[\s:!?.,-]+/), t.song.title]
     .map(norm)
     .filter((w) => w.length >= 4);
-  return words.some((w) => v.includes(w));
+  // The anime's opening itself, not the artist's music video: the title must say it is an opening.
+  const isOp = /\bop\s*\d*\b|opening|ending|\bed\s*\d*\b|オープニング|エンディング|ノンクレジット|creditless|textless/i.test(title);
+  return isOp && words.some((w) => v.includes(w));
 }
 
-const sources = JSON.parse(await readFile(sourcesPath, "utf8"));
+const sources = await readJson(sourcesPath, {});
 const low = plan.filter((p) => p.source && (p.resolution ?? 0) < 1080);
 console.log(`${low.length} openings sous 1080p chez AnimeThemes`);
 await mkdir(KEEP, { recursive: true });
+await mkdir(WORK, { recursive: true });
+const failed = [];
 
 for (const p of low) {
   if (choices[p.id]?.done) continue;
@@ -96,8 +104,8 @@ for (const p of low) {
   const ok = [];
   for (const id of ids) {
     const i = await info(id);
-    if (!i?.vp9 || Math.abs(i.duration - ref) > TOLERANCE || BAD.test(i.title)) continue;
-    if (id !== t.video.youtube && !relevant(t, i.title)) continue;
+    if (!i?.vp9 || !sameDuration(i.duration, ref, TOLERANCE) || BAD.test(i.title)) continue;
+    if (!relevant(t, i.title)) continue;
     ok.push(i);
   }
   ok.sort((a, b) => Number(NICE.test(b.title)) - Number(NICE.test(a.title)) || b.views - a.views);
@@ -107,21 +115,31 @@ for (const p of low) {
     console.log(`- ${p.id} : pas de 1080p YouTube de même durée (${ref.toFixed(0)} s), on garde ${p.resolution}p`);
     choices[p.id].done = true;
   } else if (!dry) {
-    const tmp = join(MEDIA_DIR, `${p.id}.yt`);
-    await run(
-      "yt-dlp",
-      [...YT, "-f", "bv*[height>=1080][height<=1080][vcodec^=vp]+ba[acodec=opus]", "--merge-output-format", "webm",
-        "-o", `${tmp}.%(ext)s`, `https://www.youtube.com/watch?v=${best.id}`],
-      { maxBuffer: 1 << 26 },
-    );
-    if (atFile === local) await rename(local, keep);
-    await rename(`${tmp}.webm`, local);
-    sources[p.id] = `youtube:${best.id}`;
-    await writeFile(sourcesPath, JSON.stringify(sources, null, 1));
-    choices[p.id].done = true;
-    console.log(`+ ${p.id} : YouTube ${best.id} « ${best.title} » (${best.channel}), ${best.duration} s`);
+    const tmp = join(WORK, `${p.id}.yt`);
+    try {
+      await run(
+        "yt-dlp",
+        [...YT, "-f", "bv*[height>=1080][height<=1080][vcodec^=vp]+ba[acodec=opus]", "--merge-output-format", "webm",
+          "-o", `${tmp}.%(ext)s`, "--", `https://www.youtube.com/watch?v=${best.id}`],
+        { maxBuffer: 1 << 26 },
+      );
+      // On garde le fichier AnimeThemes (copie), puis on remplace d'un seul renommage : jamais d'opening sans fichier.
+      if (atFile === local) await copyFile(local, keep);
+      await rename(`${tmp}.webm`, local);
+      sources[p.id] = `youtube:${best.id}`;
+      await writeJson(sourcesPath, sources);
+      choices[p.id].done = true;
+      console.log(`+ ${p.id} : YouTube ${best.id} « ${best.title} » (${best.channel}), ${best.duration} s`);
+    } catch (e) {
+      failed.push(p.id);
+      console.warn(`! ${p.id} : téléchargement YouTube raté (${e.message.split("\n")[0]}), on garde AnimeThemes`);
+    } finally {
+      for (const f of await readdir(WORK).catch(() => []))
+        if (f.startsWith(`${p.id}.yt`)) await rm(join(WORK, f), { force: true }).catch(() => {});
+    }
   } else {
     console.log(`? ${p.id} : choisirait ${best.id} « ${best.title} » (${best.channel}), ${best.duration} s / ${ref.toFixed(0)} s`);
   }
-  await writeFile(choicesPath, JSON.stringify(choices, null, 1));
+  await writeJson(choicesPath, choices);
 }
+if (failed.length) console.log(`En échec (à relancer) : ${failed.join(", ")}`);

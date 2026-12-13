@@ -46,7 +46,12 @@ export type BuildOptions = {
   /** Nombre d'openings candidats pour lesquels on cherche les vues YouTube (présélection). */
   shortlistFactor: number;
   generatedAt: string;
+  /** Construire quand même si une source principale manque (liste MAL, vues YouTube). Faux par défaut. */
+  allowDegraded?: boolean;
 };
+
+/** Part maximale de recherches YouTube en échec avant d'arrêter la construction (hors --allow-degraded). */
+export const MAX_YOUTUBE_FAILURES = 0.2;
 
 export type BuildResult = {
   catalog: Catalog;
@@ -94,6 +99,8 @@ export async function buildWave(
   opts: BuildOptions,
 ): Promise<BuildResult> {
   const sources: Record<string, string> = {};
+  /** Sources principales tombées : la vague serait figée sur des données partielles. */
+  const degraded: string[] = [];
   const { log } = src;
 
   log("AnimeThemes : vérification");
@@ -120,6 +127,7 @@ export async function buildWave(
         sources[`Liste MAL ${p.mal}`] = `ok (${list.length} entrées, ${ids.size} vus)`;
       } else {
         sources[`Liste MAL ${p.mal}`] = "indisponible";
+        degraded.push(`liste MAL de ${p.mal} indisponible (les animes vus seraient faux)`);
       }
     }
     seenMal.set(p.name, ids);
@@ -161,7 +169,7 @@ export async function buildWave(
   log("Jikan : membres MAL");
   const members = await attempt("Jikan (membres MAL)", () => src.malTopMembers(opts.pool), log);
   sources["MyAnimeList (membres)"] = members
-    ? `ok via Jikan (${members.size} animes)`
+    ? `ok (${members.size} animes)`
     : `repli sur la liste MAL (${listMembers.size} animes)`;
   const malMembers = (a: AnimeInfo) =>
     a.malId === undefined ? undefined : (members?.get(a.malId) ?? listMembers.get(a.malId));
@@ -235,6 +243,7 @@ export async function buildWave(
     );
     let found = 0;
     let done = 0;
+    let failed = 0;
     const queue = [...shortlist];
     // 3 recherches en parallèle : yt-dlp met plusieurs secondes par requête.
     await Promise.all(
@@ -257,6 +266,7 @@ export async function buildWave(
             );
             if (r) lists.push(r);
           }
+          if (!lists.length) failed++;
           const hits = lists.length ? mergeHits(lists) : undefined;
           const matches = hits
             ? matchingHits(
@@ -276,10 +286,24 @@ export async function buildWave(
         }
       }),
     );
-    sources.YouTube = `ok (${found}/${shortlist.length} openings avec des vues)`;
+    sources.YouTube = `ok (${found}/${shortlist.length} openings avec des vues, ${failed} recherches en échec)`;
+    if (shortlist.length && failed / shortlist.length > MAX_YOUTUBE_FAILURES)
+      degraded.push(
+        `recherche YouTube en échec pour ${failed}/${shortlist.length} openings (vues manquantes)`,
+      );
     pool = shortlist;
   } else {
     sources.YouTube = "désactivé (ni YOUTUBE_API_KEY ni yt-dlp, ou --no-youtube)";
+  }
+
+  if (degraded.length) {
+    const msg = `Source principale en panne : ${degraded.join(" ; ")}.`;
+    if (!opts.allowDegraded)
+      throw new BuildError(
+        `${msg} Rien n'a été écrit. Relancer plus tard, ou --allow-degraded pour construire quand même.`,
+      );
+    log(`  ${msg} Construction quand même (--allow-degraded).`);
+    sources.Attention = `construit en mode dégradé : ${degraded.join(" ; ")}`;
   }
 
   // 7. Score final et sélection.

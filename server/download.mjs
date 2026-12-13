@@ -1,17 +1,20 @@
 // Télécharge les fichiers de <MEDIA_DIR>/plan.json, un par un, avec reprise. Usage : node server/download.mjs
 // Un fichier n'est renommé en <id>.webm qu'une fois complet (taille annoncée atteinte).
 import { createWriteStream } from "node:fs";
-import { readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { rename, stat, unlink } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { MEDIA_DIR, UA } from "./config.mjs";
+import { readJson, writeJson } from "./io.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const size = async (p) => (await stat(p).catch(() => null))?.size ?? 0;
 
-const plan = JSON.parse(await readFile(`${MEDIA_DIR}/plan.json`, "utf8"));
+const plan = await readJson(`${MEDIA_DIR}/plan.json`);
 const sourcesPath = `${MEDIA_DIR}/sources.json`;
-const sources = JSON.parse(await readFile(sourcesPath, "utf8").catch(() => "{}"));
+const sources = await readJson(sourcesPath, {});
+const choicesPath = `${MEDIA_DIR}/youtube-choices.json`;
+const choices = await readJson(choicesPath, {});
 let ok = 0;
 const failed = [];
 
@@ -23,6 +26,11 @@ for (const p of plan) {
   if (have && (await size(final)) > 0) {
     ok++;
     continue;
+  }
+  // La version YouTube a disparu : on reprend le fichier AnimeThemes, et server/youtube.mjs devra la rechercher.
+  if (sources[p.id]?.startsWith("youtube:") && choices[p.id]?.done) {
+    choices[p.id].done = false;
+    await writeJson(choicesPath, choices);
   }
   const part = `${final}.part`;
   let done = false;
@@ -46,7 +54,7 @@ for (const p of plan) {
       if (total && got !== total) throw new Error(`incomplet ${got}/${total}`);
       await rename(part, final);
       sources[p.id] = p.source;
-      await writeFile(sourcesPath, JSON.stringify(sources, null, 1));
+      await writeJson(sourcesPath, sources);
       done = true;
       ok++;
       console.log(`[${ok}/${plan.length}] ${p.id} ${p.resolution}p ${(got / 1e6).toFixed(1)} Mo`);

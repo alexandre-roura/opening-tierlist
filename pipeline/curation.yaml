@@ -40,6 +40,9 @@ highlight:
   KimetsuNoYaiba-OP1: 55
   NarutoShippuuden-OP3: 42
 
+# Vagues déjà jouées : elles sont figées, `--reset-wave` les refuse. Ajouter le numéro dès la première partie.
+frozenWaves: []
+
 # Ids publiés qu'on retire volontairement du catalogue, et renommages (ancien id → nouvel id).
 retire: []
 aliases: {}

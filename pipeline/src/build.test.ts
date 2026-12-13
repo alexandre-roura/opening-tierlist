@@ -102,4 +102,25 @@ describe("buildWave", () => {
     expect(res.catalog.themes).toHaveLength(3);
     expect(res.sources.YouTube).toMatch(/désactivé/);
   });
+
+  it("stops when the MAL list is down, unless degraded mode is allowed", async () => {
+    const down = sources({
+      malList: async () => {
+        throw new Error("HTTP 503");
+      },
+    });
+    await expect(buildWave(empty, parseCuration(""), seen, down, opts)).rejects.toThrow(/liste MAL/);
+    const res = await buildWave(empty, parseCuration(""), seen, down, { ...opts, allowDegraded: true });
+    expect(res.catalog.themes).toHaveLength(3);
+    expect(res.sources.Attention).toMatch(/dégradé/);
+  });
+
+  it("stops when most YouTube searches fail", async () => {
+    const down = sources({
+      youtube: async () => {
+        throw new Error("blocked");
+      },
+    });
+    await expect(buildWave(empty, parseCuration(""), seen, down, opts)).rejects.toBeInstanceOf(BuildError);
+  });
 });

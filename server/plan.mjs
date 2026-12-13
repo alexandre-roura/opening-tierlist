@@ -1,7 +1,9 @@
 // Choisit, pour chaque opening du catalogue, le fichier AnimeThemes à garder en local (1080p de préférence).
 // Écrit <MEDIA_DIR>/plan.json. Usage : node server/plan.mjs
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { CATALOG, MEDIA_DIR, UA } from "./config.mjs";
+import { readJson, writeJson } from "./io.mjs";
+import { candidatesFor, compareRank, rank, safeVideoLink } from "./lib.mjs";
 
 const GRAPHQL = "https://graphql.animethemes.moe/";
 const QUERY = `query ($ids: [Int!]) { findAnimeByExternalSite(site: ANILIST, id: $ids) {
@@ -31,22 +33,7 @@ async function gql(ids) {
 
 const basename = (url) => url.split("/").pop();
 
-/** Classement : 1080 d'abord, puis le fichier du catalogue, puis sans crédits (NC), puis sans paroles ni sous-titres. */
-export function rank(v, catalogBase) {
-  return [
-    v.resolution ?? 0,
-    v.basename === catalogBase ? 1 : 0,
-    v.nc ? 1 : 0,
-    v.overlap === "NONE" || v.overlap === "None" ? 1 : 0,
-    v.lyrics || v.subbed ? 0 : 1,
-  ];
-}
-const cmp = (a, b) => {
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return b[i] - a[i];
-  return 0;
-};
-
-const catalog = JSON.parse(await readFile(CATALOG, "utf8"));
+const catalog = await readJson(CATALOG);
 const ids = [...new Set(catalog.themes.map((t) => t.anime.anilistId))];
 const animes = [];
 for (let i = 0; i < ids.length; i += 25) {
@@ -56,27 +43,28 @@ for (let i = 0; i < ids.length; i += 25) {
 
 const plan = [];
 for (const t of catalog.themes) {
-  const wanted = new Set([t.video.url, ...(t.video.alternates ?? [])].map(basename));
-  // L'entrée (version) qui contient le fichier du catalogue, puis tout le thème si besoin.
-  let candidates = [];
-  for (const a of animes)
-    for (const th of a.animethemes)
-      for (const e of th.animethemeentries) {
-        const vids = e.videos.nodes;
-        if (vids.some((v) => wanted.has(v.basename))) candidates.push(...vids);
-      }
-  candidates = [...new Map(candidates.map((v) => [v.basename, v])).values()];
+  const base = basename(t.video.url);
+  const alternates = new Set((t.video.alternates ?? []).map(basename));
+  // Seulement l'entrée (version) du fichier du catalogue : une autre version (autre montage) ne sert qu'en repli.
+  const entries = animes.flatMap((a) =>
+    a.animethemes.flatMap((th) => th.animethemeentries.map((e) => ({ videos: e.videos.nodes }))),
+  );
+  const candidates = candidatesFor(entries, base, alternates);
   if (candidates.length === 0) {
     plan.push({ id: t.id, error: "aucun fichier AnimeThemes trouvé", catalogUrl: t.video.url });
     continue;
   }
-  const base = basename(t.video.url);
-  candidates.sort((a, b) => cmp(rank(a, base), rank(b, base)));
+  candidates.sort((a, b) => compareRank(rank(a, base), rank(b, base)));
   const best = candidates[0];
+  const source = safeVideoLink(best.link, best.basename);
+  if (!source) {
+    plan.push({ id: t.id, error: `lien hors de v.animethemes.moe : ${best.link}`, catalogUrl: t.video.url });
+    continue;
+  }
   plan.push({
     id: t.id,
     file: `${t.id}.webm`,
-    source: best.link ?? `https://v.animethemes.moe/${best.basename}`,
+    source,
     resolution: best.resolution,
     catalogUrl: t.video.url,
     choices: candidates.map((v) => `${v.basename} (${v.resolution}p${v.nc ? ", NC" : ""})`),
@@ -84,7 +72,7 @@ for (const t of catalog.themes) {
 }
 
 await mkdir(MEDIA_DIR, { recursive: true });
-await writeFile(`${MEDIA_DIR}/plan.json`, JSON.stringify(plan, null, 1));
+await writeJson(`${MEDIA_DIR}/plan.json`, plan);
 const by = {};
 for (const p of plan) by[p.resolution ?? "erreur"] = (by[p.resolution ?? "erreur"] ?? 0) + 1;
 console.log(`${plan.length} openings, par résolution :`, by);

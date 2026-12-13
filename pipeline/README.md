@@ -9,7 +9,12 @@ npm run build-catalog -- --wave 1
 
 Options : `--size 200` (openings par vague), `--pool 600` (animes AniList les plus populaires),
 `--shortlist 3` (présélection = taille × 3 pour les vues YouTube), `--no-youtube`, `--no-thumbs`,
-`--refresh` (ignore le cache `.cache/`), `--dry-run` (rapport dans `.cache/`, catalogue inchangé).
+`--refresh` (ignore tout le cache `.cache/`), `--refresh-only mal,anilist` (seulement ces sources : `mal`, `jikan`, `mal-api`, `anilist`, `animethemes-gql`, `youtube`…),
+`--dry-run` (rapport dans `.cache/`, catalogue inchangé), `--allow-degraded` (construire même si la liste MAL ou les recherches YouTube
+tombent ; sinon la construction s'arrête sans rien écrire), `--reset-wave` (refait la vague ; refusé pour une vague listée dans `frozenWaves`).
+
+Cache : la liste MAL est refaite après 1 h, AniList, Jikan et AnimeThemes après 7 jours ; les vues YouTube ne périment pas.
+Une réponse GraphQL en erreur n'est jamais mise en cache.
 
 Sources : AniList (popularité, franchises), AnimeThemes (vidéos, obligatoire), liste MAL des joueurs
 (`seen.yaml`), membres MAL (API officielle si `MAL_CLIENT_ID` est défini, sinon Jikan, sinon les chiffres de la liste MAL), YouTube (vues ; `YOUTUBE_API_KEY` ou `yt-dlp`).

@@ -50,12 +50,12 @@ Pipeline (depuis `pipeline/`) :
 - Lint : `node_modules/.bin/biome check .`
 - Types : `npx tsc --noEmit`
 - Tests : `npx vitest run`
-- Construire une vague : `npm run build-catalog -- --wave 1` (options dans `pipeline/README.md`).
+- Construire une vague : `npm run build-catalog -- --wave 1` (options dans `pipeline/README.md`). La construction s'arrête si la liste MAL ou les recherches YouTube tombent (`--allow-degraded` pour passer outre). Une vague jouée va dans `frozenWaves` de `curation.yaml`.
 
 ## Serveur vidéo (PC Windows)
 
-- Scripts dans `server/` (Node, sans dépendance) : `plan.mjs` (choix du fichier 1080p par opening), `download.mjs`, `youtube.mjs` (1080p YouTube de même durée pour les récents sous 1080p), `verify.mjs` (manque, doublon, résolution, durée TV ; rapport `D:/OpeningTierlist/media/verify-report.md`), `serve.mjs` (port 8787, Range, CORS, app sous /opening-tierlist/), `supervise.mjs` (relance), `start.ps1` (tâche planifiée « OpeningTierlist » à l'ouverture de session).
-- Après un changement de catalogue : `node server/plan.mjs`, `node server/download.mjs`, `node server/youtube.mjs`, `node server/verify.mjs`, puis reconstruire l'app servie : `cd app && MSYS_NO_PATHCONV=1 VITE_MEDIA_BASE=/media/ npx vite build`.
+- Scripts dans `server/` (Node, sans dépendance) : `plan.mjs` (choix du fichier 1080p par opening), `download.mjs`, `youtube.mjs` (1080p YouTube de même durée pour les récents sous 1080p), `verify.mjs` (manque, doublon, résolution, durée TV ; rapport `D:/OpeningTierlist/media/verify-report.md`), `serve.mjs` (port 8787, Range, ETag, CORS limité à Pages, Tailscale et localhost, app sous /opening-tierlist/), `supervise.mjs` (relance avec délai croissant), `release.mjs` (build propre de `main` dans `D:/OpeningTierlist/app`, servi à la place de `app/dist`), `start.ps1` (lancé par la tâche planifiée « OpeningTierlist » au démarrage du PC, session ouverte ou non ; `install-task.ps1` la réinstalle, en administrateur). Fonctions pures dans `lib.mjs`, tests : `node --test server/*.test.mjs`.
+- Après un changement de catalogue : `node server/plan.mjs`, `node server/download.mjs`, `node server/youtube.mjs`, `node server/verify.mjs`, puis, après chaque commit de l'app sur `main` : `node server/release.mjs` (l'app servie ne vient jamais de l'arbre de travail).
 - yt-dlp et Tailscale viennent de winget ; Funnel : `tailscale funnel --bg 8787`.
 
 ## Conventions

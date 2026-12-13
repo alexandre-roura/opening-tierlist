@@ -14,6 +14,8 @@ export type Curation = {
   highlight: Record<string, number>;
   retire: string[];
   aliases: Record<string, string>;
+  /** Vagues jouées (figées) : `--reset-wave` les refuse. */
+  frozenWaves: number[];
 };
 
 export type Player = { name: string; mal?: string; anilist: number[]; malIds: number[] };
@@ -69,6 +71,7 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
     "highlight",
     "retire",
     "aliases",
+    "frozenWaves",
   ]);
   const weights = { ...DEFAULT_WEIGHTS, ...record(file, "weights", doc.weights, isNum) };
   checkKeys(file, weights, Object.keys(DEFAULT_WEIGHTS));
@@ -94,6 +97,7 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
     highlight: record(file, "highlight", doc.highlight, isNum),
     retire: strList(file, "retire", doc.retire),
     aliases: record(file, "aliases", doc.aliases, isStr),
+    frozenWaves: numList(file, "frozenWaves", doc.frozenWaves),
   };
 }
 

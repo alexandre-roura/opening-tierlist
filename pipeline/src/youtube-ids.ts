@@ -2,9 +2,10 @@
  * Ajoute à un catalogue déjà publié l'id du clip YouTube de secours (`video.youtube`), sans reconstruire la
  * vague : seul ce champ change. `npm run youtube-ids [-- --refresh]`.
  */
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { loadConfig } from "./curation.ts";
 import { Http } from "./http.ts";
 import type { Catalog } from "./model.ts";
 import {
@@ -27,7 +28,10 @@ const http = new Http({ cacheDir, refresh: values.refresh });
 const yt = new YoutubeSearch(http, mode, cacheDir, values.refresh);
 const catalog = JSON.parse(await readFile(file, "utf8")) as Catalog;
 
-const todo = catalog.themes.filter((t) => values.refresh || !t.video.youtube);
+// Une vague figée (jouée) garde son clip : --refresh ne touche qu'aux vagues encore ouvertes.
+const { curation } = await loadConfig(join(import.meta.dirname, ".."));
+const frozen = new Set(curation.frozenWaves);
+const todo = catalog.themes.filter((t) => !t.video.youtube || (values.refresh && !frozen.has(t.wave)));
 let found = 0;
 let done = 0;
 const queue = [...todo];
@@ -50,5 +54,7 @@ await Promise.all(
     }
   }),
 );
-await writeFile(file, `${JSON.stringify(catalog, null, 2)}\n`);
+const tmp = `${file}.${process.pid}.tmp`;
+await writeFile(tmp, `${JSON.stringify(catalog, null, 2)}\n`);
+await rename(tmp, file);
 console.log(`${found}/${todo.length} openings avec un clip YouTube intégrable`);

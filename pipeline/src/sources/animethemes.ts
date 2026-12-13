@@ -193,10 +193,10 @@ export async function themesByAnilistIdsGraphql(http: Http, ids: number[]): Prom
 
 /** Vérifie que l'API GraphQL répond. */
 export async function pingGraphql(http: Http): Promise<void> {
-  const res = await http.json<GqlResult>("animethemes-ping", GRAPHQL, limiter, {
+  const res = await http.fresh<GqlResult>(GRAPHQL, limiter, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query: GQL_QUERY, variables: { ids: [16498], t: Date.now() } }),
+    body: JSON.stringify({ query: GQL_QUERY, variables: { ids: [16498] } }),
   });
   if (!res.data?.findAnimeByExternalSite?.length) throw new Error("réponse GraphQL vide");
 }
@@ -227,5 +227,5 @@ export async function themesByAnilistIds(http: Http, ids: number[]): Promise<Raw
 
 /** Vérifie que l'API répond, pour échouer tôt et proprement. */
 export async function ping(http: Http): Promise<void> {
-  await http.json("animethemes-ping", `${API}/anime?page%5Bsize%5D=1&t=${Date.now()}`, limiter);
+  await http.fresh(`${API}/anime?page%5Bsize%5D=1`, limiter);
 }
