@@ -20,13 +20,17 @@ const isMuteForced = () => new URLSearchParams(location.search).has("mute");
 
 const YOUTUBE = "youtube:";
 
+/** Miroir local des vidéos (le PC d'Alexandre), réglé au build : `VITE_MEDIA_BASE=/media/` ou une URL complète. */
+const MEDIA_BASE: string = import.meta.env.VITE_MEDIA_BASE ?? "";
+
 /**
- * Filets de secours d'un opening, dans l'ordre : la vidéo, les autres fichiers AnimeThemes du même opening,
- * le clip YouTube (`youtube:<id>`), puis la piste audio.
+ * Filets de secours d'un opening, dans l'ordre : le miroir local (`<base>/<id>.webm`), la vidéo AnimeThemes,
+ * les autres fichiers AnimeThemes du même opening, le clip YouTube (`youtube:<id>`), puis la piste audio.
  */
-export function sourcesFor(theme: Pick<Theme, "video">): string[] {
+export function sourcesFor(theme: Pick<Theme, "id" | "video">, mediaBase = MEDIA_BASE): string[] {
   const audio = audioFallback(theme.video.url);
   return [
+    ...(mediaBase ? [`${mediaBase.replace(/\/?$/, "/")}${encodeURIComponent(theme.id)}.webm`] : []),
     theme.video.url,
     ...(theme.video.alternates ?? []),
     ...(theme.video.youtube ? [`${YOUTUBE}${theme.video.youtube}`] : []),
@@ -178,7 +182,7 @@ export function usePlayer(
     v.muted = isMuteForced();
     v.removeAttribute("poster");
     attempt.current = 0;
-    v.src = th.video.url;
+    v.src = sourcesFor(th)[0] ?? th.video.url;
     // A paused opening comes back from a replay paused (a new src pauses without a pause event: say so).
     if (resume && !resume.playing) {
       useUi.setState({ playing: false });

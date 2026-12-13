@@ -1,0 +1,122 @@
+// Vérifie le dossier des vidéos : un fichier par opening du catalogue, complet, lisible, à la bonne résolution,
+// sans doublon ni fichier en trop. Écrit <MEDIA_DIR>/verify-report.md. Usage : node server/verify.mjs [--deep]
+// --deep décode chaque vidéo en entier avec ffmpeg (plus long) pour trouver les fichiers abîmés.
+import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { promisify } from "node:util";
+import { CATALOG, MEDIA_DIR } from "./config.mjs";
+
+const run = promisify(execFile);
+const deep = process.argv.includes("--deep");
+const catalog = JSON.parse(await readFile(CATALOG, "utf8"));
+const plan = JSON.parse(await readFile(`${MEDIA_DIR}/plan.json`, "utf8"));
+const sources = JSON.parse(await readFile(`${MEDIA_DIR}/sources.json`, "utf8").catch(() => "{}"));
+const planById = new Map(plan.map((p) => [p.id, p]));
+const files = new Set((await readdir(MEDIA_DIR)).filter((f) => f.endsWith(".webm")));
+
+const hash = (path) =>
+  new Promise((ok, ko) => {
+    const h = createHash("sha256");
+    createReadStream(path).on("data", (d) => h.update(d)).on("end", () => ok(h.digest("hex"))).on("error", ko);
+  });
+
+const rows = [];
+const problems = [];
+const byHash = new Map();
+const bySource = new Map();
+
+for (const t of catalog.themes) {
+  const file = `${t.id}.webm`;
+  const p = planById.get(t.id);
+  const row = { id: t.id, expected: p?.resolution ?? null, status: "ok", notes: [] };
+  rows.push(row);
+  if (!files.has(file)) {
+    row.status = "manquant";
+    problems.push(`${t.id} : fichier manquant`);
+    continue;
+  }
+  files.delete(file);
+  const path = `${MEDIA_DIR}/${file}`;
+  row.size = (await stat(path)).size;
+  try {
+    const { stdout } = await run("ffprobe", [
+      "-v", "error", "-select_streams", "v:0",
+      "-show_entries", "stream=width,height,codec_name:format=duration",
+      "-of", "json", path,
+    ]);
+    const j = JSON.parse(stdout);
+    row.height = j.streams?.[0]?.height;
+    row.duration = Number(j.format?.duration);
+  } catch (e) {
+    row.status = "illisible";
+    problems.push(`${t.id} : ffprobe échoue (${e.message.split("\n")[0]})`);
+    continue;
+  }
+  if (!row.height) {
+    row.status = "illisible";
+    problems.push(`${t.id} : pas de piste vidéo`);
+  }
+  if (!(row.duration > 20)) {
+    row.status = "suspect";
+    problems.push(`${t.id} : durée ${row.duration}s`);
+  }
+  if (row.size < 1e6) {
+    row.status = "suspect";
+    problems.push(`${t.id} : ${row.size} octets seulement`);
+  }
+  if (p?.resolution && row.height && row.height < Math.min(p.resolution, 1080) - 8) {
+    row.status = "suspect";
+    problems.push(`${t.id} : ${row.height}p alors que ${p.resolution}p était prévu`);
+  }
+  if (deep) {
+    const { stderr } = await run("ffmpeg", ["-v", "error", "-i", path, "-f", "null", "-"], {
+      maxBuffer: 1 << 24,
+    }).catch((e) => e);
+    if (stderr?.trim()) {
+      row.status = "abîmé";
+      problems.push(`${t.id} : erreurs au décodage (${stderr.trim().split("\n")[0]})`);
+    }
+  }
+  const h = await hash(path);
+  byHash.set(h, [...(byHash.get(h) ?? []), t.id]);
+  const src = sources[t.id];
+  if (src) bySource.set(src, [...(bySource.get(src) ?? []), t.id]);
+  if (src && p?.source && src !== p.source) row.notes.push("source différente du plan");
+}
+
+for (const ids of byHash.values()) if (ids.length > 1) problems.push(`Doublon (même contenu) : ${ids.join(", ")}`);
+for (const [src, ids] of bySource) if (ids.length > 1) problems.push(`Doublon (même source ${src}) : ${ids.join(", ")}`);
+for (const f of files) problems.push(`Fichier en trop, hors catalogue : ${f}`);
+
+const below = rows.filter((r) => r.height && r.height < 1080);
+const total = rows.reduce((s, r) => s + (r.size ?? 0), 0);
+const md = [
+  `# Vérification des vidéos locales`,
+  ``,
+  `${new Date().toISOString()}${deep ? " (décodage complet)" : ""}`,
+  ``,
+  `- Openings au catalogue : ${catalog.themes.length}`,
+  `- Fichiers présents et lisibles : ${rows.filter((r) => r.status === "ok").length}`,
+  `- En 1080p : ${rows.filter((r) => r.height >= 1080).length}, en dessous : ${below.length}`,
+  `- Taille totale : ${(total / 1e9).toFixed(2)} Go`,
+  `- Problèmes : ${problems.length}`,
+  ``,
+  ...(problems.length ? ["## Problèmes", "", ...problems.map((p) => `- ${p}`), ""] : []),
+  `## Sous 1080p`,
+  "",
+  ...below.map((r) => `- ${r.id} : ${r.height}p`),
+  "",
+  `## Détail`,
+  "",
+  "| id | état | hauteur | durée | Mo |",
+  "|---|---|---|---|---|",
+  ...rows.map(
+    (r) =>
+      `| ${r.id} | ${r.status} | ${r.height ?? ""} | ${r.duration ? r.duration.toFixed(1) : ""} | ${r.size ? (r.size / 1e6).toFixed(1) : ""} |`,
+  ),
+].join("\n");
+await writeFile(`${MEDIA_DIR}/verify-report.md`, md);
+console.log(md.split("## Détail")[0]);
+process.exitCode = problems.length ? 1 : 0;

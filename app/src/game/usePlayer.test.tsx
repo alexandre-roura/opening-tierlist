@@ -225,9 +225,22 @@ describe("audio fallback", () => {
     expect(audioFallback("/local.webm")).toBeUndefined();
   });
 
+  it("puts the local mirror first when a media base is set", () => {
+    const theme = { id: "A-OP1", video: { url: "https://v.animethemes.moe/A-OP1.webm", youtube: "yt" } };
+    expect(sourcesFor(theme, "https://pc.example.ts.net/media")).toEqual([
+      "https://pc.example.ts.net/media/A-OP1.webm",
+      "https://v.animethemes.moe/A-OP1.webm",
+      "youtube:yt",
+      "https://a.animethemes.moe/A-OP1.ogg",
+    ]);
+    expect(sourcesFor(theme, "/media/")[0]).toBe("/media/A-OP1.webm");
+    expect(sourcesFor(theme, "")[0]).toBe("https://v.animethemes.moe/A-OP1.webm");
+  });
+
   it("lists video, alternates, then audio", () => {
     expect(
       sourcesFor({
+        id: "A-OP1",
         video: {
           url: "https://v.animethemes.moe/A-OP1.webm",
           alternates: ["https://v.animethemes.moe/A-OP1-NC.webm"],
@@ -269,7 +282,10 @@ describe("audio fallback", () => {
 
   it("puts the YouTube clip before the audio", () => {
     expect(
-      sourcesFor({ video: { url: "https://v.animethemes.moe/A-OP1.webm", youtube: "abcdefghijk" } }),
+      sourcesFor({
+        id: "A-OP1",
+        video: { url: "https://v.animethemes.moe/A-OP1.webm", youtube: "abcdefghijk" },
+      }),
     ).toEqual([
       "https://v.animethemes.moe/A-OP1.webm",
       "youtube:abcdefghijk",
