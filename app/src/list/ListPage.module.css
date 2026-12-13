@@ -13,6 +13,9 @@
   }
 
   .progress {
+    min-width: 0;
+    padding: 0;
+    border: 0;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-tight);

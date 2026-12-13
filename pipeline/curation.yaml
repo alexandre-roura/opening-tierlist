@@ -2,7 +2,8 @@
 
 # Poids des signaux de popularité (voir docs/superpowers/plans/2026-12-13-phase-2-pipeline.md).
 # yt : vues YouTube de l'opening ; al : popularité AniList ; mal : membres MAL ; at : rang et qualité AnimeThemes.
-weights: { yt: 0.45, al: 0.2, mal: 0.2, at: 0.15 }
+# Vues YouTube renforcées le 2026-12-13 : Alexandre veut « vraiment les openings les plus populaires ».
+weights: { yt: 0.6, al: 0.15, mal: 0.15, at: 0.1 }
 
 # Part visée d'openings d'animes vus par au moins un joueur.
 # Alexandre a vu la plupart des animes populaires (76 % des franchises du top 50 AniList) : 75/25 (2026-12-13).

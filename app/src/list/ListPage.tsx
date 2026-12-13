@@ -32,7 +32,7 @@ export function ListPage() {
     <main className={styles.page}>
       <h1 className={styles.title}>Liste</h1>
 
-      <div className={styles.progress} role="group" aria-label="Progression">
+      <fieldset className={styles.progress} aria-label="Progression">
         <button
           type="button"
           className={styles.chip}
@@ -55,7 +55,7 @@ export function ListPage() {
             {t.label} <b>{counts.get(t.id) ?? 0}</b>
           </button>
         ))}
-      </div>
+      </fieldset>
 
       <div className={styles.filters}>
         <input

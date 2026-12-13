@@ -29,6 +29,7 @@ async function main() {
       "no-thumbs": { type: "boolean", default: false },
       refresh: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
+      "reset-wave": { type: "boolean", default: false },
       curation: { type: "string" },
     },
   });
@@ -77,7 +78,11 @@ async function main() {
     log: (m) => console.log(m),
   };
 
-  const previous = JSON.parse(await readFile(join(CATALOG_DIR, "catalog.json"), "utf8")) as Catalog;
+  const published = JSON.parse(await readFile(join(CATALOG_DIR, "catalog.json"), "utf8")) as Catalog;
+  // --reset-wave : refait la vague de zéro (seulement tant qu'elle n'est pas jouée) ; ses ids ne sont plus forcés.
+  const previous = values["reset-wave"]
+    ? { ...published, themes: published.themes.filter((t) => t.wave !== wave) }
+    : published;
   const generatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const res = await buildWave(previous, curation, seen, src, {
     wave,
