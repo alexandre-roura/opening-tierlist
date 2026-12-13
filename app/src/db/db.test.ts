@@ -26,7 +26,7 @@ describe("TierDB", () => {
 
     const db = new TierDB(name);
     await db.open();
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(3);
     expect(await db.placements.get("x")).toEqual({ themeId: "x", tier: "A", order: "a0", snapshot });
     const tiers = (await db.tiers.toArray()).sort((a, b) => (a.order < b.order ? -1 : 1));
     expect(tiers.map((t) => [t.id, t.label, t.color])).toEqual([
@@ -38,6 +38,36 @@ describe("TierDB", () => {
     ]);
     // v1 indexes are unchanged
     expect((await db.placements.where("tier").equals("A").toArray()).map((p) => p.themeId)).toEqual(["x"]);
+    db.close();
+  });
+
+  it("migration v2 → v3: every row survives and the ratings table starts empty", async () => {
+    const name = fresh();
+    const v2 = new Dexie(name);
+    v2.version(1).stores(V1);
+    v2.version(2).stores({ ...V1, tiers: "id" });
+    await v2.open();
+    const snapshot = { song: "s", anime: "a", thumb: "t" };
+    const tier = { id: "t9", label: "Top", color: "violet", order: "a0" };
+    await v2.table("tiers").put(tier);
+    await v2.table("placements").put({ themeId: "x", tier: "t9", order: "a0", snapshot });
+    await v2.table("settings").put({ key: "clipLen", value: 20 });
+    await v2
+      .table("meta")
+      .put({ key: "queue", value: { seed: 1, draws: 2, current: "y", lastFranchise: null } });
+    v2.close();
+
+    const db = new TierDB(name);
+    await db.open();
+    expect(db.verno).toBe(3);
+    // no reseeding: the user's tiers stay as they were
+    expect(await db.tiers.toArray()).toEqual([tier]);
+    expect(await db.placements.get("x")).toEqual({ themeId: "x", tier: "t9", order: "a0", snapshot });
+    expect(await db.settings.get("clipLen")).toEqual({ key: "clipLen", value: 20 });
+    expect((await db.meta.get("queue"))?.value.current).toBe("y");
+    expect(await db.ratings.count()).toBe(0);
+    await db.ratings.put({ themeId: "x", scores: { 1: 4, 3: 2 } });
+    expect(await db.ratings.get("x")).toEqual({ themeId: "x", scores: { 1: 4, 3: 2 } });
     db.close();
   });
 

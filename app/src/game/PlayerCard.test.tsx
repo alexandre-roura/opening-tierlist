@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
 import { useUi } from "../state/ui";
-import { PlayerCard } from "./PlayerCard";
+import { DOUBLE_CLICK_MS, PlayerCard } from "./PlayerCard";
 
 const theme: Theme = {
   id: "t1",
@@ -80,5 +80,26 @@ describe("PlayerCard", () => {
   it("no fullscreen button in the floating card", () => {
     render(<PlayerCard theme={theme} onSkip={() => {}} floating />);
     expect(screen.queryByRole("button", { name: "Plein écran" })).toBeNull();
+  });
+
+  it("a double-click on the screen goes fullscreen without toggling playback", () => {
+    vi.useFakeTimers();
+    const request = vi.fn(() => Promise.resolve());
+    HTMLElement.prototype.requestFullscreen = request;
+    const { container } = render(<PlayerCard theme={theme} onSkip={() => {}} />);
+    const screenEl = container.querySelector("video")?.parentElement as HTMLElement;
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    const before = play.mock.calls.length + pause.mock.calls.length;
+    fireEvent.click(screenEl, { detail: 1 });
+    fireEvent.click(screenEl, { detail: 2 });
+    fireEvent.doubleClick(screenEl, { detail: 2 });
+    vi.advanceTimersByTime(DOUBLE_CLICK_MS + 10);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(play.mock.calls.length + pause.mock.calls.length).toBe(before);
+    fireEvent.click(screenEl, { detail: 1 });
+    vi.advanceTimersByTime(DOUBLE_CLICK_MS + 10);
+    expect(play.mock.calls.length + pause.mock.calls.length).toBe(before + 1);
+    vi.useRealTimers();
   });
 });

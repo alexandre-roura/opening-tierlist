@@ -103,7 +103,7 @@ describe("skip", () => {
     const b = (await ensureCurrent()) as string;
     expect(a).toBe(b);
     await skip(a);
-    expect(await db.skipped.get(a)).toEqual({ themeId: a, atRanked: 0 });
+    expect(await db.skipped.get(a)).toEqual({ themeId: a, atRanked: 0, seq: 0 });
     const q = (await db.meta.get("queue"))?.value;
     expect(q?.current).not.toBe(a);
     expect(q?.draws).toBe(1);
@@ -248,6 +248,18 @@ describe("ensureCurrent", () => {
     await ensureCurrent();
     expect(await db.skipped.get("old-id")).toBeUndefined();
     expect(await db.skipped.get("T00-OP1")).toEqual({ themeId: "T00-OP1", atRanked: 3 });
+  });
+
+  it("migrates ratings; on a collision the target's own notes win", async () => {
+    await db.ratings.put({ themeId: "old-id", scores: { 1: 4, 2: 3 } });
+    await ensureCurrent();
+    expect(await db.ratings.get("old-id")).toBeUndefined();
+    expect(await db.ratings.get("T00-OP1")).toEqual({ themeId: "T00-OP1", scores: { 1: 4, 2: 3 } });
+
+    await db.ratings.put({ themeId: "old-id", scores: { 1: 1 } });
+    await ensureCurrent();
+    expect(await db.ratings.get("old-id")).toBeUndefined();
+    expect((await db.ratings.get("T00-OP1"))?.scores).toEqual({ 1: 4, 2: 3 });
   });
 
   it("migrates an aliased current", async () => {

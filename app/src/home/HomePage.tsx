@@ -18,8 +18,11 @@ export function HomePage() {
         </h1>
         <nav className={styles.menu} aria-label="Menu principal">
           <button type="button" className={buttons.primary} onClick={() => setAsking(true)}>
-            Commencer la Tierlist
+            Commencer la Tier list
           </button>
+          <Link to="/liste" className={`${buttons.tool} ${styles.item}`}>
+            Liste
+          </Link>
           <Link to="/criteres" className={`${buttons.tool} ${styles.item}`}>
             Critères
           </Link>

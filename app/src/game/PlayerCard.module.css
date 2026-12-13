@@ -1,7 +1,9 @@
 @layer components {
   .card {
     display: grid;
-    grid-template-columns: minmax(0, 34rem) minmax(16rem, 22rem);
+    /* The video grows up to 46rem, less on a short window so the board stays in sight (never under 34rem);
+       the panel takes the rest of the card. */
+    grid-template-columns: minmax(0, clamp(34rem, (100svh - 33rem) * 16 / 9, 46rem)) minmax(16rem, 1fr);
     gap: var(--space-card-gap);
     align-items: end;
     background: var(--color-card);
@@ -9,6 +11,8 @@
     border-radius: var(--radius-card);
     padding: var(--space-card-pad);
     cursor: grab;
+    /* the notes popover hangs from the card */
+    position: relative;
     /* a quick swipe scrolls the page; a 250ms press starts the drag */
     touch-action: manipulation;
     -webkit-touch-callout: none;
@@ -34,9 +38,21 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    /* Between two openings: a fade to black, then in (FADE_MS in player/fade.ts). */
+    transition: opacity 0.3s linear;
   }
 
-  /* Clip YouTube de secours : l'iframe ne capte pas les clics, l'écran garde lecture et double-clic. */
+  .video[data-fade] {
+    opacity: 0;
+  }
+
+  /* Piste audio de secours : la couverture entière, pas recadrée. */
+  .video[data-audio] {
+    object-fit: contain;
+  }
+
+  /* Clip YouTube de secours : une fois lancé, l'iframe ne capte pas les clics, l'écran garde lecture et
+     double-clic. Avant, les touchers passent (autoplay refusé sur iOS : son propre bouton le lance). */
   .youtube {
     position: absolute;
     inset: 0;
@@ -50,6 +66,9 @@
     width: 100%;
     height: 100%;
     border: 0;
+  }
+
+  .youtube[data-started] iframe {
     pointer-events: none;
   }
 
@@ -112,8 +131,22 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  /* Au doigt : des cibles d'au moins 2.75rem (44px). */
+  @media (pointer: coarse) {
     .fullscreen {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .tools button,
+    .banner button {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fullscreen,
+    .video {
       transition: none;
     }
   }
@@ -141,9 +174,10 @@
     font-size: 0.9rem;
   }
 
+  /* Lecture · Passer · Noter over Intro · Extrait · Complet. */
   .tools {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     gap: var(--space-tight);
     margin-top: var(--space-base);
   }
@@ -178,7 +212,14 @@
   }
 
   .tools .wide {
-    grid-column: 1 / -1;
+    grid-column: span 2;
+  }
+
+  /* « Noter » open: ink, like a pressed segment. */
+  .tools .rate[aria-expanded="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
   }
 
   .tools button,

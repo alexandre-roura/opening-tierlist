@@ -1,5 +1,5 @@
 import { useDroppable } from "@dnd-kit/core";
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import { graphemeCount, type Tier, type TierDef } from "../domain/tiers";
@@ -14,6 +14,8 @@ type Props = {
   byId: Map<string, Theme>;
   onLabel?: (tier: Tier) => void;
   labelVerb?: LabelVerb;
+  /** The letter's aria-keyshortcuts (« 1 S »). */
+  shortcuts?: string;
   /** Edit mode: shown in place of the tier cell. */
   editor?: ReactNode;
   holeIndex?: number | null;
@@ -22,14 +24,20 @@ type Props = {
   dnd?: boolean;
   onReplay?: (themeId: string) => void;
   replayId?: string | null;
+  /** The notes point to this tier: its letter gets a tier-ink ring. */
+  suggested?: boolean;
+  /** The letter pulses (a complete note points here); the parity of `n` restarts the animation. */
+  pulse?: number | null;
 };
 
-export function TierRow({
+/** Memoised: during a drag only the rows whose hole or hidden tile changed re-render. */
+export const TierRow = memo(function TierRow({
   tier,
   placements,
   byId,
   onLabel,
   labelVerb = "Classer",
+  shortcuts,
   editor,
   holeIndex,
   hiddenId,
@@ -37,6 +45,8 @@ export function TierRow({
   dnd,
   onReplay,
   replayId,
+  suggested = false,
+  pulse = null,
 }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: tier.id, disabled: !dnd });
   const tile = (p: Placement) => (
@@ -64,6 +74,7 @@ export function TierRow({
   if (hidden) children.push(tile(hidden));
   const editing = editor !== undefined;
   // Up to two characters keep the big tier letter; longer labels drop to 1rem and wrap in the column.
+  const pulsing = pulse == null ? undefined : pulse % 2 === 1 ? "odd" : "even";
   const labelClass = graphemeCount(tier.label) > 2 ? `${styles.label} ${styles.long}` : styles.label;
   return (
     <div
@@ -79,17 +90,22 @@ export function TierRow({
         <button
           type="button"
           className={labelClass}
-          aria-label={`${labelVerb} en ${tier.label}`}
+          aria-label={`${labelVerb} en ${tier.label}${suggested ? " (suggéré)" : ""}`}
+          aria-keyshortcuts={shortcuts}
+          data-suggested={suggested || undefined}
+          data-pulse={pulsing}
           onClick={() => onLabel(tier.id)}
         >
           {tier.label}
         </button>
       ) : (
-        <div className={labelClass}>{tier.label}</div>
+        <div className={labelClass} data-suggested={suggested || undefined} data-pulse={pulsing}>
+          {tier.label}
+        </div>
       )}
       <div className={styles.tiles} data-tiles>
         {children}
       </div>
     </div>
   );
-}
+});

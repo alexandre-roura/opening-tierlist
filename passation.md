@@ -1,34 +1,38 @@
 # Passation
 
-Mis à jour le 2026-12-13.
+Mis à jour le 2026-12-13 (soir).
 
 ## État
 
-- Étapes 1 (écran de partie), 3 (pages) et 4 (PWA, workflow Pages) codées et commitées. Dépôt distant : `alexandre-roura/opening-tierlist`, **privé**, créé le 2026-12-13 pour reprendre le travail sur le PC Windows. GitHub Pages ne marche pas sur un dépôt privé en compte gratuit : le passer en public au moment de publier (tâche 3 du plan d'étape 4).
-- Lecteur : contrôles en plein écran, clip YouTube en secours (181/200 openings ont `video.youtube`).
-- Étape 2 (pipeline) : code fait et testé dans `pipeline/` (plan `docs/superpowers/plans/2026-12-13-phase-2-pipeline.md`). L'app résout les vignettes locales `thumbs/<id>.webp`.
-- **Vague 1 générée** (2026-12-13) : 200 OP, 149 animes, 115 franchises, 75 % d'animes vus par Alex. Rapport : `catalog/reports/wave-1.md`.
-- L'API REST d'AnimeThemes et Jikan étaient en panne : le pipeline passe par l'API GraphQL d'AnimeThemes. Le serveur vidéo `v.animethemes.moe` répondait aussi 503 pour la plupart des fichiers : les 200 vignettes sont en repli (couverture AniList) et seules 8 durées sont connues.
-- Tant que la vague 1 n'est pas jouée, elle peut être régénérée : les 200 ids publiés sont forcés à chaque reconstruction.
+- App en ligne sur GitHub Pages (dépôt public `alexandre-roura/opening-tierlist`) et sur le PC Windows d'Alexandre via Tailscale Funnel (`https://desktop-knv16qc.tailb4162d.ts.net/opening-tierlist/`). Les vidéos viennent d'abord du miroir du PC (`/media/<id>.webm`), puis d'AnimeThemes, puis de YouTube.
+- **Vague 1 refaite** le 2026-12-13 : toutes les saisons d'une franchise comparées, places données aux OP les plus vus, vu par franchise, 5 Gintama forcés. 200 OP, rapport `catalog/reports/wave-1.md`. Pas encore jouée.
+- Miroir : 200/200 fichiers dans `D:/OpeningTierlist/media`, 1080p quand AnimeThemes l'a ; pour les récents sans 1080p, version YouTube 1080p de même durée (`server/youtube.mjs`, choix relus à la main, `--skip=` pour refuser un choix).
+- Vignettes : tirées des vidéos du miroir (image la plus représentative des 8 s du moment fort), `catalog/thumbs/`. Script ponctuel, pas encore dans le pipeline.
+- Ajouté ce jour : écran Liste, pop-up de notation par critères (touche N, moyenne, tier suggéré qui pulse, bouton « Classer en … »), fondu entre openings, préchargement du suivant, menu partout, corrections des audits (`docs/audits/`).
 
 ## Prochaines étapes
 
-1. Quand `v.animethemes.moe` répond à nouveau : `cd pipeline && npm run build-catalog -- --wave 1` (tout est en cache sauf ffmpeg/ffprobe) pour faire les vignettes et les durées, puis commit.
-2. Si Alexandre fournit un Client ID MAL : `MAL_CLIENT_ID=… npm run build-catalog -- --wave 1` pour avoir les vrais membres MAL.
-3. Vagues 2 et 3 (jusqu'à 500) : à 500, le ratio 75/25 ne tient qu'en relâchant le plafond des franchises vues (projection : 248 OP vus sur 500 avec les plafonds actuels ; Alex a 457 OP disponibles sur 204 animes vus). Naruto et One Piece : 15 chacun visés au total.
-4. Liste « vu » de l'ami à remplir dans `pipeline/seen.yaml` quand Alexandre la fournit, puis régénérer la vague 1 (elle n'est pas encore jouée, donc pas encore figée).
-5. Étape 5 (pipeline v2) : moment fort automatique, vagues suivantes.
+1. Faire confirmer par Alexandre les choix de la notation : notes de 1 à 5, égalité vers le meilleur tier, « Tout effacer » garde les notes.
+2. Reporter le script des vignettes locales dans le pipeline (option `--thumbs-from <dossier média>`), sinon une reconstruction remet les couvertures.
+3. Idées de `docs/audits/2026-12-13-idees.md` : **aucune validée** par Alexandre, ne rien implémenter sans son accord.
+4. Liste « vu » de l'ami dans `pipeline/seen.yaml` quand Alexandre la fournit (avant que la vague 1 soit jouée).
+5. Vagues 2 et 3 (jusqu'à 500).
+
+## À faire plus tard
+
+- Ajouter les OP classés S ou A à une playlist YouTube Music d'Alexandre (demandé le 2026-12-13, pas à implémenter tout de suite). Piste : API YouTube Data v3 avec OAuth (projet Google Cloud à créer par Alexandre), `playlistItems.insert` avec la piste audio officielle de chaque chanson ; quota d'environ 200 ajouts par jour.
+- Réencoder les webm du miroir avec l'index en tête (`ffmpeg -c copy -cues_to_front 1`) pour réduire le délai de départ des openings non préchargés.
 
 ## Reprendre sur un autre PC
 
-1. Installer Git, Node 20 ou 22, et GitHub CLI (`gh`). Se connecter avec `gh auth login` sur le compte **alexandre-roura** (jamais `alexandre-roura-Vtr`).
-2. `gh repo clone alexandre-roura/opening-tierlist` puis, dans le dossier, `git config user.name alexandre-roura` et `git config user.email 78018839+alexandre-roura@users.noreply.github.com` (config locale du dépôt seulement).
+1. Installer Git, Node 22 ou 24, et GitHub CLI (`gh`). Se connecter avec `gh auth login` sur le compte **alexandre-roura** (jamais `alexandre-roura-Vtr`).
+2. `gh repo clone alexandre-roura/opening-tierlist` puis, dans le dossier, `git config user.name alexandre-roura`, `git config user.email 78018839+alexandre-roura@users.noreply.github.com`, `git config core.autocrlf false` (config locale du dépôt seulement).
 3. `cd app && npm ci && npx playwright install chromium`, puis `cd ../pipeline && npm ci`.
 4. App en local : `cd app && npx vite --port 5182`, puis ouvrir http://localhost:5182/opening-tierlist/.
-5. Pipeline : outils externes `yt-dlp` (`uv tool install "yt-dlp[default]"` ou `winget install yt-dlp`), `ffmpeg`, `cwebp`. Le cache `pipeline/.cache` n'est pas versionné : la première reconstruction refait les appels (quelques minutes).
-6. Ce qui n'est pas dans le dépôt : la progression de partie (IndexedDB du navigateur), le cache du pipeline, `.claude/`.
+5. Outils externes : `yt-dlp`, `ffmpeg` (winget). Le cache `pipeline/.cache` n'est pas versionné.
+6. Ce qui n'est pas dans le dépôt : la progression de partie (IndexedDB du navigateur), le cache du pipeline, les vidéos du miroir, `.claude/`.
 
 ## Points ouverts
 
 - Jikan (membres MAL) ne répondait pas le 2026-12-13 : le score se rabat sur les membres donnés par la liste MAL.
-- Pousser : seulement en HTTPS avec le jeton `gh` d'`alexandre-roura` (les clés SSH du Mac mènent au compte -Vtr).
+- Pousser : seulement en HTTPS avec le jeton `gh` d'`alexandre-roura`.

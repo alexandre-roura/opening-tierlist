@@ -45,6 +45,9 @@ type UiState = {
   replay: { themeId: string; resume: Resume } | null;
   /** Set by `endReplay`, consumed by the player when it loads the current opening back. */
   returning: Resume | null;
+  /** « Noter »: the ratings popover of the opening on screen is open. */
+  ratingOpen: boolean;
+  setRatingOpen(open: boolean): void;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;
   /** Undoable toast whose « Annuler » runs `onUndo`, shown `ms` milliseconds. */
@@ -80,6 +83,7 @@ export const initialUiState = {
   editingTiers: false,
   replay: null,
   returning: null,
+  ratingOpen: false,
 } satisfies Partial<UiState>;
 
 export const useUi = create<UiState>((set, get) => ({
@@ -91,6 +95,7 @@ export const useUi = create<UiState>((set, get) => ({
   clearToast: () => set({ toast: null }),
   setDrag: (drag) => set({ drag }),
   setEditingTiers: (editingTiers) => set({ editingTiers }),
+  setRatingOpen: (ratingOpen) => set({ ratingOpen }),
   startReplay: (themeId, resume) => {
     const was = get().replay;
     if (was?.themeId === themeId) return;

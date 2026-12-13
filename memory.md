@@ -50,3 +50,7 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - yt-dlp 2026.12.06 : `ytsearchN:` renvoie 0 résultat ; passer par l'URL https://www.youtube.com/results?search_query=… (2026-12-13).
 - Windows : Git Bash convertit `/media/` en chemin Windows dans les variables d'environnement ; préfixer par `MSYS_NO_PATHCONV=1`. Le dépôt doit être en fins de ligne LF (`core.autocrlf false` en config locale), sinon Biome signale tous les fichiers.
 - dnd-kit remesure le nœud actif à chaque changement du DOM : une tuile glissée en `display: none` envoyait le fantôme en haut à gauche ; la mesure garde le rect de départ d'une tuile masquée.
+- Webm d'AnimeThemes : index (Cues) en fin de fichier et images clés jusqu'à ~10 s d'écart ; démarrer un extrait à 45 s coûte 3 requêtes Range successives, d'où ~0,5 s de noir à distance (2026-12-13). Masqué par le fondu, le poster et le préchargement du suivant.
+- YouTube pour le miroir 1080p : les choix automatiques se trompent (version anglaise, sous-titres incrustés, clip de l'artiste, autre numéro d'OP, autre série du même nom) ; toujours relire l'essai `--dry` avant le vrai téléchargement (2026-12-13).
+- Notation par critères (2026-12-13) : demandée par Alexandre comme simple indication pour départager les deux joueurs ; la pulsation du tier suggéré ne classe jamais, seul le bouton « Classer en … » le fait. Échelle 1–5 et égalité vers le meilleur tier : proposés, en attente de sa confirmation.
+- Idées de `docs/audits/2026-12-13-idees.md` : Alexandre n'en a validé aucune (2026-12-13).

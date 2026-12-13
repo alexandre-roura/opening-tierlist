@@ -4,12 +4,25 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
+import { CRITERIA } from "../content/media";
 import { setCatalog } from "../db/actions";
 import { db } from "../db/db";
 import { saveSetting } from "../settings/settings";
 import { useUi } from "../state/ui";
+import { RouteError } from "../ui/RouteError";
 import { GamePage } from "./GamePage";
 import { UndoToast } from "./UndoToast";
+
+// Set by a test: the next ensureCurrent() rejects (IndexedDB blocked, say).
+const failEnsure = vi.hoisted(() => ({ on: false }));
+vi.mock("../db/actions", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../db/actions")>();
+  return {
+    ...actual,
+    ensureCurrent: () =>
+      failEnsure.on ? Promise.reject(new Error("IndexedDB blocked")) : actual.ensureCurrent(),
+  };
+});
 
 function theme(id: string): Theme {
   return {
@@ -74,6 +87,7 @@ beforeEach(async () => {
     editingTiers: false,
     replay: null,
     returning: null,
+    ratingOpen: false,
   });
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
@@ -91,6 +105,7 @@ beforeEach(async () => {
 // play/pause stay mocked after the test: the player's mount effect may still run after it ends.
 afterEach(() => {
   vi.unstubAllGlobals();
+  failEnsure.on = false;
 });
 
 describe("GamePage", () => {
@@ -186,6 +201,20 @@ describe("GamePage", () => {
     expect(container.querySelector("video")).toBeNull();
     expect(tilesOf(container, "B")).toHaveLength(IDS.length);
     await act(async () => {});
+  });
+
+  it("a failed start shows the route's error screen, not a blank page", async () => {
+    failEnsure.on = true;
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const router = createMemoryRouter(
+      [{ path: "/partie", element: <GamePage />, errorElement: <RouteError /> }],
+      {
+        initialEntries: ["/partie"],
+      },
+    );
+    render(<RouterProvider router={router} />);
+    expect(await screen.findByRole("button", { name: "Recharger" })).toBeInTheDocument();
+    quiet.mockRestore();
   });
 });
 
@@ -534,5 +563,131 @@ describe("GamePage: replay a ranked opening", () => {
     await replayAfterRank(container, "2", "A");
     await db.tiers.update("A", { label: "Top" });
     await waitFor(() => expect(banner()).toHaveTextContent("Réécoute · classé en Top"));
+  });
+});
+
+describe("GamePage: notes", () => {
+  const radio = (criterion: string, score: string) =>
+    within(screen.getByRole("radiogroup", { name: criterion })).getByRole("radio", { name: score });
+
+  it("Noter opens the notes; the suggestion marks its tier letter and stays once closed", async () => {
+    renderGame();
+    await currentTitle();
+    const noter = screen.getByRole("button", { name: "Noter" });
+    expect(noter).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(noter);
+    expect(noter).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("dialog", { name: "Notes" })).toBeInTheDocument();
+
+    fireEvent.click(radio("La musicalité", "4"));
+    fireEvent.click(radio("Le visuel", "4"));
+    expect(await screen.findByRole("button", { name: "Classer en A (suggéré)" })).toHaveAttribute(
+      "data-suggested",
+    );
+    expect(screen.getByRole("button", { name: "Classer en S" })).not.toHaveAttribute("data-suggested");
+
+    await waitFor(() => expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(noter);
+    expect(screen.getByRole("button", { name: "Classer en A (suggéré)" })).toBeInTheDocument();
+  });
+
+  it("a complete note pulses the suggested letter once, and ranks nothing", async () => {
+    renderGame();
+    await currentTitle();
+    fireEvent.click(screen.getByRole("button", { name: "Noter" }));
+    const [last, ...first] = [...CRITERIA].reverse();
+    for (const c of first) fireEvent.click(radio(c.title, "4"));
+    // four of five: the letter is suggested, it does not pulse yet
+    const a = await screen.findByRole("button", { name: "Classer en A (suggéré)" });
+    await waitFor(async () =>
+      expect(Object.keys((await db.ratings.toArray())[0]?.scores ?? {})).toHaveLength(4),
+    );
+    expect(a).not.toHaveAttribute("data-pulse");
+    fireEvent.click(radio(last?.title ?? "", "4"));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Classer en A (suggéré)" })).toHaveAttribute("data-pulse"),
+    );
+    expect(await db.placements.count()).toBe(0);
+    // it stops on its own, and a re-render does not start it again
+    await waitFor(
+      () =>
+        expect(screen.getByRole("button", { name: "Classer en A (suggéré)" })).not.toHaveAttribute(
+          "data-pulse",
+        ),
+      {
+        timeout: 2000,
+      },
+    );
+    // the note points elsewhere while complete: it pulses again, on the new tier
+    fireEvent.click(radio(last?.title ?? "", "1"));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Classer en B (suggéré)" })).toHaveAttribute("data-pulse"),
+    );
+    expect(await db.placements.count()).toBe(0);
+  });
+
+  it("the video keeps playing while rating", async () => {
+    renderGame();
+    await currentTitle();
+    act(() => useUi.setState({ playing: true }));
+    // Let the player finish loading the opening (its own pause calls) before counting.
+    await act(() => new Promise((r) => setTimeout(r, 100)));
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    const before = pause.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Noter" }));
+    fireEvent.click(radio("Les émotions", "5"));
+    await waitFor(() => expect(radio("Les émotions", "5")).toHaveAttribute("aria-checked", "true"));
+    expect(pause.mock.calls.length).toBe(before);
+    expect(useUi.getState().playing).toBe(true);
+  });
+
+  it("N toggles the notes; digits inside them rate, they do not rank", async () => {
+    const { container } = renderGame();
+    await currentTitle();
+    fireEvent.keyDown(document.body, { key: "n" });
+    const dialog = screen.getByRole("dialog", { name: "Notes" });
+    // the focus goes to the first criterion: « 2 » rates it
+    await waitFor(() => expect(document.activeElement).toBe(radio("La musicalité", "1")));
+    fireEvent.keyDown(document.activeElement as Element, { key: "2", code: "Digit2" });
+    await waitFor(() => expect(radio("La musicalité", "2")).toHaveAttribute("aria-checked", "true"));
+    expect(tilesOf(container, "A")).toHaveLength(0);
+    fireEvent.keyDown(document.activeElement as Element, { key: "n" });
+    expect(dialog).not.toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: "N" });
+    expect(screen.getByRole("dialog", { name: "Notes" })).toBeInTheDocument();
+  });
+
+  it("ranking closes the notes; they are kept for a replay of that opening", async () => {
+    const { container } = renderGame();
+    const title = await currentTitle();
+    fireEvent.click(screen.getByRole("button", { name: "Noter" }));
+    fireEvent.click(radio("La musicalité", "1"));
+    await screen.findByRole("button", { name: "Classer en D (suggéré)" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Classer en B" }));
+    await waitFor(() => expect(tilesOf(container, "B")).toHaveLength(1));
+    await waitFor(async () => expect(await currentTitle()).not.toBe(title));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    // the next opening has no notes: no letter is marked
+    expect(screen.queryByRole("button", { name: /suggéré/ })).toBeNull();
+
+    await clickTile(container, "B", title);
+    expect(await screen.findByRole("button", { name: "Déplacer en D (suggéré)" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Noter" }));
+    await waitFor(() => expect(radio("La musicalité", "1")).toHaveAttribute("aria-checked", "true"));
+  });
+
+  it("Escape closes the notes before it ends a replay", async () => {
+    const { container } = renderGame();
+    await replayAfterRank(container, "2", "A");
+    fireEvent.click(screen.getByRole("button", { name: "Noter" }));
+    screen.getByRole("button", { name: "Fermer" }).focus();
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(useUi.getState().replay).not.toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(useUi.getState().replay).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
-import type { Tier, TierDef } from "../domain/tiers";
+import { type Tier, type TierDef, tierShortcuts } from "../domain/tiers";
 import styles from "./Board.module.css";
 import { type LabelVerb, TierRow } from "./TierRow";
 
@@ -24,7 +24,13 @@ type Props = {
   onReplay?: (themeId: string) => void;
   /** The opening being replayed: its tile gets an ink ring. */
   replayId?: string | null;
+  /** The tier the notes of the opening on screen point to: its letter is marked. */
+  suggestedId?: Tier | null;
+  /** That tier's letter pulses once; a new `n` restarts it. */
+  pulse?: { tier: Tier; n: number } | null;
 };
+
+const NONE: Placement[] = [];
 
 export function Board({
   tiers,
@@ -39,24 +45,40 @@ export function Board({
   dnd = false,
   onReplay,
   replayId,
+  suggestedId = null,
+  pulse = null,
 }: Props) {
+  // Grouped once per placements change: a drag only re-renders the rows whose hole or hidden tile changed.
+  const byTier = useMemo(() => {
+    const m = new Map<Tier, Placement[]>();
+    for (const p of placements) {
+      const row = m.get(p.tier);
+      if (row) row.push(p);
+      else m.set(p.tier, [p]);
+    }
+    return m;
+  }, [placements]);
+  const hiddenTier = hiddenId == null ? null : placements.find((p) => p.themeId === hiddenId)?.tier;
   return (
     <div className={styles.board}>
       {tiers.map((tier, i) => (
         <TierRow
           key={tier.id}
           tier={tier}
-          placements={placements.filter((p) => p.tier === tier.id)}
+          placements={byTier.get(tier.id) ?? NONE}
           byId={byId}
           onLabel={onLabel}
           labelVerb={labelVerb}
           editor={editor?.(tier, i)}
+          shortcuts={onLabel ? tierShortcuts(tiers, i) : undefined}
           holeIndex={hole?.tier === tier.id ? hole.index : null}
-          hiddenId={hiddenId}
+          hiddenId={hiddenTier === tier.id ? hiddenId : null}
           freshId={freshId}
           dnd={dnd}
           onReplay={onReplay}
           replayId={replayId}
+          suggested={tier.id === suggestedId}
+          pulse={pulse?.tier === tier.id ? pulse.n : null}
         />
       ))}
     </div>

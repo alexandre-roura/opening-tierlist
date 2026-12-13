@@ -1,6 +1,8 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import type { Theme } from "../catalog/types";
 import { clipRange, fromFrac, type Mode, type Range, resumeAt, shouldLoop } from "../player/clip";
+import { fadeMs, ramp } from "../player/fade";
+import { largeCover } from "../player/media";
 import { YoutubeMedia } from "../player/youtube";
 import { useUi } from "../state/ui";
 
@@ -17,22 +19,45 @@ type Media = EventTarget & {
 
 const finiteOrUndefined = (d: number) => (Number.isFinite(d) ? d : undefined);
 const isMuteForced = () => new URLSearchParams(location.search).has("mute");
+const reducedMotion = () =>
+  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Longest wait for the next opening's first frame before its fade-in starts anyway (on the poster). */
+const FIRST_FRAME_WAIT_MS = 250;
 
 const YOUTUBE = "youtube:";
 
 /** Miroir local des vidéos (le PC d'Alexandre), réglé au build : `VITE_MEDIA_BASE=/media/` ou une URL complète. */
 const MEDIA_BASE: string = import.meta.env.VITE_MEDIA_BASE ?? "";
 
+/** Longest wait for a source's metadata before the next one is tried (PC off, Funnel holding the connection). */
+export const LOAD_TIMEOUT_MS = 7000;
+
+const mirrorRoot = (mediaBase: string) => mediaBase.replace(/\/?$/, "/");
+/** Whether `url` is a file of the local mirror. */
+export const isMirror = (url: string, mediaBase = MEDIA_BASE): boolean =>
+  mediaBase !== "" && url.startsWith(mirrorRoot(mediaBase));
+
+// The mirror failed or hung once: for the rest of the session it comes after the AnimeThemes files.
+let mirrorDown = false;
+
 /**
  * Filets de secours d'un opening, dans l'ordre : le miroir local (`<base>/<id>.webm`), la vidéo AnimeThemes,
  * les autres fichiers AnimeThemes du même opening, le clip YouTube (`youtube:<id>`), puis la piste audio.
+ * Miroir indisponible (`demoted`) : il passe après les fichiers AnimeThemes.
  */
-export function sourcesFor(theme: Pick<Theme, "id" | "video">, mediaBase = MEDIA_BASE): string[] {
+export function sourcesFor(
+  theme: Pick<Theme, "id" | "video">,
+  mediaBase = MEDIA_BASE,
+  demoted = mirrorDown,
+): string[] {
   const audio = audioFallback(theme.video.url);
+  const mirror = mediaBase ? [`${mirrorRoot(mediaBase)}${encodeURIComponent(theme.id)}.webm`] : [];
   return [
-    ...(mediaBase ? [`${mediaBase.replace(/\/?$/, "/")}${encodeURIComponent(theme.id)}.webm`] : []),
+    ...(demoted ? [] : mirror),
     theme.video.url,
     ...(theme.video.alternates ?? []),
+    ...(demoted ? mirror : []),
     ...(theme.video.youtube ? [`${YOUTUBE}${theme.video.youtube}`] : []),
     ...(audio ? [audio] : []),
   ];
@@ -73,16 +98,81 @@ export function usePlayer(
   }, [video]);
   const startModeRef = useRef(startMode);
   startModeRef.current = startMode;
+  // The volume the user chose: fades move the element's volume, never this.
+  const userVolume = useRef(1);
+  // Fading the previous opening out: the new one loads when it ends. `play` is what the new one will do (Space
+  // during the fade changes it); `end` lets a quick second change finish the same fade instead of a new one.
+  const fadingOut = useRef<{ play: boolean; end: number } | null>(null);
+  const volumeRamp = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const stopRamp = useCallback(() => {
+    clearInterval(volumeRamp.current);
+    volumeRamp.current = undefined;
+  }, []);
+  const rampVolume = useCallback(
+    (v: HTMLVideoElement, to: number, ms: number) => {
+      stopRamp();
+      const from = v.volume;
+      if (ms <= 0) {
+        v.volume = to;
+        return;
+      }
+      const t0 = performance.now();
+      volumeRamp.current = setInterval(() => {
+        const elapsed = performance.now() - t0;
+        v.volume = Math.min(1, Math.max(0, ramp(from, to, elapsed, ms)));
+        if (elapsed >= ms) stopRamp();
+      }, 16);
+    },
+    [stopRamp],
+  );
 
+  // Before the metadata, the catalog's duration stands in (Complet is never [0, 0]).
   const rangeFor = useCallback(
-    (m: Mode, d: number | undefined): Range =>
-      clipRange(m, themeRef.current?.highlight.start ?? 0, clipLen, d),
+    (m: Mode, d: number | undefined, len = clipLen): Range => {
+      const th = themeRef.current;
+      return clipRange(m, th?.highlight.start ?? 0, len, d ?? th?.video.duration);
+    },
     [clipLen],
   );
+  // Read through a ref: a new extract length (another tab) must not rebind the listeners, which would drop the
+  // YouTube clip.
+  const clipLenRef = useRef(clipLen);
+  clipLenRef.current = clipLen;
+  const rangeForNow = useRef(rangeFor);
+  rangeForNow.current = rangeFor;
   const rangeNow = useCallback(
-    (m: Mode): Range => rangeFor(m, media.current ? finiteOrUndefined(media.current.duration) : undefined),
-    [rangeFor],
+    (m: Mode): Range =>
+      rangeForNow.current(
+        m,
+        media.current ? finiteOrUndefined(media.current.duration) : undefined,
+        clipLenRef.current,
+      ),
+    [],
   );
+
+  // The sources of the opening on screen, fixed when it loads (the mirror may be demoted meanwhile).
+  const sources = useRef<string[]>([]);
+  // A source that sends no metadata in time is given up like one in error (`fail`, set by the listeners).
+  const fail = useRef<() => void>(() => {});
+  const loadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const stopWatch = useCallback(() => {
+    clearTimeout(loadTimer.current);
+    loadTimer.current = undefined;
+  }, []);
+  const watchLoad = useCallback(() => {
+    stopWatch();
+    const check = () => {
+      const m = media.current;
+      // iOS does not fetch a paused video until asked: waiting, not hanging.
+      if (m instanceof HTMLMediaElement && m.paused && m.networkState === HTMLMediaElement.NETWORK_IDLE) {
+        loadTimer.current = setTimeout(check, LOAD_TIMEOUT_MS);
+        return;
+      }
+      loadTimer.current = undefined;
+      fail.current();
+    };
+    loadTimer.current = setTimeout(check, LOAD_TIMEOUT_MS);
+  }, [stopWatch]);
 
   // Listeners, bound once per <video> element, and once per YouTube clip.
   useEffect(() => {
@@ -91,6 +181,9 @@ export function usePlayer(
     media.current = v;
     const bind = (m: Media) => {
       const onMeta = () => {
+        stopWatch();
+        if (fadingOut.current) return;
+        if (m.duration > 0 && isMirror(sources.current[attempt.current] ?? "")) mirrorDown = false;
         setDuration(finiteOrUndefined(m.duration));
         if (startAt.current !== null) {
           m.currentTime = startAt.current;
@@ -99,20 +192,36 @@ export function usePlayer(
         }
       };
       const onTime = () => {
+        if (fadingOut.current) return;
         const t = m.currentTime;
         const range = rangeNow(useUi.getState().mode);
         if (useUi.getState().mode !== "full" && shouldLoop(prev.current, t, range)) m.currentTime = range[0];
         prev.current = m.currentTime;
         setTime(m.currentTime);
       };
-      const onPlay = () => useUi.setState({ playing: true });
-      const onPause = () => useUi.setState({ playing: false });
+      const onPlay = () => {
+        if (!fadingOut.current) useUi.setState({ playing: true });
+      };
+      const onPause = () => {
+        if (!fadingOut.current) useUi.setState({ playing: false });
+      };
+      // A window that ends with the file (short file, Intro of a tiny one): the loop starts over from here.
+      const onEnded = () => {
+        const mode = useUi.getState().mode;
+        if (fadingOut.current || mode === "full") return;
+        const start = rangeNow(mode)[0];
+        m.currentTime = start;
+        prev.current = start;
+        setTime(start);
+        m.play().catch(() => {});
+      };
       const events: Array<[string, () => void]> = [
         ["loadedmetadata", onMeta],
         ["durationchange", onMeta],
         ["timeupdate", onTime],
         ["play", onPlay],
         ["pause", onPause],
+        ["ended", onEnded],
         ["error", onError],
       ];
       for (const [e, f] of events) m.addEventListener(e, f);
@@ -123,13 +232,17 @@ export function usePlayer(
     // Fichier introuvable, serveur en panne ou intégration refusée : on passe au filet de secours suivant, au
     // même moment de l'opening. La piste audio s'affiche avec la couverture de l'anime.
     const onError = () => {
+      stopWatch();
+      if (fadingOut.current) return;
       const th = themeRef.current;
-      const next = th ? sourcesFor(th)[attempt.current + 1] : undefined;
+      const failed = sources.current[attempt.current];
+      if (failed && isMirror(failed)) mirrorDown = true;
+      const next = th ? sources.current[attempt.current + 1] : undefined;
       const muted = media.current?.muted ?? v.muted;
-      const volume = media.current?.volume ?? v.volume;
+      const volume = userVolume.current;
       leaveYoutube();
       if (!th || !next) {
-        useUi.setState({ videoError: true });
+        useUi.setState({ videoError: true, playing: false });
         return;
       }
       attempt.current += 1;
@@ -144,30 +257,43 @@ export function usePlayer(
         youtube.current = { media: yt, unbind: bind(yt) };
         media.current = yt;
         setOnYoutube(true);
+        watchLoad();
         return;
       }
       if (next.startsWith(YOUTUBE)) {
         onError();
         return;
       }
-      if (next.startsWith("https://a.animethemes.moe/")) v.poster = th.anime.cover;
+      // The audio track shows the anime's cover, whole.
+      if (next.startsWith("https://a.animethemes.moe/")) {
+        v.poster = largeCover(th.anime.cover);
+        v.dataset.audio = "";
+      } else delete v.dataset.audio;
       v.src = next;
+      watchLoad();
       v.play().catch(() => {});
     };
+    fail.current = onError;
     const unbind = bind(v);
     return () => {
       unbind();
       leaveYoutube();
+      stopRamp();
+      stopWatch();
     };
-  }, [video, rangeNow, leaveYoutube, youtubeHost]);
+  }, [video, rangeNow, leaveYoutube, youtubeHost, stopRamp, stopWatch, watchLoad]);
 
-  // Load a new theme into the same element.
+  // Load a new theme into the same element: the previous opening fades to black and silence, then the new one
+  // fades in on its first frame (its thumbnail as poster meanwhile, never a black wait). The page state (version,
+  // time, buttons) switches at once, so keys and drags never wait for the fade.
   const themeId = theme?.id;
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload only when the theme id changes
   useEffect(() => {
     const v = video.current;
     const th = themeRef.current;
     if (!v || !th) return;
+    const wasShowing =
+      !youtube.current && !useUi.getState().videoError && v.hasAttribute("src") && v.readyState >= 2;
     leaveYoutube();
     // Back from a replay: the current opening picks up where it was (version, time, saved positions).
     const back = useUi.getState().returning;
@@ -179,61 +305,152 @@ export function usePlayer(
     setTime(0);
     startAt.current = resume ? resume.time : useUi.getState().mode === "clip" ? th.highlight.start : 0;
     prev.current = startAt.current;
-    v.muted = isMuteForced();
-    v.removeAttribute("poster");
-    attempt.current = 0;
-    v.src = sourcesFor(th)[0] ?? th.video.url;
-    // A paused opening comes back from a replay paused (a new src pauses without a pause event: say so).
-    if (resume && !resume.playing) {
-      useUi.setState({ playing: false });
-      return;
-    }
+    // A paused opening comes back from a replay paused.
+    const play = !(resume && !resume.playing);
+    const ms = fadeMs(reducedMotion());
+
     let cancelled = false;
+    let reveal = () => {};
     const unmute = () => {
-      if (!isMuteForced()) v.muted = false;
+      if (!isMuteForced()) {
+        v.muted = false;
+        // The YouTube clip took over meanwhile: it started muted too.
+        if (media.current) media.current.muted = false;
+      }
       removeEventListener("pointerdown", unmute);
       removeEventListener("keydown", unmute);
     };
-    v.play().catch((err: unknown) => {
-      // Stale rejection (src changed before play settled), or not an autoplay refusal.
-      if (cancelled || (err as { name?: string })?.name !== "NotAllowedError") return;
-      // Autoplay with sound refused: start muted, restore sound on first gesture.
-      v.muted = true;
-      v.play().catch(() => {});
-      addEventListener("pointerdown", unmute);
-      addEventListener("keydown", unmute);
-    });
+    const load = (playNow: boolean) => {
+      fadingOut.current = null;
+      v.muted = isMuteForced();
+      v.poster = th.thumb;
+      attempt.current = 0;
+      stopRamp();
+      v.volume = ms > 0 ? 0 : userVolume.current;
+      delete v.dataset.audio;
+      sources.current = sourcesFor(th);
+      v.src = sources.current[0] ?? th.video.url;
+      watchLoad();
+      if (ms > 0) {
+        // Fade in once the first frame is there (or soon anyway, over the poster).
+        const show = () => {
+          clearTimeout(wait);
+          v.removeEventListener("playing", show);
+          v.removeEventListener("seeked", show);
+          delete v.dataset.fade;
+          rampVolume(v, userVolume.current, ms);
+        };
+        const wait = setTimeout(show, FIRST_FRAME_WAIT_MS);
+        v.addEventListener("playing", show);
+        v.addEventListener("seeked", show);
+        reveal = () => {
+          clearTimeout(wait);
+          v.removeEventListener("playing", show);
+          v.removeEventListener("seeked", show);
+        };
+      } else {
+        delete v.dataset.fade;
+      }
+      // A new src pauses without a pause event: say so.
+      if (!playNow) {
+        useUi.setState({ playing: false });
+        return;
+      }
+      // Nothing plays after all: the button says Lecture again.
+      const stopped = () => {
+        if (!cancelled && media.current === v && v.paused) useUi.setState({ playing: false });
+      };
+      v.play().catch((err: unknown) => {
+        // Stale rejection (src changed before play settled).
+        if (cancelled) return;
+        if ((err as { name?: string })?.name !== "NotAllowedError") {
+          stopped();
+          return;
+        }
+        // Autoplay with sound refused: start muted, restore sound on first gesture.
+        v.muted = true;
+        v.play().catch(stopped);
+        addEventListener("pointerdown", unmute);
+        addEventListener("keydown", unmute);
+      });
+    };
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const fading = fadingOut.current;
+    if (ms > 0 && (wasShowing || fading)) {
+      // A quick second change finishes the fade already running, it does not start another.
+      const end = fading?.end ?? performance.now() + ms;
+      fadingOut.current = { play, end };
+      if (!play) useUi.setState({ playing: false });
+      v.dataset.fade = "out";
+      const left = Math.max(0, end - performance.now());
+      rampVolume(v, 0, left);
+      timer = setTimeout(() => load(fadingOut.current?.play ?? play), left);
+    } else {
+      if (ms > 0) v.dataset.fade = "out";
+      load(play);
+    }
     return () => {
       cancelled = true;
+      clearTimeout(timer);
+      stopWatch();
+      reveal();
       removeEventListener("pointerdown", unmute);
       removeEventListener("keydown", unmute);
     };
   }, [themeId, video]);
 
+  // Unmounted (mid-fade too): nothing left to load, and nothing plays.
+  useEffect(
+    () => () => {
+      fadingOut.current = null;
+      useUi.setState({ playing: false });
+    },
+    [],
+  );
+
   const toggle = useCallback(() => {
+    const fading = fadingOut.current;
+    if (fading) {
+      // Between two openings: decide for the next one.
+      fading.play = !fading.play;
+      useUi.setState({ playing: fading.play });
+      return;
+    }
     const m = media.current;
     if (!m) return;
     if (m.paused) m.play().catch(() => {});
     else m.pause();
   }, []);
 
-  const setVolume = useCallback((vol: number) => {
-    const m = media.current;
-    if (!m) return;
-    m.volume = vol;
-    m.muted = vol === 0;
+  const setVolume = useCallback(
+    (vol: number) => {
+      userVolume.current = vol;
+      const m = media.current;
+      if (!m) return;
+      stopRamp();
+      m.volume = vol;
+      m.muted = vol === 0;
+    },
+    [stopRamp],
+  );
+
+  /** Where playback is: the position about to be applied (metadata not in yet, or a fade running), or the media's. */
+  const position = useCallback(() => startAt.current ?? media.current?.currentTime ?? 0, []);
+  /** Moves playback, or the position the next load will apply. */
+  const seekTo = useCallback((t: number) => {
+    if (startAt.current !== null) startAt.current = t;
+    else if (media.current) media.current.currentTime = t;
+    prev.current = t;
+    setTime(t);
   }, []);
 
   const seekFrac = useCallback(
     (f: number) => {
-      const m = media.current;
-      if (!m) return;
-      const t = fromFrac(f, rangeNow(useUi.getState().mode));
-      m.currentTime = t;
-      prev.current = t;
-      setTime(t);
+      if (!media.current) return;
+      seekTo(fromFrac(f, rangeNow(useUi.getState().mode)));
     },
-    [rangeNow],
+    [rangeNow, seekTo],
   );
 
   const setMode = useCallback(
@@ -244,23 +461,29 @@ export function usePlayer(
         ui.setMode(m);
         return;
       }
-      const t = v.currentTime;
+      const t = position();
       const positions = { ...ui.positions, [ui.mode]: t };
       useUi.setState({ positions });
       // Each version picks up where it was left; Complet, never left yet, stays where the clip was.
       const next = m === "full" ? (positions.full ?? t) : resumeAt(t, positions[m], rangeNow(m));
-      if (next !== t) {
-        v.currentTime = next;
-        prev.current = next;
-        setTime(next);
-      }
+      if (next !== t) seekTo(next);
       ui.setMode(m);
     },
-    [rangeNow],
+    [rangeNow, position, seekTo],
   );
 
-  /** The playback position, or the one about to be applied once the metadata is in. */
-  const position = useCallback(() => startAt.current ?? media.current?.currentTime ?? 0, []);
+  /** The volume the user chose (0 when muted), not the one a fade is passing through. */
+  const volume = useCallback(() => (media.current?.muted ? 0 : userVolume.current), []);
 
-  return { time, range: rangeFor(mode, duration), toggle, seekFrac, setMode, position, setVolume, onYoutube };
+  return {
+    time,
+    range: rangeFor(mode, duration),
+    toggle,
+    seekFrac,
+    setMode,
+    position,
+    setVolume,
+    volume,
+    onYoutube,
+  };
 }

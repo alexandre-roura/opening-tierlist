@@ -149,4 +149,24 @@ describe("Board", () => {
     render(<Board tiers={tiers} placements={[]} byId={new Map()} />);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
+
+  it("each tier letter announces its keys: the digit, then the letter", () => {
+    render(<Board tiers={tiers} placements={[]} byId={new Map()} onLabel={() => {}} />);
+    expect(screen.getByRole("button", { name: "Classer en S" })).toHaveAttribute("aria-keyshortcuts", "1 S");
+    expect(screen.getByRole("button", { name: "Classer en D" })).toHaveAttribute("aria-keyshortcuts", "5 D");
+  });
+
+  it("the hole moves within its row; the other rows keep their tiles", () => {
+    const ps = [place("x0", "S", "a0"), place("x1", "A", "a0")];
+    const ids = byId(["x0", "x1"]);
+    const { container, rerender } = render(
+      <Board tiers={tiers} placements={ps} byId={ids} hole={{ tier: "A", index: 0 }} />,
+    );
+    const before = container.querySelector('[data-theme-id="x0"] img');
+    rerender(<Board tiers={tiers} placements={ps} byId={ids} hole={{ tier: "A", index: 1 }} />);
+    expect(container.querySelector('[data-theme-id="x0"] img')).toBe(before);
+    expect(container.querySelector('[data-tier="A"] [data-tiles]')?.lastElementChild).toHaveAttribute(
+      "data-hole",
+    );
+  });
 });

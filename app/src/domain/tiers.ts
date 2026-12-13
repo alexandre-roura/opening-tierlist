@@ -53,13 +53,24 @@ export function isTierColor(color: string): color is TierColor {
 
 /**
  * Keyboard shortcut → tier id. `1`–`9` pick the tier at that position (tiers sorted by order); a letter only
- * ranks when exactly one tier's label is that letter (case ignored). F, I and R belong to the player.
+ * ranks when exactly one tier's label is that letter (case ignored). F, I, N and R belong to the player.
  */
 export function tierFromKey(key: string, tiers: readonly TierDef[]): Tier | null {
   if (/^[1-9]$/.test(key)) return tiers[Number(key) - 1]?.id ?? null;
   if (key.length !== 1) return null;
   const lower = key.toLowerCase();
-  if (lower === "f" || lower === "i" || lower === "r") return null;
+  if (lower === "f" || lower === "i" || lower === "n" || lower === "r") return null;
   const matches = tiers.filter((t) => t.label.toLowerCase() === lower);
   return matches.length === 1 ? (matches[0]?.id ?? null) : null;
+}
+
+/** The tier at `index`'s keys for aria-keyshortcuts (« 1 S »): only those tierFromKey maps back to it. */
+export function tierShortcuts(tiers: readonly TierDef[], index: number): string | undefined {
+  const tier = tiers[index];
+  if (!tier) return undefined;
+  const keys: string[] = [];
+  if (index < 9 && tierFromKey(String(index + 1), tiers) === tier.id) keys.push(String(index + 1));
+  const letter = tier.label.toUpperCase();
+  if (/^\p{L}$/u.test(tier.label) && tierFromKey(tier.label, tiers) === tier.id) keys.push(letter);
+  return keys.length > 0 ? keys.join(" ") : undefined;
 }

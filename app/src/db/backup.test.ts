@@ -73,6 +73,26 @@ describe("exportBackup", () => {
     expect(await db.settings.toArray()).toEqual(before.settings);
   });
 
+  it("carries the ratings; an older backup without them is still valid and keeps the current notes", async () => {
+    await db.ratings.put({ themeId: "T01-OP1", scores: { 1: 5, 4: 2 } });
+    const b = await exportBackup();
+    expect(b.ratings).toEqual([{ themeId: "T01-OP1", scores: { 1: 5, 4: 2 } }]);
+    await db.ratings.clear();
+    await restoreBackup(b);
+    expect(await db.ratings.get("T01-OP1")).toEqual({ themeId: "T01-OP1", scores: { 1: 5, 4: 2 } });
+
+    const old = JSON.parse(JSON.stringify(b));
+    delete old.ratings;
+    const parsed = parseBackup(JSON.stringify(old));
+    expect(parsed).not.toBeNull();
+    await restoreBackup(parsed as NonNullable<typeof parsed>);
+    expect(await db.ratings.get("T01-OP1")).toEqual({ themeId: "T01-OP1", scores: { 1: 5, 4: 2 } });
+
+    // A backup that has ratings (even none) replaces them, like every other table.
+    await restoreBackup({ ...b, ratings: [] });
+    expect(await db.ratings.count()).toBe(0);
+  });
+
   it("has the header fields", async () => {
     const b = await exportBackup(new Date("2026-12-03T10:00:00Z"));
     expect(b.app).toBe("opening-tierlist");
@@ -156,6 +176,10 @@ describe("parseBackup", () => {
     expect(bad({ highlightOverrides: [{ themeId: "T01-OP1", start: 12 }] })).not.toBeNull();
     expect(bad({ highlightOverrides: [{ start: 12 }] })).toBeNull();
     expect(bad({ highlightOverrides: [{ themeId: "T01-OP1", start: "12" }] })).toBeNull();
+    expect(bad({ ratings: [{ themeId: "T01-OP1", scores: { 2: 3 } }] })).not.toBeNull();
+    expect(bad({ ratings: [{ scores: { 2: 3 } }] })).toBeNull();
+    expect(bad({ ratings: [{ themeId: "T01-OP1", scores: { 2: 7 } }] })).toBeNull();
+    expect(bad({ ratings: {} })).toBeNull();
   });
 
   it("rejects history entries that undo could not read", async () => {
@@ -238,6 +262,12 @@ describe("wipeProgress", () => {
     expect(await db.meta.count()).toBe(0);
     expect(await db.tiers.toArray()).toEqual(tiers);
     expect(await db.settings.toArray()).toEqual(settings);
+  });
+
+  it("keeps the ratings: they belong to the openings, not to the tier list", async () => {
+    await db.ratings.put({ themeId: "T01-OP1", scores: { 1: 3 } });
+    await wipeProgress();
+    expect(await db.ratings.count()).toBe(1);
   });
 
   it("restore brings back placements, queue and history", async () => {

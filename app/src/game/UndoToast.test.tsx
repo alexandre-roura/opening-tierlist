@@ -19,6 +19,24 @@ afterEach(() => {
 });
 
 describe("UndoToast", () => {
+  it("lives inside the fullscreen element, so Annuler stays reachable in fullscreen", () => {
+    const screenEl = document.createElement("div");
+    document.body.append(screenEl);
+    render(<UndoToast />);
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => screenEl });
+    act(() => {
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    act(() => useUi.getState().showToast("« Gurenge » en S"));
+    expect(screenEl).toContainElement(screen.getByRole("button", { name: "Annuler" }));
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => null });
+    act(() => {
+      document.dispatchEvent(new Event("fullscreenchange"));
+    });
+    expect(screenEl).not.toContainElement(screen.getByRole("button", { name: "Annuler" }));
+    screenEl.remove();
+  });
+
   it("click Annuler calls undo and hides", () => {
     render(<UndoToast />);
     act(() => useUi.getState().showToast("« Gurenge » en S"));

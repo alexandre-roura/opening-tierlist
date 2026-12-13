@@ -1,4 +1,5 @@
 import { useDraggable } from "@dnd-kit/core";
+import { memo } from "react";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import styles from "./Board.module.css";
@@ -15,7 +16,8 @@ type Props = {
   replaying?: boolean;
 };
 
-export function Tile({
+/** Memoised (stable `onReplay` from the board): a drag re-renders only the tiles whose props changed. */
+export const Tile = memo(function Tile({
   placement,
   theme,
   fresh,
@@ -57,4 +59,4 @@ export function Tile({
       <span>{song}</span>
     </div>
   );
-}
+});

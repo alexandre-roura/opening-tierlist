@@ -1,7 +1,9 @@
+import { loadYouTubeApi } from "../content/youtube";
+
 /**
  * Clip YouTube de secours, piloté comme un <video> : mêmes propriétés (currentTime, duration, paused, muted,
  * volume), mêmes méthodes (play, pause) et mêmes événements (loadedmetadata, durationchange, timeupdate, play,
- * pause, error). Le lecteur passe de l'un à l'autre sans changer sa logique d'extrait, d'intro ou de reprise.
+ * pause, ended, error). Le lecteur passe de l'un à l'autre sans changer sa logique d'extrait, d'intro ou de reprise.
  */
 
 type YtPlayer = {
@@ -35,34 +37,8 @@ type YtNamespace = {
     },
   ) => YtPlayer;
 };
-type YtWindow = Window & { YT?: YtNamespace; onYouTubeIframeAPIReady?: () => void };
-
-const API = "https://www.youtube.com/iframe_api";
-let loading: Promise<YtNamespace> | null = null;
-
-/** Charge l'API IFrame de YouTube une seule fois. */
-export function loadYoutubeApi(): Promise<YtNamespace> {
-  const w = window as YtWindow;
-  if (w.YT?.Player) return Promise.resolve(w.YT);
-  if (!loading) {
-    loading = new Promise((resolve, reject) => {
-      const prev = w.onYouTubeIframeAPIReady;
-      w.onYouTubeIframeAPIReady = () => {
-        prev?.();
-        if (w.YT) resolve(w.YT);
-      };
-      const s = document.createElement("script");
-      s.src = API;
-      s.async = true;
-      s.onerror = () => {
-        loading = null;
-        reject(new Error("API YouTube indisponible"));
-      };
-      document.head.append(s);
-    });
-  }
-  return loading;
-}
+/** Charge l'API IFrame de YouTube une seule fois (le même chargeur que les médias des critères). */
+const loadYoutubeApi = () => loadYouTubeApi() as unknown as Promise<YtNamespace>;
 
 /** États de YT.PlayerState. */
 const PLAYING = 1;
@@ -79,10 +55,14 @@ export class YoutubeMedia extends EventTarget {
   private mutedValue: boolean;
   private volumeValue = 1;
   private destroyed = false;
+  private readonly host: HTMLElement;
   paused = true;
 
   constructor(host: HTMLElement, videoId: string, start: number, muted: boolean) {
     super();
+    this.host = host;
+    // Until the clip plays, touches reach the iframe: where autoplay is refused (iOS), its own button starts it.
+    delete host.dataset.started;
     this.pending = start;
     this.mutedValue = muted;
     const el = document.createElement("div");
@@ -132,6 +112,7 @@ export class YoutubeMedia extends EventTarget {
 
   private onState(state: number) {
     if (state === PLAYING) {
+      this.host.dataset.started = "";
       // La durée n'est connue qu'une fois la lecture lancée.
       this.dispatchEvent(new Event("durationchange"));
       if (this.paused) {
@@ -146,6 +127,7 @@ export class YoutubeMedia extends EventTarget {
         this.paused = true;
         this.dispatchEvent(new Event("pause"));
       }
+      if (state === ENDED) this.dispatchEvent(new Event("ended"));
     }
   }
 

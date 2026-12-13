@@ -97,7 +97,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
   test("never played: dialog then intro then game", async ({ page }) => {
     await setup(page);
     await page.goto("");
-    await page.getByRole("button", { name: "Commencer la Tierlist" }).click();
+    await page.getByRole("button", { name: "Commencer la Tier list" }).click();
     await expect(dialog(page)).toBeVisible();
     await dialog(page).getByRole("button", { name: "Je n'ai jamais joué" }).click();
 
@@ -113,7 +113,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
   test("already played goes straight to game", async ({ page }) => {
     await setup(page);
     await page.goto("");
-    await page.getByRole("button", { name: "Commencer la Tierlist" }).click();
+    await page.getByRole("button", { name: "Commencer la Tier list" }).click();
     await dialog(page).getByRole("button", { name: "J'ai déjà joué à ce jeu avant" }).click();
     await expect(page).toHaveURL(/\/partie$/);
     await expect(gameCard(page)).toBeVisible();
@@ -125,10 +125,10 @@ test.describe("desktop", { tag: "@desktop" }, () => {
   test("Fermer closes the dialog", async ({ page }) => {
     await setup(page);
     await page.goto("");
-    await page.getByRole("button", { name: "Commencer la Tierlist" }).click();
+    await page.getByRole("button", { name: "Commencer la Tier list" }).click();
     await dialog(page).getByRole("button", { name: "Fermer" }).click();
     await expect(dialog(page)).toBeHidden();
-    await expect(page.getByRole("button", { name: "Commencer la Tierlist" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Commencer la Tier list" })).toBeFocused();
   });
 
   test("skip and Escape leave the intro", async ({ page }) => {
@@ -260,7 +260,7 @@ test.describe("mobile", { tag: "@mobile" }, () => {
   test("home, dialog and intro fit the screen", async ({ page }) => {
     await setup(page);
     await page.goto("");
-    await page.getByRole("button", { name: "Commencer la Tierlist" }).tap();
+    await page.getByRole("button", { name: "Commencer la Tier list" }).tap();
     const first = await dialog(page).getByRole("button", { name: "Je n'ai jamais joué" }).boundingBox();
     const second = await dialog(page)
       .getByRole("button", { name: "J'ai déjà joué à ce jeu avant" })

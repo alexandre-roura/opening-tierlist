@@ -20,7 +20,7 @@ function renderHome() {
 async function openDialog() {
   const user = userEvent.setup();
   const router = renderHome();
-  await user.click(screen.getByRole("button", { name: "Commencer la Tierlist" }));
+  await user.click(screen.getByRole("button", { name: "Commencer la Tier list" }));
   const dialog = screen.getByRole("dialog", { name: "Avez-vous déjà joué avant ?" });
   return { user, router, dialog };
 }
@@ -62,7 +62,7 @@ describe("StartDialog", () => {
     const { user } = await openDialog();
     await user.click(screen.getByRole("button", { name: "Fermer" }));
 
-    await user.click(screen.getByRole("button", { name: "Commencer la Tierlist" }));
+    await user.click(screen.getByRole("button", { name: "Commencer la Tier list" }));
 
     expect(screen.getByRole("dialog", { name: "Avez-vous déjà joué avant ?" })).toHaveAttribute("open");
   });
@@ -73,7 +73,7 @@ describe("StartDialog", () => {
     const cancel = new Event("cancel", { cancelable: true });
     dialog.dispatchEvent(cancel);
 
-    await screen.findByRole("button", { name: "Commencer la Tierlist" });
+    await screen.findByRole("button", { name: "Commencer la Tier list" });
     expect(dialog).not.toHaveAttribute("open");
   });
 

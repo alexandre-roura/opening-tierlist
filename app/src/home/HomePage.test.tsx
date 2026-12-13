@@ -22,7 +22,8 @@ describe("HomePage", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Tier list Openings" })).toBeInTheDocument();
     const menu = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(within(menu).getByRole("button", { name: "Commencer la Tierlist" })).toBeInTheDocument();
+    expect(within(menu).getByRole("button", { name: "Commencer la Tier list" })).toBeInTheDocument();
+    expect(within(menu).getByRole("link", { name: "Liste" })).toHaveAttribute("href", "/liste");
     expect(within(menu).getByRole("link", { name: "Critères" })).toHaveAttribute("href", "/criteres");
     expect(within(menu).getByRole("link", { name: "Paramètres" })).toHaveAttribute("href", "/parametres");
   });
@@ -35,6 +36,6 @@ describe("HomePage", () => {
     // Let any live query settle before asserting the absence.
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByText(/classé/)).not.toBeInTheDocument();
-    expect(document.body.textContent).toBe("Tier list OpeningsCommencer la TierlistCritèresParamètres");
+    expect(document.body.textContent).toBe("Tier list OpeningsCommencer la Tier listListeCritèresParamètres");
   });
 });

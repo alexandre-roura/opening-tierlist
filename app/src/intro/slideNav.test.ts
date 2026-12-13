@@ -22,6 +22,7 @@ describe("slides", () => {
       title: "Tier list Openings",
       bullets: [
         "5 tiers : S, A, B, C, D, réglables.",
+        "Touchez une lettre ou glissez la carte pour classer.",
         "Les openings arrivent de manière aléatoire.",
         "Il peut y avoir plusieurs openings d'un même anime.",
         "Environ 500 openings prévus.",

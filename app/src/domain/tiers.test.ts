@@ -1,6 +1,36 @@
-import { cleanLabel, DEFAULT_TIERS, graphemeCount, type TierDef, tierFromKey } from "./tiers";
+import { cleanLabel, DEFAULT_TIERS, graphemeCount, type TierDef, tierFromKey, tierShortcuts } from "./tiers";
 
 const def = (id: string, label: string, order: string): TierDef => ({ id, label, color: "red", order });
+
+describe("tierShortcuts", () => {
+  it("default tiers: the digit of the position, then the letter", () => {
+    expect(DEFAULT_TIERS.map((_, i) => tierShortcuts(DEFAULT_TIERS, i))).toEqual([
+      "1 S",
+      "2 A",
+      "3 B",
+      "4 C",
+      "5 D",
+    ]);
+  });
+
+  it("only keys tierFromKey maps to that tier: no letter for long, ambiguous or player labels", () => {
+    const tiers = [
+      def("S", "God", "a0"),
+      def("t1", "Z", "a1"),
+      def("t2", "z", "a2"),
+      def("t3", "N", "a3"),
+      def("t4", "x", "a4"),
+      def("t5", "1", "a5"),
+    ];
+    expect(tiers.map((_, i) => tierShortcuts(tiers, i))).toEqual(["1", "2", "3", "4", "5 X", "6"]);
+  });
+
+  it("no digit past 9", () => {
+    const tiers = Array.from({ length: 10 }, (_, i) => def(`t${i}`, `L${i}`, `a${i}`));
+    expect(tierShortcuts(tiers, 8)).toBe("9");
+    expect(tierShortcuts(tiers, 9)).toBeUndefined();
+  });
+});
 
 describe("tierFromKey", () => {
   it("maps digits and letters on the default tiers", () => {
@@ -25,11 +55,18 @@ describe("tierFromKey", () => {
     expect(tierFromKey("z", tiers)).toBeNull();
   });
 
-  it("F, I and R are player keys: never a tier letter", () => {
-    const tiers = [def("t1", "F", "a0"), def("t2", "I", "a1"), def("t3", "x", "a2"), def("t4", "R", "a3")];
+  it("F, I, N and R are player keys: never a tier letter", () => {
+    const tiers = [
+      def("t1", "F", "a0"),
+      def("t2", "I", "a1"),
+      def("t3", "x", "a2"),
+      def("t4", "R", "a3"),
+      def("t5", "N", "a4"),
+    ];
     expect(tierFromKey("f", tiers)).toBeNull();
     expect(tierFromKey("I", tiers)).toBeNull();
     expect(tierFromKey("r", tiers)).toBeNull();
+    expect(tierFromKey("n", tiers)).toBeNull();
     expect(tierFromKey("x", tiers)).toBe("t3");
     expect(tierFromKey("2", tiers)).toBe("t2");
   });

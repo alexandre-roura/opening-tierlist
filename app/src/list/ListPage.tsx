@@ -3,12 +3,19 @@ import { type CSSProperties, useMemo, useState } from "react";
 import { getCatalog } from "../db/actions";
 import { db } from "../db/db";
 import { usePlacements, useTiers } from "../db/hooks";
+import { Segmented } from "../settings/Segmented";
 import { usePageTitle } from "../ui/usePageTitle";
 import { DEFAULT_FILTERS, type Filters, filterThemes, rowsFor, type Status, tierCounts } from "./filter";
 import styles from "./ListPage.module.css";
 
 const STATUS: Record<Status, string> = { ranked: "Classé", todo: "À classer", skipped: "Passé" };
 const PLAYERS = ["Alex", "Ami"];
+const STATUS_OPTIONS: readonly { value: Filters["status"]; label: string }[] = [
+  { value: "all", label: "Tous" },
+  { value: "todo", label: "À classer" },
+  { value: "ranked", label: "Classés" },
+  { value: "skipped", label: "Passés" },
+];
 
 export function ListPage() {
   usePageTitle("Liste");
@@ -32,7 +39,8 @@ export function ListPage() {
     <main className={styles.page}>
       <h1 className={styles.title}>Liste</h1>
 
-      <fieldset className={styles.progress} aria-label="Progression">
+      <fieldset className={styles.progress}>
+        <legend className={styles.sr}>Progression</legend>
         <button
           type="button"
           className={styles.chip}
@@ -41,7 +49,7 @@ export function ListPage() {
             setF((c) => ({ ...c, status: c.status === "ranked" ? "all" : "ranked", tier: "all" }))
           }
         >
-          Classés <b>{ranked}</b>/{rows.length}
+          Classés <b>{`${ranked}/${rows.length}`}</b>
         </button>
         {(tiers ?? []).map((t) => (
           <button
@@ -66,26 +74,12 @@ export function ListPage() {
           value={f.query}
           onChange={(e) => set("query", e.target.value)}
         />
-        <label className={styles.field}>
-          Statut
-          <select value={f.status} onChange={(e) => set("status", e.target.value as Filters["status"])}>
-            <option value="all">Tous</option>
-            <option value="todo">À classer</option>
-            <option value="ranked">Classés</option>
-            <option value="skipped">Passés</option>
-          </select>
-        </label>
-        <label className={styles.field}>
-          Tier
-          <select value={f.tier} onChange={(e) => set("tier", e.target.value)}>
-            <option value="all">Tous</option>
-            {(tiers ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Segmented
+          label="Statut"
+          options={STATUS_OPTIONS}
+          value={f.status}
+          onChange={(v) => setF((c) => ({ ...c, status: v, tier: "all" }))}
+        />
         <label className={styles.field}>
           Vu par
           <select value={f.seen} onChange={(e) => set("seen", e.target.value)}>

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MediaFrame } from "./MediaFrame";
 import { CRITERIA, type Media } from "./media";
-import { loadYouTubeApi, type YTPlayerEvent, type YTPlayerOptions } from "./youtube";
+import { loadYouTubeApi, YOUTUBE_API_TIMEOUT_MS, type YTPlayerEvent, type YTPlayerOptions } from "./youtube";
 
 const zidane = CRITERIA[1]?.media as Media;
 const visuel = CRITERIA[3]?.media as Media;
@@ -197,5 +197,20 @@ describe("loadYouTubeApi", () => {
     window.onYouTubeIframeAPIReady?.();
     await expect(a).resolves.toBe(api);
     await expect(b).resolves.toBe(api);
+  });
+});
+
+describe("loadYouTubeApi, never answering", () => {
+  afterEach(() => vi.useRealTimers());
+  it("gives up after a while, and the next call tries again", async () => {
+    vi.useFakeTimers();
+    delete window.YT;
+    const a = loadYouTubeApi();
+    const failed = expect(a).rejects.toThrow();
+    vi.advanceTimersByTime(YOUTUBE_API_TIMEOUT_MS + 1);
+    await failed;
+    const b = loadYouTubeApi();
+    expect(b).not.toBe(a);
+    b.catch(() => {});
   });
 });

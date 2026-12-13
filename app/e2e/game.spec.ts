@@ -134,8 +134,13 @@ test.describe("desktop", { tag: "@desktop" }, () => {
   test("a ranked tile's ghost follows the pointer", async ({ page }) => {
     await setup(page);
     await page.getByRole("button", { name: "Classer en A" }).click();
-    await page.getByRole("button", { name: "Classer en S" }).click();
-    await expect(tiles(page, "S")).toHaveCount(1);
+    // the next opening must be drawn before ranking it
+    await expect(tiles(page, "A")).toHaveCount(1);
+    await expect(page.locator("[data-theme-id]").first()).toBeAttached();
+    await expect(async () => {
+      await page.getByRole("button", { name: "Classer en S" }).click();
+      await expect(tiles(page, "S")).toHaveCount(1, { timeout: 500 });
+    }).toPass();
 
     const ghostCenter = async () => {
       const box = await page.locator("[data-ghost]").boundingBox();

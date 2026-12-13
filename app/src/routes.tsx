@@ -7,10 +7,12 @@ import { IntroPage } from "./intro/IntroPage";
 import { ListPage } from "./list/ListPage";
 import { Root } from "./Root";
 import { SettingsPage } from "./settings/SettingsPage";
+import { RouteError } from "./ui/RouteError";
 
 export const routes: RouteObject[] = [
   {
     element: <Root />,
+    errorElement: <RouteError />,
     children: [
       { path: "/", element: <HomePage /> },
       { path: "/intro", element: <IntroPage /> },

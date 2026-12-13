@@ -26,29 +26,38 @@ declare global {
 }
 
 export const YOUTUBE_API_SRC = "https://www.youtube.com/iframe_api";
+/** Longest wait for the API to call back before giving up (YouTube blocked or unreachable). */
+export const YOUTUBE_API_TIMEOUT_MS = 10_000;
 let pending: Promise<YTApi> | null = null;
 
-/** Loads the IFrame API script once, on demand. A script that fails to load rejects; the next call tries again. */
+/**
+ * Loads the IFrame API script once, on demand (the criteria media and the player's YouTube fallback share it).
+ * A script that fails to load, or never calls back, rejects; the next call tries again.
+ */
 export function loadYouTubeApi(): Promise<YTApi> {
   const ready = window.YT;
   if (ready?.Player) return Promise.resolve(ready);
   pending ??= new Promise<YTApi>((resolve, reject) => {
     const previous = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      previous?.();
-      if (!window.YT) return;
-      // From now on `window.YT` answers directly.
-      pending = null;
-      resolve(window.YT);
-    };
     const script = document.createElement("script");
-    script.src = YOUTUBE_API_SRC;
-    script.async = true;
-    script.onerror = () => {
+    const fail = () => {
+      clearTimeout(timer);
       script.remove();
       pending = null;
       reject(new Error("YouTube IFrame API failed to load"));
     };
+    const timer = setTimeout(fail, YOUTUBE_API_TIMEOUT_MS);
+    window.onYouTubeIframeAPIReady = () => {
+      previous?.();
+      if (!window.YT) return;
+      clearTimeout(timer);
+      // From now on `window.YT` answers directly.
+      pending = null;
+      resolve(window.YT);
+    };
+    script.src = YOUTUBE_API_SRC;
+    script.async = true;
+    script.onerror = fail;
     document.head.append(script);
   });
   return pending;

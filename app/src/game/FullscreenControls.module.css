@@ -14,9 +14,11 @@
     --color-hairline: var(--color-on-media-dim);
   }
 
+  /* Asleep: the overlay swallows the waking tap, so an invisible button can never be pressed. */
   .overlay[data-idle] {
     opacity: 0;
     cursor: none;
+    pointer-events: auto;
   }
 
   .top,
@@ -31,6 +33,11 @@
 
   .bottom {
     background: linear-gradient(transparent, var(--color-veil));
+  }
+
+  .overlay[data-idle] .top,
+  .overlay[data-idle] .bottom {
+    pointer-events: none;
   }
 
   .title {
@@ -112,6 +119,21 @@
 
   .row .exit {
     margin-left: var(--space-tight);
+  }
+
+  /* Au doigt : des cibles d'au moins 2.75rem (44px). */
+  @media (pointer: coarse) {
+    .row button {
+      min-height: 2.75rem;
+    }
+
+    .row .tier {
+      min-width: 2.75rem;
+    }
+
+    .volume {
+      height: 2.75rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

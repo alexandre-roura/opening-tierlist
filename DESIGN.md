@@ -292,9 +292,9 @@ Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'e
 
 Une colonne centrée, largeur max 1320px, marges latérales `clamp(1rem, 3vw, 2rem)`, 1rem en haut et 6rem en bas (place pour le lecteur flottant et le toast).
 
-Ordre de l'écran de partie : en-tête d'une ligne (nom à gauche, aucun compteur), puis la carte du lecteur, puis l'en-tête du tableau 2.25rem plus bas, puis le tableau.
+Ordre de l'écran de partie : en-tête d'une ligne (nom à gauche, menu à droite, aucun compteur), puis la carte du lecteur, puis l'en-tête du tableau 2.25rem plus bas, puis le tableau.
 
-**Lecteur (desktop) :** grille à deux colonnes, vidéo `minmax(0, 34rem)` et panneau `minmax(16rem, 22rem)`, écart 1.5rem, alignés en bas. **Mobile (≤ 860px) :** une colonne, écart 0.75rem, la liste de métadonnées est masquée.
+**Lecteur (desktop) :** grille à deux colonnes, vidéo jusqu'à 46rem (`clamp(34rem, (100svh - 33rem) * 16 / 9, 46rem)` : moins haute sur une fenêtre basse, pour garder le tableau en vue) et panneau `minmax(16rem, 1fr)` qui prend le reste de la carte (pas de vide à droite), écart 1.5rem, alignés en bas. **Mobile (≤ 860px) :** une colonne, écart 0.75rem, la liste de métadonnées est masquée.
 
 **Tableau :** chaque rangée est une grille `5.5rem 1fr` (colonne de tier, puis cases). Les cases s'enchaînent bord à bord en ligne et passent à la ligne. Hauteur minimale d'une rangée = une case. **Mobile :** cases de 4rem, colonne de tier de 3.5rem.
 
@@ -355,7 +355,7 @@ Comme dans un lecteur ordinaire.
 ### Tableau de tiers (composant signature)
 - **Contenant :** fond rangée, filet de 1px, coins de 10px, débordement coupé.
 - **Rangées :** une par tier, dans l'ordre choisi (S à D par défaut, 10 au plus).
-- **Case de tier :** fond pastel du tier, libellé en Lettre de tier, encre de tier ; pas de compteur. C'est un bouton : cliquer classe l'opening en cours dans ce tier. Survol : luminosité +4 %.
+- **Case de tier :** fond pastel du tier, libellé en Lettre de tier, encre de tier ; pas de compteur. C'est un bouton : cliquer classe l'opening en cours dans ce tier. Survol : contour pointillé de 2px en encre de tier, rentré de 0.3rem (focus clavier : le même en trait plein ; le tier suggéré par les notes garde son anneau plein collé au bord), et la case se tasse à 98 % à l'appui (pas sous mouvement réduit). Quand les cinq critères sont notés, l'anneau du tier suggéré bat deux fois (0.8s, rien sous mouvement réduit) sans rien classer ; dès une note, la pop-up de notes offre « Classer en X » (bouton d'outils) sous la moyenne.
 - **Rangée survolée pendant un glisser :** fond rangée survolée (transition 0.15s).
 - **Rangée vide :** la bande grise nue, à la hauteur d'une case. C'est le seul état vide livré.
 
@@ -392,20 +392,20 @@ Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce
 ### Pages
 Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les critères (`/criteres`) et les paramètres (`/parametres`). Toute autre adresse ramène à l'accueil.
 
-**Accueil.** Une carte-titre centrée dans l'écran (fond carte, filet, coins de 12px, 16:9, jusqu'à 52rem ; sur mobile, hauteur libre d'au moins 26rem). Dedans, centrés : « Tier list Openings » (700, de 2.5 à 4.25rem, approche -0.03em) puis le menu en colonne de 18rem, écart 0.5rem : « Commencer la Tierlist » en bouton principal, « Critères » et « Paramètres » en boutons d'outils de 2.75rem. Pas d'en-tête, pas de compteur, aucun autre texte.
+**Accueil.** Une carte-titre centrée dans l'écran (fond carte, filet, coins de 12px, 16:9, jusqu'à 52rem ; sur mobile, hauteur libre d'au moins 26rem). Dedans, centrés : « Tier list Openings » (700, de 2.5 à 4.25rem, approche -0.03em) puis le menu en colonne de 18rem, écart 0.5rem : « Commencer la Tier list » en bouton principal, « Liste », « Critères » et « Paramètres » en boutons d'outils de 2.75rem. Pas d'en-tête, pas de compteur, aucun autre texte.
 
-**En-tête des pages.** Critères et Paramètres ont l'en-tête de la partie avec, à droite, le menu « Partie · Critères · Paramètres » : libellés en encre (Label), filet au survol, contour encre de 1px sur la page en cours. La partie garde son en-tête nu (le nom seul) ; l'accueil et l'intro n'en ont pas. « Openings », à gauche, ramène toujours à l'accueil. Sous 560px, le nom passe au-dessus du menu.
+**En-tête des pages.** La partie, la Liste, Critères et Paramètres ont le même en-tête avec, à droite, le menu « Partie · Liste · Critères · Paramètres » : libellés en encre (Label), filet au survol, contour encre de 1px sur la page en cours. L'accueil et l'intro n'en ont pas (décision d'Alexandre du 2026-12-13 : le même menu partout). « Openings », à gauche, ramène toujours à l'accueil. Sous 560px, le nom passe au-dessus du menu.
 
 **Critères.** Titre de page (700, 1.75rem), puis une rangée par critère séparée par un filet : numéro et nom (700, 1.35rem, numéro en encre et chiffres tabulaires) à gauche, cadre de média de 15rem à droite ; sur mobile, le cadre passe dessous (22rem au plus). Ni phrase d'introduction, ni note.
 
 ### Bouton principal
-L'inversion encre du toast, désormais établie comme bouton. Réservé à deux commandes : « Commencer la Tierlist » (accueil) et « Lancer la partie » (dernière diapositive).
+L'inversion encre du toast, désormais établie comme bouton. Réservé à deux commandes : « Commencer la Tier list » (accueil) et « Lancer la partie » (dernière diapositive).
 - **Style :** fond encre, texte papier, 700 à 1rem, coins de 10px, hauteur minimale 3rem, marge interne 0.7rem 1.4rem.
 - **Hover :** fond encre survolée. **Appui :** échelle 0.98 (0.15s).
 - Partout ailleurs, le bouton d'outils reste le bouton par défaut.
 
 ### Pop-up « Avez-vous déjà joué avant ? »
-Un `<dialog>` natif, modal, ouvert à chaque clic sur « Commencer la Tierlist ».
+Un `<dialog>` natif, modal, ouvert à chaque clic sur « Commencer la Tier list ».
 - **Surface :** fond carte, filet, coins de 12px, ombre « Flottant », jusqu'à 46rem de large (0.75rem des bords), voile de fond `backdrop`. Entre par une montée de 0.75rem avec un léger zoom (0.3s) ; fondu de 0.2s en mouvement réduit.
 - **Barre :** seulement le bouton « Fermer » (une croix de 2.5rem, à droite), au-dessus d'un filet. Pas de titre de barre.
 - **Corps :** la question en Headline (1.4rem sur mobile), puis deux choix côte à côte (empilés sous 860px). Chaque choix est un bouton-image : GIF plein cadre (coins de 10px, zoom de 4 % au survol), libellé en haut, centré, en capitales, blanc à contour `meme-stroke` de 4px, même style pour les deux, sans sous-titre. « Je n'ai jamais joué » mène à l'intro, « J'ai déjà joué à ce jeu avant » à la partie.

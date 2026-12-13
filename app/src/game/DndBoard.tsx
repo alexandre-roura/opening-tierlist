@@ -214,6 +214,10 @@ type Props = {
   onReplay?: (themeId: string) => void;
   /** « Retour à la partie ». */
   onBack?: () => void;
+  /** The tier the notes of the opening on screen point to: its letter is marked. */
+  suggestedId?: Tier | null;
+  /** The suggested letter pulses once (a complete note); `n` restarts it. Never ranks. */
+  pulse?: { tier: Tier; n: number } | null;
 };
 
 /** The player card and the board in one DndContext: drag the card (or a tile) onto a row to rank (or move) it. */
@@ -232,6 +236,8 @@ export function DndBoard({
   replay = null,
   onReplay,
   onBack,
+  suggestedId = null,
+  pulse = null,
 }: Props) {
   const drag = useUi((s) => s.drag);
   const editing = useUi((s) => s.editingTiers);
@@ -449,17 +455,24 @@ export function DndBoard({
 
   // A tier-letter click ranks the opening on screen (moves it when replayed), never one that replaced it, and
   // waits for a drop to settle.
-  const rankOnScreen = (tier: Tier) => {
-    if (!shown || busy()) return;
-    const run = replay ? moveReplayed(tier, undefined, shown.id) : rankCurrent(tier, undefined, shown.id);
+  // Stable callbacks (read through a ref): the memoised rows and tiles do not re-render on every drag move.
+  const onScreen = useRef({ shown, replay, onReplay });
+  useLayoutEffect(() => {
+    onScreen.current = { shown, replay, onReplay };
+  });
+  const rankOnScreen = useCallback((tier: Tier) => {
+    const on = onScreen.current;
+    if (!on.shown || busy()) return;
+    const id = on.shown.id;
+    const run = on.replay ? moveReplayed(tier, undefined, id) : rankCurrent(tier, undefined, id);
     run.catch(console.error);
-  };
+  }, []);
 
   // A click that ends a drag (or lands while a drop settles) is not a replay request.
-  const replayTile = (themeId: string) => {
+  const replayTile = useCallback((themeId: string) => {
     if (busy()) return;
-    onReplay?.(themeId);
-  };
+    onScreen.current.onReplay?.(themeId);
+  }, []);
 
   const name = (id: string | number) =>
     id === CARD_ID ? (shown?.song.title ?? "") : (byId.get(String(id))?.song.title ?? String(id));
@@ -514,7 +527,7 @@ export function DndBoard({
           tiers={tiers}
           placements={placements}
           byId={byId}
-          onLabel={shown && !editing ? (tier) => rankOnScreen(tier) : undefined}
+          onLabel={shown && !editing ? rankOnScreen : undefined}
           labelVerb={replay ? "Déplacer" : "Classer"}
           editor={editing ? tierEditor : undefined}
           hole={
@@ -525,6 +538,8 @@ export function DndBoard({
           freshId={freshId}
           onReplay={editing || !onReplay ? undefined : replayTile}
           replayId={replay?.theme.id ?? null}
+          suggestedId={editing ? null : suggestedId}
+          pulse={editing ? null : pulse}
         />
       </div>
       {createPortal(

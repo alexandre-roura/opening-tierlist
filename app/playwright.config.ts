@@ -11,6 +11,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}/opening-tierlist/`,
     trace: "retain-on-failure",
+    launchOptions: { args: ["--mute-audio"] },
   },
   projects: [
     {

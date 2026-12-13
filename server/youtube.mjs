@@ -1,7 +1,7 @@
 // Pour les openings sans 1080p chez AnimeThemes : cherche sur YouTube une version 1080p de même durée
 // (version TV, à ±5 s du fichier AnimeThemes), et la télécharge en webm (VP9 + Opus) à la place.
 // Le fichier AnimeThemes plus petit est gardé dans <MEDIA_DIR>/../animethemes-sous-1080p/.
-// Usage : node server/youtube.mjs [--dry]   (--dry : choisit sans télécharger)
+// Usage : node server/youtube.mjs [--dry] [--skip=Id1,Id2]   (--dry : choisit sans télécharger)
 import { execFile } from "node:child_process";
 import { copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -12,6 +12,8 @@ import { sameDuration } from "./lib.mjs";
 
 const run = promisify(execFile);
 const dry = process.argv.includes("--dry");
+// --skip=A,B : openings dont on garde AnimeThemes (choix YouTube relu et refusé, ex. une autre série du même nom).
+const skipIds = new Set((process.argv.find((a) => a.startsWith("--skip="))?.slice(7) ?? "").split(",").filter(Boolean));
 const YT = ["--js-runtimes", "node", "--no-warnings"];
 const TOLERANCE = 5;
 const KEEP = join(MEDIA_DIR, "..", "animethemes-sous-1080p");
@@ -69,6 +71,9 @@ function relevant(t, title) {
     .filter((w) => w.length >= 4);
   // The anime's opening itself, not the artist's music video: the title must say it is an opening.
   const isOp = /\bop\s*\d*\b|opening|ending|\bed\s*\d*\b|オープニング|エンディング|ノンクレジット|creditless|textless/i.test(title);
+  // "Opening 7" for OP13: a title that numbers another opening is another opening.
+  const n = title.match(/(?:\bop(?:ening)?|\bed|ending)\s*#?\s*(\d{1,2})\b/i);
+  if (n && Number(n[1]) !== (t.sequence ?? 1)) return false;
   return isOp && words.some((w) => v.includes(w));
 }
 
@@ -81,6 +86,10 @@ const failed = [];
 
 for (const p of low) {
   if (choices[p.id]?.done) continue;
+  if (skipIds.has(p.id)) {
+    console.log(`- ${p.id} : choix YouTube refusé à la relecture, on garde ${p.resolution}p AnimeThemes`);
+    continue;
+  }
   const t = themes.get(p.id);
   if ((t.year ?? 0) < OLD_BEFORE) {
     console.log(`- ${p.id} : opening de ${t.year}, on garde ${p.resolution}p AnimeThemes`);

@@ -4,6 +4,7 @@ import { byOrder, keyAt } from "../domain/order";
 import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
 import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
 import { db, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
+import { askPersistentStorage } from "./persist";
 
 let catalog = loadCatalog();
 
@@ -15,7 +16,7 @@ export function getCatalog(): ReturnType<typeof loadCatalog> {
   return catalog;
 }
 
-const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers];
+const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers, db.ratings];
 
 function snapshotOf(t: Theme): Snapshot {
   return { song: t.song.title, anime: t.anime.titleFr ?? t.anime.title, thumb: t.thumb };
@@ -91,6 +92,13 @@ export function ensureCurrent(): Promise<string | null> {
       await db.skipped.delete(s.themeId);
       if (!(await db.skipped.get(target))) await db.skipped.put({ ...s, themeId: target });
     }
+    // Notes follow their opening; an id that already has its own keeps them. Undo does not touch notes.
+    for (const r of await db.ratings.toArray()) {
+      const target = resolveId(r.themeId, aliases);
+      if (target === r.themeId) continue;
+      await db.ratings.delete(r.themeId);
+      if (!(await db.ratings.get(target))) await db.ratings.put({ ...r, themeId: target });
+    }
     if (state.current) {
       const target = resolveId(state.current, aliases);
       if (target !== state.current) {
@@ -119,6 +127,8 @@ function assertCurrent(queue: QueueState, themeId: string): void {
 
 /** Ranks the queue's current opening (throws for any other theme) and draws the next one. */
 export function rank(themeId: string, tier: Tier, index?: number): Promise<void> {
+  // A rank is a user gesture and real data worth keeping: ask once for persistent storage.
+  void askPersistentStorage();
   return db.transaction("rw", tables(), async () => {
     await assertTier(tier);
     const queueBefore = await readQueue();
@@ -170,7 +180,7 @@ export function skip(themeId: string): Promise<void> {
     const queueBefore = await readQueue();
     assertCurrent(queueBefore, themeId);
     const skippedBefore = (await db.skipped.get(themeId)) ?? null;
-    const entry: SkipEntry = { themeId, atRanked: await db.placements.count() };
+    const entry: SkipEntry = { themeId, atRanked: await db.placements.count(), seq: queueBefore.draws };
     await db.skipped.put(entry);
     const next: QueueState = {
       ...queueBefore,

@@ -1,10 +1,22 @@
-import { type CSSProperties, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type Ref,
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import type { Theme } from "../catalog/types";
 import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
 import { FullscreenControls } from "./FullscreenControls";
 import styles from "./PlayerCard.module.css";
+import { usePreloadNext } from "./preload";
+import { RatingPopover } from "./RatingPopover";
 import { SeekBar } from "./SeekBar";
 import { usePlayer } from "./usePlayer";
 
@@ -13,6 +25,9 @@ export type PlayerControls = { toggle(): void; switchMode(): void; selectIntro()
 
 /** Replaying an already ranked opening: the tier it sits in, read live (rename, recolour, move). */
 export type ReplayInfo = { label: string; color: TierColor };
+
+/** How long a click on the screen waits for a second one (double-click: fullscreen). */
+export const DOUBLE_CLICK_MS = 250;
 
 const VERSIONS = [
   ["intro", "Intro"],
@@ -51,12 +66,22 @@ export function PlayerCard({
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const full = useFullscreen(screenRef, videoRef);
   const youtubeRef = useRef<HTMLDivElement>(null);
   const player = usePlayer(videoRef, theme, clipLen, startMode, youtubeRef);
+  const full = useFullscreen(screenRef, videoRef, player.onYoutube);
+  usePreloadNext(theme.id, startMode, clipLen);
   const mode = useUi((s) => s.mode);
   const playing = useUi((s) => s.playing);
   const videoError = useUi((s) => s.videoError);
+  const ratingOpen = useUi((s) => s.ratingOpen);
+  const rateRef = useRef<HTMLButtonElement>(null);
+  const ratingId = useId();
+  const closeRating = useCallback(() => useUi.getState().setRatingOpen(false), []);
+  // The notes belong to the opening on screen: another one (ranked, skipped, replayed) closes them, and so does
+  // leaving the page. They follow the card when it floats (above it then).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again (and closes) for each new opening
+  useEffect(() => closeRating, [theme.id, closeRating]);
+  const rating = ratingOpen;
 
   const { toggle, setMode, position } = player;
   useImperativeHandle(
@@ -70,6 +95,20 @@ export function PlayerCard({
     [toggle, setMode, position],
   );
 
+  // A click on the screen waits for a possible second one: a double-click goes fullscreen without a pause blip.
+  const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(clickTimer.current), []);
+  const onScreenClick = (e: MouseEvent) => {
+    clearTimeout(clickTimer.current);
+    if (e.detail > 1) return;
+    if (e.detail === 0) toggle();
+    else clickTimer.current = setTimeout(toggle, DOUBLE_CLICK_MS);
+  };
+  const onScreenDoubleClick = () => {
+    clearTimeout(clickTimer.current);
+    full.toggle();
+  };
+
   // Children keep their positions in both modes (conditional slots, never a different wrapper): the same
   // <video> stays mounted, so nothing reloads or restarts.
   return (
@@ -77,7 +116,12 @@ export function PlayerCard({
       <div>
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users have the Lecture/Pause button */}
         {/* biome-ignore lint/a11y/noStaticElementInteractions: same */}
-        <div className={styles.screen} ref={screenRef} onClick={toggle} onDoubleClick={full.toggle}>
+        <div
+          className={styles.screen}
+          ref={screenRef}
+          onClick={onScreenClick}
+          onDoubleClick={onScreenDoubleClick}
+        >
           {/* biome-ignore lint/a11y/useMediaCaption: anime openings, no captions */}
           <video
             ref={videoRef}
@@ -95,7 +139,7 @@ export function PlayerCard({
               mode={mode}
               range={player.range}
               time={player.time}
-              volume={videoRef.current?.muted ? 0 : (videoRef.current?.volume ?? 1)}
+              volume={player.volume()}
               onVolume={player.setVolume}
               onSeek={player.seekFrac}
               onToggle={toggle}
@@ -107,7 +151,7 @@ export function PlayerCard({
               onRank={onRank}
             />
           )}
-          {!floating && !full.active && (
+          {!floating && !full.active && full.available && (
             <button
               type="button"
               className={styles.fullscreen}
@@ -164,6 +208,20 @@ export function PlayerCard({
             </button>
           ) : null}
           {!floating && (
+            <button
+              ref={rateRef}
+              type="button"
+              className={styles.rate}
+              aria-expanded={rating}
+              aria-controls={rating ? ratingId : undefined}
+              aria-haspopup="dialog"
+              aria-keyshortcuts="N"
+              onClick={() => useUi.getState().setRatingOpen(!rating)}
+            >
+              Noter
+            </button>
+          )}
+          {!floating && (
             // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would bring its own box and legend
             <div className={styles.versions} role="group" aria-label="Version">
               {VERSIONS.map(([m, label]) => (
@@ -175,17 +233,32 @@ export function PlayerCard({
           )}
         </div>
       </div>
+      {rating && (
+        <RatingPopover
+          id={ratingId}
+          themeId={theme.id}
+          tiers={tiers ?? []}
+          onClose={closeRating}
+          opener={rateRef}
+          above={floating}
+        />
+      )}
     </article>
   );
 }
 
 type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
-/** Plein écran sur l'écran du lecteur ; sur iPhone (pas d'API sur les div), le plein écran natif de la vidéo. */
+/**
+ * Plein écran sur l'écran du lecteur ; sur iPhone (pas d'API sur les div), le plein écran natif de la vidéo,
+ * impossible quand le clip YouTube a pris sa place (`<video>` vide : écran noir).
+ */
 function useFullscreen(
   screen: Ref<HTMLDivElement> & { current: HTMLDivElement | null },
   video: { current: HTMLVideoElement | null },
+  onYoutube: boolean,
 ) {
+  const available = typeof HTMLElement.prototype.requestFullscreen === "function" || !onYoutube;
   const [active, setActive] = useState(false);
   useEffect(() => {
     const onChange = () =>
@@ -200,9 +273,9 @@ function useFullscreen(
       document.exitFullscreen().catch(() => {});
     } else if (el.requestFullscreen) {
       el.requestFullscreen().catch(() => {});
-    } else {
+    } else if (available) {
       (video.current as WebkitVideo | null)?.webkitEnterFullscreen?.();
     }
   };
-  return { active, toggle };
+  return { active, toggle, available };
 }

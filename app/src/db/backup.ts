@@ -1,6 +1,14 @@
 import type { QueueState, SkipEntry } from "../domain/queue";
+import { isScores } from "../domain/rating";
 import { isTierColor, MAX_TIERS, type TierDef } from "../domain/tiers";
-import { db, type HighlightOverride, type HistoryEntry, type Placement, type SettingRow } from "./db";
+import {
+  db,
+  type HighlightOverride,
+  type HistoryEntry,
+  type Placement,
+  type RatingRow,
+  type SettingRow,
+} from "./db";
 
 export const BACKUP_SCHEMA = 1;
 
@@ -15,6 +23,8 @@ export type Backup = {
   queue: QueueState | null;
   settings: SettingRow[];
   highlightOverrides: HighlightOverride[];
+  /** Optional: backups made before the ratings existed have none. */
+  ratings?: RatingRow[];
 };
 
 const ALL_TABLES = () => [
@@ -25,6 +35,7 @@ const ALL_TABLES = () => [
   db.meta,
   db.settings,
   db.highlightOverrides,
+  db.ratings,
 ];
 
 /** Every table, read in one transaction. */
@@ -40,6 +51,7 @@ export function exportBackup(now = new Date()): Promise<Backup> {
     queue: (await db.meta.get("queue"))?.value ?? null,
     settings: await db.settings.toArray(),
     highlightOverrides: await db.highlightOverrides.toArray(),
+    ratings: await db.ratings.toArray(),
   }));
 }
 
@@ -86,6 +98,7 @@ function isSkip(v: unknown): v is SkipEntry {
 
 const isSetting = (v: unknown): v is SettingRow => isObj(v) && isStr(v.key);
 const isOverride = (v: unknown): v is HighlightOverride => isObj(v) && isStr(v.themeId) && isNum(v.start);
+const isRating = (v: unknown): v is RatingRow => isObj(v) && isStr(v.themeId) && isScores(v.scores);
 
 /** What `undo()` reads of an entry. */
 function isHistory(v: unknown): v is HistoryEntry {
@@ -124,13 +137,19 @@ export function parseBackup(text: string): Backup | null {
   if (!(skipped as unknown[]).every(isSkip)) return null;
   if (!(settings as unknown[]).every(isSetting)) return null;
   if (!(highlightOverrides as unknown[]).every(isOverride)) return null;
+  const { ratings } = data;
+  if (ratings !== undefined && !(Array.isArray(ratings) && ratings.every(isRating))) return null;
   return data as Backup;
 }
 
-/** Replaces every table with the backup's rows, in one transaction. */
+/**
+ * Replaces every table with the backup's rows, in one transaction. A backup made before the notes existed (no
+ * `ratings` field) leaves the current notes as they are.
+ */
 export function restoreBackup(b: Backup): Promise<void> {
   return db.transaction("rw", ALL_TABLES(), async () => {
-    await Promise.all(ALL_TABLES().map((t) => t.clear()));
+    const replaced = b.ratings === undefined ? ALL_TABLES().filter((t) => t !== db.ratings) : ALL_TABLES();
+    await Promise.all(replaced.map((t) => t.clear()));
     await db.tiers.bulkPut(b.tiers);
     await db.placements.bulkPut(b.placements);
     await db.history.bulkPut(b.history);
@@ -138,6 +157,7 @@ export function restoreBackup(b: Backup): Promise<void> {
     if (b.queue !== null) await db.meta.put({ key: "queue", value: b.queue });
     await db.settings.bulkPut(b.settings);
     await db.highlightOverrides.bulkPut(b.highlightOverrides);
+    if (b.ratings !== undefined) await db.ratings.bulkPut(b.ratings);
   });
 }
 
@@ -160,8 +180,8 @@ export function restoreProgress(b: Backup): Promise<void> {
 }
 
 /**
- * Clears the tier list and the progress: placements, history, skipped openings, queue. Tiers, settings and highlight
- * overrides stay. Snapshot and clearing share one transaction; resolves to the state before, for « Annuler ».
+ * Clears the tier list and the progress: placements, history, skipped openings, queue. Tiers, settings, highlight
+ * overrides and ratings stay. Snapshot and clearing share one transaction; resolves to the state before, for « Annuler ».
  */
 export function wipeProgress(): Promise<Backup> {
   return db.transaction("rw", ALL_TABLES(), async () => {

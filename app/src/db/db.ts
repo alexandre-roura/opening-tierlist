@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable, type Table } from "dexie";
 import type { QueueState, SkipEntry } from "../domain/queue";
+import type { Scores } from "../domain/rating";
 import { DEFAULT_TIERS, type Tier, type TierDef } from "../domain/tiers";
 
 export type Snapshot = { song: string; anime: string; thumb: string };
@@ -27,6 +28,8 @@ export type HistoryEntry = PlacementEntry | TierDeleteEntry;
 export type MetaRow = { key: string; value: QueueState };
 export type SettingRow = { key: string; value: unknown };
 export type HighlightOverride = { themeId: string; start: number };
+/** The criteria scores given to an opening (« Noter »), kept for its next listen. */
+export type RatingRow = { themeId: string; scores: Scores };
 
 export const HISTORY_LIMIT = 30;
 
@@ -52,6 +55,7 @@ export class TierDB extends Dexie {
   settings!: EntityTable<SettingRow, "key">;
   highlightOverrides!: EntityTable<HighlightOverride, "themeId">;
   tiers!: EntityTable<TierDef, "id">;
+  ratings!: EntityTable<RatingRow, "themeId">;
 
   constructor(name = "opening-tierlist") {
     super(name);
@@ -60,6 +64,8 @@ export class TierDB extends Dexie {
     this.version(2)
       .stores({ ...V1, tiers: "id" })
       .upgrade((tx) => seedTiers(tx.table("tiers")));
+    // A new table only: nothing to move, every other row stays as it is.
+    this.version(3).stores({ ...V1, tiers: "id", ratings: "themeId" });
     // Dexie runs `upgrade` only on an existing database; a new one (first visit, dev reset) is populated.
     this.on("populate", (tx) => seedTiers(tx.table("tiers")));
   }

@@ -39,6 +39,9 @@ describe("ListPage", () => {
     });
     renderPage();
     const progress = await screen.findByRole("group", { name: "Progression" });
+    // named by a visually hidden legend, not aria-label
+    expect(progress.querySelector("legend")?.textContent).toBe("Progression");
+    expect(progress).not.toHaveAttribute("aria-label");
     await waitFor(() => expect(within(progress).getByRole("button", { name: /^S 1$/ })).toBeInTheDocument());
 
     fireEvent.click(within(progress).getByRole("button", { name: /^S 1$/ }));
@@ -48,5 +51,22 @@ describe("ListPage", () => {
     fireEvent.click(within(progress).getByRole("button", { name: /^S 1$/ }));
     fireEvent.change(screen.getByRole("searchbox", { name: "Rechercher" }), { target: { value: "zzzzzz" } });
     await waitFor(() => expect(rows()).toHaveLength(0));
+  });
+
+  it("filters by status with buttons, without a tier menu", async () => {
+    const [first] = getCatalog().themes;
+    if (!first) throw new Error("catalogue vide");
+    await db.placements.put({
+      themeId: first.id,
+      tier: "S",
+      order: "a0",
+      snapshot: { song: first.song.title, anime: first.anime.title, thumb: first.thumb },
+    });
+    renderPage();
+    const status = await screen.findByRole("group", { name: "Statut" });
+    expect(screen.queryByRole("combobox", { name: "Tier" })).not.toBeInTheDocument();
+    fireEvent.click(within(status).getByRole("button", { name: "Classés" }));
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    expect(within(status).getByRole("button", { name: "Classés" })).toHaveAttribute("aria-pressed", "true");
   });
 });

@@ -3,7 +3,9 @@ import { useLocation, useNavigate } from "react-router";
 import { AddTierButton, EditTiersButton, type FocusRequest, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { db } from "../db/db";
-import { usePlacements, useQueueState, useTiers } from "../db/hooks";
+import { usePlacements, useQueueState, useScoresOf, useTiers } from "../db/hooks";
+import { isComplete, suggestTier, type Verdict, verdictPulse } from "../domain/rating";
+import type { Tier } from "../domain/tiers";
 import { useSettings } from "../settings/useSettings";
 import { useUi } from "../state/ui";
 import { usePageTitle } from "../ui/usePageTitle";
@@ -17,12 +19,17 @@ import { useShortcuts } from "./useShortcuts";
  * The game screen: the opening being played, then the tier list. Every action targets the opening on screen: the
  * current one, or a ranked one being replayed (then ranking keys move it, and nothing is ranked nor skipped).
  */
+/** The suggested letter's pulse (Board.module.css, `verdict`), and a little slack. */
+export const PULSE_MS = 1000;
+
 export function GamePage() {
   usePageTitle("Partie");
   // The id `ensureCurrent()` settled on: nothing is shown until the live queue agrees, so a stale opening
   // never flashes on screen (or the empty message before the first draw).
   const [ensured, setEnsured] = useState<{ id: string | null } | null>(null);
   const [synced, setSynced] = useState(false);
+  // ensureCurrent() failed (IndexedDB blocked…): rethrown at render, so the route's RouteError shows.
+  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
   const queue = useQueueState();
   const placements = usePlacements();
   const tiers = useTiers();
@@ -47,7 +54,9 @@ export function GamePage() {
       .then((id) => {
         if (alive) setEnsured({ id });
       })
-      .catch(console.error);
+      .catch((error: unknown) => {
+        if (alive) setFailed({ error });
+      });
     return () => {
       alive = false;
     };
@@ -70,6 +79,30 @@ export function GamePage() {
   // Until the replay ends, the card keeps the replayed opening (even once its tile is gone): no other one loads.
   const info = replayId ? lastInfo.current : null;
   const replay = replayTheme && info ? { theme: replayTheme, info } : null;
+  // The notes of the opening on screen (stored, so they come back on a replay) mark their tier's letter.
+  const shownId = (replay?.theme ?? current)?.id ?? null;
+  const tagged = useScoresOf(shownId);
+  const scores = tagged?.themeId === shownId ? tagged.scores : undefined;
+  const suggestedId = scores && tiers ? (suggestTier(scores, tiers)?.id ?? null) : null;
+
+  // Once all five criteria are rated, the suggested letter pulses once (« it would go there »): again only when the
+  // note becomes complete again or points elsewhere, never for an opening that arrives already rated. Nothing is ranked.
+  const [pulse, setPulse] = useState<{ tier: Tier; n: number } | null>(null);
+  const lastVerdict = useRef<Verdict | null>(null);
+  const verdictKnown = shownId !== null && scores !== undefined && tiers !== undefined;
+  const verdictTier = verdictKnown && isComplete(scores) ? suggestedId : null;
+  useEffect(() => {
+    if (!verdictKnown || shownId === null) return;
+    const next = { themeId: shownId, tier: verdictTier };
+    const tier = verdictPulse(lastVerdict.current, next);
+    lastVerdict.current = next;
+    if (tier) setPulse((p) => ({ tier, n: (p?.n ?? 0) + 1 }));
+  }, [verdictKnown, shownId, verdictTier]);
+  useEffect(() => {
+    if (!pulse) return;
+    const t = setTimeout(() => setPulse(null), PULSE_MS);
+    return () => clearTimeout(t);
+  }, [pulse]);
 
   // The replayed tile is gone (Annuler took its placement back): the replay ends. Undoing its rank makes it the
   // current opening again: it then keeps playing as is, and the opening that was waiting is not resumed.
@@ -94,7 +127,7 @@ export function GamePage() {
   useEffect(
     () => () => {
       useUi.getState().endReplay();
-      useUi.setState({ returning: null, editingTiers: false });
+      useUi.setState({ returning: null, editingTiers: false, ratingOpen: false });
     },
     [],
   );
@@ -142,7 +175,16 @@ export function GamePage() {
       onSkip: ifLive(() => (useUi.getState().replay ? back() : skip())),
       onUndo: ifLive(() => undoWithFeedback(undoLast)),
       onReplay: ifLive(startReplay),
-      onBack: ifLive(back),
+      // Escape closes the notes first; the replay ends on the next one.
+      onBack: ifLive(() => {
+        const ui = useUi.getState();
+        if (ui.ratingOpen) ui.setRatingOpen(false);
+        else back();
+      }),
+      onRate: ifLive(() => {
+        const ui = useUi.getState();
+        ui.setRatingOpen(!ui.ratingOpen);
+      }),
     },
     tiers ?? [],
   );
@@ -154,6 +196,7 @@ export function GamePage() {
     heading.current?.scrollIntoView?.({ block: "start" });
   }, [live]);
 
+  if (failed) throw failed.error;
   if (!live) return null;
 
   // Its tiles go to the next tier (the previous one for the last): that tier's label field takes the focus.
@@ -180,6 +223,8 @@ export function GamePage() {
         replay={replay}
         onReplay={startReplay}
         onBack={back}
+        suggestedId={suggestedId}
+        pulse={pulse}
         empty={<h1 className={styles.empty}>Tout est classé pour l'instant</h1>}
         heading={
           <div className={styles.headingRow}>

@@ -87,22 +87,25 @@ describe("App", () => {
     expect(document.title).toBe("Critères · Openings");
   });
 
-  it("game header keeps the name only, without menu or counter", async () => {
+  it("game header has the same menu, without counter", async () => {
     renderAt("/partie");
 
     expect(await screen.findByRole("heading", { level: 2, name: "Tier list" })).toBeInTheDocument();
     const banner = screen.getByRole("banner");
     expect(within(banner).getByRole("link", { name: "Openings" })).toHaveAttribute("href", "/");
-    expect(within(banner).queryByRole("navigation")).not.toBeInTheDocument();
+    const menu = within(banner).getByRole("navigation", { name: "Menu principal" });
+    expect(within(menu).getByRole("link", { name: "Partie" })).toHaveAttribute("aria-current", "page");
     expect(within(banner).queryByText(/classé/)).not.toBeInTheDocument();
     expect(document.title).toBe("Partie · Openings");
   });
 
-  it("/partie/ (trailing slash) is the game too: no menu", async () => {
+  it("/partie/ (trailing slash) is the game too, with the menu", async () => {
     renderAt("/partie/");
 
     expect(await screen.findByRole("heading", { level: 2, name: "Tier list" })).toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).queryByRole("navigation")).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("banner")).getByRole("navigation", { name: "Menu principal" }),
+    ).toBeInTheDocument();
   });
 });
 

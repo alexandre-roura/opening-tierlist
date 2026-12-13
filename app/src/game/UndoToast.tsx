@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useUi } from "../state/ui";
 import { undoLast, undoWithFeedback } from "./commands";
 import styles from "./UndoToast.module.css";
@@ -7,6 +8,17 @@ export { LONG_TOAST_MS } from "../state/ui";
 export { UNDO_FAILED } from "./commands";
 
 export const TOAST_MS = 3500;
+
+/** The element shown in fullscreen, if any: only its subtree is visible then. */
+function useFullscreenElement(): Element | null {
+  const [el, setEl] = useState<Element | null>(() => document.fullscreenElement ?? null);
+  useEffect(() => {
+    const sync = () => setEl(document.fullscreenElement ?? null);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  return el;
+}
 
 /** Inverted toast after each rank, move or skip (or a heavier action with its own undo), with « Annuler ». The live region stays mounted. */
 export function UndoToast() {
@@ -18,6 +30,7 @@ export function UndoToast() {
   const [focusedId, setFocusedId] = useState<number | null>(null);
   const focused = toast != null && focusedId === toast.id;
   const held = hovered || focused;
+  const fullscreen = useFullscreenElement();
 
   useEffect(() => {
     if (!toast || held) return;
@@ -33,7 +46,7 @@ export function UndoToast() {
     setFocusedId(null);
   }
 
-  return (
+  const region = (
     <div role="status" className={styles.region}>
       {toast && (
         // biome-ignore lint/a11y/noStaticElementInteractions: hover and focus only pause the dismiss timer
@@ -63,4 +76,6 @@ export function UndoToast() {
       )}
     </div>
   );
+  // In fullscreen, only the fullscreen element is drawn: the toast (and its Annuler) moves inside it.
+  return fullscreen ? createPortal(region, fullscreen) : region;
 }

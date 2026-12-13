@@ -14,6 +14,7 @@ function handlers(): ShortcutHandlers {
     onUndo: vi.fn(),
     onReplay: vi.fn(),
     onBack: vi.fn(),
+    onRate: vi.fn(),
   };
 }
 
@@ -66,6 +67,18 @@ describe("shortcuts", () => {
     fireEvent.keyDown(getByTestId("tile"), { key: "r" });
     expect(h.onBack).toHaveBeenCalledTimes(1);
     expect(h.onReplay).not.toHaveBeenCalled();
+  });
+
+  it("N opens the ratings, even while editing the tiers; never a rank", () => {
+    const h = handlers();
+    render(<Harness h={h} tiers={[{ id: "n", label: "N", color: "red", order: "a0" }]} />);
+    fireEvent.keyDown(window, { key: "n" });
+    fireEvent.keyDown(window, { key: "N", repeat: true });
+    expect(h.onRate).toHaveBeenCalledTimes(1);
+    useUi.setState({ editingTiers: true });
+    fireEvent.keyDown(window, { key: "N" });
+    expect(h.onRate).toHaveBeenCalledTimes(2);
+    expect(h.onRank).not.toHaveBeenCalled();
   });
 
   it('"3" ranks in B', () => {

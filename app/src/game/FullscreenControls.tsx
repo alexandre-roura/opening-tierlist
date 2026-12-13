@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useState } from "react";
 import type { Theme } from "../catalog/types";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode, Range } from "../player/clip";
+import { volumeAdjustable } from "../player/media";
 import styles from "./FullscreenControls.module.css";
 import { SeekBar } from "./SeekBar";
 
@@ -41,6 +42,8 @@ type Props = {
 export function FullscreenControls(p: Props) {
   const [idle, setIdle] = useState(false);
   const [volume, setVolume] = useState(p.volume);
+  // iOS: the volume is read-only (hardware buttons), a slider would do nothing.
+  const [canVolume] = useState(volumeAdjustable);
 
   useEffect(() => {
     let timer = setTimeout(() => setIdle(true), IDLE_MS);
@@ -78,7 +81,7 @@ export function FullscreenControls(p: Props) {
         <p className={styles.title}>{p.theme.song.title}</p>
         <p className={styles.anime}>{p.theme.anime.titleFr ?? p.theme.anime.title}</p>
       </div>
-      <div className={styles.bottom}>
+      <div className={styles.bottom} data-no-drag>
         <SeekBar range={p.range} time={p.time} onSeek={p.onSeek} />
         <div className={styles.row}>
           <button type="button" onClick={p.onToggle}>
@@ -95,16 +98,18 @@ export function FullscreenControls(p: Props) {
               </button>
             ))}
           </div>
-          <input
-            className={styles.volume}
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={volume}
-            aria-label="Volume"
-            onChange={(e) => changeVolume(Number(e.currentTarget.value))}
-          />
+          {canVolume && (
+            <input
+              className={styles.volume}
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={volume}
+              aria-label="Volume"
+              onChange={(e) => changeVolume(Number(e.currentTarget.value))}
+            />
+          )}
           {p.tiers && p.onRank && (
             // biome-ignore lint/a11y/useSemanticElements: same as Version
             <div className={styles.tiers} role="group" aria-label="Classer">
