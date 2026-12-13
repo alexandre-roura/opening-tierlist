@@ -36,8 +36,9 @@ export function selectThemes(candidates: Candidate[], opts: SelectOptions): Sele
 
   const picked: Candidate[] = byScore.filter((c) => forced.has(c.theme.id));
   const pickedIds = new Set(picked.map((c) => c.theme.id));
-  // Les openings forcés ne consomment pas le plafond de leur franchise.
+  // Les openings forcés comptent dans le plafond de leur franchise, mais passent même s'il est atteint.
   const kept = new Map<string, number>();
+  for (const c of picked) kept.set(c.franchise, (kept.get(c.franchise) ?? 0) + 1);
 
   const eligible = byScore.filter((c) => !pickedIds.has(c.theme.id));
   const take = (list: Candidate[], quota: number) => {

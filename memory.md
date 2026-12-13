@@ -16,6 +16,9 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Glisser sur téléphone : appui long. Pas de page « tier list complète ».
 - Commits locaux, pas de push sans accord explicite (règle du plan d'étape 4, gardée).
 
+- Ratio de la sélection : 75 % d'animes vus, 25 % non vus (2026-12-13), car Alex a vu 76 % des franchises du top 50 AniList.
+- Naruto et One Piece : 15 OP chacun sur 500, dont 8 en vague 1 (2026-12-13). Naruto, Shippuden et Boruto forment une seule franchise.
+
 ## Constats techniques
 
 - Liste MAL : `https://myanimelist.net/animelist/<pseudo>/load.json?status=7&offset=N` répond sans clé, 300 entrées par page. Statuts : 1 en cours, 2 terminé, 3 en pause, 4 abandonné, 6 prévu. « Vu » = 1, 2, 3, 4. (2026-12-13 : 291 entrées pour yokhinta.)
@@ -28,3 +31,6 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - `yt-dlp` vient de `uv tool install "yt-dlp[default]"` (sans `[default]`, erreur de certificat SSL). `brew install yt-dlp` compile cmake depuis les sources sur ce Mac : à éviter.
 - `ffprobe` lit `v.animethemes.moe` avec un user-agent honnête (`opening-tierlist-pipeline/0.1`) : durée et vignettes OK.
 - Les moments forts des 6 openings des maquettes sont dans `pipeline/curation.yaml` (choisis à la main pour les maquettes).
+- API GraphQL d'AnimeThemes (`graphql.animethemes.moe`, `findAnimeByExternalSite(site: ANILIST, id: [...])`) : marchait pendant la panne de l'API REST, et donne `tracksCount` (nombre de playlists) par entrée.
+- Le ffmpeg local n'a pas l'encodeur libwebp : les vignettes passent par un PNG puis `cwebp` (installé dans /usr/local/bin).
+- Membres MAL : API officielle v2 si `MAL_CLIENT_ID` est défini (Client ID gratuit sur myanimelist.net/apiconfig), sinon Jikan, sinon les chiffres de la liste MAL.

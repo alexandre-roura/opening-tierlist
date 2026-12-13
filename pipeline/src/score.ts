@@ -17,19 +17,29 @@ export function normalizeLog(values: Array<number | undefined>): Array<number | 
   return logs.map((v) => (v === undefined ? undefined : max === min ? 1 : (v - min) / (max - min)));
 }
 
-export type Scorable = { theme: Pick<RawTheme, "sequence" | "hasNc" | "maxResolution">; raw: RawSignals };
+export type Scorable = {
+  theme: Pick<RawTheme, "sequence" | "hasNc" | "maxResolution" | "playlists">;
+  raw: RawSignals;
+};
 
 /** Score combiné entre 0 et 1 ; les signaux manquants sont retirés de la moyenne pondérée. */
 export function computeScores(items: Scorable[], weights: Weights): number[] {
   const yt = normalizeLog(items.map((i) => i.raw.youtubeViews));
   const al = normalizeLog(items.map((i) => i.raw.anilistPopularity));
   const mal = normalizeLog(items.map((i) => i.raw.malMembers));
-  return items.map((item, i) => {
+  // AnimeThemes : nombre de playlists (popularité chez leurs utilisateurs), complété par rang et qualité.
+  const playlists = normalizeLog(items.map((i) => (i.theme.playlists ?? 0) + 1));
+  const at = items.map((item, i) => {
+    const base = animeThemesSignal(item.theme);
+    const pl = playlists[i];
+    return item.theme.playlists === undefined || pl === undefined ? base : 0.7 * pl + 0.3 * base;
+  });
+  return items.map((_item, i) => {
     const parts: Array<[number | undefined, number]> = [
       [yt[i], weights.yt],
       [al[i], weights.al],
       [mal[i], weights.mal],
-      [animeThemesSignal(item.theme), weights.at],
+      [at[i], weights.at],
     ];
     let sum = 0;
     let total = 0;

@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { access, mkdir } from "node:fs/promises";
+import { access, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { USER_AGENT } from "./http.ts";
@@ -27,12 +27,13 @@ export function ffmpegArgs(url: string, at: number, out: string): string[] {
     "1",
     "-vf",
     `crop='min(iw,ih)':'min(iw,ih)',scale=${THUMB_SIZE}:${THUMB_SIZE}`,
-    "-c:v",
-    "libwebp",
-    "-quality",
-    "72",
     out,
   ];
+}
+
+/** Le ffmpeg local n'a pas libwebp : on passe par un PNG, puis `cwebp`. */
+export function cwebpArgs(png: string, out: string): string[] {
+  return ["-quiet", "-q", "72", png, "-o", out];
 }
 
 /** Durée de la vidéo en secondes, ou `undefined` si ffprobe ne peut pas la lire. */
@@ -69,7 +70,12 @@ export type ThumbResult = { id: string; thumb: string; fallback: boolean };
 export async function makeThumbs(
   jobs: ThumbJob[],
   outDir: string,
-  opts: { concurrency?: number; runner?: Runner; onProgress?: (done: number) => void } = {},
+  opts: {
+    concurrency?: number;
+    runner?: Runner;
+    onProgress?: (done: number) => void;
+    retryDelay?: number;
+  } = {},
 ): Promise<ThumbResult[]> {
   const runner = opts.runner ?? defaultRunner;
   await mkdir(outDir, { recursive: true });
@@ -90,7 +96,17 @@ export async function makeThumbs(
         results[i] = { id: job.id, thumb: rel, fallback: false };
       } else {
         try {
-          await runner("ffmpeg", ffmpegArgs(job.videoUrl, job.at, file));
+          const png = join(outDir, `${job.id}.tmp.png`);
+          try {
+            // Le serveur vidéo répond parfois 503 : un second essai après une pause.
+            await runner("ffmpeg", ffmpegArgs(job.videoUrl, job.at, png)).catch(async () => {
+              await new Promise((r) => setTimeout(r, opts.retryDelay ?? 3000));
+              return runner("ffmpeg", ffmpegArgs(job.videoUrl, job.at, png));
+            });
+            await runner("cwebp", cwebpArgs(png, file));
+          } finally {
+            await rm(png, { force: true });
+          }
           await access(file);
           results[i] = { id: job.id, thumb: rel, fallback: false };
         } catch {
@@ -100,6 +116,6 @@ export async function makeThumbs(
       opts.onProgress?.(++done);
     }
   };
-  await Promise.all(Array.from({ length: opts.concurrency ?? 4 }, worker));
+  await Promise.all(Array.from({ length: opts.concurrency ?? 2 }, worker));
   return results;
 }

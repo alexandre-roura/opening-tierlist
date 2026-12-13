@@ -16,6 +16,15 @@ describe("bestViews", () => {
     expect(bestViews([], "")).toBeUndefined();
   });
 
+  it("falls back to anime title + opening when the song title differs", () => {
+    const hits = [{ title: "Neon Genesis Evangelion - Opening (A Cruel Angel's Thesis)", views: 9 }];
+    expect(bestViews(hits, "Zankoku na Tenshi no Thesis", "Neon Genesis Evangelion")).toBe(9);
+    expect(bestViews(hits, "Zankoku na Tenshi no Thesis")).toBeUndefined();
+    const naruto = [{ title: "Naruto Opening 5 | Seishun Kyosokyoku", views: 5 }];
+    expect(bestViews(naruto, "R★O★C★K★S", "Naruto", 1)).toBeUndefined();
+    expect(bestViews(naruto, "x", "Naruto", 5)).toBe(5);
+  });
+
   it("matches across accents and punctuation", () => {
     expect(bestViews([{ title: "KICK BACK — Kenshi Yonezu", views: 3 }], "KICK BACK")).toBe(3);
   });

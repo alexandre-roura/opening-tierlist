@@ -12,7 +12,7 @@ export type AtVideo = {
   overlap?: string;
   tags?: string;
 };
-export type AtEntry = { version: number | null; nsfw: boolean; videos: AtVideo[] };
+export type AtEntry = { version: number | null; nsfw: boolean; videos: AtVideo[]; tracksCount?: number };
 export type AtTheme = {
   type: string;
   sequence: number | null;
@@ -48,6 +48,13 @@ export function pickVideo(entries: AtEntry[]): { entry: AtEntry; video: AtVideo 
   return video ? { entry, video } : undefined;
 }
 
+/** Id stable : nom du fichier sans extension ni tags (`X-OP1-NCBD1080.webm` → `X-OP1`). */
+export function stableId(video: Pick<AtVideo, "basename" | "tags">): string {
+  const base = video.basename.replace(/\.webm$/, "");
+  const tags = video.tags ?? "";
+  return tags && base.endsWith(`-${tags}`) ? base.slice(0, -(tags.length + 1)) : base;
+}
+
 /** Openings d'un anime AnimeThemes, rattachés à son id AniList. */
 export function toRawThemes(anime: AtAnime): RawTheme[] {
   const anilistId = anime.resources?.find((r) => r.site === "AniList")?.external_id;
@@ -59,7 +66,7 @@ export function toRawThemes(anime: AtAnime): RawTheme[] {
     if (!picked) continue;
     const { entry, video } = picked;
     out.push({
-      id: video.basename.replace(/\.webm$/, ""),
+      id: stableId(video),
       anilistId,
       animeName: anime.name,
       sequence: t.sequence ?? 1,
@@ -69,9 +76,107 @@ export function toRawThemes(anime: AtAnime): RawTheme[] {
       videoUrl: video.link ?? `https://v.animethemes.moe/${video.basename}`,
       hasNc: entry.videos.some((v) => v.nc),
       maxResolution: Math.max(0, ...entry.videos.map((v) => v.resolution ?? 0)),
+      ...(entry.tracksCount !== undefined ? { playlists: entry.tracksCount } : {}),
     });
   }
   return out;
+}
+
+const GRAPHQL = "https://graphql.animethemes.moe/";
+
+const GQL_QUERY = `query ($ids: [Int!]) { findAnimeByExternalSite(site: ANILIST, id: $ids) {
+  year title { romaji } resources { nodes { site externalId } }
+  animethemes { type sequence slug song { title { romaji } performances { artist { name { main } } } }
+    animethemeentries { version nsfw tracksCount videos { nodes { basename link resolution nc overlap tags } } } } } }`;
+
+type GqlAnime = {
+  year: number | null;
+  title: { romaji: string };
+  resources: { nodes: Array<{ site: string; externalId: number | null }> };
+  animethemes: Array<{
+    type: string;
+    sequence: number | null;
+    slug: string;
+    song: {
+      title: { romaji: string | null } | null;
+      performances: Array<{ artist: { name: { main: string } } | null }> | null;
+    } | null;
+    animethemeentries: Array<{
+      version: number | null;
+      nsfw: boolean;
+      tracksCount: number | null;
+      videos: { nodes: Array<Omit<AtVideo, "overlap"> & { overlap: string | null }> };
+    }>;
+  }>;
+};
+type GqlResult = {
+  data?: { findAnimeByExternalSite: GqlAnime[] | null };
+  errors?: Array<{ message: string }>;
+};
+
+const OVERLAP: Record<string, string> = { NONE: "None", TRANSITION: "Transition", OVER: "Over" };
+const SITE: Record<string, string> = { ANILIST: "AniList", MAL: "MyAnimeList" };
+
+/** Ramène une réponse GraphQL à la forme de l'API REST. */
+export function fromGraphql(a: GqlAnime): AtAnime {
+  return {
+    name: a.title.romaji,
+    slug: "",
+    year: a.year,
+    resources: a.resources.nodes.map((r) => ({ site: SITE[r.site] ?? r.site, external_id: r.externalId })),
+    animethemes: a.animethemes.map((t) => ({
+      type: t.type,
+      sequence: t.sequence,
+      slug: t.slug,
+      song: t.song
+        ? {
+            title: t.song.title?.romaji ?? null,
+            artists: (t.song.performances ?? []).flatMap((p) =>
+              p.artist ? [{ name: p.artist.name.main }] : [],
+            ),
+          }
+        : null,
+      animethemeentries: t.animethemeentries.map((e) => ({
+        version: e.version,
+        nsfw: e.nsfw,
+        ...(e.tracksCount !== null ? { tracksCount: e.tracksCount } : {}),
+        videos: e.videos.nodes.map((v) => ({
+          ...v,
+          overlap: v.overlap ? (OVERLAP[v.overlap] ?? v.overlap) : undefined,
+        })),
+      })),
+    })),
+  };
+}
+
+/** Openings via l'API GraphQL d'AnimeThemes (paquets de 25 ids AniList). */
+export async function themesByAnilistIdsGraphql(http: Http, ids: number[]): Promise<RawTheme[]> {
+  const sorted = [...new Set(ids)].sort((a, b) => a - b);
+  const out: RawTheme[] = [];
+  for (let i = 0; i < sorted.length; i += 25) {
+    const res = await http.json<GqlResult>("animethemes-gql", GRAPHQL, limiter, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: GQL_QUERY, variables: { ids: sorted.slice(i, i + 25) } }),
+    });
+    if (res.errors?.length || !res.data) {
+      throw new Error(
+        `GraphQL AnimeThemes : ${res.errors?.map((e) => e.message).join("; ") ?? "réponse vide"}`,
+      );
+    }
+    for (const a of res.data.findAnimeByExternalSite ?? []) out.push(...toRawThemes(fromGraphql(a)));
+  }
+  return [...new Map(out.map((t) => [t.id, t])).values()];
+}
+
+/** Vérifie que l'API GraphQL répond. */
+export async function pingGraphql(http: Http): Promise<void> {
+  const res = await http.json<GqlResult>("animethemes-ping", GRAPHQL, limiter, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query: GQL_QUERY, variables: { ids: [16498], t: Date.now() } }),
+  });
+  if (!res.data?.findAnimeByExternalSite?.length) throw new Error("réponse GraphQL vide");
 }
 
 const INCLUDE = "animethemes.animethemeentries.videos,animethemes.song.artists,resources";

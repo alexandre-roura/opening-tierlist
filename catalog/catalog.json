@@ -1,39 +1,5727 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T00:00:00Z",
+  "generatedAt": "2026-12-13T15:35:11Z",
   "waves": [
     1
   ],
   "aliases": {},
   "themes": [
     {
-      "id": "TokyoGhoul-OP1",
+      "id": "91Days-OP1",
       "kind": "OP",
       "anime": {
-        "title": "Tokyo Ghoul",
-        "anilistId": 20605,
-        "franchise": "tokyo-ghoul",
-        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b20605-k665mVkSug8D.jpg"
+        "title": "91 Days",
+        "anilistId": 21711,
+        "malId": 32998,
+        "franchise": "91-days",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21711-EQN4sCIXRhKf.png"
       },
       "song": {
-        "title": "unravel",
+        "title": "Signal",
         "artists": [
-          "TK from 凛として時雨"
+          "TK from Ling tosite sigure"
+        ]
+      },
+      "sequence": 1,
+      "year": 2016,
+      "video": {
+        "url": "https://v.animethemes.moe/91Days-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21711-EQN4sCIXRhKf.png",
+      "popularity": {
+        "anilist": 203482,
+        "youtubeViews": 11861350,
+        "score": 0.6955
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Ajin-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Ajin",
+        "anilistId": 21341,
+        "malId": 31580,
+        "franchise": "ajin",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21341-Pyc7SkMEuGsl.jpg"
+      },
+      "song": {
+        "title": "Yoru wa Nemureru kai?",
+        "artists": [
+          "flumpool"
+        ]
+      },
+      "sequence": 1,
+      "year": 2016,
+      "video": {
+        "url": "https://v.animethemes.moe/Ajin-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21341-Pyc7SkMEuGsl.jpg",
+      "popularity": {
+        "anilist": 124669,
+        "youtubeViews": 15046150,
+        "score": 0.6555
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "AkameGaKill-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Akame ga Kill!",
+        "anilistId": 20613,
+        "malId": 22199,
+        "franchise": "akame-ga-kill",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20613-HXHpec4bemk5.jpg"
+      },
+      "song": {
+        "title": "Skyreach",
+        "artists": [
+          "Sora Amamiya"
         ]
       },
       "sequence": 1,
       "year": 2014,
       "video": {
-        "url": "https://v.animethemes.moe/TokyoGhoul-OP1.webm"
+        "url": "https://v.animethemes.moe/AkameGaKill-OP1.webm"
       },
       "highlight": {
-        "start": 0,
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20613-HXHpec4bemk5.jpg",
+      "popularity": {
+        "anilist": 553959,
+        "youtubeViews": 799861,
+        "score": 0.6941
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "AkameGaKill-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Akame ga Kill!",
+        "anilistId": 20613,
+        "malId": 22199,
+        "franchise": "akame-ga-kill",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20613-HXHpec4bemk5.jpg"
+      },
+      "song": {
+        "title": "LIAR MASK",
+        "artists": [
+          "Rika Mayama"
+        ]
+      },
+      "sequence": 2,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/AkameGaKill-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20613-HXHpec4bemk5.jpg",
+      "popularity": {
+        "anilist": 553959,
+        "youtubeViews": 20293552,
+        "score": 0.8008
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "AngelBeats-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Angel Beats!",
+        "anilistId": 6547,
+        "malId": 6547,
+        "franchise": "angel-beats",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx6547-SYexAn5aFyss.png"
+      },
+      "song": {
+        "title": "My Soul, Your Beats!",
+        "artists": [
+          "lia"
+        ]
+      },
+      "sequence": 1,
+      "year": 2010,
+      "video": {
+        "url": "https://v.animethemes.moe/AngelBeats-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx6547-SYexAn5aFyss.png",
+      "popularity": {
+        "anilist": 453490,
+        "youtubeViews": 50625132,
+        "score": 0.8398
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "AngelBeats-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Angel Beats!",
+        "anilistId": 6547,
+        "malId": 6547,
+        "franchise": "angel-beats",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx6547-SYexAn5aFyss.png"
+      },
+      "song": {
+        "title": "My Soul, Your Beats!",
+        "artists": [
+          "LiSA"
+        ]
+      },
+      "sequence": 2,
+      "year": 2010,
+      "video": {
+        "url": "https://v.animethemes.moe/AngelBeats-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx6547-SYexAn5aFyss.png",
+      "popularity": {
+        "anilist": 453490,
+        "youtubeViews": 50625159,
+        "score": 0.8081
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Anohana-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Ano Hi Mita Hana no Namae wo Bokutachi wa Mada Shiranai.",
+        "anilistId": 9989,
+        "malId": 9989,
+        "franchise": "anohana",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9989-hImMg6kCMm6I.jpg"
+      },
+      "song": {
+        "title": "Aoi Shiori",
+        "artists": [
+          "Galileo Galilei"
+        ]
+      },
+      "sequence": 1,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/Anohana-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9989-hImMg6kCMm6I.jpg",
+      "popularity": {
+        "anilist": 402536,
+        "youtubeViews": 38572037,
+        "score": 0.8076
+      },
+      "wave": 1
+    },
+    {
+      "id": "AnsatsuKyoushitsu-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Ansatsu Kyoushitsu (TV)",
+        "anilistId": 20755,
+        "malId": 24833,
+        "franchise": "assassination-classroom",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20755-dWrhs569YGUO.jpg"
+      },
+      "song": {
+        "title": "Jiriki Hongan Revolution",
+        "artists": [
+          "3 Nen E Gumi Utatan",
+          "3 Nen E Gumi Utatan",
+          "3 Nen E Gumi Utatan",
+          "3 Nen E Gumi Utatan",
+          "3 Nen E Gumi Utatan"
+        ]
+      },
+      "sequence": 2,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/AnsatsuKyoushitsu-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20755-dWrhs569YGUO.jpg",
+      "popularity": {
+        "anilist": 644423,
+        "youtubeViews": 2670905,
+        "score": 0.7201
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "AnsatsuKyoushitsuS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Ansatsu Kyoushitsu (TV) 2nd Season",
+        "anilistId": 21170,
+        "malId": 30654,
+        "franchise": "assassination-classroom",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21170-kbcfTTZGSaFt.jpg"
+      },
+      "song": {
+        "title": "QUESTION",
+        "artists": [
+          "3 Nen E Gumi Utatan",
+          "3 Nen E Gumi Utatan",
+          "3 Nen E Gumi Utatan",
+          "3 Nen E Gumi Utatan",
+          "3 Nen E Gumi Utatan"
+        ]
+      },
+      "sequence": 1,
+      "year": 2016,
+      "video": {
+        "url": "https://v.animethemes.moe/AnsatsuKyoushitsuS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21170-kbcfTTZGSaFt.jpg",
+      "popularity": {
+        "anilist": 378521,
+        "youtubeViews": 8126984,
+        "score": 0.7329
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "AoNoExorcist-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Ao no Exorcist",
+        "anilistId": 9919,
+        "malId": 9919,
+        "franchise": "blue-exorcist",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9919-nXS7JOZrWHfS.jpg"
+      },
+      "song": {
+        "title": "CORE PRIDE",
+        "artists": [
+          "UVERworld"
+        ]
+      },
+      "sequence": 1,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/AoNoExorcist-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9919-nXS7JOZrWHfS.jpg",
+      "popularity": {
+        "anilist": 471113,
+        "youtubeViews": 6544688,
+        "score": 0.7609
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "AoNoExorcist-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Ao no Exorcist",
+        "anilistId": 9919,
+        "malId": 9919,
+        "franchise": "blue-exorcist",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9919-nXS7JOZrWHfS.jpg"
+      },
+      "song": {
+        "title": "IN MY WORLD",
+        "artists": [
+          "ROOKiEZ is PUNK'D"
+        ]
+      },
+      "sequence": 2,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/AoNoExorcist-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9919-nXS7JOZrWHfS.jpg",
+      "popularity": {
+        "anilist": 471113,
+        "youtubeViews": 12362480,
+        "score": 0.7702
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "AoNoHako-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Ao no Hako",
+        "anilistId": 170942,
+        "malId": 57181,
+        "franchise": "blue-box",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx170942-KKcLfQzV57nG.jpg"
+      },
+      "song": {
+        "title": "Same Blue",
+        "artists": [
+          "Official HIGE DANdism"
+        ]
+      },
+      "sequence": 1,
+      "year": 2024,
+      "video": {
+        "url": "https://v.animethemes.moe/AoNoHako-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx170942-KKcLfQzV57nG.jpg",
+      "popularity": {
+        "anilist": 161779,
+        "youtubeViews": 30942082,
+        "score": 0.7447
+      },
+      "wave": 1
+    },
+    {
+      "id": "BananaFish-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Banana Fish",
+        "anilistId": 100388,
+        "malId": 36649,
+        "franchise": "banana-fish",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx100388-hjkg1AnlJR5z.jpg"
+      },
+      "song": {
+        "title": "found & lost",
+        "artists": [
+          "Survive Said The Prophet"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/BananaFish-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx100388-hjkg1AnlJR5z.jpg",
+      "popularity": {
+        "anilist": 316348,
+        "youtubeViews": 12628223,
+        "score": 0.7338
+      },
+      "wave": 1
+    },
+    {
+      "id": "Beastars-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Beastars",
+        "anilistId": 107660,
+        "malId": 39195,
+        "franchise": "beastars",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx107660-hgknnyaLchJW.png"
+      },
+      "song": {
+        "title": "Wild Side",
+        "artists": [
+          "ALI"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/Beastars-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx107660-hgknnyaLchJW.png",
+      "popularity": {
+        "anilist": 263519,
+        "youtubeViews": 48831876,
+        "score": 0.7751
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "BlackClover-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Black Clover (TV)",
+        "anilistId": 97940,
+        "malId": 34572,
+        "franchise": "black-clover",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png"
+      },
+      "song": {
+        "title": "Haruka Mirai",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/BlackClover-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png",
+      "popularity": {
+        "anilist": 613178,
+        "youtubeViews": 22852335,
+        "score": 0.8081
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "BlackClover-OP10",
+      "kind": "OP",
+      "anime": {
+        "title": "Black Clover (TV)",
+        "anilistId": 97940,
+        "malId": 34572,
+        "franchise": "black-clover",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png"
+      },
+      "song": {
+        "title": "Black Catcher",
+        "artists": [
+          "Vickeblanka"
+        ]
+      },
+      "sequence": 10,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/BlackClover-OP10.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png",
+      "popularity": {
+        "anilist": 613178,
+        "youtubeViews": 98614644,
+        "score": 0.8346
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "BlackClover-OP3",
+      "kind": "OP",
+      "anime": {
+        "title": "Black Clover (TV)",
+        "anilistId": 97940,
+        "malId": 34572,
+        "franchise": "black-clover",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png"
+      },
+      "song": {
+        "title": "Black Rover",
+        "artists": [
+          "Vickeblanka"
+        ]
+      },
+      "sequence": 3,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/BlackClover-OP3.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png",
+      "popularity": {
+        "anilist": 613178,
+        "youtubeViews": 34946813,
+        "score": 0.8187
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "BlackLagoon-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Black Lagoon",
+        "anilistId": 889,
+        "malId": 889,
+        "franchise": "black-lagoon",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx889-4S7N2ciq2cwA.png"
+      },
+      "song": {
+        "title": "Red Fraction",
+        "artists": [
+          "MELL"
+        ]
+      },
+      "sequence": 1,
+      "year": 2006,
+      "video": {
+        "url": "https://v.animethemes.moe/BlackLagoon-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx889-4S7N2ciq2cwA.png",
+      "popularity": {
+        "anilist": 259778,
+        "youtubeViews": 6247411,
+        "score": 0.6975
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Bleach-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "BLEACH",
+        "anilistId": 269,
+        "malId": 269,
+        "franchise": "bleach",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png"
+      },
+      "song": {
+        "title": "*~Asterisk",
+        "artists": [
+          "Orange Range"
+        ]
+      },
+      "sequence": 1,
+      "year": 2004,
+      "video": {
+        "url": "https://v.animethemes.moe/Bleach-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png",
+      "popularity": {
+        "anilist": 543794,
+        "youtubeViews": 12500586,
+        "score": 0.7951
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Bleach-OP13",
+      "kind": "OP",
+      "anime": {
+        "title": "BLEACH",
+        "anilistId": 269,
+        "malId": 269,
+        "franchise": "bleach",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png"
+      },
+      "song": {
+        "title": "Ranbu no Melody",
+        "artists": [
+          "SID"
+        ]
+      },
+      "sequence": 13,
+      "year": 2004,
+      "video": {
+        "url": "https://v.animethemes.moe/Bleach-OP13.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png",
+      "popularity": {
+        "anilist": 543794,
+        "youtubeViews": 17224362,
+        "score": 0.7771
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Bleach-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "BLEACH",
+        "anilistId": 269,
+        "malId": 269,
+        "franchise": "bleach",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png"
+      },
+      "song": {
+        "title": "D-tecnolife",
+        "artists": [
+          "UVERworld"
+        ]
+      },
+      "sequence": 2,
+      "year": 2004,
+      "video": {
+        "url": "https://v.animethemes.moe/Bleach-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png",
+      "popularity": {
+        "anilist": 543794,
+        "youtubeViews": 23362395,
+        "score": 0.8025
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Bleach-OP7",
+      "kind": "OP",
+      "anime": {
+        "title": "BLEACH",
+        "anilistId": 269,
+        "malId": 269,
+        "franchise": "bleach",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png"
+      },
+      "song": {
+        "title": "After Dark",
+        "artists": [
+          "Asian Kung-Fu Generation"
+        ]
+      },
+      "sequence": 7,
+      "year": 2004,
+      "video": {
+        "url": "https://v.animethemes.moe/Bleach-OP7.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png",
+      "popularity": {
+        "anilist": 543794,
+        "youtubeViews": 15957339,
+        "score": 0.7719
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "BlueLock-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Blue Lock",
+        "anilistId": 137822,
+        "malId": 49596,
+        "franchise": "blue-lock",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx137822-U8naszP96vzC.png"
+      },
+      "song": {
+        "title": "Chaos ga Kiwamaru",
+        "artists": [
+          "UNISON SQUARE GARDEN"
+        ]
+      },
+      "sequence": 1,
+      "year": 2022,
+      "video": {
+        "url": "https://v.animethemes.moe/BlueLock-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx137822-U8naszP96vzC.png",
+      "popularity": {
+        "anilist": 339220,
+        "youtubeViews": 10660058,
+        "score": 0.7305
+      },
+      "wave": 1
+    },
+    {
+      "id": "BokuDakeGaInaiMachi-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Boku dake ga Inai Machi",
+        "anilistId": 21234,
+        "malId": 31043,
+        "franchise": "erased",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21234-XmqW39aQ9o7O.jpg"
+      },
+      "song": {
+        "title": "Re:Re:",
+        "artists": [
+          "Asian Kung-Fu Generation"
+        ]
+      },
+      "sequence": 1,
+      "year": 2016,
+      "video": {
+        "url": "https://v.animethemes.moe/BokuDakeGaInaiMachi-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21234-XmqW39aQ9o7O.jpg",
+      "popularity": {
+        "anilist": 621626,
+        "youtubeViews": 29144445,
+        "score": 0.8366
+      },
+      "wave": 1
+    },
+    {
+      "id": "BokuNoHeroAcademia-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Boku no Hero Academia",
+        "anilistId": 21459,
+        "malId": 31964,
+        "franchise": "my-hero-academia",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21459-nYh85uj2Fuwr.jpg"
+      },
+      "song": {
+        "title": "The Day",
+        "artists": [
+          "Porno Graffitti"
+        ]
+      },
+      "sequence": 1,
+      "year": 2016,
+      "video": {
+        "url": "https://v.animethemes.moe/BokuNoHeroAcademia-OP1-NCBD1080.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21459-nYh85uj2Fuwr.jpg",
+      "popularity": {
+        "anilist": 897987,
+        "youtubeViews": 38333752,
+        "score": 0.8754
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "BokuNoHeroAcademiaS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Boku no Hero Academia 2nd Season",
+        "anilistId": 21856,
+        "malId": 33486,
+        "franchise": "my-hero-academia",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21856-gutauxhWAwn6.png"
+      },
+      "song": {
+        "title": "Peace Sign",
+        "artists": [
+          "Kenshi Yonezu"
+        ]
+      },
+      "sequence": 1,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/BokuNoHeroAcademiaS2-OP1-NCBD1080.webm",
+        "duration": 92.14
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21856-gutauxhWAwn6.png",
+      "popularity": {
+        "anilist": 670956,
+        "youtubeViews": 347348628,
+        "score": 0.9309
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "BokuNoHeroAcademiaS3-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Boku no Hero Academia 3rd Season",
+        "anilistId": 100166,
+        "malId": 36456,
+        "franchise": "my-hero-academia",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx100166-jUCZYbzn2XLw.jpg"
+      },
+      "song": {
+        "title": "ODD FUTURE",
+        "artists": [
+          "UVERworld"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/BokuNoHeroAcademiaS3-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx100166-jUCZYbzn2XLw.jpg",
+      "popularity": {
+        "anilist": 614973,
+        "score": 0.8788
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "BungouStrayDogs-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Bungou Stray Dogs",
+        "anilistId": 21311,
+        "malId": 31478,
+        "franchise": "bungo-stray-dogs",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21311-hAXyT8Yoh6G9.jpg"
+      },
+      "song": {
+        "title": "Trash Candy",
+        "artists": [
+          "GRANRODEO"
+        ]
+      },
+      "sequence": 1,
+      "year": 2016,
+      "video": {
+        "url": "https://v.animethemes.moe/BungouStrayDogs-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21311-hAXyT8Yoh6G9.jpg",
+      "popularity": {
+        "anilist": 431527,
+        "youtubeViews": 3713750,
+        "score": 0.7111
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "ChainsawMan-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Chainsaw Man",
+        "anilistId": 127230,
+        "malId": 44511,
+        "franchise": "chainsaw-man",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127230-DdP4vAdssLoz.png"
+      },
+      "song": {
+        "title": "KICK BACK",
+        "artists": [
+          "Kenshi Yonezu"
+        ]
+      },
+      "sequence": 1,
+      "year": 2022,
+      "video": {
+        "url": "https://v.animethemes.moe/ChainsawMan-OP1.webm",
+        "duration": 89.97
+      },
+      "highlight": {
+        "start": 50,
         "source": "manual"
       },
-      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b20605-k665mVkSug8D.jpg",
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127230-DdP4vAdssLoz.png",
       "popularity": {
-        "anilist": 0,
-        "score": 0
+        "anilist": 661948,
+        "youtubeViews": 183551897,
+        "score": 0.9072
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "ChainsawManRezeHen-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Chainsaw Man: Reze-hen",
+        "anilistId": 171627,
+        "malId": 57555,
+        "franchise": "chainsaw-man",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx171627-ZN9D7P46yHnw.png"
+      },
+      "song": {
+        "title": "IRIS OUT",
+        "artists": [
+          "Kenshi Yonezu"
+        ]
+      },
+      "sequence": 1,
+      "year": 2025,
+      "video": {
+        "url": "https://v.animethemes.moe/ChainsawManRezeHen-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx171627-ZN9D7P46yHnw.png",
+      "popularity": {
+        "anilist": 260711,
+        "youtubeViews": 247302898,
+        "score": 0.7884
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "CodeGeass-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Code Geass: Hangyaku no Lelouch",
+        "anilistId": 1575,
+        "malId": 1575,
+        "franchise": "code-geass",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1575-hsmWM2ydNm1m.jpg"
+      },
+      "song": {
+        "title": "COLORS",
+        "artists": [
+          "FLOW"
+        ]
+      },
+      "sequence": 1,
+      "year": 2006,
+      "video": {
+        "url": "https://v.animethemes.moe/CodeGeass-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1575-hsmWM2ydNm1m.jpg",
+      "popularity": {
+        "anilist": 519529,
+        "youtubeViews": 25932988,
+        "score": 0.833
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "CodeGeass-OP3",
+      "kind": "OP",
+      "anime": {
+        "title": "Code Geass: Hangyaku no Lelouch",
+        "anilistId": 1575,
+        "malId": 1575,
+        "franchise": "code-geass",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1575-hsmWM2ydNm1m.jpg"
+      },
+      "song": {
+        "title": "Hitomi no Tsubasa",
+        "artists": [
+          "access",
+          "access"
+        ]
+      },
+      "sequence": 3,
+      "year": 2006,
+      "video": {
+        "url": "https://v.animethemes.moe/CodeGeass-OP3.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1575-hsmWM2ydNm1m.jpg",
+      "popularity": {
+        "anilist": 519529,
+        "score": 0.82
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "CodeGeassR2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Code Geass: Hangyaku no Lelouch R2",
+        "anilistId": 2904,
+        "malId": 2904,
+        "franchise": "code-geass",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2904-Fet9Q33suC7G.jpg"
+      },
+      "song": {
+        "title": "02~O-Two~",
+        "artists": [
+          "Orange Range"
+        ]
+      },
+      "sequence": 1,
+      "year": 2008,
+      "video": {
+        "url": "https://v.animethemes.moe/CodeGeassR2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2904-Fet9Q33suC7G.jpg",
+      "popularity": {
+        "anilist": 374433,
+        "score": 0.81
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "CowboyBebop-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Cowboy Bebop",
+        "anilistId": 1,
+        "malId": 1,
+        "franchise": "cowboy-bebop",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1-GCsPm7waJ4kS.png"
+      },
+      "song": {
+        "title": "Tank!",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 1998,
+      "video": {
+        "url": "https://v.animethemes.moe/CowboyBebop-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1-GCsPm7waJ4kS.png",
+      "popularity": {
+        "anilist": 480576,
+        "score": 0.8409
+      },
+      "wave": 1
+    },
+    {
+      "id": "CyberpunkEdgerunners-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Cyberpunk: Edgerunners",
+        "anilistId": 120377,
+        "malId": 42310,
+        "franchise": "cyberpunk",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx120377-ayZPoxiWt4Li.jpg"
+      },
+      "song": {
+        "title": "This Fffire",
+        "artists": [
+          "Franz Ferdinand"
+        ]
+      },
+      "sequence": 1,
+      "year": 2022,
+      "video": {
+        "url": "https://v.animethemes.moe/CyberpunkEdgerunners-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx120377-ayZPoxiWt4Li.jpg",
+      "popularity": {
+        "anilist": 419688,
+        "youtubeViews": 17516703,
+        "score": 0.7537
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Dandadan-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Dandadan",
+        "anilistId": 171018,
+        "malId": 57334,
+        "franchise": "dan-da-dan",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx171018-60q1B6GK2Ghb.jpg"
+      },
+      "song": {
+        "title": "Otonoke",
+        "artists": [
+          "Creepy Nuts"
+        ]
+      },
+      "sequence": 1,
+      "year": 2024,
+      "video": {
+        "url": "https://v.animethemes.moe/Dandadan-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx171018-60q1B6GK2Ghb.jpg",
+      "popularity": {
+        "anilist": 405637,
+        "youtubeViews": 110059914,
+        "score": 0.8367
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "DandadanS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Dandadan 2nd Season",
+        "anilistId": 185660,
+        "malId": 60543,
+        "franchise": "dan-da-dan",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx185660-uB8RUMBGovGr.jpg"
+      },
+      "song": {
+        "title": "Kakumei Douchuu",
+        "artists": [
+          "AiNA THE END"
+        ]
+      },
+      "sequence": 1,
+      "year": 2025,
+      "video": {
+        "url": "https://v.animethemes.moe/DandadanS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx185660-uB8RUMBGovGr.jpg",
+      "popularity": {
+        "anilist": 239534,
+        "youtubeViews": 20627115,
+        "score": 0.7123
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "DarlingInTheFranXX-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Darling in the FranXX",
+        "anilistId": 99423,
+        "malId": 35849,
+        "franchise": "darling-in-the-franxx",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx99423-8MBxtwCeHf8B.png"
+      },
+      "song": {
+        "title": "KISS OF DEATH (Produced by HYDE)",
+        "artists": [
+          "Mika Nakashima"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/DarlingInTheFranXX-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx99423-8MBxtwCeHf8B.png",
+      "popularity": {
+        "anilist": 514936,
+        "youtubeViews": 28244151,
+        "score": 0.8046
+      },
+      "wave": 1
+    },
+    {
+      "id": "DeathNote-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Death Note",
+        "anilistId": 1535,
+        "malId": 1535,
+        "franchise": "death-note",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1535-kUgkcrfOrkUM.jpg"
+      },
+      "song": {
+        "title": "THE WORLD",
+        "artists": [
+          "Nightmare"
+        ]
+      },
+      "sequence": 1,
+      "year": 2006,
+      "video": {
+        "url": "https://v.animethemes.moe/DeathNote-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1535-kUgkcrfOrkUM.jpg",
+      "popularity": {
+        "anilist": 992609,
+        "youtubeViews": 26620413,
+        "score": 0.8817
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "DeathNote-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Death Note",
+        "anilistId": 1535,
+        "malId": 1535,
+        "franchise": "death-note",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1535-kUgkcrfOrkUM.jpg"
+      },
+      "song": {
+        "title": "What's up people?",
+        "artists": [
+          "Maximum the Hormone"
+        ]
+      },
+      "sequence": 2,
+      "year": 2006,
+      "video": {
+        "url": "https://v.animethemes.moe/DeathNote-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1535-kUgkcrfOrkUM.jpg",
+      "popularity": {
+        "anilist": 992609,
+        "youtubeViews": 15651003,
+        "score": 0.8537
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "DeathParade-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Death Parade",
+        "anilistId": 20931,
+        "malId": 28223,
+        "franchise": "death-parade",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx20931-bktYqOcxPERi.jpg"
+      },
+      "song": {
+        "title": "Flyers",
+        "artists": [
+          "BRADIO"
+        ]
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/DeathParade-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx20931-bktYqOcxPERi.jpg",
+      "popularity": {
+        "anilist": 477573,
+        "youtubeViews": 39376773,
+        "score": 0.8286
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "DevilmanCrybaby-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Devilman: Crybaby",
+        "anilistId": 98460,
+        "malId": 35120,
+        "franchise": "devilman-crybaby",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx98460-bLtH2c3jd6sV.png"
+      },
+      "song": {
+        "title": "MAN HUMAN (DEVILMAN crybaby Ver.)",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/DevilmanCrybaby-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx98460-bLtH2c3jd6sV.png",
+      "popularity": {
+        "anilist": 361981,
+        "score": 0.7502
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "DomesticNaKanojo-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Domestic na Kanojo",
+        "anilistId": 103139,
+        "malId": 37982,
+        "franchise": "domestic-girlfriend",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx103139-2TfvRyGTE1qp.jpg"
+      },
+      "song": {
+        "title": "Kawaki wo Ameku",
+        "artists": [
+          "Minami"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/DomesticNaKanojo-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx103139-2TfvRyGTE1qp.jpg",
+      "popularity": {
+        "anilist": 228841,
+        "youtubeViews": 21220604,
+        "score": 0.7578
+      },
+      "wave": 1
+    },
+    {
+      "id": "Dororo2019-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Dororo",
+        "anilistId": 101347,
+        "malId": 37520,
+        "franchise": "dororo",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101347-TGaDwEYqLfm1.jpg"
+      },
+      "song": {
+        "title": "Kaen",
+        "artists": [
+          "Ziyoou-vachi"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/Dororo2019-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101347-TGaDwEYqLfm1.jpg",
+      "popularity": {
+        "anilist": 385248,
+        "youtubeViews": 33400075,
+        "score": 0.793
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Dororo2019-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Dororo",
+        "anilistId": 101347,
+        "malId": 37520,
+        "franchise": "dororo",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101347-TGaDwEYqLfm1.jpg"
+      },
+      "song": {
+        "title": "Dororo",
+        "artists": [
+          "Asian Kung-Fu Generation"
+        ]
+      },
+      "sequence": 2,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/Dororo2019-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101347-TGaDwEYqLfm1.jpg",
+      "popularity": {
+        "anilist": 385248,
+        "youtubeViews": 3582153,
+        "score": 0.6887
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "DragonBallSuper-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Dragon Ball Super",
+        "anilistId": 21175,
+        "malId": 30694,
+        "franchise": "dragon-ball-z",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21175-EH06qlfF8TnB.jpg"
+      },
+      "song": {
+        "title": "Chouzetsu☆Dynamic!",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/DragonBallSuper-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21175-EH06qlfF8TnB.jpg",
+      "popularity": {
+        "anilist": 225567,
+        "youtubeViews": 2552248,
+        "score": 0.642
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "DragonBallZ-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Dragon Ball Z",
+        "anilistId": 813,
+        "malId": 813,
+        "franchise": "dragon-ball-z",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx813-ZhnFNOeCU5dQ.png"
+      },
+      "song": {
+        "title": "Cha-La Head-Cha-La",
+        "artists": [
+          "Hironobu Kageyama"
+        ]
+      },
+      "sequence": 1,
+      "year": 1989,
+      "video": {
+        "url": "https://v.animethemes.moe/DragonBallZ-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx813-ZhnFNOeCU5dQ.png",
+      "popularity": {
+        "anilist": 267122,
+        "youtubeViews": 15259614,
+        "score": 0.7437
+      },
+      "wave": 1
+    },
+    {
+      "id": "DrStone-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Dr. Stone",
+        "anilistId": 105333,
+        "malId": 38691,
+        "franchise": "dr-stone",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105333-GybuoSoOZfpH.jpg"
+      },
+      "song": {
+        "title": "Good Morning World!",
+        "artists": [
+          "BURNOUT SYNDROMES"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/DrStone-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105333-GybuoSoOZfpH.jpg",
+      "popularity": {
+        "anilist": 570837,
+        "youtubeViews": 34286893,
+        "score": 0.8229
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "DrStone-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Dr. Stone",
+        "anilistId": 105333,
+        "malId": 38691,
+        "franchise": "dr-stone",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105333-GybuoSoOZfpH.jpg"
+      },
+      "song": {
+        "title": "Sangenshoku",
+        "artists": [
+          "PELICAN FANCLUB"
+        ]
+      },
+      "sequence": 2,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/DrStone-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105333-GybuoSoOZfpH.jpg",
+      "popularity": {
+        "anilist": 570837,
+        "youtubeViews": 1612811,
+        "score": 0.7067
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "EnenNoShouboutai-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Enen no Shouboutai",
+        "anilistId": 105310,
+        "malId": 38671,
+        "franchise": "fire-force",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105310-2PKUvoaA6fTn.jpg"
+      },
+      "song": {
+        "title": "Inferno",
+        "artists": [
+          "Mrs. GREEN APPLE"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/EnenNoShouboutai-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105310-2PKUvoaA6fTn.jpg",
+      "popularity": {
+        "anilist": 498493,
+        "youtubeViews": 378782711,
+        "score": 0.8978
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "EnenNoShouboutai-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Enen no Shouboutai",
+        "anilistId": 105310,
+        "malId": 38671,
+        "franchise": "fire-force",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105310-2PKUvoaA6fTn.jpg"
+      },
+      "song": {
+        "title": "MAYDAY feat. Ryo from CRYSTAL LAKE",
+        "artists": [
+          "coldrain"
+        ]
+      },
+      "sequence": 2,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/EnenNoShouboutai-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105310-2PKUvoaA6fTn.jpg",
+      "popularity": {
+        "anilist": 498493,
+        "youtubeViews": 9469747,
+        "score": 0.7489
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "EromangaSensei-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Eromanga-sensei",
+        "anilistId": 21685,
+        "malId": 32901,
+        "franchise": "eromanga-sensei",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21685-h1SrcpaNnrIq.jpg"
+      },
+      "song": {
+        "title": "Hitorigoto",
+        "artists": [
+          "ClariS"
+        ]
+      },
+      "sequence": 1,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/EromangaSensei-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21685-h1SrcpaNnrIq.jpg",
+      "popularity": {
+        "anilist": 190157,
+        "youtubeViews": 8593189,
+        "score": 0.6737
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FairyTail-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Fairy Tail",
+        "anilistId": 6702,
+        "malId": 6702,
+        "franchise": "fairy-tail",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png"
+      },
+      "song": {
+        "title": "Snow Fairy",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/FairyTail-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png",
+      "popularity": {
+        "anilist": 390392,
+        "youtubeViews": 16130646,
+        "score": 0.7753
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FairyTail-OP12",
+      "kind": "OP",
+      "anime": {
+        "title": "Fairy Tail",
+        "anilistId": 6702,
+        "malId": 6702,
+        "franchise": "fairy-tail",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png"
+      },
+      "song": {
+        "title": "Tenohira",
+        "artists": []
+      },
+      "sequence": 12,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/FairyTail-OP12.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png",
+      "popularity": {
+        "anilist": 390392,
+        "youtubeViews": 6630354,
+        "score": 0.7005
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FairyTail-OP3",
+      "kind": "OP",
+      "anime": {
+        "title": "Fairy Tail",
+        "anilistId": 6702,
+        "malId": 6702,
+        "franchise": "fairy-tail",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png"
+      },
+      "song": {
+        "title": "ft.",
+        "artists": []
+      },
+      "sequence": 3,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/FairyTail-OP3.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png",
+      "popularity": {
+        "anilist": 390392,
+        "youtubeViews": 10180168,
+        "score": 0.7422
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FairyTail-OP6",
+      "kind": "OP",
+      "anime": {
+        "title": "Fairy Tail",
+        "anilistId": 6702,
+        "malId": 6702,
+        "franchise": "fairy-tail",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png"
+      },
+      "song": {
+        "title": "Fiesta",
+        "artists": []
+      },
+      "sequence": 6,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/FairyTail-OP6.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b6702-KI4qgSMyI8Pm.png",
+      "popularity": {
+        "anilist": 390392,
+        "youtubeViews": 8018590,
+        "score": 0.7184
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FateStayNightUBW-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Fate/stay night: Unlimited Blade Works (TV)",
+        "anilistId": 19603,
+        "malId": 22297,
+        "franchise": "fate-zero",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx19603-ycT0pyEgDVQu.jpg"
+      },
+      "song": {
+        "title": "ideal white",
+        "artists": [
+          "Mashiro Ayano"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/FateStayNightUBW-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx19603-ycT0pyEgDVQu.jpg",
+      "popularity": {
+        "anilist": 271911,
+        "youtubeViews": 4539912,
+        "score": 0.6921
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FateStayNightUBWS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Fate/stay night: Unlimited Blade Works 2nd Season",
+        "anilistId": 20792,
+        "malId": 28701,
+        "franchise": "fate-zero",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20792-Q53sZsUAh5FF.jpg"
+      },
+      "song": {
+        "title": "Brave Shine",
+        "artists": [
+          "Aimer"
+        ]
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/FateStayNightUBWS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20792-Q53sZsUAh5FF.jpg",
+      "popularity": {
+        "anilist": 208940,
+        "youtubeViews": 22874989,
+        "score": 0.7395
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FateZero-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Fate/Zero",
+        "anilistId": 10087,
+        "malId": 10087,
+        "franchise": "fate-zero",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10087-M4Hd9qrHGrXk.png"
+      },
+      "song": {
+        "title": "oath sign",
+        "artists": [
+          "LiSA"
+        ]
+      },
+      "sequence": 1,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/FateZero-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10087-M4Hd9qrHGrXk.png",
+      "popularity": {
+        "anilist": 355791,
+        "youtubeViews": 34039065,
+        "score": 0.8006
+      },
+      "wave": 1
+    },
+    {
+      "id": "FullmetalAlchemistBrotherhood-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Fullmetal Alchemist: Brotherhood",
+        "anilistId": 5114,
+        "malId": 5114,
+        "franchise": "fullmetal-alchemist",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5114-nSWCgQlmOMtj.jpg"
+      },
+      "song": {
+        "title": "again",
+        "artists": [
+          "Yui"
+        ]
+      },
+      "sequence": 1,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/FullmetalAlchemistBrotherhood-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5114-nSWCgQlmOMtj.jpg",
+      "popularity": {
+        "anilist": 751110,
+        "youtubeViews": 8468574,
+        "score": 0.8315
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FullmetalAlchemistBrotherhood-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Fullmetal Alchemist: Brotherhood",
+        "anilistId": 5114,
+        "malId": 5114,
+        "franchise": "fullmetal-alchemist",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5114-nSWCgQlmOMtj.jpg"
+      },
+      "song": {
+        "title": "Hologram",
+        "artists": [
+          "NICO Touches the Walls"
+        ]
+      },
+      "sequence": 2,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/FullmetalAlchemistBrotherhood-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5114-nSWCgQlmOMtj.jpg",
+      "popularity": {
+        "anilist": 751110,
+        "youtubeViews": 14346582,
+        "score": 0.8326
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FullmetalAlchemistBrotherhood-OP4",
+      "kind": "OP",
+      "anime": {
+        "title": "Fullmetal Alchemist: Brotherhood",
+        "anilistId": 5114,
+        "malId": 5114,
+        "franchise": "fullmetal-alchemist",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5114-nSWCgQlmOMtj.jpg"
+      },
+      "song": {
+        "title": "Period",
+        "artists": [
+          "CHEMISTRY"
+        ]
+      },
+      "sequence": 4,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/FullmetalAlchemistBrotherhood-OP4.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5114-nSWCgQlmOMtj.jpg",
+      "popularity": {
+        "anilist": 751110,
+        "youtubeViews": 36556272,
+        "score": 0.8562
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "FumetsuNoAnataE-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Fumetsu no Anata e",
+        "anilistId": 114535,
+        "malId": 41025,
+        "franchise": "to-your-eternity",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx114535-y3NnjexcqKG1.jpg"
+      },
+      "song": {
+        "title": "PINK BLOOD",
+        "artists": [
+          "Hikaru Utada"
+        ]
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/FumetsuNoAnataE-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx114535-y3NnjexcqKG1.jpg",
+      "popularity": {
+        "anilist": 326300,
+        "youtubeViews": 17048730,
+        "score": 0.7412
+      },
+      "wave": 1
+    },
+    {
+      "id": "Gintama-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Gintama",
+        "anilistId": 918,
+        "malId": 918,
+        "franchise": "gintama",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx918-iOaeBVUn4uK7.jpg"
+      },
+      "song": {
+        "title": "Pray",
+        "artists": [
+          "Tommy heavenly⁶"
+        ]
+      },
+      "sequence": 1,
+      "year": 2006,
+      "video": {
+        "url": "https://v.animethemes.moe/Gintama-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx918-iOaeBVUn4uK7.jpg",
+      "popularity": {
+        "anilist": 304235,
+        "youtubeViews": 7399155,
+        "score": 0.7111
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Gintama-OP1-YorinukiGintamaSan",
+      "kind": "OP",
+      "anime": {
+        "title": "Gintama",
+        "anilistId": 918,
+        "malId": 918,
+        "franchise": "gintama",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx918-iOaeBVUn4uK7.jpg"
+      },
+      "song": {
+        "title": "Bakuchi Dancer",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2006,
+      "video": {
+        "url": "https://v.animethemes.moe/Gintama-OP1-YorinukiGintamaSan.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx918-iOaeBVUn4uK7.jpg",
+      "popularity": {
+        "anilist": 304235,
+        "youtubeViews": 8355354,
+        "score": 0.6784
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Gintama-OP5",
+      "kind": "OP",
+      "anime": {
+        "title": "Gintama",
+        "anilistId": 918,
+        "malId": 918,
+        "franchise": "gintama",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx918-iOaeBVUn4uK7.jpg"
+      },
+      "song": {
+        "title": "DONTEN",
+        "artists": [
+          "DOES"
+        ]
+      },
+      "sequence": 5,
+      "year": 2006,
+      "video": {
+        "url": "https://v.animethemes.moe/Gintama-OP5.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx918-iOaeBVUn4uK7.jpg",
+      "popularity": {
+        "anilist": 304235,
+        "youtubeViews": 5538198,
+        "score": 0.678
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Gintama-OP7",
+      "kind": "OP",
+      "anime": {
+        "title": "Gintama",
+        "anilistId": 918,
+        "malId": 918,
+        "franchise": "gintama",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx918-iOaeBVUn4uK7.jpg"
+      },
+      "song": {
+        "title": "Stairway Generation",
+        "artists": [
+          "Base Ball Bear"
+        ]
+      },
+      "sequence": 7,
+      "year": 2006,
+      "video": {
+        "url": "https://v.animethemes.moe/Gintama-OP7.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx918-iOaeBVUn4uK7.jpg",
+      "popularity": {
+        "anilist": 304235,
+        "youtubeViews": 2982696,
+        "score": 0.6442
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "GoblinSlayer-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Goblin Slayer",
+        "anilistId": 101165,
+        "malId": 37349,
+        "franchise": "goblin-slayer",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101165-v5NwPXWPFDuD.jpg"
+      },
+      "song": {
+        "title": "Rightfully",
+        "artists": [
+          "Mili"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/GoblinSlayer-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101165-v5NwPXWPFDuD.jpg",
+      "popularity": {
+        "anilist": 311793,
+        "youtubeViews": 32878026,
+        "score": 0.7804
+      },
+      "wave": 1
+    },
+    {
+      "id": "GoldenKamuy-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Golden Kamuy",
+        "anilistId": 99699,
+        "malId": 36028,
+        "franchise": "golden-kamuy",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99699-mBCjpoWpAVGX.jpg"
+      },
+      "song": {
+        "title": "Winding Road",
+        "artists": [
+          "MAN WITH A MISSION"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/GoldenKamuy-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99699-mBCjpoWpAVGX.jpg",
+      "popularity": {
+        "anilist": 143495,
+        "youtubeViews": 14380128,
+        "score": 0.6557
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "GotoubunNoHanayome-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Gotoubun no Hanayome",
+        "anilistId": 103572,
+        "malId": 38101,
+        "franchise": "the-quintessential-quintuplets",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx103572-cchriAdH95cQ.png"
+      },
+      "song": {
+        "title": "Gotoubun no Kimochi",
+        "artists": [
+          "Nakano-ke no Itsutsugo",
+          "Nakano-ke no Itsutsugo",
+          "Nakano-ke no Itsutsugo",
+          "Nakano-ke no Itsutsugo",
+          "Nakano-ke no Itsutsugo"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/GotoubunNoHanayome-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx103572-cchriAdH95cQ.png",
+      "popularity": {
+        "anilist": 335285,
+        "youtubeViews": 11322091,
+        "score": 0.7308
+      },
+      "wave": 1
+    },
+    {
+      "id": "Haikyuu-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Haikyuu!!",
+        "anilistId": 20464,
+        "malId": 20583,
+        "franchise": "haikyu",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20464-ooZUyBe4ptp9.png"
+      },
+      "song": {
+        "title": "Imagination",
+        "artists": [
+          "SPYAIR"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/Haikyuu-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20464-ooZUyBe4ptp9.png",
+      "popularity": {
+        "anilist": 598408,
+        "youtubeViews": 6846000,
+        "score": 0.7705
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "HaikyuuS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Haikyuu!! Second Season",
+        "anilistId": 20992,
+        "malId": 28891,
+        "franchise": "haikyu",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20992-aHgNbcalVEqk.png"
+      },
+      "song": {
+        "title": "I'm A Believer",
+        "artists": [
+          "SPYAIR"
+        ]
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/HaikyuuS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20992-aHgNbcalVEqk.png",
+      "popularity": {
+        "anilist": 408021,
+        "score": 0.7836
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "HaikyuuS2-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Haikyuu!! Second Season",
+        "anilistId": 20992,
+        "malId": 28891,
+        "franchise": "haikyu",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20992-aHgNbcalVEqk.png"
+      },
+      "song": {
+        "title": "Fly High!!",
+        "artists": [
+          "BURNOUT SYNDROMES"
+        ]
+      },
+      "sequence": 2,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/HaikyuuS2-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20992-aHgNbcalVEqk.png",
+      "popularity": {
+        "anilist": 408021,
+        "youtubeViews": 33296072,
+        "score": 0.7892
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "HatarakuMaouSama-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Hataraku Maou-sama!",
+        "anilistId": 15809,
+        "malId": 15809,
+        "franchise": "the-devil-is-a-part-timer",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx15809-ECv3HyOYJKrk.jpg"
+      },
+      "song": {
+        "title": "ZERO!!",
+        "artists": [
+          "Minami Kuribayashi"
+        ]
+      },
+      "sequence": 1,
+      "year": 2013,
+      "video": {
+        "url": "https://v.animethemes.moe/HatarakuMaouSama-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx15809-ECv3HyOYJKrk.jpg",
+      "popularity": {
+        "anilist": 404651,
+        "score": 0.7674
+      },
+      "wave": 1
+    },
+    {
+      "id": "Horimiya-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Horimiya",
+        "anilistId": 124080,
+        "malId": 42897,
+        "franchise": "horimiya",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx124080-3i22mRVPBS0T.jpg"
+      },
+      "song": {
+        "title": "Iro Kousui",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/Horimiya-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx124080-3i22mRVPBS0T.jpg",
+      "popularity": {
+        "anilist": 562722,
+        "youtubeViews": 6621384,
+        "score": 0.74
+      },
+      "wave": 1
+    },
+    {
+      "id": "HunterHunter2011-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Hunter x Hunter",
+        "anilistId": 11061,
+        "malId": 11061,
+        "franchise": "hunter-x-hunter-2011",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11061-y5gsT1hoHuHw.png"
+      },
+      "song": {
+        "title": "departure!",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/HunterHunter2011-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11061-y5gsT1hoHuHw.png",
+      "popularity": {
+        "anilist": 865533,
+        "youtubeViews": 11796404,
+        "score": 0.8283
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Inuyashiki-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Inuyashiki",
+        "anilistId": 97922,
+        "malId": 34542,
+        "franchise": "inuyashiki-last-hero",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97922-qrGn5fkQinDs.jpg"
+      },
+      "song": {
+        "title": "My Hero",
+        "artists": [
+          "MAN WITH A MISSION"
+        ]
+      },
+      "sequence": 1,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/Inuyashiki-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97922-qrGn5fkQinDs.jpg",
+      "popularity": {
+        "anilist": 178310,
+        "youtubeViews": 22993723,
+        "score": 0.7327
+      },
+      "wave": 1
+    },
+    {
+      "id": "Jigokuraku-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Jigokuraku",
+        "anilistId": 128893,
+        "malId": 46569,
+        "franchise": "hell-s-paradise",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx128893-Gc2t8b8M0mVu.jpg"
+      },
+      "song": {
+        "title": "W●RK",
+        "artists": [
+          "millennium parade",
+          "Ringo Shiina"
+        ]
+      },
+      "sequence": 1,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/Jigokuraku-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx128893-Gc2t8b8M0mVu.jpg",
+      "popularity": {
+        "anilist": 379041,
+        "youtubeViews": 32994837,
+        "score": 0.7708
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "JojoNoKimyouNaBouken-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "JoJo no Kimyou na Bouken",
+        "anilistId": 14719,
+        "malId": 14719,
+        "franchise": "jojo-s-bizarre-adventure-tv",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx14719-VT5dRzTBSZ0w.jpg"
+      },
+      "song": {
+        "title": "JoJo ~Sono Chi no Sadame~",
+        "artists": [
+          "Hiroaki TOMMY Tominaga"
+        ]
+      },
+      "sequence": 1,
+      "year": 2012,
+      "video": {
+        "url": "https://v.animethemes.moe/JojoNoKimyouNaBouken-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx14719-VT5dRzTBSZ0w.jpg",
+      "popularity": {
+        "anilist": 494752,
+        "score": 0.8433
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "JojoNoKimyouNaBouken-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "JoJo no Kimyou na Bouken",
+        "anilistId": 14719,
+        "malId": 14719,
+        "franchise": "jojo-s-bizarre-adventure-tv",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx14719-VT5dRzTBSZ0w.jpg"
+      },
+      "song": {
+        "title": "BLOODY STREAM",
+        "artists": [
+          "Coda"
+        ]
+      },
+      "sequence": 2,
+      "year": 2012,
+      "video": {
+        "url": "https://v.animethemes.moe/JojoNoKimyouNaBouken-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx14719-VT5dRzTBSZ0w.jpg",
+      "popularity": {
+        "anilist": 494752,
+        "youtubeViews": 86707305,
+        "score": 0.8485
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "JojoNoKimyouNaBoukenS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "JoJo no Kimyou na Bouken Part 3: Stardust Crusaders",
+        "anilistId": 20474,
+        "malId": 20899,
+        "franchise": "jojo-s-bizarre-adventure-tv",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20474-xuqem5GBlBtb.jpg"
+      },
+      "song": {
+        "title": "STAND PROUD",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/JojoNoKimyouNaBoukenS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20474-xuqem5GBlBtb.jpg",
+      "popularity": {
+        "anilist": 356028,
+        "youtubeViews": 41064484,
+        "score": 0.7938
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "JujutsuKaisen-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Jujutsu Kaisen",
+        "anilistId": 113415,
+        "malId": 40748,
+        "franchise": "jujutsu-kaisen",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg"
+      },
+      "song": {
+        "title": "Kaikai Kitan",
+        "artists": [
+          "Eve"
+        ]
+      },
+      "sequence": 1,
+      "year": 2020,
+      "video": {
+        "url": "https://v.animethemes.moe/JujutsuKaisen-OP1.webm",
+        "duration": 90.1
+      },
+      "highlight": {
+        "start": 44,
+        "source": "manual"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
+      "popularity": {
+        "anilist": 1007104,
+        "youtubeViews": 84902204,
+        "score": 0.9063
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "JujutsuKaisen-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Jujutsu Kaisen",
+        "anilistId": 113415,
+        "malId": 40748,
+        "franchise": "jujutsu-kaisen",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg"
+      },
+      "song": {
+        "title": "VIVID VICE",
+        "artists": [
+          "Who-ya Extended"
+        ]
+      },
+      "sequence": 2,
+      "year": 2020,
+      "video": {
+        "url": "https://v.animethemes.moe/JujutsuKaisen-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
+      "popularity": {
+        "anilist": 1007104,
+        "youtubeViews": 22617309,
+        "score": 0.849
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "JujutsuKaisenS2-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Jujutsu Kaisen 2nd Season",
+        "anilistId": 145064,
+        "malId": 51009,
+        "franchise": "jujutsu-kaisen",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx145064-hSNRJM03pvv1.jpg"
+      },
+      "song": {
+        "title": "SPECIALZ",
+        "artists": [
+          "King Gnu"
+        ]
+      },
+      "sequence": 2,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/JujutsuKaisenS2-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx145064-hSNRJM03pvv1.jpg",
+      "popularity": {
+        "anilist": 514449,
+        "youtubeViews": 212946109,
+        "score": 0.8699
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KaguyaSamaWaKokurasetai-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen",
+        "anilistId": 101921,
+        "malId": 37999,
+        "franchise": "kaguya-sama",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101921-ufrjLzhSz7L1.jpg"
+      },
+      "song": {
+        "title": "Love Dramatic feat. Rikka Ihara",
+        "artists": [
+          "Masayuki Suzuki"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/KaguyaSamaWaKokurasetai-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101921-ufrjLzhSz7L1.jpg",
+      "popularity": {
+        "anilist": 575619,
+        "youtubeViews": 12819854,
+        "score": 0.795
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KaguyaSamaWaKokurasetaiS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kaguya-sama wa Kokurasetai?: Tensai-tachi no Renai Zunousen",
+        "anilistId": 112641,
+        "malId": 40591,
+        "franchise": "kaguya-sama",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx112641-zoGC8d6FaPXU.jpg"
+      },
+      "song": {
+        "title": "DADDY! DADDY! DO! feat. Airi Suzuki",
+        "artists": [
+          "Masayuki Suzuki",
+          "Airi Suzuki"
+        ]
+      },
+      "sequence": 1,
+      "year": 2020,
+      "video": {
+        "url": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx112641-zoGC8d6FaPXU.jpg",
+      "popularity": {
+        "anilist": 445734,
+        "youtubeViews": 39682906,
+        "score": 0.8238
+      },
+      "wave": 1
+    },
+    {
+      "id": "Kaijuu8Gou-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kaijuu 8-gou",
+        "anilistId": 153288,
+        "malId": 52588,
+        "franchise": "kaiju-no-8",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx153288-25FBfFJzEQ5O.jpg"
+      },
+      "song": {
+        "title": "Abyss",
+        "artists": [
+          "YUNGBLUD"
+        ]
+      },
+      "sequence": 1,
+      "year": 2024,
+      "video": {
+        "url": "https://v.animethemes.moe/Kaijuu8Gou-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx153288-25FBfFJzEQ5O.jpg",
+      "popularity": {
+        "anilist": 296542,
+        "youtubeViews": 23865987,
+        "score": 0.7407
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Kakegurui-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kakegurui",
+        "anilistId": 98314,
+        "malId": 34933,
+        "franchise": "kakegurui",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b98314-TSJykxVwCCQN.jpg"
+      },
+      "song": {
+        "title": "Deal with the devil",
+        "artists": [
+          "Tia"
+        ]
+      },
+      "sequence": 1,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/Kakegurui-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b98314-TSJykxVwCCQN.jpg",
+      "popularity": {
+        "anilist": 466161,
+        "youtubeViews": 12440591,
+        "score": 0.7662
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KamiNoTou-OP1-KO",
+      "kind": "OP",
+      "anime": {
+        "title": "Kami no Tou",
+        "anilistId": 115230,
+        "malId": 40221,
+        "franchise": "tower-of-god",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx115230-QHOdSN7yt8ab.jpg"
+      },
+      "song": {
+        "title": "TOP",
+        "artists": [
+          "Stray Kids"
+        ]
+      },
+      "sequence": 1,
+      "year": 2020,
+      "video": {
+        "url": "https://v.animethemes.moe/KamiNoTou-OP1-KO.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx115230-QHOdSN7yt8ab.jpg",
+      "popularity": {
+        "anilist": 343989,
+        "youtubeViews": 21034117,
+        "score": 0.6958
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Kanokari-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kanojo, Okarishimasu",
+        "anilistId": 113813,
+        "malId": 40839,
+        "franchise": "rent-a-girlfriend",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113813-SnljeXpU3Pw7.jpg"
+      },
+      "song": {
+        "title": "Centimeter",
+        "artists": [
+          "the peggies"
+        ]
+      },
+      "sequence": 1,
+      "year": 2020,
+      "video": {
+        "url": "https://v.animethemes.moe/Kanokari-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113813-SnljeXpU3Pw7.jpg",
+      "popularity": {
+        "anilist": 315518,
+        "score": 0.7716
+      },
+      "wave": 1
+    },
+    {
+      "id": "KekkaiSensen-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kekkai Sensen",
+        "anilistId": 20727,
+        "malId": 24439,
+        "franchise": "blood-blockade-battlefront",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20727-jgVnxLCHAKqZ.jpg"
+      },
+      "song": {
+        "title": "Hello, world!",
+        "artists": [
+          "BUMP OF CHICKEN"
+        ]
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/KekkaiSensen-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20727-jgVnxLCHAKqZ.jpg",
+      "popularity": {
+        "anilist": 235703,
+        "youtubeViews": 83209813,
+        "score": 0.8153
+      },
+      "wave": 1
+    },
+    {
+      "id": "KimetsuNoYaiba-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kimetsu no Yaiba",
+        "anilistId": 101922,
+        "malId": 38000,
+        "franchise": "demon-slayer",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg"
+      },
+      "song": {
+        "title": "Gurenge",
+        "artists": [
+          "LiSA"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/KimetsuNoYaiba-OP1.webm",
+        "duration": 89.35
+      },
+      "highlight": {
+        "start": 55,
+        "source": "manual"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg",
+      "popularity": {
+        "anilist": 1023802,
+        "youtubeViews": 172159287,
+        "score": 0.9373
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KimetsuNoYaibaKatanakajiNoSatoHen-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kimetsu no Yaiba: Katanakaji no Sato-hen",
+        "anilistId": 145139,
+        "malId": 51019,
+        "franchise": "demon-slayer",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx145139-rRimpHGWLhym.png"
+      },
+      "song": {
+        "title": "Kizuna no Kiseki",
+        "artists": [
+          "MAN WITH A MISSION",
+          "milet"
+        ]
+      },
+      "sequence": 1,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/KimetsuNoYaibaKatanakajiNoSatoHen-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx145139-rRimpHGWLhym.png",
+      "popularity": {
+        "anilist": 388231,
+        "youtubeViews": 158570782,
+        "score": 0.8369
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KimetsuNoYaibaYuukakuHen-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kimetsu no Yaiba: Yuukaku-hen",
+        "anilistId": 142329,
+        "malId": 47778,
+        "franchise": "demon-slayer",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx142329-kET1PIXJv2eW.jpg"
+      },
+      "song": {
+        "title": "Zankyou Zanka",
+        "artists": [
+          "Aimer"
+        ]
+      },
+      "sequence": 1,
+      "year": 2022,
+      "video": {
+        "url": "https://v.animethemes.moe/KimetsuNoYaibaYuukakuHen-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx142329-kET1PIXJv2eW.jpg",
+      "popularity": {
+        "anilist": 501162,
+        "score": 0.8453
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KimiNoNaWa-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kimi no Na wa.",
+        "anilistId": 21519,
+        "malId": 32281,
+        "franchise": "your-name",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21519-SUo3ZQuCbYhJ.png"
+      },
+      "song": {
+        "title": "Yume Tourou",
+        "artists": [
+          "RADWIMPS"
+        ]
+      },
+      "sequence": 1,
+      "year": 2016,
+      "video": {
+        "url": "https://v.animethemes.moe/KimiNoNaWa-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21519-SUo3ZQuCbYhJ.png",
+      "popularity": {
+        "anilist": 735679,
+        "youtubeViews": 251092,
+        "score": 0.6729
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KimiUso-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Shigatsu wa Kimi no Uso",
+        "anilistId": 20665,
+        "malId": 23273,
+        "franchise": "your-lie-in-april",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20665-TLgkL8T8IRFd.png"
+      },
+      "song": {
+        "title": "Hikaru nara",
+        "artists": [
+          "Goose House"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/KimiUso-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20665-TLgkL8T8IRFd.png",
+      "popularity": {
+        "anilist": 630890,
+        "youtubeViews": 26986944,
+        "score": 0.8366
+      },
+      "wave": 1
+    },
+    {
+      "id": "KimiUso-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Shigatsu wa Kimi no Uso",
+        "anilistId": 20665,
+        "malId": 23273,
+        "franchise": "your-lie-in-april",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20665-TLgkL8T8IRFd.png"
+      },
+      "song": {
+        "title": "Nanairo Symphony",
+        "artists": [
+          "Coala Mode."
+        ]
+      },
+      "sequence": 2,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/KimiUso-OP2.webm",
+        "duration": 90.06
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20665-TLgkL8T8IRFd.png",
+      "popularity": {
+        "anilist": 630890,
+        "youtubeViews": 3938802,
+        "score": 0.7467
+      },
+      "wave": 1
+    },
+    {
+      "id": "Kiseijuu-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kiseijuu: Sei no Kakuritsu",
+        "anilistId": 20623,
+        "malId": 22535,
+        "franchise": "parasyte-the-maxim",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20623-dUARfggnNDOe.jpg"
+      },
+      "song": {
+        "title": "Let Me Hear",
+        "artists": [
+          "Fear, and Loathing in Las Vegas"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/Kiseijuu-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20623-dUARfggnNDOe.jpg",
+      "popularity": {
+        "anilist": 513667,
+        "score": 0.8505
+      },
+      "wave": 1
+    },
+    {
+      "id": "KobayashiSanChiNoMaidDragon-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kobayashi-san Chi no Maid Dragon",
+        "anilistId": 21776,
+        "malId": 33206,
+        "franchise": "miss-kobayashi-s-dragon-maid",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21776-bwPaYKhnKfUs.png"
+      },
+      "song": {
+        "title": "Aozora no Rhapsody",
+        "artists": [
+          "fhána"
+        ]
+      },
+      "sequence": 1,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/KobayashiSanChiNoMaidDragon-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21776-bwPaYKhnKfUs.png",
+      "popularity": {
+        "anilist": 336860,
+        "youtubeViews": 9394628,
+        "score": 0.7379
+      },
+      "wave": 1
+    },
+    {
+      "id": "KomiSanWaKomyushouDesu-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Komi-san wa, Comyushou desu.",
+        "anilistId": 133965,
+        "malId": 48926,
+        "franchise": "komi-can-t-communicate",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx133965-9TZBS4m4yvED.png"
+      },
+      "song": {
+        "title": "Cinderella",
+        "artists": [
+          "Cider Girl"
+        ]
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/KomiSanWaKomyushouDesu-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx133965-9TZBS4m4yvED.png",
+      "popularity": {
+        "anilist": 331133,
+        "youtubeViews": 14177877,
+        "score": 0.7418
+      },
+      "wave": 1
+    },
+    {
+      "id": "KOn-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "K-On!",
+        "anilistId": 5680,
+        "malId": 5680,
+        "franchise": "k-on",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5680-r3AI3Cwfv0Aq.png"
+      },
+      "song": {
+        "title": "Cagayake! GIRLS",
+        "artists": [
+          "Aki Toyosaki",
+          "Youko Hikasa",
+          "Minako Kotobuki",
+          "Satomi Satou"
+        ]
+      },
+      "sequence": 1,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/KOn-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5680-r3AI3Cwfv0Aq.png",
+      "popularity": {
+        "anilist": 287518,
+        "score": 0.759
+      },
+      "wave": 1
+    },
+    {
+      "id": "KurokoNoBasket-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kuroko no Basket",
+        "anilistId": 11771,
+        "malId": 11771,
+        "franchise": "kuroko-s-basketball",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11771-uvr44RAwRxPw.jpg"
+      },
+      "song": {
+        "title": "Can Do",
+        "artists": [
+          "GRANRODEO"
+        ]
+      },
+      "sequence": 1,
+      "year": 2012,
+      "video": {
+        "url": "https://v.animethemes.moe/KurokoNoBasket-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11771-uvr44RAwRxPw.jpg",
+      "popularity": {
+        "anilist": 294817,
+        "youtubeViews": 11851695,
+        "score": 0.7218
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KurokoNoBasket-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Kuroko no Basket",
+        "anilistId": 11771,
+        "malId": 11771,
+        "franchise": "kuroko-s-basketball",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11771-uvr44RAwRxPw.jpg"
+      },
+      "song": {
+        "title": "RIMFIRE",
+        "artists": [
+          "GRANRODEO"
+        ]
+      },
+      "sequence": 2,
+      "year": 2012,
+      "video": {
+        "url": "https://v.animethemes.moe/KurokoNoBasket-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11771-uvr44RAwRxPw.jpg",
+      "popularity": {
+        "anilist": 294817,
+        "score": 0.7019
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KurokoNoBasketS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kuroko no Basket 2nd Season",
+        "anilistId": 16894,
+        "malId": 16894,
+        "franchise": "kuroko-s-basketball",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16894-iXt8GDs1L6dr.jpg"
+      },
+      "song": {
+        "title": "The Other Self",
+        "artists": [
+          "GRANRODEO"
+        ]
+      },
+      "sequence": 1,
+      "year": 2013,
+      "video": {
+        "url": "https://v.animethemes.moe/KurokoNoBasketS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16894-iXt8GDs1L6dr.jpg",
+      "popularity": {
+        "anilist": 187665,
+        "youtubeViews": 6149961,
+        "score": 0.6683
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Kuroshitsuji-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kuroshitsuji",
+        "anilistId": 4898,
+        "malId": 4898,
+        "franchise": "black-butler",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx4898-mW4gabZvwmLC.jpg"
+      },
+      "song": {
+        "title": "Monokuro No Kiss",
+        "artists": [
+          "SID"
+        ]
+      },
+      "sequence": 1,
+      "year": 2008,
+      "video": {
+        "url": "https://v.animethemes.moe/Kuroshitsuji-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx4898-mW4gabZvwmLC.jpg",
+      "popularity": {
+        "anilist": 267336,
+        "youtubeViews": 4669497,
+        "score": 0.6915
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KusuriyaNoHitorigoto-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kusuriya no Hitorigoto",
+        "anilistId": 161645,
+        "malId": 54492,
+        "franchise": "the-apothecary-diaries",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx161645-QLbzHXiYRgV2.jpg"
+      },
+      "song": {
+        "title": "Hana ni Natte",
+        "artists": [
+          "Ryokuoushoku Shakai"
+        ]
+      },
+      "sequence": 1,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx161645-QLbzHXiYRgV2.jpg",
+      "popularity": {
+        "anilist": 352620,
+        "youtubeViews": 13637521,
+        "score": 0.7473
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "KusuriyaNoHitorigoto-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Kusuriya no Hitorigoto",
+        "anilistId": 161645,
+        "malId": 54492,
+        "franchise": "the-apothecary-diaries",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx161645-QLbzHXiYRgV2.jpg"
+      },
+      "song": {
+        "title": "Ambivalent",
+        "artists": [
+          "Uru"
+        ]
+      },
+      "sequence": 2,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx161645-QLbzHXiYRgV2.jpg",
+      "popularity": {
+        "anilist": 352620,
+        "youtubeViews": 22955759,
+        "score": 0.7477
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "LogHorizon-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Log Horizon",
+        "anilistId": 17265,
+        "malId": 17265,
+        "franchise": "log-horizon",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx17265-RyErURYesjJt.jpg"
+      },
+      "song": {
+        "title": "database feat. TAKUMA (10 Feet)",
+        "artists": [
+          "MAN WITH A MISSION"
+        ]
+      },
+      "sequence": 1,
+      "year": 2013,
+      "video": {
+        "url": "https://v.animethemes.moe/LogHorizon-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx17265-RyErURYesjJt.jpg",
+      "popularity": {
+        "anilist": 243664,
+        "youtubeViews": 16609434,
+        "score": 0.7363
+      },
+      "wave": 1
+    },
+    {
+      "id": "MadeInAbyss-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Made in Abyss",
+        "anilistId": 97986,
+        "malId": 34599,
+        "franchise": "made-in-abyss",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97986-TQ7dCgbS3y5s.jpg"
+      },
+      "song": {
+        "title": "Deep in Abyss",
+        "artists": [
+          "Mariya Ise",
+          "Miyu Tomita"
+        ]
+      },
+      "sequence": 2,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/MadeInAbyss-OP2.webm",
+        "duration": 89.6
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97986-TQ7dCgbS3y5s.jpg",
+      "popularity": {
+        "anilist": 416988,
+        "youtubeViews": 15881020,
+        "score": 0.7595
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "MadokaMagica-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mahou Shoujo Madoka★Magica",
+        "anilistId": 9756,
+        "malId": 9756,
+        "franchise": "puella-magi-madoka-magica",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9756-QnUGwlwwnsuN.jpg"
+      },
+      "song": {
+        "title": "Connect",
+        "artists": [
+          "ClariS"
+        ]
+      },
+      "sequence": 1,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/MadokaMagica-OP1-NCBD1080.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9756-QnUGwlwwnsuN.jpg",
+      "popularity": {
+        "anilist": 337154,
+        "youtubeViews": 16554082,
+        "score": 0.7703
+      },
+      "wave": 1
+    },
+    {
+      "id": "MagiLabyrinthOfMagic-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Magi: The Labyrinth of Magic",
+        "anilistId": 14513,
+        "malId": 14513,
+        "franchise": "magi",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx14513-HuUdrFFYftA7.jpg"
+      },
+      "song": {
+        "title": "V.I.P",
+        "artists": [
+          "SID"
+        ]
+      },
+      "sequence": 1,
+      "year": 2012,
+      "video": {
+        "url": "https://v.animethemes.moe/MagiLabyrinthOfMagic-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx14513-HuUdrFFYftA7.jpg",
+      "popularity": {
+        "anilist": 238083,
+        "youtubeViews": 2619681,
+        "score": 0.661
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "MahoukaKoukouNoRettousei-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mahouka Koukou no Rettousei",
+        "anilistId": 20458,
+        "malId": 20785,
+        "franchise": "the-irregular-at-magic-high-school",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20458-tGh343Ew10yU.jpg"
+      },
+      "song": {
+        "title": "Rising Hope",
+        "artists": [
+          "LiSA"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/MahoukaKoukouNoRettousei-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20458-tGh343Ew10yU.jpg",
+      "popularity": {
+        "anilist": 266521,
+        "youtubeViews": 35709015,
+        "score": 0.7671
+      },
+      "wave": 1
+    },
+    {
+      "id": "MahoutsukaiNoYome-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mahoutsukai no Yome",
+        "anilistId": 98436,
+        "malId": 35062,
+        "franchise": "the-ancient-magus-bride",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx98436-n7sK6POCd0XV.png"
+      },
+      "song": {
+        "title": "Here",
+        "artists": [
+          "JUNNA"
+        ]
+      },
+      "sequence": 1,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/MahoutsukaiNoYome-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx98436-n7sK6POCd0XV.png",
+      "popularity": {
+        "anilist": 252050,
+        "youtubeViews": 17689117,
+        "score": 0.743
+      },
+      "wave": 1
+    },
+    {
+      "id": "MashleS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mashle 2nd Season",
+        "anilistId": 166610,
+        "malId": 55813,
+        "franchise": "mashle",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx166610-S5q7V2v5zdDK.jpg"
+      },
+      "song": {
+        "title": "Bling-Bang-Bang-Born",
+        "artists": [
+          "Creepy Nuts"
+        ]
+      },
+      "sequence": 1,
+      "year": 2024,
+      "video": {
+        "url": "https://v.animethemes.moe/MashleS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx166610-S5q7V2v5zdDK.jpg",
+      "popularity": {
+        "anilist": 191663,
+        "youtubeViews": 546923166,
+        "score": 0.8822
+      },
+      "wave": 1
+    },
+    {
+      "id": "MiraiNikki-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mirai Nikki",
+        "anilistId": 10620,
+        "malId": 10620,
+        "franchise": "the-future-diary",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10620-dUZeNej0W4QN.png"
+      },
+      "song": {
+        "title": "Kuusou Mesorogiwi",
+        "artists": [
+          "Yousei Teikoku"
+        ]
+      },
+      "sequence": 1,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/MiraiNikki-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10620-dUZeNej0W4QN.png",
+      "popularity": {
+        "anilist": 441736,
+        "youtubeViews": 39125111,
+        "score": 0.8187
+      },
+      "wave": 1
+    },
+    {
+      "id": "MiraiNikki-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Mirai Nikki",
+        "anilistId": 10620,
+        "malId": 10620,
+        "franchise": "the-future-diary",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10620-dUZeNej0W4QN.png"
+      },
+      "song": {
+        "title": "Dead END",
+        "artists": [
+          "Faylan"
+        ]
+      },
+      "sequence": 2,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/MiraiNikki-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10620-dUZeNej0W4QN.png",
+      "popularity": {
+        "anilist": 441736,
+        "youtubeViews": 12283872,
+        "score": 0.7414
+      },
+      "wave": 1
+    },
+    {
+      "id": "MobPsycho100-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mob Psycho 100",
+        "anilistId": 21507,
+        "malId": 32182,
+        "franchise": "mob-psycho-100",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21507-6YUSbh2m0N1p.jpg"
+      },
+      "song": {
+        "title": "99",
+        "artists": [
+          "MOB CHOIR"
+        ]
+      },
+      "sequence": 1,
+      "year": 2016,
+      "video": {
+        "url": "https://v.animethemes.moe/MobPsycho100-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21507-6YUSbh2m0N1p.jpg",
+      "popularity": {
+        "anilist": 645200,
+        "youtubeViews": 53751910,
+        "score": 0.8438
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "MobPsycho100S2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mob Psycho 100 II",
+        "anilistId": 101338,
+        "malId": 37510,
+        "franchise": "mob-psycho-100",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101338-rokVscjRYzdP.jpg"
+      },
+      "song": {
+        "title": "99.9",
+        "artists": [
+          "sajou no hana",
+          "sajou no hana",
+          "MOB CHOIR"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/MobPsycho100S2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101338-rokVscjRYzdP.jpg",
+      "popularity": {
+        "anilist": 460856,
+        "youtubeViews": 20375985,
+        "score": 0.7963
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Monster-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Monster",
+        "anilistId": 19,
+        "malId": 19,
+        "franchise": "monster",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx19-gtMC64182sm4.jpg"
+      },
+      "song": {
+        "title": "GRAIN",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2004,
+      "video": {
+        "url": "https://v.animethemes.moe/Monster-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx19-gtMC64182sm4.jpg",
+      "popularity": {
+        "anilist": 356208,
+        "youtubeViews": 1382909,
+        "score": 0.6564
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "MushokuTensei-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mushoku Tensei: Isekai Ittara Honki Dasu",
+        "anilistId": 108465,
+        "malId": 39535,
+        "franchise": "mushoku-tensei",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx108465-1ANspF1EWyFx.jpg"
+      },
+      "song": {
+        "title": "Tabibito no Uta",
+        "artists": [
+          "Yuiko Oohara"
+        ]
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/MushokuTensei-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx108465-1ANspF1EWyFx.jpg",
+      "popularity": {
+        "anilist": 478068,
+        "youtubeViews": 4451059,
+        "score": 0.7249
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "MushokuTenseiPart2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mushoku Tensei: Isekai Ittara Honki Dasu Part 2",
+        "anilistId": 127720,
+        "malId": 45576,
+        "franchise": "mushoku-tensei",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127720-ADJgIrUVMdU9.jpg"
+      },
+      "song": {
+        "title": "Mezame no Uta",
+        "artists": [
+          "Yuiko Oohara"
+        ]
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/MushokuTenseiPart2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127720-ADJgIrUVMdU9.jpg",
+      "popularity": {
+        "anilist": 338604,
+        "score": 0.716
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "MushokuTenseiS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Mushoku Tensei II: Isekai Ittara Honki Dasu",
+        "anilistId": 146065,
+        "malId": 51179,
+        "franchise": "mushoku-tensei",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx146065-IjirxRK26O03.png"
+      },
+      "song": {
+        "title": "spiral",
+        "artists": [
+          "LONGMAN"
+        ]
+      },
+      "sequence": 1,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/MushokuTenseiS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx146065-IjirxRK26O03.png",
+      "popularity": {
+        "anilist": 277976,
+        "youtubeViews": 34258035,
+        "score": 0.7518
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NanatsuNoTaizai-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Nanatsu no Taizai",
+        "anilistId": 20789,
+        "malId": 23755,
+        "franchise": "the-seven-deadly-sins",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20789-Ma5ouSYPkru9.jpg"
+      },
+      "song": {
+        "title": "Netsujou no Spectrum",
+        "artists": [
+          "Ikimonogakari"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/NanatsuNoTaizai-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20789-Ma5ouSYPkru9.jpg",
+      "popularity": {
+        "anilist": 542927,
+        "youtubeViews": 26139046,
+        "score": 0.8141
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NanatsuNoTaizai-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Nanatsu no Taizai",
+        "anilistId": 20789,
+        "malId": 23755,
+        "franchise": "the-seven-deadly-sins",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20789-Ma5ouSYPkru9.jpg"
+      },
+      "song": {
+        "title": "Seven Deadly Sins",
+        "artists": [
+          "MAN WITH A MISSION"
+        ]
+      },
+      "sequence": 2,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/NanatsuNoTaizai-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20789-Ma5ouSYPkru9.jpg",
+      "popularity": {
+        "anilist": 542927,
+        "youtubeViews": 20814662,
+        "score": 0.7939
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NanatsuNoTaizaiImashimeNoFukkatsu-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Nanatsu no Taizai: Imashime no Fukkatsu",
+        "anilistId": 99539,
+        "malId": 34577,
+        "franchise": "the-seven-deadly-sins",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99539-caPX28RSsgRP.jpg"
+      },
+      "song": {
+        "title": "Howling",
+        "artists": [
+          "FLOW",
+          "GRANRODEO"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99539-caPX28RSsgRP.jpg",
+      "popularity": {
+        "anilist": 293136,
+        "youtubeViews": 30834939,
+        "score": 0.7575
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Naruto-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Naruto",
+        "anilistId": 20,
+        "malId": 20,
+        "franchise": "naruto",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg"
+      },
+      "song": {
+        "title": "R★O★C★K★S",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2002,
+      "video": {
+        "url": "https://v.animethemes.moe/Naruto-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg",
+      "popularity": {
+        "anilist": 748648,
+        "score": 0.8899
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Naruto-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Naruto",
+        "anilistId": 20,
+        "malId": 20,
+        "franchise": "naruto",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg"
+      },
+      "song": {
+        "title": "Haruka Kanata",
+        "artists": [
+          "Asian Kung-Fu Generation"
+        ]
+      },
+      "sequence": 2,
+      "year": 2002,
+      "video": {
+        "url": "https://v.animethemes.moe/Naruto-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg",
+      "popularity": {
+        "anilist": 748648,
+        "youtubeViews": 114128432,
+        "score": 0.8942
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Naruto-OP4",
+      "kind": "OP",
+      "anime": {
+        "title": "Naruto",
+        "anilistId": 20,
+        "malId": 20,
+        "franchise": "naruto",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg"
+      },
+      "song": {
+        "title": "GO!!!",
+        "artists": [
+          "FLOW"
+        ]
+      },
+      "sequence": 4,
+      "year": 2002,
+      "video": {
+        "url": "https://v.animethemes.moe/Naruto-OP4.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg",
+      "popularity": {
+        "anilist": 748648,
+        "youtubeViews": 50497335,
+        "score": 0.8504
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Naruto-OP9",
+      "kind": "OP",
+      "anime": {
+        "title": "Naruto",
+        "anilistId": 20,
+        "malId": 20,
+        "franchise": "naruto",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg"
+      },
+      "song": {
+        "title": "YURA YURA",
+        "artists": [
+          "Hearts Grow"
+        ]
+      },
+      "sequence": 9,
+      "year": 2002,
+      "video": {
+        "url": "https://v.animethemes.moe/Naruto-OP9.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg",
+      "popularity": {
+        "anilist": 748648,
+        "score": 0.8449
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NarutoShippuuden-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Naruto: Shippuuden",
+        "anilistId": 1735,
+        "malId": 1735,
+        "franchise": "naruto",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png"
+      },
+      "song": {
+        "title": "Hero's Come Back",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2007,
+      "video": {
+        "url": "https://v.animethemes.moe/NarutoShippuuden-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png",
+      "popularity": {
+        "anilist": 629238,
+        "youtubeViews": 36085950,
+        "score": 0.8415
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NarutoShippuuden-OP16",
+      "kind": "OP",
+      "anime": {
+        "title": "Naruto: Shippuuden",
+        "anilistId": 1735,
+        "malId": 1735,
+        "franchise": "naruto",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png"
+      },
+      "song": {
+        "title": "Silhouette",
+        "artists": [
+          "KANA-BOON"
+        ]
+      },
+      "sequence": 16,
+      "year": 2007,
+      "video": {
+        "url": "https://v.animethemes.moe/NarutoShippuuden-OP16.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png",
+      "popularity": {
+        "anilist": 629238,
+        "youtubeViews": 371131165,
+        "score": 0.8971
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NarutoShippuuden-OP3",
+      "kind": "OP",
+      "anime": {
+        "title": "Naruto: Shippuuden",
+        "anilistId": 1735,
+        "malId": 1735,
+        "franchise": "naruto",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png"
+      },
+      "song": {
+        "title": "Blue Bird",
+        "artists": [
+          "Ikimonogakari"
+        ]
+      },
+      "sequence": 3,
+      "year": 2007,
+      "video": {
+        "url": "https://v.animethemes.moe/NarutoShippuuden-OP3.webm"
+      },
+      "highlight": {
+        "start": 42,
+        "source": "manual"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png",
+      "popularity": {
+        "anilist": 629238,
+        "youtubeViews": 27020528,
+        "score": 0.8254
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NarutoShippuuden-OP6",
+      "kind": "OP",
+      "anime": {
+        "title": "Naruto: Shippuuden",
+        "anilistId": 1735,
+        "malId": 1735,
+        "franchise": "naruto",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png"
+      },
+      "song": {
+        "title": "Sign",
+        "artists": [
+          "FLOW"
+        ]
+      },
+      "sequence": 6,
+      "year": 2007,
+      "video": {
+        "url": "https://v.animethemes.moe/NarutoShippuuden-OP6.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png",
+      "popularity": {
+        "anilist": 629238,
+        "youtubeViews": 129130445,
+        "score": 0.8697
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Nichijou-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Nichijou",
+        "anilistId": 10165,
+        "malId": 10165,
+        "franchise": "nichijou",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10165-tw8Cz7K9tfVJ.png"
+      },
+      "song": {
+        "title": "Hyadain no Kakakata☆Kataomoi - C",
+        "artists": [
+          "Hyadain"
+        ]
+      },
+      "sequence": 1,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/Nichijou-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx10165-tw8Cz7K9tfVJ.png",
+      "popularity": {
+        "anilist": 247030,
+        "youtubeViews": 12705600,
+        "score": 0.7324
+      },
+      "wave": 1
+    },
+    {
+      "id": "NoGameNoLife-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "No Game No Life",
+        "anilistId": 19815,
+        "malId": 19815,
+        "franchise": "no-game-no-life",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b19815-sEOQ9yQaPKlk.jpg"
+      },
+      "song": {
+        "title": "This game",
+        "artists": [
+          "Konomi Suzuki"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/NoGameNoLife-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b19815-sEOQ9yQaPKlk.jpg",
+      "popularity": {
+        "anilist": 553160,
+        "youtubeViews": 19702928,
+        "score": 0.8209
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NoGameNoLife-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "No Game No Life",
+        "anilistId": 19815,
+        "malId": 19815,
+        "franchise": "no-game-no-life",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b19815-sEOQ9yQaPKlk.jpg"
+      },
+      "song": {
+        "title": "Onegai☆Snyaiper",
+        "artists": [
+          "Miyuki Sawashiro"
+        ]
+      },
+      "sequence": 2,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/NoGameNoLife-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b19815-sEOQ9yQaPKlk.jpg",
+      "popularity": {
+        "anilist": 553160,
+        "score": 0.7774
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "NoragamiAragoto-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Noragami Aragoto",
+        "anilistId": 21128,
+        "malId": 30503,
+        "franchise": "noragami",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21128-eQgH3TG4nngo.jpg"
+      },
+      "song": {
+        "title": "Kyouran Hey Kids!!",
+        "artists": [
+          "THE ORAL CIGARETTES"
+        ]
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/NoragamiAragoto-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21128-eQgH3TG4nngo.jpg",
+      "popularity": {
+        "anilist": 316908,
+        "youtubeViews": 219185021,
+        "score": 0.879
+      },
+      "wave": 1
+    },
+    {
+      "id": "OnePiece-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "One Piece",
+        "anilistId": 21,
+        "malId": 21,
+        "franchise": "one-piece",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg"
+      },
+      "song": {
+        "title": "We Are!",
+        "artists": [
+          "Hiroshi Kitadani"
+        ]
+      },
+      "sequence": 1,
+      "year": 1999,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePiece-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+      "popularity": {
+        "anilist": 777443,
+        "youtubeViews": 38396568,
+        "score": 0.8523
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OnePiece-OP13",
+      "kind": "OP",
+      "anime": {
+        "title": "One Piece",
+        "anilistId": 21,
+        "malId": 21,
+        "franchise": "one-piece",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg"
+      },
+      "song": {
+        "title": "One Day",
+        "artists": []
+      },
+      "sequence": 13,
+      "year": 1999,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePiece-OP13.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+      "popularity": {
+        "anilist": 777443,
+        "youtubeViews": 34429499,
+        "score": 0.8124
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OnePiece-OP15",
+      "kind": "OP",
+      "anime": {
+        "title": "One Piece",
+        "anilistId": 21,
+        "malId": 21,
+        "franchise": "one-piece",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg"
+      },
+      "song": {
+        "title": "We go!",
+        "artists": [
+          "Hiroshi Kitadani"
+        ]
+      },
+      "sequence": 15,
+      "year": 1999,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePiece-OP15.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+      "popularity": {
+        "anilist": 777443,
+        "score": 0.8256
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OnePiece-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "One Piece",
+        "anilistId": 21,
+        "malId": 21,
+        "franchise": "one-piece",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg"
+      },
+      "song": {
+        "title": "Believe",
+        "artists": [
+          "Folder5"
+        ]
+      },
+      "sequence": 2,
+      "year": 1999,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePiece-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+      "popularity": {
+        "anilist": 777443,
+        "youtubeViews": 13806016,
+        "score": 0.7991
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OnePiece-OP20",
+      "kind": "OP",
+      "anime": {
+        "title": "One Piece",
+        "anilistId": 21,
+        "malId": 21,
+        "franchise": "one-piece",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg"
+      },
+      "song": {
+        "title": "Hope",
+        "artists": []
+      },
+      "sequence": 20,
+      "year": 1999,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePiece-OP20.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+      "popularity": {
+        "anilist": 777443,
+        "youtubeViews": 47496500,
+        "score": 0.816
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OnePiece-OP5",
+      "kind": "OP",
+      "anime": {
+        "title": "One Piece",
+        "anilistId": 21,
+        "malId": 21,
+        "franchise": "one-piece",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg"
+      },
+      "song": {
+        "title": "Kokoro no Chizu",
+        "artists": []
+      },
+      "sequence": 5,
+      "year": 1999,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePiece-OP5.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+      "popularity": {
+        "anilist": 777443,
+        "youtubeViews": 6108719,
+        "score": 0.7642
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OnePiece-OP6",
+      "kind": "OP",
+      "anime": {
+        "title": "One Piece",
+        "anilistId": 21,
+        "malId": 21,
+        "franchise": "one-piece",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg"
+      },
+      "song": {
+        "title": "Brand New World",
+        "artists": []
+      },
+      "sequence": 6,
+      "year": 1999,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePiece-OP6.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+      "popularity": {
+        "anilist": 777443,
+        "score": 0.8492
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OnePiece-OP9",
+      "kind": "OP",
+      "anime": {
+        "title": "One Piece",
+        "anilistId": 21,
+        "malId": 21,
+        "franchise": "one-piece",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg"
+      },
+      "song": {
+        "title": "Jungle P",
+        "artists": []
+      },
+      "sequence": 9,
+      "year": 1999,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePiece-OP9.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+      "popularity": {
+        "anilist": 777443,
+        "youtubeViews": 9012875,
+        "score": 0.7624
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OnePunchMan-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "One Punch Man",
+        "anilistId": 21087,
+        "malId": 30276,
+        "franchise": "one-punch-man",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21087-B5DHjqZ3kW4b.jpg"
+      },
+      "song": {
+        "title": "THE HERO !! ~Okoreru Kobushi ni Hi wo Tsukero~",
+        "artists": [
+          "JAM Project",
+          "JAM Project",
+          "JAM Project",
+          "JAM Project",
+          "JAM Project"
+        ]
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePunchMan-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21087-B5DHjqZ3kW4b.jpg",
+      "popularity": {
+        "anilist": 786456,
+        "youtubeViews": 107148969,
+        "score": 0.9079
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OnePunchManS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "One Punch Man 2nd Season",
+        "anilistId": 97668,
+        "malId": 34134,
+        "franchise": "one-punch-man",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97668-nC8gQrXVxt7k.png"
+      },
+      "song": {
+        "title": "Seijaku no Apostle",
+        "artists": [
+          "JAM Project",
+          "JAM Project",
+          "JAM Project",
+          "JAM Project",
+          "JAM Project"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/OnePunchManS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97668-nC8gQrXVxt7k.png",
+      "popularity": {
+        "anilist": 479194,
+        "youtubeViews": 2610430,
+        "score": 0.7118
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OshiNoKo-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "[Oshi no Ko]",
+        "anilistId": 150672,
+        "malId": 52034,
+        "franchise": "oshi-no-ko",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx150672-WqmmwZ4nMzAy.png"
+      },
+      "song": {
+        "title": "Idol",
+        "artists": [
+          "YOASOBI"
+        ]
+      },
+      "sequence": 1,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/OshiNoKo-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx150672-WqmmwZ4nMzAy.png",
+      "popularity": {
+        "anilist": 342247,
+        "youtubeViews": 14742482,
+        "score": 0.7631
+      },
+      "wave": 1
+    },
+    {
+      "id": "OshiNoKoS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "[Oshi no Ko] 2nd Season",
+        "anilistId": 166531,
+        "malId": 55791,
+        "franchise": "oshi-no-ko",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx166531-dAL5MsqDHUkj.jpg"
+      },
+      "song": {
+        "title": "Fatal",
+        "artists": [
+          "GEMN"
+        ]
+      },
+      "sequence": 1,
+      "year": 2024,
+      "video": {
+        "url": "https://v.animethemes.moe/OshiNoKoS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx166531-dAL5MsqDHUkj.jpg",
+      "popularity": {
+        "anilist": 186144,
+        "youtubeViews": 83788140,
+        "score": 0.7562
+      },
+      "wave": 1
+    },
+    {
+      "id": "OusamaRanking-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Ousama Ranking",
+        "anilistId": 113717,
+        "malId": 40834,
+        "franchise": "ranking-of-kings",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113717-9sNnN8WRgK15.jpg"
+      },
+      "song": {
+        "title": "BOY",
+        "artists": [
+          "King Gnu"
+        ]
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/OusamaRanking-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113717-9sNnN8WRgK15.jpg",
+      "popularity": {
+        "anilist": 230536,
+        "youtubeViews": 54001530,
+        "score": 0.7502
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OusamaRanking-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Ousama Ranking",
+        "anilistId": 113717,
+        "malId": 40834,
+        "franchise": "ranking-of-kings",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113717-9sNnN8WRgK15.jpg"
+      },
+      "song": {
+        "title": "Hadaka no Yuusha",
+        "artists": [
+          "Vaundy"
+        ]
+      },
+      "sequence": 2,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/OusamaRanking-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113717-9sNnN8WRgK15.jpg",
+      "popularity": {
+        "anilist": 230536,
+        "youtubeViews": 8409456,
+        "score": 0.6986
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Overlord-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Overlord",
+        "anilistId": 20832,
+        "malId": 29803,
+        "franchise": "overlord",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20832-vUNm5zrYWifc.jpg"
+      },
+      "song": {
+        "title": "Clattanoia",
+        "artists": [
+          "OxT"
+        ]
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/Overlord-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20832-vUNm5zrYWifc.jpg",
+      "popularity": {
+        "anilist": 417685,
+        "youtubeViews": 35342429,
+        "score": 0.805
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "OverlordS3-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Overlord III",
+        "anilistId": 101474,
+        "malId": 37675,
+        "franchise": "overlord",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101474-tGRyvSAWMjU9.jpg"
+      },
+      "song": {
+        "title": "VORACITY",
+        "artists": [
+          "MYTH & ROID"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/OverlordS3-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101474-tGRyvSAWMjU9.jpg",
+      "popularity": {
+        "anilist": 253824,
+        "youtubeViews": 17236109,
+        "score": 0.7322
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Pokemon-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Pokemon",
+        "anilistId": 527,
+        "malId": 527,
+        "franchise": "pokemon",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b527-t6dBVJ5OVcXK.png"
+      },
+      "song": {
+        "title": "Mezase Pokemon Master",
+        "artists": [
+          "Rika Matsumoto"
+        ]
+      },
+      "sequence": 1,
+      "year": 1997,
+      "video": {
+        "url": "https://v.animethemes.moe/Pokemon-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b527-t6dBVJ5OVcXK.png",
+      "popularity": {
+        "anilist": 152519,
+        "youtubeViews": 41079973,
+        "score": 0.6922
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "ReZeroS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season",
+        "anilistId": 108632,
+        "malId": 39587,
+        "franchise": "re-zero-starting-life-in-another-world",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx108632-lQWnmw7XaNOK.jpg"
+      },
+      "song": {
+        "title": "Realize",
+        "artists": [
+          "Konomi Suzuki"
+        ]
+      },
+      "sequence": 1,
+      "year": 2020,
+      "video": {
+        "url": "https://v.animethemes.moe/ReZeroS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx108632-lQWnmw7XaNOK.jpg",
+      "popularity": {
+        "anilist": 394933,
+        "score": 0.7945
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "ReZeroS2Part2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season Part 2",
+        "anilistId": 119661,
+        "malId": 42203,
+        "franchise": "re-zero-starting-life-in-another-world",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx119661-GDbUZxrZMz01.png"
+      },
+      "song": {
+        "title": "Long shot",
+        "artists": [
+          "Mayu Maeshima"
+        ]
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/ReZeroS2Part2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx119661-GDbUZxrZMz01.png",
+      "popularity": {
+        "anilist": 321140,
+        "score": 0.7576
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "ReZeroS3-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Re:Zero kara Hajimeru Isekai Seikatsu 3rd Season",
+        "anilistId": 163134,
+        "malId": 54857,
+        "franchise": "re-zero-starting-life-in-another-world",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx163134-yieRFbvUOH9a.jpg"
+      },
+      "song": {
+        "title": "Reweave",
+        "artists": [
+          "Konomi Suzuki"
+        ]
+      },
+      "sequence": 1,
+      "year": 2024,
+      "video": {
+        "url": "https://v.animethemes.moe/ReZeroS3-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx163134-yieRFbvUOH9a.jpg",
+      "popularity": {
+        "anilist": 209907,
+        "score": 0.6644
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Sakurasou-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Sakurasou no Pet na Kanojo",
+        "anilistId": 13759,
+        "malId": 13759,
+        "franchise": "the-pet-girl-of-sakurasou",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx13759-xNf0gJK4Axt2.jpg"
+      },
+      "song": {
+        "title": "Kimi ga Yume wo Tsuretekita",
+        "artists": [
+          "Ai Kayano"
+        ]
+      },
+      "sequence": 1,
+      "year": 2012,
+      "video": {
+        "url": "https://v.animethemes.moe/Sakurasou-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx13759-xNf0gJK4Axt2.jpg",
+      "popularity": {
+        "anilist": 283886,
+        "score": 0.7376
+      },
+      "wave": 1
+    },
+    {
+      "id": "SamuraiChamploo-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Samurai Champloo",
+        "anilistId": 205,
+        "malId": 205,
+        "franchise": "samurai-champloo",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx205-7tHVFu6dPBm9.png"
+      },
+      "song": {
+        "title": "Battlecry",
+        "artists": [
+          "Shing02"
+        ]
+      },
+      "sequence": 1,
+      "year": 2004,
+      "video": {
+        "url": "https://v.animethemes.moe/SamuraiChamploo-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx205-7tHVFu6dPBm9.png",
+      "popularity": {
+        "anilist": 288122,
+        "youtubeViews": 13001812,
+        "score": 0.7409
+      },
+      "wave": 1
+    },
+    {
+      "id": "SerialExperimentsLain-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Serial Experiments Lain",
+        "anilistId": 339,
+        "malId": 339,
+        "franchise": "serial-experiments-lain",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx339-xF2wp1NQuQ4r.png"
+      },
+      "song": {
+        "title": "DUVET",
+        "artists": [
+          "BOA"
+        ]
+      },
+      "sequence": 1,
+      "year": 1998,
+      "video": {
+        "url": "https://v.animethemes.moe/SerialExperimentsLain-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx339-xF2wp1NQuQ4r.png",
+      "popularity": {
+        "anilist": 262272,
+        "youtubeViews": 64898380,
+        "score": 0.8179
+      },
+      "wave": 1
+    },
+    {
+      "id": "ShangrilaFrontier-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su",
+        "anilistId": 151970,
+        "malId": 52347,
+        "franchise": "shangri-la-frontier",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151970-xtIx3VqEk02X.jpg"
+      },
+      "song": {
+        "title": "BROKEN GAMES",
+        "artists": [
+          "FZMZ"
+        ]
+      },
+      "sequence": 1,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/ShangrilaFrontier-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151970-xtIx3VqEk02X.jpg",
+      "popularity": {
+        "anilist": 201916,
+        "youtubeViews": 24833179,
+        "score": 0.732
+      },
+      "wave": 1
+    },
+    {
+      "id": "ShieldHero-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Tate no Yuusha no Nariagari",
+        "anilistId": 99263,
+        "malId": 35790,
+        "franchise": "the-rising-of-the-shield-hero",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99263-LcazQwdlWzMy.jpg"
+      },
+      "song": {
+        "title": "RISE",
+        "artists": [
+          "MADKID"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/ShieldHero-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99263-LcazQwdlWzMy.jpg",
+      "popularity": {
+        "anilist": 474354,
+        "youtubeViews": 35276384,
+        "score": 0.8051
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "ShieldHero-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Tate no Yuusha no Nariagari",
+        "anilistId": 99263,
+        "malId": 35790,
+        "franchise": "the-rising-of-the-shield-hero",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99263-LcazQwdlWzMy.jpg"
+      },
+      "song": {
+        "title": "FAITH",
+        "artists": [
+          "MADKID"
+        ]
+      },
+      "sequence": 2,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/ShieldHero-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99263-LcazQwdlWzMy.jpg",
+      "popularity": {
+        "anilist": 474354,
+        "youtubeViews": 12781027,
+        "score": 0.7567
       },
       "wave": 1,
       "seenBy": [
@@ -44,10 +5732,11 @@
       "id": "ShingekiNoKyojin-OP1",
       "kind": "OP",
       "anime": {
-        "title": "Shingeki no Kyojin",
-        "anilistId": 16498,
+        "title": "Shingeki no Kyojin OVA",
+        "anilistId": 18397,
+        "malId": 18397,
         "franchise": "attack-on-titan",
-        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg"
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx18397-AnpwhLkSjYL1.jpg"
       },
       "song": {
         "title": "Guren no Yumiya",
@@ -62,116 +5751,46 @@
       },
       "highlight": {
         "start": 36,
+        "source": "manual"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx18397-AnpwhLkSjYL1.jpg",
+      "popularity": {
+        "anilist": 134415,
+        "youtubeViews": 54510,
+        "score": 0.3591
+      },
+      "wave": 1
+    },
+    {
+      "id": "ShingekiNoKyojin-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Shingeki no Kyojin",
+        "anilistId": 16498,
+        "malId": 16498,
+        "franchise": "attack-on-titan",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg"
+      },
+      "song": {
+        "title": "Jiyuu no Tsubasa",
+        "artists": [
+          "Linked Horizon"
+        ]
+      },
+      "sequence": 2,
+      "year": 2013,
+      "video": {
+        "url": "https://v.animethemes.moe/ShingekiNoKyojin-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
         "source": "default"
       },
       "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg",
       "popularity": {
-        "anilist": 0,
-        "score": 0
-      },
-      "wave": 1,
-      "seenBy": [
-        "Alex",
-        "Ami"
-      ]
-    },
-    {
-      "id": "ChainsawMan-OP1",
-      "kind": "OP",
-      "anime": {
-        "title": "Chainsaw Man",
-        "anilistId": 127230,
-        "franchise": "chainsaw-man",
-        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127230-DdP4vAdssLoz.png"
-      },
-      "song": {
-        "title": "KICK BACK",
-        "artists": [
-          "Kenshi Yonezu"
-        ]
-      },
-      "sequence": 1,
-      "year": 2022,
-      "video": {
-        "url": "https://v.animethemes.moe/ChainsawMan-OP1.webm"
-      },
-      "highlight": {
-        "start": 50,
-        "source": "default"
-      },
-      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127230-DdP4vAdssLoz.png",
-      "popularity": {
-        "anilist": 0,
-        "score": 0
-      },
-      "wave": 1,
-      "seenBy": [
-        "Ami"
-      ]
-    },
-    {
-      "id": "JujutsuKaisen-OP1",
-      "kind": "OP",
-      "anime": {
-        "title": "Jujutsu Kaisen",
-        "anilistId": 113415,
-        "franchise": "jujutsu-kaisen",
-        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg"
-      },
-      "song": {
-        "title": "Kaikai Kitan",
-        "artists": [
-          "Eve"
-        ]
-      },
-      "sequence": 1,
-      "year": 2020,
-      "video": {
-        "url": "https://v.animethemes.moe/JujutsuKaisen-OP1.webm"
-      },
-      "highlight": {
-        "start": 44,
-        "source": "default"
-      },
-      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
-      "popularity": {
-        "anilist": 0,
-        "score": 0
-      },
-      "wave": 1,
-      "seenBy": [
-        "Alex",
-        "Ami"
-      ]
-    },
-    {
-      "id": "KimetsuNoYaiba-OP1",
-      "kind": "OP",
-      "anime": {
-        "title": "Kimetsu no Yaiba",
-        "anilistId": 101922,
-        "franchise": "demon-slayer",
-        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg"
-      },
-      "song": {
-        "title": "Gurenge",
-        "artists": [
-          "LiSA"
-        ]
-      },
-      "sequence": 1,
-      "year": 2019,
-      "video": {
-        "url": "https://v.animethemes.moe/KimetsuNoYaiba-OP1.webm"
-      },
-      "highlight": {
-        "start": 55,
-        "source": "default"
-      },
-      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg",
-      "popularity": {
-        "anilist": 0,
-        "score": 0
+        "anilist": 1089419,
+        "youtubeViews": 36656864,
+        "score": 0.8872
       },
       "wave": 1,
       "seenBy": [
@@ -179,39 +5798,1231 @@
       ]
     },
     {
-      "id": "NarutoShippuuden-OP3",
+      "id": "ShingekiNoKyojinS2-OP1",
       "kind": "OP",
       "anime": {
-        "title": "Naruto: Shippuuden",
-        "anilistId": 1735,
-        "franchise": "naruto",
-        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png"
+        "title": "Shingeki no Kyojin Season 2",
+        "anilistId": 20958,
+        "malId": 25777,
+        "franchise": "attack-on-titan",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20958-HuFJyr54Mmir.jpg"
       },
       "song": {
-        "title": "Blue Bird",
+        "title": "Shinzou wo Sasageyo!",
         "artists": [
-          "Ikimono-gakari"
+          "Linked Horizon"
         ]
       },
-      "sequence": 3,
-      "year": 2008,
+      "sequence": 1,
+      "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/NarutoShippuuden-OP3.webm"
+        "url": "https://v.animethemes.moe/ShingekiNoKyojinS2-OP1.webm",
+        "duration": 90.07
       },
       "highlight": {
-        "start": 42,
+        "start": 45,
         "source": "default"
       },
-      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png",
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20958-HuFJyr54Mmir.jpg",
       "popularity": {
-        "anilist": 0,
-        "score": 0
+        "anilist": 755583,
+        "youtubeViews": 214876568,
+        "score": 0.9268
       },
       "wave": 1,
       "seenBy": [
-        "Alex",
-        "Ami"
+        "Alex"
       ]
+    },
+    {
+      "id": "ShokugekiNoSouma-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Shokugeki no Souma: Food Wars",
+        "anilistId": 20923,
+        "malId": 28171,
+        "franchise": "food-wars",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20923-pNT38pjW3RFH.jpg"
+      },
+      "song": {
+        "title": "Kibou no Uta",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/ShokugekiNoSouma-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20923-pNT38pjW3RFH.jpg",
+      "popularity": {
+        "anilist": 411707,
+        "youtubeViews": 1010013,
+        "score": 0.6751
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "ShokugekiNoSouma-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Shokugeki no Souma: Food Wars",
+        "anilistId": 20923,
+        "malId": 28171,
+        "franchise": "food-wars",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20923-pNT38pjW3RFH.jpg"
+      },
+      "song": {
+        "title": "Rising Rainbow",
+        "artists": []
+      },
+      "sequence": 2,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/ShokugekiNoSouma-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20923-pNT38pjW3RFH.jpg",
+      "popularity": {
+        "anilist": 411707,
+        "youtubeViews": 5707235,
+        "score": 0.7212
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "ShokugekiNoSoumaSanNoSara-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Shokugeki no Souma: San no Sara",
+        "anilistId": 99255,
+        "malId": 35788,
+        "franchise": "food-wars",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx99255-heGTtj5b4owl.jpg"
+      },
+      "song": {
+        "title": "BRAVER",
+        "artists": [
+          "ZAQ"
+        ]
+      },
+      "sequence": 1,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/ShokugekiNoSoumaSanNoSara-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx99255-heGTtj5b4owl.jpg",
+      "popularity": {
+        "anilist": 232099,
+        "youtubeViews": 4150421,
+        "score": 0.6637
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SoloLeveling-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Ore dake Level Up na Ken",
+        "anilistId": 151807,
+        "malId": 52299,
+        "franchise": "solo-leveling",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151807-it355ZgzquUd.png"
+      },
+      "song": {
+        "title": "LEveL",
+        "artists": [
+          "TOMORROW X TOGETHER",
+          "SawanoHiroyuki[nZk]"
+        ]
+      },
+      "sequence": 1,
+      "year": 2024,
+      "video": {
+        "url": "https://v.animethemes.moe/SoloLeveling-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151807-it355ZgzquUd.png",
+      "popularity": {
+        "anilist": 470494,
+        "youtubeViews": 14013722,
+        "score": 0.7533
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SoloLeveling-OP1-TV",
+      "kind": "OP",
+      "anime": {
+        "title": "Ore dake Level Up na Ken",
+        "anilistId": 151807,
+        "malId": 52299,
+        "franchise": "solo-leveling",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151807-it355ZgzquUd.png"
+      },
+      "song": {
+        "title": "LEveL",
+        "artists": [
+          "TOMORROW X TOGETHER",
+          "SawanoHiroyuki[nZk]"
+        ]
+      },
+      "sequence": 1,
+      "year": 2024,
+      "video": {
+        "url": "https://v.animethemes.moe/SoloLeveling-OP1-TV-NCBD1080.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151807-it355ZgzquUd.png",
+      "popularity": {
+        "anilist": 470494,
+        "youtubeViews": 14013722,
+        "score": 0.7288
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SoulEater-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Soul Eater",
+        "anilistId": 3588,
+        "malId": 3588,
+        "franchise": "soul-eater",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx3588-fSMggQoFSbUI.png"
+      },
+      "song": {
+        "title": "Resonance",
+        "artists": [
+          "T.M.Revolution"
+        ]
+      },
+      "sequence": 1,
+      "year": 2008,
+      "video": {
+        "url": "https://v.animethemes.moe/SoulEater-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx3588-fSMggQoFSbUI.png",
+      "popularity": {
+        "anilist": 406013,
+        "youtubeViews": 51587594,
+        "score": 0.8243
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SoulEater-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Soul Eater",
+        "anilistId": 3588,
+        "malId": 3588,
+        "franchise": "soul-eater",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx3588-fSMggQoFSbUI.png"
+      },
+      "song": {
+        "title": "PAPERMOON",
+        "artists": [
+          "Tommy heavenly⁶"
+        ]
+      },
+      "sequence": 2,
+      "year": 2008,
+      "video": {
+        "url": "https://v.animethemes.moe/SoulEater-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx3588-fSMggQoFSbUI.png",
+      "popularity": {
+        "anilist": 406013,
+        "youtubeViews": 6386314,
+        "score": 0.7459
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SousouNoFrieren-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Sousou no Frieren",
+        "anilistId": 154587,
+        "malId": 52991,
+        "franchise": "frieren",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg"
+      },
+      "song": {
+        "title": "Haru",
+        "artists": [
+          "Yorushika"
+        ]
+      },
+      "sequence": 2,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/SousouNoFrieren-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
+      "popularity": {
+        "anilist": 507436,
+        "youtubeViews": 7058279,
+        "score": 0.7487
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SousouNoFrierenS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Sousou no Frieren 2nd Season",
+        "anilistId": 182255,
+        "malId": 59978,
+        "franchise": "frieren",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx182255-butzrqd4I0aC.jpg"
+      },
+      "song": {
+        "title": "lulu.",
+        "artists": [
+          "Mrs. GREEN APPLE"
+        ]
+      },
+      "sequence": 1,
+      "year": 2026,
+      "video": {
+        "url": "https://v.animethemes.moe/SousouNoFrierenS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx182255-butzrqd4I0aC.jpg",
+      "popularity": {
+        "anilist": 242053,
+        "youtubeViews": 79902506,
+        "score": 0.7551
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SpyXFamily-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Spy x Family",
+        "anilistId": 140960,
+        "malId": 50265,
+        "franchise": "spy-x-family",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx140960-Kb6R5nYQfjmP.jpg"
+      },
+      "song": {
+        "title": "Mixed Nuts",
+        "artists": [
+          "Official HIGE DANdism"
+        ]
+      },
+      "sequence": 1,
+      "year": 2022,
+      "video": {
+        "url": "https://v.animethemes.moe/SpyXFamily-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx140960-Kb6R5nYQfjmP.jpg",
+      "popularity": {
+        "anilist": 589804,
+        "youtubeViews": 151908971,
+        "score": 0.8726
+      },
+      "wave": 1
+    },
+    {
+      "id": "SpyXFamilyPart2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Spy x Family Part 2",
+        "anilistId": 142838,
+        "malId": 50602,
+        "franchise": "spy-x-family",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx142838-26JrqcFU1ljB.jpg"
+      },
+      "song": {
+        "title": "SOUVENIR",
+        "artists": [
+          "BUMP OF CHICKEN"
+        ]
+      },
+      "sequence": 1,
+      "year": 2022,
+      "video": {
+        "url": "https://v.animethemes.moe/SpyXFamilyPart2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx142838-26JrqcFU1ljB.jpg",
+      "popularity": {
+        "anilist": 339015,
+        "youtubeViews": 38234900,
+        "score": 0.784
+      },
+      "wave": 1
+    },
+    {
+      "id": "SteinsGate-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Steins;Gate",
+        "anilistId": 9253,
+        "malId": 9253,
+        "franchise": "steins-gate",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9253-tIUXF2gfU8Sg.jpg"
+      },
+      "song": {
+        "title": "Hacking to the Gate",
+        "artists": [
+          "Kanako Itou"
+        ]
+      },
+      "sequence": 1,
+      "year": 2011,
+      "video": {
+        "url": "https://v.animethemes.moe/SteinsGate-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9253-tIUXF2gfU8Sg.jpg",
+      "popularity": {
+        "anilist": 612794,
+        "youtubeViews": 18736192,
+        "score": 0.8347
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SteinsGateZero-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Steins;Gate 0",
+        "anilistId": 21127,
+        "malId": 30484,
+        "franchise": "steins-gate-0",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21127-7ARWZkDXKiiD.jpg"
+      },
+      "song": {
+        "title": "Fatima",
+        "artists": [
+          "Kanako Itou"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/SteinsGateZero-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21127-7ARWZkDXKiiD.jpg",
+      "popularity": {
+        "anilist": 228696,
+        "youtubeViews": 8530275,
+        "score": 0.7003
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SwordArtOnline-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Sword Art Online",
+        "anilistId": 11757,
+        "malId": 11757,
+        "franchise": "sword-art-online",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11757-SxYDUzdr9rh2.jpg"
+      },
+      "song": {
+        "title": "crossing field",
+        "artists": [
+          "LiSA"
+        ]
+      },
+      "sequence": 1,
+      "year": 2012,
+      "video": {
+        "url": "https://v.animethemes.moe/SwordArtOnline-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11757-SxYDUzdr9rh2.jpg",
+      "popularity": {
+        "anilist": 739608,
+        "youtubeViews": 134121316,
+        "score": 0.9144
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SwordArtOnline-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Sword Art Online",
+        "anilistId": 11757,
+        "malId": 11757,
+        "franchise": "sword-art-online",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11757-SxYDUzdr9rh2.jpg"
+      },
+      "song": {
+        "title": "INNOCENCE",
+        "artists": [
+          "Eir Aoi"
+        ]
+      },
+      "sequence": 2,
+      "year": 2012,
+      "video": {
+        "url": "https://v.animethemes.moe/SwordArtOnline-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx11757-SxYDUzdr9rh2.jpg",
+      "popularity": {
+        "anilist": 739608,
+        "youtubeViews": 6256496,
+        "score": 0.7866
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SwordArtOnlineS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Sword Art Online II",
+        "anilistId": 20594,
+        "malId": 21881,
+        "franchise": "sword-art-online",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx20594-FhRgZ1H9Istt.jpg"
+      },
+      "song": {
+        "title": "IGNITE",
+        "artists": [
+          "Eir Aoi"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/SwordArtOnlineS2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx20594-FhRgZ1H9Istt.jpg",
+      "popularity": {
+        "anilist": 462719,
+        "youtubeViews": 13160043,
+        "score": 0.7865
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "TengenToppaGurrenLagann-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Tengen Toppa Gurren Lagann",
+        "anilistId": 2001,
+        "malId": 2001,
+        "franchise": "gurren-lagann",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2001-XwRnjzGeFWRQ.png"
+      },
+      "song": {
+        "title": "Sorairo Days",
+        "artists": [
+          "Shouko Nakagawa"
+        ]
+      },
+      "sequence": 1,
+      "year": 2007,
+      "video": {
+        "url": "https://v.animethemes.moe/TengenToppaGurrenLagann-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2001-XwRnjzGeFWRQ.png",
+      "popularity": {
+        "anilist": 393592,
+        "youtubeViews": 24042340,
+        "score": 0.7955
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Tensura-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Tensei shitara Slime Datta Ken",
+        "anilistId": 101280,
+        "malId": 37430,
+        "franchise": "that-time-i-got-reincarnated-as-a-slime",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101280-tDxCVJm714nt.jpg"
+      },
+      "song": {
+        "title": "Nameless Story",
+        "artists": [
+          "Takuma Terashima"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/Tensura-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101280-tDxCVJm714nt.jpg",
+      "popularity": {
+        "anilist": 480823,
+        "youtubeViews": 2975933,
+        "score": 0.714
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Tensura-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Tensei shitara Slime Datta Ken",
+        "anilistId": 101280,
+        "malId": 37430,
+        "franchise": "that-time-i-got-reincarnated-as-a-slime",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101280-tDxCVJm714nt.jpg"
+      },
+      "song": {
+        "title": "Meguru Mono",
+        "artists": [
+          "Takuma Terashima"
+        ]
+      },
+      "sequence": 2,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/Tensura-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101280-tDxCVJm714nt.jpg",
+      "popularity": {
+        "anilist": 480823,
+        "youtubeViews": 825705,
+        "score": 0.6592
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "TensuraS2Part2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Tensei shitara Slime Datta Ken 2nd Season Part 2",
+        "anilistId": 116742,
+        "malId": 41487,
+        "franchise": "that-time-i-got-reincarnated-as-a-slime",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx116742-jn0dW23ftehq.jpg"
+      },
+      "song": {
+        "title": "Like Flames",
+        "artists": [
+          "MindaRyn"
+        ]
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/TensuraS2Part2-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx116742-jn0dW23ftehq.jpg",
+      "popularity": {
+        "anilist": 281391,
+        "youtubeViews": 27711857,
+        "score": 0.7627
+      },
+      "wave": 1
+    },
+    {
+      "id": "TheGodOfHighSchool-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "The God of High School",
+        "anilistId": 116006,
+        "malId": 41353,
+        "franchise": "the-god-of-high-school",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx116006-Wt8JSA1ZQxlM.png"
+      },
+      "song": {
+        "title": "Contradiction feat. Tyler Carter",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2020,
+      "video": {
+        "url": "https://v.animethemes.moe/TheGodOfHighSchool-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx116006-Wt8JSA1ZQxlM.png",
+      "popularity": {
+        "anilist": 306264,
+        "youtubeViews": 16129105,
+        "score": 0.7258
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "TokyoGhoul-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Tokyo Ghoul",
+        "anilistId": 20605,
+        "malId": 22319,
+        "franchise": "tokyo-ghoul",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b20605-k665mVkSug8D.jpg"
+      },
+      "song": {
+        "title": "unravel",
+        "artists": [
+          "TK from Ling tosite sigure"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/TokyoGhoul-OP1.webm",
+        "duration": 90.14
+      },
+      "highlight": {
+        "start": 0,
+        "source": "manual"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b20605-k665mVkSug8D.jpg",
+      "popularity": {
+        "anilist": 761679,
+        "youtubeViews": 108505539,
+        "score": 0.9032
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "TokyoGhoulRE-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Tokyo Ghoul:re",
+        "anilistId": 100240,
+        "malId": 36511,
+        "franchise": "tokyo-ghoul",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx100240-vJNaKd5HwPJ2.jpg"
+      },
+      "song": {
+        "title": "asphyxia",
+        "artists": [
+          "Cö shu Nie"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/TokyoGhoulRE-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx100240-vJNaKd5HwPJ2.jpg",
+      "popularity": {
+        "anilist": 316064,
+        "youtubeViews": 44129285,
+        "score": 0.7884
+      },
+      "wave": 1
+    },
+    {
+      "id": "TokyoRevengers-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Tokyo Revengers",
+        "anilistId": 120120,
+        "malId": 42249,
+        "franchise": "tokyo-revengers",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx120120-cWDmnmeEntSe.jpg"
+      },
+      "song": {
+        "title": "Cry Baby",
+        "artists": [
+          "Official HIGE DANdism"
+        ]
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/TokyoRevengers-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx120120-cWDmnmeEntSe.jpg",
+      "popularity": {
+        "anilist": 459052,
+        "youtubeViews": 190510999,
+        "score": 0.8793
+      },
+      "wave": 1
+    },
+    {
+      "id": "TongariBoushiNoAtelier-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Tongari Boushi no Atelier",
+        "anilistId": 147105,
+        "malId": 51553,
+        "franchise": "witch-hat-atelier",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx147105-rwOX8qyUy8gV.jpg"
+      },
+      "song": {
+        "title": "Kaze no Anthem",
+        "artists": [
+          "Eve",
+          "suis"
+        ]
+      },
+      "sequence": 1,
+      "year": 2026,
+      "video": {
+        "url": "https://v.animethemes.moe/TongariBoushiNoAtelier-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx147105-rwOX8qyUy8gV.jpg",
+      "popularity": {
+        "anilist": 245158,
+        "score": 0.6393
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "VinlandSaga-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Vinland Saga",
+        "anilistId": 101348,
+        "malId": 37521,
+        "franchise": "vinland-saga",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg"
+      },
+      "song": {
+        "title": "MUKANJYO",
+        "artists": [
+          "Survive Said The Prophet"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/VinlandSaga-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg",
+      "popularity": {
+        "anilist": 567135,
+        "youtubeViews": 30198672,
+        "score": 0.8219
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "VinlandSaga-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Vinland Saga",
+        "anilistId": 101348,
+        "malId": 37521,
+        "franchise": "vinland-saga",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg"
+      },
+      "song": {
+        "title": "Dark Crow",
+        "artists": [
+          "MAN WITH A MISSION"
+        ]
+      },
+      "sequence": 2,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/VinlandSaga-OP2.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg",
+      "popularity": {
+        "anilist": 567135,
+        "youtubeViews": 13232661,
+        "score": 0.7774
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "VioletEvergarden-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Violet Evergarden",
+        "anilistId": 21827,
+        "malId": 33352,
+        "franchise": "violet-evergarden",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21827-ubzq619ZA2E9.png"
+      },
+      "song": {
+        "title": "Sincerely",
+        "artists": [
+          "TRUE"
+        ]
+      },
+      "sequence": 1,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/VioletEvergarden-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21827-ubzq619ZA2E9.png",
+      "popularity": {
+        "anilist": 562861,
+        "youtubeViews": 25462345,
+        "score": 0.8127
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "YakusokuNoNeverland-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Yakusoku no Neverland",
+        "anilistId": 101759,
+        "malId": 37779,
+        "franchise": "the-promised-neverland",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101759-8UR7r9MNVpz2.jpg"
+      },
+      "song": {
+        "title": "Touch Off",
+        "artists": [
+          "UVERworld"
+        ]
+      },
+      "sequence": 1,
+      "year": 2019,
+      "video": {
+        "url": "https://v.animethemes.moe/YakusokuNoNeverland-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101759-8UR7r9MNVpz2.jpg",
+      "popularity": {
+        "anilist": 648269,
+        "youtubeViews": 7784257,
+        "score": 0.7849
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "YamadaKun-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Yamada-kun to 7-nin no Majo (TV)",
+        "anilistId": 20966,
+        "malId": 28677,
+        "franchise": "yamada-and-the-seven-witches",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20966-HboUtUzEKWl6.jpg"
+      },
+      "song": {
+        "title": "Kuchizuke Diamond",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2015,
+      "video": {
+        "url": "https://v.animethemes.moe/YamadaKun-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20966-HboUtUzEKWl6.jpg",
+      "popularity": {
+        "anilist": 195305,
+        "youtubeViews": 39281641,
+        "score": 0.7652
+      },
+      "wave": 1
+    },
+    {
+      "id": "YofukashiNoUta-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Yofukashi no Uta",
+        "anilistId": 141391,
+        "malId": 50346,
+        "franchise": "call-of-the-night",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx141391-M3ZgUKTPENUk.jpg"
+      },
+      "song": {
+        "title": "Daten",
+        "artists": [
+          "Creepy Nuts"
+        ]
+      },
+      "sequence": 1,
+      "year": 2022,
+      "video": {
+        "url": "https://v.animethemes.moe/YofukashiNoUta-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx141391-M3ZgUKTPENUk.jpg",
+      "popularity": {
+        "anilist": 295136,
+        "youtubeViews": 44622860,
+        "score": 0.8017
+      },
+      "wave": 1
+    },
+    {
+      "id": "YoujoSenki-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Youjo Senki",
+        "anilistId": 21613,
+        "malId": 32615,
+        "franchise": "saga-of-tanya-the-evil",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21613-qT3NiwYP5dYc.png"
+      },
+      "song": {
+        "title": "JINGO JUNGLE",
+        "artists": [
+          "MYTH & ROID"
+        ]
+      },
+      "sequence": 1,
+      "year": 2017,
+      "video": {
+        "url": "https://v.animethemes.moe/YoujoSenki-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21613-qT3NiwYP5dYc.png",
+      "popularity": {
+        "anilist": 289494,
+        "youtubeViews": 21932346,
+        "score": 0.7574
+      },
+      "wave": 1
+    },
+    {
+      "id": "YuriOnIce-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "YURI!!! on ICE",
+        "anilistId": 21709,
+        "malId": 32995,
+        "franchise": "yuri-on-ice",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21709-aqPBDxJPruYR.png"
+      },
+      "song": {
+        "title": "History Maker",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2016,
+      "video": {
+        "url": "https://v.animethemes.moe/YuriOnIce-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21709-aqPBDxJPruYR.png",
+      "popularity": {
+        "anilist": 236120,
+        "youtubeViews": 18005443,
+        "score": 0.7201
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "Zom100-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Zom 100: Zombie ni Naru made ni Shitai 100 no Koto",
+        "anilistId": 159831,
+        "malId": 54112,
+        "franchise": "zom-100",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx159831-cJUNqCqzuApc.png"
+      },
+      "song": {
+        "title": "Song of the Dead",
+        "artists": [
+          "KANA-BOON"
+        ]
+      },
+      "sequence": 1,
+      "year": 2023,
+      "video": {
+        "url": "https://v.animethemes.moe/Zom100-OP1.webm"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx159831-cJUNqCqzuApc.png",
+      "popularity": {
+        "anilist": 250643,
+        "youtubeViews": 23762335,
+        "score": 0.7556
+      },
+      "wave": 1
     }
   ]
 }

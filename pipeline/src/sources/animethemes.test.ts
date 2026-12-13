@@ -1,4 +1,4 @@
-import { type AtAnime, pickVideo, toRawThemes } from "./animethemes.ts";
+import { type AtAnime, fromGraphql, pickVideo, stableId, toRawThemes } from "./animethemes.ts";
 
 const anime: AtAnime = {
   name: "Tokyo Ghoul",
@@ -90,5 +90,68 @@ describe("pickVideo", () => {
       { version: 1, nsfw: false, videos: [{ basename: "A-OP1.webm", resolution: 720, nc: false, tags: "" }] },
     ]);
     expect(picked?.video.basename).toBe("A-OP1.webm");
+  });
+});
+
+describe("fromGraphql", () => {
+  it("maps the GraphQL shape and keeps the playlist count", () => {
+    const themes = toRawThemes(
+      fromGraphql({
+        year: 2013,
+        title: { romaji: "Shingeki no Kyojin" },
+        resources: { nodes: [{ site: "ANILIST", externalId: 16498 }] },
+        animethemes: [
+          {
+            type: "OP",
+            sequence: 1,
+            slug: "OP1",
+            song: {
+              title: { romaji: "Guren no Yumiya" },
+              performances: [{ artist: { name: { main: "Linked Horizon" } } }],
+            },
+            animethemeentries: [
+              {
+                version: 1,
+                nsfw: false,
+                tracksCount: 777,
+                videos: {
+                  nodes: [
+                    {
+                      basename: "ShingekiNoKyojin-OP1.webm",
+                      link: "https://v.animethemes.moe/ShingekiNoKyojin-OP1.webm",
+                      resolution: 1080,
+                      nc: true,
+                      overlap: "NONE",
+                      tags: "NCBD1080",
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(themes).toEqual([
+      expect.objectContaining({
+        id: "ShingekiNoKyojin-OP1",
+        anilistId: 16498,
+        animeName: "Shingeki no Kyojin",
+        songTitle: "Guren no Yumiya",
+        artists: ["Linked Horizon"],
+        playlists: 777,
+        hasNc: true,
+      }),
+    ]);
+  });
+});
+
+describe("stableId", () => {
+  it("drops the tags suffix", () => {
+    expect(stableId({ basename: "BokuNoHeroAcademiaS2-OP1-NCBD1080.webm", tags: "NCBD1080" })).toBe(
+      "BokuNoHeroAcademiaS2-OP1",
+    );
+    expect(stableId({ basename: "TokyoGhoul-OP1.webm", tags: "" })).toBe("TokyoGhoul-OP1");
+    expect(stableId({ basename: "A-OP1v2.webm" })).toBe("A-OP1v2");
   });
 });

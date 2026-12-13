@@ -26,6 +26,8 @@ export type RawTheme = {
   videoUrl: string;
   hasNc: boolean;
   maxResolution: number;
+  /** Nombre de playlists AnimeThemes qui contiennent cet opening (signal de popularité). */
+  playlists?: number;
 };
 
 /** Valeurs brutes de popularité ; absentes quand la source n'a rien donné. */

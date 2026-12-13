@@ -11,6 +11,7 @@ export type ReportInput = {
   capped: Map<string, { kept: number; total: number }>;
   thumbFallbacks: string[];
   players: string[];
+  seenTotals?: Record<string, { animes: number; franchises: number }>;
 };
 
 const pct = (n: number, d: number) => (d === 0 ? "0 %" : `${Math.round((100 * n) / d)} %`);
@@ -30,6 +31,18 @@ export function renderReport(r: ReportInput): string {
   for (const p of r.players) {
     const n = wave.filter((t) => (t.seenBy ?? []).includes(p)).length;
     lines.push(`- Vus par ${p} : ${n}`);
+  }
+  const uniq = (list: typeof wave, key: (t: (typeof wave)[number]) => string | number) =>
+    new Set(list.map(key)).size;
+  const unseen = wave.filter((t) => (t.seenBy ?? []).length === 0);
+  lines.push(
+    `- Animes distincts : ${uniq(wave, (t) => t.anime.anilistId)} (vus ${uniq(seen, (t) => t.anime.anilistId)}, non vus ${uniq(unseen, (t) => t.anime.anilistId)})`,
+  );
+  lines.push(
+    `- Franchises distinctes : ${uniq(wave, (t) => t.anime.franchise)} (vues ${uniq(seen, (t) => t.anime.franchise)}, non vues ${uniq(unseen, (t) => t.anime.franchise)})`,
+  );
+  for (const [p, n] of Object.entries(r.seenTotals ?? {})) {
+    lines.push(`- Total vu par ${p} (toutes ses listes) : ${n.animes} animes, ${n.franchises} franchises`);
   }
   lines.push(`- Avec vues YouTube : ${wave.filter((t) => t.popularity.youtubeViews !== undefined).length}`);
   lines.push(`- Vignettes en repli (couverture) : ${r.thumbFallbacks.length}`);

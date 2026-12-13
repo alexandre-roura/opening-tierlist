@@ -41,6 +41,8 @@ export type BuildResult = {
   capped: Map<string, { kept: number; total: number }>;
   thumbFallbacks: string[];
   sources: Record<string, string>;
+  /** Animes et franchises distincts vus par chaque joueur (parmi les animes connus d'AniList). */
+  seenTotals: Record<string, { animes: number; franchises: number }>;
 };
 
 export class BuildError extends Error {}
@@ -176,25 +178,39 @@ export async function buildWave(
     log(`YouTube : vues de ${shortlist.length} openings présélectionnés`);
     let found = 0;
     let done = 0;
-    for (const c of shortlist) {
-      const query = searchQuery(
-        c.anime.titleEnglish ?? c.theme.animeName,
-        c.theme.sequence,
-        c.theme.songTitle,
-        c.theme.artists[0],
-      );
-      const hits = await attempt(
-        `YouTube (${c.theme.id})`,
-        () => (src.youtube as Sources["youtube"] & {})(query),
-        log,
-      );
-      const views = hits ? bestViews(hits, c.theme.songTitle) : undefined;
-      if (views !== undefined) {
-        c.raw.youtubeViews = views;
-        found++;
-      }
-      if (++done % 50 === 0) log(`  ${done}/${shortlist.length}`);
-    }
+    const queue = [...shortlist];
+    // 3 recherches en parallèle : yt-dlp met plusieurs secondes par requête.
+    await Promise.all(
+      Array.from({ length: 3 }, async () => {
+        for (let c = queue.shift(); c; c = queue.shift()) {
+          const cand = c;
+          const query = searchQuery(
+            cand.anime.titleEnglish ?? cand.theme.animeName,
+            cand.theme.sequence,
+            cand.theme.songTitle,
+            cand.theme.artists[0],
+          );
+          const hits = await attempt(
+            `YouTube (${cand.theme.id})`,
+            () => (src.youtube as Sources["youtube"] & {})(query),
+            log,
+          );
+          const views = hits
+            ? bestViews(
+                hits,
+                cand.theme.songTitle,
+                cand.anime.titleEnglish ?? cand.theme.animeName,
+                cand.theme.sequence,
+              )
+            : undefined;
+          if (views !== undefined) {
+            cand.raw.youtubeViews = views;
+            found++;
+          }
+          if (++done % 50 === 0) log(`  ${done}/${shortlist.length}`);
+        }
+      }),
+    );
     sources.YouTube = `ok (${found}/${shortlist.length} openings avec des vues)`;
     pool = shortlist;
   } else {
@@ -287,5 +303,13 @@ export async function buildWave(
     generatedAt: opts.generatedAt,
   });
   const thumbFallbacks = src.thumbs ? [...thumbs.values()].filter((t) => t.fallback).map((t) => t.id) : [];
-  return { catalog, diff, candidates: candidates.length, capped, thumbFallbacks, sources };
+  const seenTotals: BuildResult["seenTotals"] = {};
+  for (const p of seen.players) {
+    const mine = [...animes.values()].filter((a) => seenBy(a).includes(p.name));
+    seenTotals[p.name] = {
+      animes: mine.length,
+      franchises: new Set(mine.map((a) => franchiseOf.get(a.anilistId))).size,
+    };
+  }
+  return { catalog, diff, candidates: candidates.length, capped, thumbFallbacks, sources, seenTotals };
 }

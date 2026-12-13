@@ -1,7 +1,7 @@
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ffmpegArgs, makeThumbs, probeDuration, type Runner } from "./thumbs.ts";
+import { cwebpArgs, ffmpegArgs, makeThumbs, probeDuration, type Runner } from "./thumbs.ts";
 
 describe("thumbs", () => {
   it("writes thumbs/<id>.webp when ffmpeg succeeds", async () => {
@@ -23,6 +23,7 @@ describe("thumbs", () => {
     };
     const res = await makeThumbs([{ id: "B-OP1", videoUrl: "u", at: 0, fallback: "https://cover" }], dir, {
       runner,
+      retryDelay: 0,
     });
     expect(res).toEqual([{ id: "B-OP1", thumb: "https://cover", fallback: true }]);
   });
@@ -39,11 +40,12 @@ describe("thumbs", () => {
     expect(calls).toBe(0);
   });
 
-  it("ffmpeg args seek before input, crop square, webp", () => {
-    const args = ffmpegArgs("https://v/x.webm", 47, "out.webp");
+  it("ffmpeg args seek before input, crop square; cwebp writes the webp", () => {
+    const args = ffmpegArgs("https://v/x.webm", 47, "out.png");
     expect(args.indexOf("-ss")).toBeLessThan(args.indexOf("-i"));
     expect(args.join(" ")).toContain("scale=200:200");
-    expect(args.at(-1)).toBe("out.webp");
+    expect(args.at(-1)).toBe("out.png");
+    expect(cwebpArgs("out.png", "out.webp")).toEqual(["-quiet", "-q", "72", "out.png", "-o", "out.webp"]);
   });
 
   it("probeDuration parses ffprobe output, undefined on failure", async () => {

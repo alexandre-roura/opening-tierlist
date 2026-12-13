@@ -40,9 +40,9 @@ describe("selectThemes", () => {
       cand("one-piece", 1 - i / 100, false, `OnePiece-OP${i + 1}`),
     );
     const { picked, capped } = selectThemes(onePiece, { ...base, size: 20, force: ["OnePiece-OP26"] });
-    expect(picked).toHaveLength(7);
+    expect(picked).toHaveLength(6);
     expect(picked.map((c) => c.theme.id)).toContain("OnePiece-OP26");
-    expect(capped.get("one-piece")).toEqual({ kept: 7, total: 26 });
+    expect(capped.get("one-piece")).toEqual({ kept: 6, total: 26 });
   });
 
   it("mixes seen and unseen half and half", () => {
@@ -60,6 +60,16 @@ describe("selectThemes", () => {
     const { picked } = selectThemes(pool, base);
     expect(picked).toHaveLength(10);
     expect(picked.filter((c) => c.seenBy.length > 0)).toHaveLength(1);
+  });
+
+  it("force passes even when the cap is already reached", () => {
+    const pool = [
+      cand("f", 0.9, false, "F-OP1"),
+      cand("f", 0.8, false, "F-OP2"),
+      cand("f", 0.7, false, "F-OP3"),
+    ];
+    const { picked } = selectThemes(pool, { ...base, caps: { f: 1 }, force: ["F-OP2", "F-OP3"] });
+    expect(picked.map((c) => c.theme.id).sort()).toEqual(["F-OP2", "F-OP3"]);
   });
 
   it("exclude by id or franchise", () => {

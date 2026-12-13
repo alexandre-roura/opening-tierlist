@@ -5,10 +5,14 @@
 weights: { yt: 0.45, al: 0.2, mal: 0.2, at: 0.15 }
 
 # Part visée d'openings d'animes vus par au moins un joueur.
-seenShare: 0.5
+# Alexandre a vu la plupart des animes populaires (76 % des franchises du top 50 AniList) : 75/25 (2026-12-13).
+seenShare: 0.75
 
 # Plafond d'openings par franchise (sinon max(1, round(1.2 × √nombre d'OP))).
-caps: {}
+# Naruto et One Piece : 15 OP chacun visés sur 500, dont 8 en vague 1 (décision d'Alexandre, 2026-12-13).
+caps:
+  naruto: 8
+  one-piece: 8
 
 # Nom de franchise imposé, par id AniList d'un de ses animes.
 franchises: {}

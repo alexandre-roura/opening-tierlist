@@ -61,3 +61,30 @@ export async function topMembers(http: Http, count: number): Promise<Map<number,
   }
   return out;
 }
+
+type MalRankingPage = {
+  data: Array<{ node: { id: number; num_list_users?: number } }>;
+  paging?: { next?: string };
+};
+
+/**
+ * Membres MAL via l'API officielle v2 (classement par popularité, 500 par page).
+ * Il faut un Client ID gratuit dans `MAL_CLIENT_ID` (https://myanimelist.net/apiconfig).
+ */
+export async function topMembersOfficial(
+  http: Http,
+  count: number,
+  clientId: string,
+): Promise<Map<number, number>> {
+  const out = new Map<number, number>();
+  let url: string | undefined =
+    `https://api.myanimelist.net/v2/anime/ranking?ranking_type=bypopularity&limit=500&fields=num_list_users`;
+  while (url && out.size < count) {
+    const res: MalRankingPage = await http.json<MalRankingPage>("mal-api", url, malLimiter, {
+      headers: { "X-MAL-CLIENT-ID": clientId },
+    });
+    for (const d of res.data) if (d.node.num_list_users) out.set(d.node.id, d.node.num_list_users);
+    url = res.paging?.next;
+  }
+  return out;
+}

@@ -12,7 +12,7 @@ Options : `--size 200` (openings par vague), `--pool 600` (animes AniList les pl
 `--refresh` (ignore le cache `.cache/`), `--dry-run` (rapport dans `.cache/`, catalogue inchangé).
 
 Sources : AniList (popularité, franchises), AnimeThemes (vidéos, obligatoire), liste MAL des joueurs
-(`seen.yaml`), Jikan (membres MAL, facultatif), YouTube (vues ; `YOUTUBE_API_KEY` ou `yt-dlp`).
+(`seen.yaml`), membres MAL (API officielle si `MAL_CLIENT_ID` est défini, sinon Jikan, sinon les chiffres de la liste MAL), YouTube (vues ; `YOUTUBE_API_KEY` ou `yt-dlp`).
 Outils : `ffmpeg`/`ffprobe` pour les vignettes et les durées, `yt-dlp[default]` (`uv tool install "yt-dlp[default]"`).
 
 Réglages et corrections : `curation.yaml`. Qui a vu quoi : `seen.yaml`.

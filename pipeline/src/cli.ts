@@ -29,12 +29,13 @@ async function main() {
       "no-thumbs": { type: "boolean", default: false },
       refresh: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
+      curation: { type: "string" },
     },
   });
   const wave = Number(values.wave);
   if (!Number.isInteger(wave) || wave < 1) throw new BuildError("--wave <n> est obligatoire (entier ≥ 1)");
 
-  const { curation, seen } = await loadConfig(PIPELINE);
+  const { curation, seen } = await loadConfig(PIPELINE, values.curation);
   const cacheDir = join(PIPELINE, ".cache");
   const http = new Http({ cacheDir, refresh: values.refresh });
   const ytMode = await detectMode(values["no-youtube"]);
@@ -43,13 +44,25 @@ async function main() {
   const withThumbs = !values["no-thumbs"] && !dry;
 
   const src: Sources = {
-    pingAnimeThemes: () => animethemes.ping(new Http({ cacheDir, refresh: true })),
+    // L'API GraphQL d'AnimeThemes reste en ligne quand l'API REST tombe (constaté le 2026-12-13).
+    pingAnimeThemes: () => animethemes.pingGraphql(new Http({ cacheDir, refresh: true })),
     popularAnime: (n) => anilist.popularAnime(http, n),
     animeByMalIds: (ids) => anilist.animeByMalIds(http, ids),
     animeByIds: (ids) => anilist.animeByIds(http, ids),
-    themesByAnilistIds: (ids) => animethemes.themesByAnilistIds(http, ids),
+    themesByAnilistIds: (ids) => animethemes.themesByAnilistIdsGraphql(http, ids),
     malList: (user) => mal.userList(http, user),
-    malTopMembers: (n) => mal.topMembers(http, n),
+    // Membres MAL : API officielle si MAL_CLIENT_ID est fourni, sinon Jikan (non officiel).
+    malTopMembers: async (n) => {
+      const clientId = process.env.MAL_CLIENT_ID;
+      if (clientId) {
+        try {
+          return await mal.topMembersOfficial(http, n, clientId);
+        } catch (err) {
+          console.warn(`  API MAL officielle indisponible (${(err as Error).message}), essai Jikan`);
+        }
+      }
+      return mal.topMembers(http, n);
+    },
     youtube: ytMode === "off" ? undefined : (q) => yt.search(q),
     duration: dry ? undefined : (url) => probeDuration(url),
     thumbs: withThumbs
@@ -82,6 +95,7 @@ async function main() {
     capped: res.capped,
     thumbFallbacks: res.thumbFallbacks,
     players: seen.players.map((p) => p.name),
+    seenTotals: res.seenTotals,
   });
 
   if (dry) {

@@ -23,12 +23,25 @@ function normalize(text: string): string {
  * Vues de l'opening : la vidéo la plus vue parmi les résultats dont le titre contient le titre de la chanson
  * (évite les compilations « top 100 openings »). `undefined` si rien ne correspond.
  */
-export function bestViews(hits: YoutubeHit[], songTitle: string): number | undefined {
+export function bestViews(
+  hits: YoutubeHit[],
+  songTitle: string,
+  animeTitle?: string,
+  sequence = 1,
+): number | undefined {
   const song = normalize(songTitle);
-  if (!song) return undefined;
-  const matching = hits.filter(
-    (h) => normalize(h.title).includes(song) && !/\btop \d+\b/.test(normalize(h.title)),
-  );
+  const anime = animeTitle ? normalize(animeTitle) : "";
+  const clean = hits.filter((h) => !/\btop \d+\b/.test(normalize(h.title)));
+  // D'abord le titre de la chanson ; sinon « <anime> … opening / op » (titres traduits, symboles).
+  let matching = song ? clean.filter((h) => normalize(h.title).includes(song)) : [];
+  if (!matching.length && anime) {
+    matching = clean.filter((h) => {
+      const t = normalize(h.title);
+      const m = t.match(/\b(?:opening|op)\s*(\d+)?\b/);
+      // Un numéro d'opening différent (« Opening 5 » pour l'OP1) écarte le résultat.
+      return t.includes(anime) && m !== null && (m[1] === undefined || Number(m[1]) === sequence);
+    });
+  }
   if (!matching.length) return undefined;
   return Math.max(...matching.map((h) => h.views));
 }

@@ -111,10 +111,10 @@ export function parseSeen(text: string, file = "seen.yaml"): Seen {
   return { players };
 }
 
-export async function loadConfig(dir: string): Promise<{ curation: Curation; seen: Seen }> {
-  const [c, s] = await Promise.all([
-    readFile(`${dir}/curation.yaml`, "utf8"),
-    readFile(`${dir}/seen.yaml`, "utf8"),
-  ]);
+export async function loadConfig(
+  dir: string,
+  curationFile = `${dir}/curation.yaml`,
+): Promise<{ curation: Curation; seen: Seen }> {
+  const [c, s] = await Promise.all([readFile(curationFile, "utf8"), readFile(`${dir}/seen.yaml`, "utf8")]);
   return { curation: parseCuration(c), seen: parseSeen(s) };
 }

@@ -32,6 +32,17 @@ describe("computeScores", () => {
     expect(scores[0]).toBeGreaterThan(scores[1] as number);
   });
 
+  it("more AnimeThemes playlists scores higher", () => {
+    const [a, b] = computeScores(
+      [
+        { theme: { ...theme, playlists: 800 }, raw: {} },
+        { theme: { ...theme, playlists: 5 }, raw: {} },
+      ],
+      DEFAULT_WEIGHTS,
+    );
+    expect(a).toBeGreaterThan(b as number);
+  });
+
   it("missing signals: no NaN, score from what is present", () => {
     const scores = computeScores(
       [
