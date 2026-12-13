@@ -1,6 +1,6 @@
 # Vague 1
 
-Généré le 2026-12-13T15:35:11Z.
+Généré le 2026-12-13T15:44:39Z.
 
 ## Sources
 
@@ -27,10 +27,10 @@ Généré le 2026-12-13T15:35:11Z.
 
 ## Différences avec le catalogue publié
 
-- Ajoutés : 194
-- Modifiés : 6 (KimetsuNoYaiba-OP1, ChainsawMan-OP1, JujutsuKaisen-OP1, TokyoGhoul-OP1, NarutoShippuuden-OP3, ShingekiNoKyojin-OP1)
+- Ajoutés : 0
+- Modifiés : 8 (SwordArtOnline-OP1, OnePunchMan-OP1, JujutsuKaisen-OP1, TokyoGhoul-OP1, KaguyaSamaWaKokurasetai-OP1, MadeInAbyss-OP2, KimiUso-OP2, AnsatsuKyoushitsu-OP2)
 - Retirés : 0
-- Inchangés : 0
+- Inchangés : 192
 
 ## Franchises les plus présentes
 
@@ -66,30 +66,30 @@ Généré le 2026-12-13T15:35:11Z.
 - pokemon : 1 gardés sur 8
 - ace-of-the-diamond : 0 gardés sur 8
 - bakemonogatari : 0 gardés sur 8
+- attack-on-titan : 3 gardés sur 6
 - demon-slayer : 3 gardés sur 6
 - jujutsu-kaisen : 3 gardés sur 6
-- attack-on-titan : 3 gardés sur 6
-- re-zero-starting-life-in-another-world : 3 gardés sur 6
 - haikyu : 3 gardés sur 6
 - the-seven-deadly-sins : 3 gardés sur 6
-- kuroko-s-basketball : 3 gardés sur 6
+- re-zero-starting-life-in-another-world : 3 gardés sur 6
 - dragon-ball-z : 2 gardés sur 6
+- kuroko-s-basketball : 3 gardés sur 6
 - reborn : 0 gardés sur 6
 - kingdom : 0 gardés sur 6
 - code-geass : 3 gardés sur 5
+- fate-zero : 3 gardés sur 5
 - that-time-i-got-reincarnated-as-a-slime : 3 gardés sur 5
 - food-wars : 3 gardés sur 5
 - made-in-abyss : 1 gardés sur 5
-- fate-zero : 3 gardés sur 5
 - magi : 1 gardés sur 5
 - hajime-no-ippo : 0 gardés sur 5
 - beelzebub : 0 gardés sur 5
 - eyeshield-21 : 0 gardés sur 5
 - tokyo-ghoul : 2 gardés sur 4
 - vinland-saga : 2 gardés sur 4
-- assassination-classroom : 2 gardés sur 4
 - fire-force : 2 gardés sur 4
 - soul-eater : 2 gardés sur 4
+- assassination-classroom : 2 gardés sur 4
 - overlord : 2 gardés sur 4
 - the-apothecary-diaries : 2 gardés sur 4
 - d-gray-man : 0 gardés sur 4
@@ -99,22 +99,22 @@ Généré le 2026-12-13T15:35:11Z.
 - kaguya-sama : 2 gardés sur 3
 - mob-psycho-100 : 2 gardés sur 3
 - dr-stone : 2 gardés sur 3
-- frieren : 2 gardés sur 3
+- spy-x-family : 2 gardés sur 3
 - blue-exorcist : 2 gardés sur 3
 - the-rising-of-the-shield-hero : 2 gardés sur 3
+- frieren : 2 gardés sur 3
 - solo-leveling : 2 gardés sur 3
+- k-on : 1 gardés sur 3
 - inazuma-eleven : 0 gardés sur 3
-- spy-x-family : 2 gardés sur 3
 - classroom-of-the-elite : 0 gardés sur 3
 - my-teen-romantic-comedy-snafu : 0 gardés sur 3
-- k-on : 1 gardés sur 3
 - guilty-crown : 0 gardés sur 3
 - nisekoi : 0 gardés sur 3
 - a-certain-magical-index : 0 gardés sur 3
 
 ## Vignettes en repli
 
-KimetsuNoYaiba-OP1, ChainsawMan-OP1, JujutsuKaisen-OP1, TokyoGhoul-OP1, NarutoShippuuden-OP3, ShingekiNoKyojin-OP1, BokuNoHeroAcademiaS2-OP1, ShingekiNoKyojinS2-OP1, SwordArtOnline-OP1, OnePunchMan-OP1, EnenNoShouboutai-OP1, NarutoShippuuden-OP16, Naruto-OP2, Naruto-OP1, ShingekiNoKyojin-OP2, DeathNote-OP1, BokuNoHeroAcademiaS3-OP1, BokuNoHeroAcademia-OP1, JujutsuKaisenS2-OP2, NarutoShippuuden-OP6, FullmetalAlchemistBrotherhood-OP4, DeathNote-OP2, OnePiece-OP1, Naruto-OP4, OnePiece-OP6, JujutsuKaisen-OP2, JojoNoKimyouNaBouken-OP2, KimetsuNoYaibaYuukakuHen-OP1, Naruto-OP9, MobPsycho100-OP1, JojoNoKimyouNaBouken-OP1, NarutoShippuuden-OP1, AngelBeats-OP1, KimetsuNoYaibaKatanakajiNoSatoHen-OP1, Dandadan-OP1, SteinsGate-OP1, BlackClover-OP10, CodeGeass-OP1, FullmetalAlchemistBrotherhood-OP2, FullmetalAlchemistBrotherhood-OP1, DeathParade-OP1, HunterHunter2011-OP1, OnePiece-OP15, SoulEater-OP1, DrStone-OP1, VinlandSaga-OP1, NoGameNoLife-OP1, CodeGeass-OP3, BlackClover-OP3, OnePiece-OP20, NanatsuNoTaizai-OP1, VioletEvergarden-OP1, OnePiece-OP13, CodeGeassR2-OP1, AngelBeats-OP2, BlackClover-OP1, ShieldHero-OP1, Overlord-OP1, Bleach-OP2, AkameGaKill-OP2, OnePiece-OP2, MobPsycho100S2-OP1, TengenToppaGurrenLagann-OP1, Bleach-OP1, KaguyaSamaWaKokurasetai-OP1, ReZeroS2-OP1, NanatsuNoTaizai-OP2, JojoNoKimyouNaBoukenS2-OP1, Dororo2019-OP1, HaikyuuS2-OP2, ChainsawManRezeHen-OP1, SwordArtOnline-OP2, SwordArtOnlineS2-OP1, YakusokuNoNeverland-OP1, HaikyuuS2-OP1, VinlandSaga-OP2, NoGameNoLife-OP2, Bleach-OP13, FairyTail-OP1, Beastars-OP1, Bleach-OP7, Jigokuraku-OP1, Haikyuu-OP1, AoNoExorcist-OP2, Kakegurui-OP1, OnePiece-OP5, OnePiece-OP9, AoNoExorcist-OP1, MadeInAbyss-OP2, ReZeroS2Part2-OP1, NanatsuNoTaizaiImashimeNoFukkatsu-OP1, ShieldHero-OP2, SousouNoFrierenS2-OP1, CyberpunkEdgerunners-OP1, SoloLeveling-OP1, MushokuTenseiS2-OP1, DevilmanCrybaby-OP1, OusamaRanking-OP1, EnenNoShouboutai-OP2, SousouNoFrieren-OP2, KusuriyaNoHitorigoto-OP2, KusuriyaNoHitorigoto-OP1, SoulEater-OP2, FairyTail-OP3, Kaijuu8Gou-OP1, FateStayNightUBWS2-OP1, AnsatsuKyoushitsuS2-OP1, OverlordS3-OP1, SoloLeveling-OP1-TV, TheGodOfHighSchool-OP1, MushokuTensei-OP1, KurokoNoBasket-OP1, ShokugekiNoSouma-OP2, YuriOnIce-OP1, AnsatsuKyoushitsu-OP2, FairyTail-OP6, MushokuTenseiPart2-OP1, Tensura-OP1, DandadanS2-OP1, OnePunchManS2-OP1, BungouStrayDogs-OP1, Gintama-OP1, DrStone-OP2, KurokoNoBasket-OP2, FairyTail-OP12, SteinsGateZero-OP1, OusamaRanking-OP2, BlackLagoon-OP1, KamiNoTou-OP1-KO, 91Days-OP1, AkameGaKill-OP1, Pokemon-OP1, FateStayNightUBW-OP1, Kuroshitsuji-OP1, Dororo2019-OP2, Gintama-OP1-YorinukiGintamaSan, Gintama-OP5, ShokugekiNoSouma-OP1, EromangaSensei-OP1, KimiNoNaWa-OP1, KurokoNoBasketS2-OP1, ReZeroS3-OP1, ShokugekiNoSoumaSanNoSara-OP1, MagiLabyrinthOfMagic-OP1, Tensura-OP2, Monster-OP1, GoldenKamuy-OP1, Ajin-OP1, Gintama-OP7, DragonBallSuper-OP1, TongariBoushiNoAtelier-OP1, MashleS2-OP1, TokyoRevengers-OP1, NoragamiAragoto-OP1, SpyXFamily-OP1, Kiseijuu-OP1, CowboyBebop-OP1, BokuDakeGaInaiMachi-OP1, KimiUso-OP1, KaguyaSamaWaKokurasetaiS2-OP1, MiraiNikki-OP1, SerialExperimentsLain-OP1, KekkaiSensen-OP1, Anohana-OP1, DarlingInTheFranXX-OP1, YofukashiNoUta-OP1, FateZero-OP1, TokyoGhoulRE-OP1, SpyXFamilyPart2-OP1, GoblinSlayer-OP1, Kanokari-OP1, MadokaMagica-OP1, HatarakuMaouSama-OP1, MahoukaKoukouNoRettousei-OP1, YamadaKun-OP1, OshiNoKo-OP1, TensuraS2Part2-OP1, KOn-OP1, DomesticNaKanojo-OP1, YoujoSenki-OP1, OshiNoKoS2-OP1, Zom100-OP1, KimiUso-OP2, AoNoHako-OP1, DragonBallZ-OP1, MahoutsukaiNoYome-OP1, KomiSanWaKomyushouDesu-OP1, MiraiNikki-OP2, FumetsuNoAnataE-OP1, SamuraiChamploo-OP1, Horimiya-OP1, KobayashiSanChiNoMaidDragon-OP1, Sakurasou-OP1, LogHorizon-OP1, BananaFish-OP1, Inuyashiki-OP1, Nichijou-OP1, ShangrilaFrontier-OP1, GotoubunNoHanayome-OP1, BlueLock-OP1
+KimetsuNoYaiba-OP1, BokuNoHeroAcademiaS2-OP1, ShingekiNoKyojinS2-OP1, SwordArtOnline-OP1, OnePunchMan-OP1, ChainsawMan-OP1, JujutsuKaisen-OP1, TokyoGhoul-OP1, EnenNoShouboutai-OP1, NarutoShippuuden-OP16, Naruto-OP2, Naruto-OP1, ShingekiNoKyojin-OP2, MashleS2-OP1, DeathNote-OP1, TokyoRevengers-OP1, NoragamiAragoto-OP1, BokuNoHeroAcademiaS3-OP1, BokuNoHeroAcademia-OP1, SpyXFamily-OP1, JujutsuKaisenS2-OP2, NarutoShippuuden-OP6, FullmetalAlchemistBrotherhood-OP4, DeathNote-OP2, OnePiece-OP1, Kiseijuu-OP1, Naruto-OP4, OnePiece-OP6, JujutsuKaisen-OP2, JojoNoKimyouNaBouken-OP2, KimetsuNoYaibaYuukakuHen-OP1, Naruto-OP9, MobPsycho100-OP1, JojoNoKimyouNaBouken-OP1, NarutoShippuuden-OP1, CowboyBebop-OP1, AngelBeats-OP1, KimetsuNoYaibaKatanakajiNoSatoHen-OP1, Dandadan-OP1, BokuDakeGaInaiMachi-OP1, KimiUso-OP1, SteinsGate-OP1, BlackClover-OP10, CodeGeass-OP1, FullmetalAlchemistBrotherhood-OP2, FullmetalAlchemistBrotherhood-OP1, DeathParade-OP1, HunterHunter2011-OP1, OnePiece-OP15, NarutoShippuuden-OP3, SoulEater-OP1, KaguyaSamaWaKokurasetaiS2-OP1, DrStone-OP1, VinlandSaga-OP1, NoGameNoLife-OP1, CodeGeass-OP3, BlackClover-OP3, MiraiNikki-OP1, SerialExperimentsLain-OP1, OnePiece-OP20, KekkaiSensen-OP1, NanatsuNoTaizai-OP1, VioletEvergarden-OP1, OnePiece-OP13, CodeGeassR2-OP1, AngelBeats-OP2, BlackClover-OP1, Anohana-OP1, ShieldHero-OP1, Overlord-OP1, DarlingInTheFranXX-OP1, Bleach-OP2, YofukashiNoUta-OP1, AkameGaKill-OP2, FateZero-OP1, OnePiece-OP2, MobPsycho100S2-OP1, TengenToppaGurrenLagann-OP1, Bleach-OP1, KaguyaSamaWaKokurasetai-OP1, ReZeroS2-OP1, NanatsuNoTaizai-OP2, JojoNoKimyouNaBoukenS2-OP1, Dororo2019-OP1, HaikyuuS2-OP2, ChainsawManRezeHen-OP1, TokyoGhoulRE-OP1, SwordArtOnline-OP2, SwordArtOnlineS2-OP1, YakusokuNoNeverland-OP1, SpyXFamilyPart2-OP1, HaikyuuS2-OP1, GoblinSlayer-OP1, VinlandSaga-OP2, NoGameNoLife-OP2, Bleach-OP13, FairyTail-OP1, Beastars-OP1, Bleach-OP7, Kanokari-OP1, Jigokuraku-OP1, Haikyuu-OP1, MadokaMagica-OP1, AoNoExorcist-OP2, HatarakuMaouSama-OP1, MahoukaKoukouNoRettousei-OP1, Kakegurui-OP1, YamadaKun-OP1, OnePiece-OP5, OshiNoKo-OP1, TensuraS2Part2-OP1, OnePiece-OP9, AoNoExorcist-OP1, MadeInAbyss-OP2, KOn-OP1, DomesticNaKanojo-OP1, ReZeroS2Part2-OP1, NanatsuNoTaizaiImashimeNoFukkatsu-OP1, YoujoSenki-OP1, ShieldHero-OP2, OshiNoKoS2-OP1, Zom100-OP1, SousouNoFrierenS2-OP1, CyberpunkEdgerunners-OP1, SoloLeveling-OP1, MushokuTenseiS2-OP1, DevilmanCrybaby-OP1, OusamaRanking-OP1, EnenNoShouboutai-OP2, SousouNoFrieren-OP2, KusuriyaNoHitorigoto-OP2, KusuriyaNoHitorigoto-OP1, KimiUso-OP2, SoulEater-OP2, AoNoHako-OP1, DragonBallZ-OP1, MahoutsukaiNoYome-OP1, FairyTail-OP3, KomiSanWaKomyushouDesu-OP1, MiraiNikki-OP2, FumetsuNoAnataE-OP1, SamuraiChamploo-OP1, Kaijuu8Gou-OP1, Horimiya-OP1, FateStayNightUBWS2-OP1, KobayashiSanChiNoMaidDragon-OP1, Sakurasou-OP1, LogHorizon-OP1, BananaFish-OP1, AnsatsuKyoushitsuS2-OP1, Inuyashiki-OP1, Nichijou-OP1, OverlordS3-OP1, ShangrilaFrontier-OP1, GotoubunNoHanayome-OP1, BlueLock-OP1, SoloLeveling-OP1-TV, TheGodOfHighSchool-OP1, MushokuTensei-OP1, KurokoNoBasket-OP1, ShokugekiNoSouma-OP2, YuriOnIce-OP1, AnsatsuKyoushitsu-OP2, FairyTail-OP6, MushokuTenseiPart2-OP1, Tensura-OP1, DandadanS2-OP1, OnePunchManS2-OP1, BungouStrayDogs-OP1, Gintama-OP1, DrStone-OP2, KurokoNoBasket-OP2, FairyTail-OP12, SteinsGateZero-OP1, OusamaRanking-OP2, BlackLagoon-OP1, KamiNoTou-OP1-KO, 91Days-OP1, AkameGaKill-OP1, Pokemon-OP1, FateStayNightUBW-OP1, Kuroshitsuji-OP1, Dororo2019-OP2, Gintama-OP1-YorinukiGintamaSan, Gintama-OP5, ShokugekiNoSouma-OP1, EromangaSensei-OP1, KimiNoNaWa-OP1, KurokoNoBasketS2-OP1, ReZeroS3-OP1, ShokugekiNoSoumaSanNoSara-OP1, MagiLabyrinthOfMagic-OP1, Tensura-OP2, Monster-OP1, GoldenKamuy-OP1, Ajin-OP1, Gintama-OP7, DragonBallSuper-OP1, TongariBoushiNoAtelier-OP1, ShingekiNoKyojin-OP1
 
 ## Openings de la vague (score décroissant)
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-13T15:35:11Z",
+  "generatedAt": "2026-12-13T15:44:39Z",
   "waves": [
     1
   ],
@@ -278,7 +278,8 @@
       "sequence": 2,
       "year": 2015,
       "video": {
-        "url": "https://v.animethemes.moe/AnsatsuKyoushitsu-OP2.webm"
+        "url": "https://v.animethemes.moe/AnsatsuKyoushitsu-OP2.webm",
+        "duration": 90.01
       },
       "highlight": {
         "start": 45,
@@ -2877,8 +2878,7 @@
       "sequence": 1,
       "year": 2020,
       "video": {
-        "url": "https://v.animethemes.moe/JujutsuKaisen-OP1.webm",
-        "duration": 90.1
+        "url": "https://v.animethemes.moe/JujutsuKaisen-OP1.webm"
       },
       "highlight": {
         "start": 44,
@@ -2986,7 +2986,8 @@
       "sequence": 1,
       "year": 2019,
       "video": {
-        "url": "https://v.animethemes.moe/KaguyaSamaWaKokurasetai-OP1.webm"
+        "url": "https://v.animethemes.moe/KaguyaSamaWaKokurasetai-OP1.webm",
+        "duration": 89.82
       },
       "highlight": {
         "start": 45,
@@ -3407,8 +3408,7 @@
       "sequence": 2,
       "year": 2014,
       "video": {
-        "url": "https://v.animethemes.moe/KimiUso-OP2.webm",
-        "duration": 90.06
+        "url": "https://v.animethemes.moe/KimiUso-OP2.webm"
       },
       "highlight": {
         "start": 45,
@@ -3823,8 +3823,7 @@
       "sequence": 2,
       "year": 2017,
       "video": {
-        "url": "https://v.animethemes.moe/MadeInAbyss-OP2.webm",
-        "duration": 89.6
+        "url": "https://v.animethemes.moe/MadeInAbyss-OP2.webm"
       },
       "highlight": {
         "start": 45,
@@ -5117,7 +5116,8 @@
       "sequence": 1,
       "year": 2015,
       "video": {
-        "url": "https://v.animethemes.moe/OnePunchMan-OP1.webm"
+        "url": "https://v.animethemes.moe/OnePunchMan-OP1.webm",
+        "duration": 90.14
       },
       "highlight": {
         "start": 45,
@@ -6313,7 +6313,8 @@
       "sequence": 1,
       "year": 2012,
       "video": {
-        "url": "https://v.animethemes.moe/SwordArtOnline-OP1.webm"
+        "url": "https://v.animethemes.moe/SwordArtOnline-OP1.webm",
+        "duration": 92.08
       },
       "highlight": {
         "start": 45,
@@ -6596,8 +6597,7 @@
       "sequence": 1,
       "year": 2014,
       "video": {
-        "url": "https://v.animethemes.moe/TokyoGhoul-OP1.webm",
-        "duration": 90.14
+        "url": "https://v.animethemes.moe/TokyoGhoul-OP1.webm"
       },
       "highlight": {
         "start": 0,
