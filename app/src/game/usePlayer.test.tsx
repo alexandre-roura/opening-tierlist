@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
 import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
-import { usePlayer } from "./usePlayer";
+import { audioFallback, usePlayer } from "./usePlayer";
 
 const mk = (id: string): Theme => ({
   id,
@@ -214,5 +214,30 @@ describe("usePlayer", () => {
       video.dispatchEvent(new Event("loadedmetadata"));
     });
     expect(hook.result.current.range).toEqual([36, 51]);
+  });
+});
+
+describe("audio fallback", () => {
+  it("maps an AnimeThemes video to its audio track", () => {
+    expect(audioFallback("https://v.animethemes.moe/Ajin-OP1.webm")).toBe(
+      "https://a.animethemes.moe/Ajin-OP1.ogg",
+    );
+    expect(audioFallback("/local.webm")).toBeUndefined();
+  });
+
+  it("switches to the audio track with the cover on video error, then reports a second error", async () => {
+    const theme = { ...mk("a"), video: { url: "https://v.animethemes.moe/Ajin-OP1.webm" } };
+    const { video } = setup(() => Promise.resolve(), theme);
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("error"));
+    });
+    expect(video.src).toBe("https://a.animethemes.moe/Ajin-OP1.ogg");
+    expect(video.getAttribute("poster")).toBe("c");
+    expect(useUi.getState().videoError).toBe(false);
+    act(() => {
+      video.dispatchEvent(new Event("error"));
+    });
+    expect(useUi.getState().videoError).toBe(true);
   });
 });

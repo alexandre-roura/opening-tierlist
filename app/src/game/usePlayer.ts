@@ -6,6 +6,12 @@ import { useUi } from "../state/ui";
 const finiteOrUndefined = (d: number) => (Number.isFinite(d) ? d : undefined);
 const isMuteForced = () => new URLSearchParams(location.search).has("mute");
 
+/** Piste audio AnimeThemes d'une vidéo (`v.animethemes.moe/X.webm` → `a.animethemes.moe/X.ogg`), si elle existe. */
+export function audioFallback(url: string): string | undefined {
+  const m = url.match(/^https:\/\/v\.animethemes\.moe\/([^/?#]+)\.webm$/);
+  return m ? `https://a.animethemes.moe/${m[1]}.ogg` : undefined;
+}
+
 export function usePlayer(
   video: RefObject<HTMLVideoElement | null>,
   theme: Theme | null,
@@ -53,7 +59,19 @@ export function usePlayer(
     };
     const onPlay = () => useUi.setState({ playing: true });
     const onPause = () => useUi.setState({ playing: false });
-    const onError = () => useUi.setState({ videoError: true });
+    // Serveur vidéo en panne : on bascule sur la piste audio, avec la couverture de l'anime à l'écran.
+    const onError = () => {
+      const th = themeRef.current;
+      const audio = th && !v.src.startsWith("https://a.") ? audioFallback(th.video.url) : undefined;
+      if (!th || !audio) {
+        useUi.setState({ videoError: true });
+        return;
+      }
+      startAt.current = prev.current;
+      v.poster = th.anime.cover;
+      v.src = audio;
+      v.play().catch(() => {});
+    };
     v.addEventListener("loadedmetadata", onMeta);
     v.addEventListener("durationchange", onMeta);
     v.addEventListener("timeupdate", onTime);
@@ -88,6 +106,7 @@ export function usePlayer(
     startAt.current = resume ? resume.time : useUi.getState().mode === "clip" ? th.highlight.start : 0;
     prev.current = startAt.current;
     v.muted = isMuteForced();
+    v.removeAttribute("poster");
     v.src = th.video.url;
     // A paused opening comes back from a replay paused (a new src pauses without a pause event: say so).
     if (resume && !resume.playing) {
