@@ -266,4 +266,76 @@ describe("audio fallback", () => {
     });
     expect(useUi.getState().videoError).toBe(true);
   });
+
+  it("puts the YouTube clip before the audio", () => {
+    expect(
+      sourcesFor({ video: { url: "https://v.animethemes.moe/A-OP1.webm", youtube: "abcdefghijk" } }),
+    ).toEqual([
+      "https://v.animethemes.moe/A-OP1.webm",
+      "youtube:abcdefghijk",
+      "https://a.animethemes.moe/A-OP1.ogg",
+    ]);
+  });
+
+  it("switches to the YouTube clip at the same moment, then to the audio when embedding is refused", async () => {
+    type Opts = {
+      videoId: string;
+      playerVars: { start: number };
+      events: Record<string, (e: unknown) => void>;
+    };
+    const made: Opts[] = [];
+    const fake = {
+      playVideo: vi.fn(),
+      pauseVideo: vi.fn(),
+      seekTo: vi.fn(),
+      getCurrentTime: () => 40,
+      getDuration: () => 90,
+      mute: vi.fn(),
+      unMute: vi.fn(),
+      isMuted: () => false,
+      setVolume: vi.fn(),
+      getVolume: () => 100,
+      destroy: vi.fn(),
+    };
+    (window as unknown as { YT: unknown }).YT = {
+      Player: function Player(_el: HTMLElement, o: Opts) {
+        made.push(o);
+        return fake;
+      },
+    };
+    const theme = {
+      ...mk("a"),
+      video: { url: "https://v.animethemes.moe/Ajin-OP1.webm", youtube: "abcdefghijk" },
+    };
+    const video = document.createElement("video");
+    vi.spyOn(video, "play").mockImplementation(() => Promise.resolve());
+    vi.spyOn(video, "pause").mockImplementation(() => {});
+    const host = document.createElement("div");
+    const videoRef = { current: video };
+    const hostRef = { current: host };
+    const hook = renderHook(() => usePlayer(videoRef, theme, 25, "clip", hostRef));
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("error"));
+    });
+    await flush();
+    expect(hook.result.current.onYoutube).toBe(true);
+    expect(made[0]?.videoId).toBe("abcdefghijk");
+    expect(made[0]?.playerVars.start).toBe(30);
+    act(() => {
+      made[0]?.events.onReady?.({});
+      made[0]?.events.onStateChange?.({ data: 1 });
+    });
+    expect(fake.playVideo).toHaveBeenCalled();
+    expect(useUi.getState().playing).toBe(true);
+    act(() => hook.result.current.toggle());
+    expect(fake.pauseVideo).toHaveBeenCalled();
+    act(() => {
+      made[0]?.events.onError?.({ data: 150 });
+    });
+    expect(hook.result.current.onYoutube).toBe(false);
+    expect(fake.destroy).toHaveBeenCalled();
+    expect(video.src).toBe("https://a.animethemes.moe/Ajin-OP1.ogg");
+    delete (window as unknown as { YT?: unknown }).YT;
+  });
 });

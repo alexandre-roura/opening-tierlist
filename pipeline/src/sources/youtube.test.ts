@@ -1,4 +1,4 @@
-import { bestViews, searchQuery } from "./youtube.ts";
+import { bestViews, matchingHits, pickEmbeddable, searchQuery } from "./youtube.ts";
 
 describe("bestViews", () => {
   it("keeps results whose title contains the song, ignores compilations", () => {
@@ -35,5 +35,28 @@ describe("searchQuery", () => {
     expect(searchQuery("Chainsaw Man", 1, "KICK BACK", "Kenshi Yonezu")).toBe(
       "Chainsaw Man opening 1 KICK BACK Kenshi Yonezu",
     );
+  });
+});
+
+describe("matchingHits / pickEmbeddable", () => {
+  const hits = [
+    { id: "aaaaaaaaaaa", title: "unravel MV", views: 1 },
+    { id: "bbbbbbbbbbb", title: "Tokyo Ghoul OP unravel", views: 9 },
+    { id: "ccccccccccc", title: "unravel cover", views: 5 },
+  ];
+
+  it("sorts matching hits by views", () => {
+    expect(matchingHits(hits, "unravel").map((h) => h.id)).toEqual([
+      "bbbbbbbbbbb",
+      "ccccccccccc",
+      "aaaaaaaaaaa",
+    ]);
+  });
+
+  it("takes the most viewed embeddable video, skips bad ids", async () => {
+    const ok = new Set(["ccccccccccc", "aaaaaaaaaaa"]);
+    const sorted = [{ id: "../x", title: "", views: 99 }, ...matchingHits(hits, "unravel")];
+    expect(await pickEmbeddable(sorted, async (id) => ok.has(id))).toBe("ccccccccccc");
+    expect(await pickEmbeddable(sorted, async () => false)).toBeUndefined();
   });
 });

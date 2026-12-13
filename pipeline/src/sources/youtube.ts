@@ -3,12 +3,13 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { type Http, RateLimiter } from "../http.ts";
+import { type Http, HttpError, RateLimiter } from "../http.ts";
 
 const run = promisify(execFile);
 const apiLimiter = new RateLimiter(60);
+const oembedLimiter = new RateLimiter(120);
 
-export type YoutubeHit = { title: string; views: number };
+export type YoutubeHit = { id?: string; title: string; views: number };
 
 function normalize(text: string): string {
   return text
@@ -29,6 +30,16 @@ export function bestViews(
   animeTitle?: string,
   sequence = 1,
 ): number | undefined {
+  return matchingHits(hits, songTitle, animeTitle, sequence)[0]?.views;
+}
+
+/** Les résultats qui correspondent à l'opening, du plus vu au moins vu. */
+export function matchingHits(
+  hits: YoutubeHit[],
+  songTitle: string,
+  animeTitle?: string,
+  sequence = 1,
+): YoutubeHit[] {
   const song = normalize(songTitle);
   const anime = animeTitle ? normalize(animeTitle) : "";
   const clean = hits.filter((h) => !/\btop \d+\b/.test(normalize(h.title)));
@@ -42,8 +53,39 @@ export function bestViews(
       return t.includes(anime) && m !== null && (m[1] === undefined || Number(m[1]) === sequence);
     });
   }
-  if (!matching.length) return undefined;
-  return Math.max(...matching.map((h) => h.views));
+  return [...matching].sort((a, b) => b.views - a.views);
+}
+
+const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+
+/**
+ * Vidéo YouTube de secours : la plus vue des vidéos correspondantes dont l'intégration est autorisée
+ * (`embeddable`), au plus `tries` vérifiées.
+ */
+export async function pickEmbeddable(
+  matching: YoutubeHit[],
+  embeddable: (id: string) => Promise<boolean>,
+  tries = 3,
+): Promise<string | undefined> {
+  for (const h of matching.filter((h) => h.id && YT_ID.test(h.id)).slice(0, tries)) {
+    if (await embeddable(h.id as string)) return h.id;
+  }
+  return undefined;
+}
+
+/** oEmbed répond 401 ou 403 quand l'auteur interdit l'intégration, 404 quand la vidéo n'existe plus. */
+export async function isEmbeddable(http: Http, id: string): Promise<boolean> {
+  try {
+    await http.json(
+      "youtube-oembed",
+      `https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${id}`,
+      oembedLimiter,
+    );
+    return true;
+  } catch (err) {
+    if (err instanceof HttpError && err.status < 500) return false;
+    throw err;
+  }
 }
 
 export function searchQuery(anime: string, sequence: number, song: string, artist?: string): string {
@@ -64,7 +106,9 @@ export async function detectMode(disabled: boolean): Promise<YoutubeMode> {
 }
 
 type ApiSearch = { items: Array<{ id: { videoId: string } }> };
-type ApiVideos = { items: Array<{ snippet: { title: string }; statistics: { viewCount?: string } }> };
+type ApiVideos = {
+  items: Array<{ id: string; snippet: { title: string }; statistics: { viewCount?: string } }>;
+};
 
 /** Résultats de recherche YouTube avec leurs vues, mis en cache sur disque. */
 export class YoutubeSearch {
@@ -78,7 +122,7 @@ export class YoutubeSearch {
   async search(query: string): Promise<YoutubeHit[]> {
     if (this.mode === "off") return [];
     if (this.mode === "api") return this.searchApi(query);
-    const file = join(this.cacheDir, "yt-dlp", `${createHash("sha1").update(query).digest("hex")}.json`);
+    const file = join(this.cacheDir, "yt-dlp-v2", `${createHash("sha1").update(query).digest("hex")}.json`);
     if (!this.refresh) {
       const hit = await readFile(file, "utf8").catch(() => null);
       if (hit !== null) return JSON.parse(hit) as YoutubeHit[];
@@ -87,11 +131,17 @@ export class YoutubeSearch {
       maxBuffer: 20 * 1024 * 1024,
       timeout: 60_000,
     });
-    const data = JSON.parse(stdout) as { entries?: Array<{ title?: string; view_count?: number | null }> };
+    const data = JSON.parse(stdout) as {
+      entries?: Array<{ id?: string; title?: string; view_count?: number | null }>;
+    };
     const hits = (data.entries ?? [])
       .filter((e) => e.title && typeof e.view_count === "number")
-      .map((e) => ({ title: e.title as string, views: e.view_count as number }));
-    await mkdir(join(this.cacheDir, "yt-dlp"), { recursive: true });
+      .map((e) => ({
+        ...(e.id ? { id: e.id } : {}),
+        title: e.title as string,
+        views: e.view_count as number,
+      }));
+    await mkdir(join(this.cacheDir, "yt-dlp-v2"), { recursive: true });
     await writeFile(file, JSON.stringify(hits));
     return hits;
   }
@@ -114,6 +164,10 @@ export class YoutubeSearch {
       apiLimiter,
       { headers: { "X-Goog-Api-Key": key } },
     );
-    return videos.items.map((v) => ({ title: v.snippet.title, views: Number(v.statistics.viewCount ?? 0) }));
+    return videos.items.map((v) => ({
+      id: v.id,
+      title: v.snippet.title,
+      views: Number(v.statistics.viewCount ?? 0),
+    }));
   }
 }

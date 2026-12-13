@@ -1,3 +1,5 @@
+import type { YoutubeHit } from "./sources/youtube.ts";
+
 export type { Catalog, Theme } from "../../app/src/catalog/types.ts";
 
 /** Anime tel que vu par AniList. */
@@ -46,6 +48,8 @@ export type Candidate = {
   seenBy: string[];
   raw: RawSignals;
   score: number;
+  /** Vidéos YouTube qui correspondent à l'opening, de la plus vue à la moins vue. */
+  youtubeMatches?: YoutubeHit[];
 };
 
 export type Weights = { yt: number; al: number; mal: number; at: number };

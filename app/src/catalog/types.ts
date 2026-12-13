@@ -12,8 +12,11 @@ export type Theme = {
   song: { title: string; artists: string[] };
   sequence: number;
   year: number;
-  /** `alternates` : autres fichiers du même opening, essayés si `url` ne se charge pas. */
-  video: { url: string; alternates?: string[]; duration?: number };
+  /**
+   * `alternates` : autres fichiers du même opening, essayés si `url` ne se charge pas ; `youtube` : id d'un clip
+   * YouTube intégrable, essayé ensuite, avant la piste audio seule.
+   */
+  video: { url: string; alternates?: string[]; youtube?: string; duration?: number };
   highlight: { start: number; source: "default" | "heatmap" | "audio" | "manual" };
   thumb: string;
   popularity: { anilist: number; youtubeViews?: number; score: number };

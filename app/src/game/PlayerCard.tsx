@@ -1,8 +1,9 @@
 import { type CSSProperties, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { Theme } from "../catalog/types";
-import type { TierColor } from "../domain/tiers";
+import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
+import { FullscreenControls } from "./FullscreenControls";
 import styles from "./PlayerCard.module.css";
 import { SeekBar } from "./SeekBar";
 import { usePlayer } from "./usePlayer";
@@ -31,6 +32,9 @@ type Props = {
   /** Replay: a banner above the title, and « Retour » (`onBack`) instead of Passer. */
   replay?: ReplayInfo | null;
   onBack?: () => void;
+  /** Plein écran : classer sans en sortir. */
+  tiers?: readonly TierDef[];
+  onRank?: (tier: Tier) => void;
 };
 
 export function PlayerCard({
@@ -42,11 +46,14 @@ export function PlayerCard({
   controls,
   replay = null,
   onBack,
+  tiers,
+  onRank,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const full = useFullscreen(screenRef, videoRef);
-  const player = usePlayer(videoRef, theme, clipLen, startMode);
+  const youtubeRef = useRef<HTMLDivElement>(null);
+  const player = usePlayer(videoRef, theme, clipLen, startMode, youtubeRef);
   const mode = useUi((s) => s.mode);
   const playing = useUi((s) => s.playing);
   const videoError = useUi((s) => s.videoError);
@@ -72,9 +79,35 @@ export function PlayerCard({
         {/* biome-ignore lint/a11y/noStaticElementInteractions: same */}
         <div className={styles.screen} ref={screenRef} onClick={toggle} onDoubleClick={full.toggle}>
           {/* biome-ignore lint/a11y/useMediaCaption: anime openings, no captions */}
-          <video ref={videoRef} className={styles.video} playsInline preload="auto" hidden={videoError} />
+          <video
+            ref={videoRef}
+            className={styles.video}
+            playsInline
+            preload="auto"
+            hidden={videoError || player.onYoutube}
+          />
+          <div ref={youtubeRef} className={styles.youtube} hidden={!player.onYoutube} />
           {videoError && <p className={styles.unavailable}>Vidéo indisponible</p>}
-          {!floating && (
+          {full.active && (
+            <FullscreenControls
+              theme={theme}
+              playing={playing}
+              mode={mode}
+              range={player.range}
+              time={player.time}
+              volume={videoRef.current?.muted ? 0 : (videoRef.current?.volume ?? 1)}
+              onVolume={player.setVolume}
+              onSeek={player.seekFrac}
+              onToggle={toggle}
+              onMode={setMode}
+              onSkip={replay ? (onBack ?? onSkip) : onSkip}
+              skipLabel={replay ? "Retour" : "Passer"}
+              onExit={full.toggle}
+              tiers={tiers}
+              onRank={onRank}
+            />
+          )}
+          {!floating && !full.active && (
             <button
               type="button"
               className={styles.fullscreen}

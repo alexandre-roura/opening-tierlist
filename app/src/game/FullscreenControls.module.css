@@ -1,0 +1,122 @@
+@layer components {
+  /* Par-dessus la vidéo en plein écran : texte et contrôles clairs sur un voile sombre en haut et en bas. */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--color-on-media);
+    pointer-events: none;
+    transition: opacity 0.25s var(--ease);
+    /* La barre de lecture reprend les couleurs du lecteur, en clair. */
+    --color-ink: var(--color-on-media);
+    --color-hairline: var(--color-on-media-dim);
+  }
+
+  .overlay[data-idle] {
+    opacity: 0;
+    cursor: none;
+  }
+
+  .top,
+  .bottom {
+    pointer-events: auto;
+    padding: 1.5rem 2rem;
+  }
+
+  .top {
+    background: linear-gradient(var(--color-veil), transparent);
+  }
+
+  .bottom {
+    background: linear-gradient(transparent, var(--color-veil));
+  }
+
+  .title {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .anime {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-tight);
+    margin-top: var(--space-tight);
+  }
+
+  .volume {
+    width: 6rem;
+    accent-color: var(--color-on-media);
+  }
+
+  .row button {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--color-on-media-dim);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-on-media);
+    cursor: pointer;
+  }
+
+  .row button:hover,
+  .row button[aria-pressed="true"] {
+    background: var(--color-on-media);
+    color: var(--color-screen);
+  }
+
+  .row button:focus-visible,
+  .volume:focus-visible {
+    outline: 2px solid var(--color-on-media);
+    outline-offset: 2px;
+  }
+
+  .group {
+    display: flex;
+  }
+
+  .row .group button + button {
+    margin-left: -1px;
+  }
+
+  .tiers {
+    display: flex;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  .row .tier {
+    min-width: 2.25rem;
+    border-color: transparent;
+    background: var(--c);
+    color: var(--color-tier-ink);
+    font-weight: 700;
+  }
+
+  .row .tier:hover {
+    background: var(--c);
+    color: var(--color-tier-ink);
+    filter: brightness(1.08);
+  }
+
+  .row .exit {
+    margin-left: var(--space-tight);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .overlay {
+      transition: none;
+    }
+  }
+}

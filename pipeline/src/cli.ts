@@ -11,7 +11,7 @@ import { renderReport } from "./report.ts";
 import * as anilist from "./sources/anilist.ts";
 import * as animethemes from "./sources/animethemes.ts";
 import * as mal from "./sources/mal.ts";
-import { detectMode, YoutubeSearch } from "./sources/youtube.ts";
+import { detectMode, isEmbeddable, YoutubeSearch } from "./sources/youtube.ts";
 import { makeThumbs, probeDuration } from "./thumbs.ts";
 
 const PIPELINE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -64,6 +64,7 @@ async function main() {
       return mal.topMembers(http, n);
     },
     youtube: ytMode === "off" ? undefined : (q) => yt.search(q),
+    embeddable: ytMode === "off" ? undefined : (id) => isEmbeddable(http, id),
     duration: dry ? undefined : (url) => probeDuration(url),
     thumbs: withThumbs
       ? (jobs) =>

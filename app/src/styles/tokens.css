@@ -23,6 +23,7 @@
   --color-tile-fallback: oklch(0.85 0.004 90);
   --color-veil: oklch(0 0 0 / 0.78);
   --color-on-media: oklch(1 0 0);
+  --color-on-media-dim: oklch(1 0 0 / 0.3);
   --color-hole-fill: oklch(0.2 0 0 / 0.08);
   --color-hole-line: oklch(0.2 0 0 / 0.35);
   --color-toast-action: oklch(1 0 0 / 0.14);

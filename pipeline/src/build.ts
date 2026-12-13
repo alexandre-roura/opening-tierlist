@@ -7,7 +7,7 @@ import { computeScores } from "./score.ts";
 import { defaultCap, selectThemes } from "./select.ts";
 import type { MalListEntry } from "./sources/mal.ts";
 import { SEEN_STATUSES } from "./sources/mal.ts";
-import { bestViews, searchQuery, type YoutubeHit } from "./sources/youtube.ts";
+import { matchingHits, pickEmbeddable, searchQuery, type YoutubeHit } from "./sources/youtube.ts";
 import type { ThumbJob, ThumbResult } from "./thumbs.ts";
 
 /** Tout ce qui touche au réseau ou au disque, injecté pour pouvoir tester l'enchaînement. */
@@ -20,6 +20,8 @@ export type Sources = {
   malList: (user: string) => Promise<MalListEntry[]>;
   malTopMembers: (count: number) => Promise<Map<number, number>>;
   youtube?: (query: string) => Promise<YoutubeHit[]>;
+  /** L'auteur de la vidéo YouTube autorise-t-il l'intégration ? */
+  embeddable?: (id: string) => Promise<boolean>;
   duration?: (url: string) => Promise<number | undefined>;
   thumbs?: (jobs: ThumbJob[]) => Promise<ThumbResult[]>;
   log: (msg: string) => void;
@@ -195,14 +197,16 @@ export async function buildWave(
             () => (src.youtube as Sources["youtube"] & {})(query),
             log,
           );
-          const views = hits
-            ? bestViews(
+          const matches = hits
+            ? matchingHits(
                 hits,
                 cand.theme.songTitle,
                 cand.anime.titleEnglish ?? cand.theme.animeName,
                 cand.theme.sequence,
               )
-            : undefined;
+            : [];
+          const views = matches[0]?.views;
+          if (matches.length) cand.youtubeMatches = matches;
           if (views !== undefined) {
             cand.raw.youtubeViews = views;
             found++;
@@ -246,6 +250,20 @@ export async function buildWave(
       }),
     );
   }
+  // Clip YouTube de secours (intégration autorisée), essayé avant la piste audio seule.
+  const youtubeIds = new Map<string, string>();
+  if (src.embeddable) {
+    log("YouTube : vidéos intégrables");
+    for (const c of picked) {
+      if (!c.youtubeMatches?.length) continue;
+      const id = await attempt(
+        `oEmbed (${c.theme.id})`,
+        () => pickEmbeddable(c.youtubeMatches ?? [], src.embeddable as (id: string) => Promise<boolean>),
+        log,
+      );
+      if (id) youtubeIds.set(c.theme.id, id);
+    }
+  }
   const highlights = new Map(
     picked.map((c) => [
       c.theme.id,
@@ -284,6 +302,7 @@ export async function buildWave(
       video: {
         url: c.theme.videoUrl,
         ...(c.theme.alternates?.length ? { alternates: c.theme.alternates } : {}),
+        ...(youtubeIds.has(c.theme.id) ? { youtube: youtubeIds.get(c.theme.id) } : {}),
         ...(duration !== undefined ? { duration } : {}),
       },
       highlight: highlights.get(c.theme.id) as Theme["highlight"],

@@ -483,6 +483,8 @@ export function DndBoard({
               startMode={startMode}
               replay={replay?.info ?? null}
               onBack={onBack}
+              tiers={tiers}
+              onRank={rankOnScreen}
             />
           </DraggableCard>
         ) : (

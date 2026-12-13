@@ -19,7 +19,10 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Ratio de la sélection : 75 % d'animes vus, 25 % non vus (2026-12-13), car Alex a vu 76 % des franchises du top 50 AniList.
 - Naruto et One Piece : 15 OP chacun sur 500, dont 8 en vague 1 (2026-12-13). Naruto, Shippuden et Boruto forment une seule franchise.
 
-- Lecteur (2026-12-13, demandé par Alexandre) : temps « écoulé / durée » affiché à côté de la barre, bouton plein écran sur l'écran du lecteur (double-clic aussi), filets de secours quand la vidéo ne se charge pas : autres fichiers AnimeThemes du même OP (`video.alternates`), puis piste audio `a.animethemes.moe/<nom>.ogg` avec la couverture.
+- Lecteur (2026-12-13, demandé par Alexandre) : temps « écoulé / durée » affiché à côté de la barre, bouton plein écran sur l'écran du lecteur (double-clic aussi), filets de secours quand la vidéo ne se charge pas : autres fichiers AnimeThemes du même OP (`video.alternates`), puis clip YouTube intégré (`video.youtube`, lecteur IFrame en youtube-nocookie, choisi parmi les vidéos dont l'intégration est autorisée, vérifié par oEmbed), puis piste audio `a.animethemes.moe/<nom>.ogg` avec la couverture.
+- Plein écran (2026-12-13, demandé par Alexandre) : contrôles par-dessus la vidéo (titre, barre et temps, Lecture/Pause, Passer, Intro/Extrait/Complet, volume, boutons de tiers pour classer sans sortir, Quitter), effacés après 2,5 s sans mouvement.
+- Serveur vidéo `v.animethemes.moe` : pannes intermittentes (le 2026-12-13, 3 vidéos sur 12 répondaient puis tout est revenu). Gintama OP1 n'a qu'un seul fichier chez AnimeThemes.
+- Compte GitHub : seul le jeton `gh` d'`alexandre-roura` (HTTPS) mène au bon compte. Les clés SSH du Mac s'authentifient toutes en `alexandre-roura-Vtr` : ne jamais pousser en SSH.
 
 ## Constats techniques
 
