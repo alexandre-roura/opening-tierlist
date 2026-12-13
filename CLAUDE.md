@@ -58,5 +58,5 @@ Pipeline (depuis `pipeline/`) :
 - Aucun prochain opening n'apparaît dans le DOM.
 - Aucune vidéo ni image d'anime n'est téléchargée dans le dépôt. Seule exception : les vignettes produites par le pipeline (`catalog/thumbs/`, webp 200 px).
 - Les identifiants d'opening (`id`, ex. `TokyoGhoul-OP1`) sont stables. Une vague publiée est figée. Un id publié ne disparaît jamais sans alias ou retrait explicite dans `pipeline/curation.yaml`.
-- Les tests e2e ne jouent jamais de son.
+- Les tests e2e ne jouent jamais de son. **Aucun test ou aperçu lancé par un agent ne doit sortir du son sur le Mac d'Alexandre** : navigateur en mode muet ou headless, URL avec `?mute`, onglet fermé dès la vérification finie.
 - TDD pour la logique pure (sélection, score, fusion du catalogue, file, lecteur).
