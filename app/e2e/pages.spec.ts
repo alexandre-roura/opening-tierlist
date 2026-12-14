@@ -146,6 +146,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
   test("intro still works when media fail", async ({ page }) => {
     await setup(page, { media: "fail" });
     await page.goto("intro");
+    await expect(status(page)).toHaveText("Diapositive 1 sur 7");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
     await expect(status(page)).toHaveText("Diapositive 3 sur 7");
@@ -164,6 +165,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await setup(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("intro");
+    await expect(status(page)).toHaveText("Diapositive 1 sur 7");
     await page.keyboard.press("ArrowRight");
     await expect(status(page)).toHaveText("Diapositive 2 sur 7");
     const name = await page
