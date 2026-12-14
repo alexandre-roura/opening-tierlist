@@ -31,6 +31,7 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Vague 1 (2026-12-13) : « vraiment les plus populaires » ; toutes les saisons d'une franchise sont comparées, les places d'une franchise vont aux OP les plus vus sur YouTube (max version anime / clip de l'artiste) ; un OP compte comme vu si une saison de sa franchise est vue ; versions doublées exclues ; 5 Gintama forcés.
 - Écran Liste (tri, recherche, filtres, progression) demandé par Alexandre le 2026-12-13, même s'il montre des openings pas encore joués.
 - Lecteur au doigt (2026-12-14, demandé par Alexandre) : comme YouTube, un toucher sur la vidéo affiche les contrôles sans mettre en pause (bouton central lecture/pause, plein écran), un toucher au centre quand ils sont là met en pause ou relance, un toucher sur un côté les cache, un double toucher sur un côté recule ou avance de 5 s (chaque toucher de plus ajoute 5 s). La souris garde clic = pause et double-clic = plein écran. Les contrôles juste apparus ignorent les touchers pendant 0,4 s (pas de classement par accident en plein écran).
+- 2026-12-14 : le toast se ferme d'un glissement sur le côté (au-delà de 60 px) ; plein écran sobre : lecture/pause, passer/retour et quitter en icônes, sans cadres, aucune fonction retirée.
 
 ## Constats techniques
 
