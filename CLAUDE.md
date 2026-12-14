@@ -60,6 +60,8 @@ Pipeline (depuis `pipeline/`) :
 
 ## Conventions
 
+- Playlist YouTube Music : `app/src/youtubeMusic/`, mode d'emploi et création de l'ID client Google dans `docs/youtube-music.md`.
+
 - Racine CSS à 15 px (`1rem` = 15 px, calculs JS compris). Couleurs et mesures : seulement les tokens de `DESIGN.md` / `app/src/styles/tokens.css`. La couleur est réservée aux tiers.
 - Aucun prochain opening n'apparaît dans le DOM.
 - Aucune vidéo ni image d'anime n'est téléchargée dans le dépôt. Seule exception : les vignettes produites par le pipeline (`catalog/thumbs/`, webp 200 px).

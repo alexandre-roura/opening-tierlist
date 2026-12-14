@@ -7,6 +7,8 @@ import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
+import { CLIENT_ID } from "../youtubeMusic/auth";
+import { useYouTubeMusic } from "../youtubeMusic/useYouTubeMusic";
 import { Segmented } from "./Segmented";
 import styles from "./SettingsPage.module.css";
 import { CLIP_LENS, type ClipLen, saveSetting } from "./settings";
@@ -69,6 +71,7 @@ export function SettingsPage() {
   const settings = useSettings();
   const tiers = useTiers();
   const fileInput = useRef<HTMLInputElement>(null);
+  const youtubeMusic = useYouTubeMusic(styles.acts);
 
   const onFile = (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
@@ -113,6 +116,12 @@ export function SettingsPage() {
           </Link>
         </Row>
       </Section>
+
+      {CLIENT_ID && (
+        <Section title="YouTube Music">
+          <Row label={youtubeMusic.label}>{youtubeMusic.control}</Row>
+        </Section>
+      )}
 
       <Section title="Sauvegarde">
         <Row label="Export / import">

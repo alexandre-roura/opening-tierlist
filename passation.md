@@ -12,6 +12,8 @@ Mis à jour le 2026-12-13 (soir).
 
 ## Prochaines étapes
 
+0. Playlist YouTube Music (2026-12-14) : code livré, section masquée tant qu'Alexandre n'a pas créé l'ID client Google (`docs/youtube-music.md`). Quand il le donne : le mettre dans `DEFAULT_CLIENT_ID` (`app/src/youtubeMusic/auth.ts`), pousser, `node server/release.mjs`.
+
 1. Faire confirmer par Alexandre les choix de la notation : notes de 1 à 5, égalité vers le meilleur tier, « Tout effacer » garde les notes.
 2. Reporter le script des vignettes locales dans le pipeline (option `--thumbs-from <dossier média>`), sinon une reconstruction remet les couvertures.
 3. Idées de `docs/audits/2026-12-13-idees.md` : **aucune validée** par Alexandre, ne rien implémenter sans son accord.
@@ -20,7 +22,6 @@ Mis à jour le 2026-12-13 (soir).
 
 ## À faire plus tard
 
-- Ajouter les OP classés S ou A à une playlist YouTube Music d'Alexandre (demandé le 2026-12-13, pas à implémenter tout de suite). Piste : API YouTube Data v3 avec OAuth (projet Google Cloud à créer par Alexandre), `playlistItems.insert` avec la piste audio officielle de chaque chanson ; quota d'environ 200 ajouts par jour.
 - Réencoder les webm du miroir avec l'index en tête (`ffmpeg -c copy -cues_to_front 1`) pour réduire le délai de départ des openings non préchargés.
 
 ## Reprendre sur un autre PC
