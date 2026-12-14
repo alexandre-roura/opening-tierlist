@@ -24,7 +24,7 @@
   .top,
   .bottom {
     pointer-events: auto;
-    padding: 1.5rem 2rem;
+    padding: 1.25rem 1.75rem;
   }
 
   .top {
@@ -44,45 +44,53 @@
 
   .title {
     margin: 0;
-    font-size: 1.75rem;
+    font-size: 1.3rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.1;
   }
 
   .anime {
-    margin: 0.25rem 0 0;
-    font-size: 0.9rem;
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    opacity: 0.75;
   }
 
   .row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-tight);
-    margin-top: var(--space-tight);
+    gap: 0.4rem;
+    margin-top: 0.5rem;
   }
 
   .volume {
-    width: 6rem;
+    width: 5rem;
     accent-color: var(--color-on-media);
+    opacity: 0.8;
   }
 
+  /* Sobre : pas de cadre ; le survol et la version choisie s'éclairent doucement. */
   .row button {
     font: inherit;
-    font-size: 0.85rem;
-    padding: 0.45rem 0.8rem;
-    border: 1px solid var(--color-on-media-dim);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.6rem;
+    border: 0;
     border-radius: var(--radius-control);
     background: transparent;
     color: var(--color-on-media);
+    opacity: 0.75;
     cursor: pointer;
   }
 
-  .row button:hover,
+  .row button:hover {
+    opacity: 1;
+  }
+
   .row button[aria-pressed="true"] {
-    background: var(--color-on-media);
-    color: var(--color-screen);
+    opacity: 1;
+    background: var(--color-on-media-dim);
   }
 
   .row button:focus-visible,
@@ -91,12 +99,32 @@
     outline-offset: 2px;
   }
 
-  .group {
-    display: flex;
+  .row .icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    opacity: 0.9;
   }
 
-  .row .group button + button {
-    margin-left: -1px;
+  .icon svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    fill: currentColor;
+  }
+
+  .icon .stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .group {
+    display: flex;
+    margin-left: 0.5rem;
   }
 
   .tiers {
@@ -106,21 +134,20 @@
   }
 
   .row .tier {
-    min-width: 2.25rem;
-    border-color: transparent;
+    min-width: 2rem;
+    padding: 0.3rem 0.5rem;
     background: var(--c);
     color: var(--color-tier-ink);
     font-weight: 700;
+    opacity: 0.85;
   }
 
   .row .tier:hover {
-    background: var(--c);
-    color: var(--color-tier-ink);
-    filter: brightness(1.08);
+    opacity: 1;
   }
 
   .row .exit {
-    margin-left: var(--space-tight);
+    margin-left: 0.25rem;
   }
 
   /* Au doigt : des cibles d'au moins 2.75rem (44px). */
@@ -129,6 +156,7 @@
       min-height: 2.75rem;
     }
 
+    .row .icon,
     .row .tier {
       min-width: 2.75rem;
     }

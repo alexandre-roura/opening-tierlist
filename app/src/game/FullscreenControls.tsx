@@ -45,6 +45,8 @@ export function FullscreenControls(p: Props) {
   // iOS: the volume is read-only (hardware buttons), a slider would do nothing.
   const [canVolume] = useState(volumeAdjustable);
 
+  const skipLabel = p.skipLabel ?? "Passer";
+
   const changeVolume = (v: number) => {
     setVolume(v);
     p.onVolume(v);
@@ -67,11 +69,24 @@ export function FullscreenControls(p: Props) {
       <div className={styles.bottom} data-controls data-no-drag>
         <SeekBar range={p.range} time={p.time} onSeek={p.onSeek} />
         <div className={styles.row}>
-          <button type="button" onClick={p.onToggle}>
-            {p.playing ? "Pause" : "Lecture"}
+          <button
+            type="button"
+            className={styles.icon}
+            aria-label={p.playing ? "Pause" : "Lecture"}
+            onClick={p.onToggle}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {p.playing ? <path d="M8 5h3v14H8zM13 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
+            </svg>
           </button>
-          <button type="button" onClick={p.onSkip}>
-            {p.skipLabel ?? "Passer"}
+          <button type="button" className={styles.icon} aria-label={skipLabel} onClick={p.onSkip}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {skipLabel === "Passer" ? (
+                <path d="M6 5v14l9-7zM16 5h2.5v14H16z" />
+              ) : (
+                <path d="M19 12H6M11 6l-6 6 6 6" className={styles.stroke} />
+              )}
+            </svg>
           </button>
           {/* biome-ignore lint/a11y/useSemanticElements: a <fieldset> would bring its own box and legend */}
           <div className={styles.group} role="group" aria-label="Version">
@@ -110,8 +125,15 @@ export function FullscreenControls(p: Props) {
               ))}
             </div>
           )}
-          <button type="button" className={styles.exit} onClick={p.onExit}>
-            Quitter le plein écran
+          <button
+            type="button"
+            className={`${styles.icon} ${styles.exit}`}
+            aria-label="Quitter le plein écran"
+            onClick={p.onExit}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" className={styles.stroke} />
+            </svg>
           </button>
         </div>
       </div>
