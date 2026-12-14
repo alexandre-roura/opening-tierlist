@@ -6,12 +6,46 @@ export type SelectOptions = {
   seenShare: number;
   force: string[];
   exclude: string[];
-  /** Plafond fixé à la main par franchise ; sinon `defaultCap`. */
+  /** Plafond fixé à la main par franchise, en total cumulé sur toutes les vagues ; sinon `defaultCap` mis à l'échelle. */
   caps: Record<string, number>;
+  /** Openings déjà publiés par franchise dans les vagues précédentes : ils comptent dans le plafond. */
+  published?: Record<string, number>;
+  /** Taille cumulée du catalogue après cette vague (vagues précédentes + celle-ci), pour l'échelle du plafond. */
+  cumulativeSize?: number;
+  /** Chansons déjà publiées (clés `songKey`) : une même chanson n'est jamais reprise dans sa franchise. */
+  publishedSongs?: Set<string>;
 };
+
+/** Clé d'une chanson dans sa franchise : même titre à la casse, aux accents et à la ponctuation près. */
+export function songKey(franchise: string, songTitle: string): string {
+  const norm = songTitle
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+  return `${franchise}|${norm}`;
+}
 
 export function defaultCap(opCount: number): number {
   return Math.max(1, Math.round(1.2 * Math.sqrt(opCount)));
+}
+
+/** Taille de catalogue pour laquelle `defaultCap` est calibré (la vague 1). */
+export const CAP_BASE_SIZE = 200;
+
+/**
+ * Plafond cumulé d'une franchise sur toutes les vagues : le plafond manuel tel quel, sinon
+ * round(defaultCap(OP restants + publiés) × √(taille cumulée / 200)), l'échelle ne descendant jamais sous 1.
+ */
+export function franchiseCap(
+  manual: number | undefined,
+  remaining: number,
+  published: number,
+  cumulativeSize: number = CAP_BASE_SIZE,
+): number {
+  if (manual !== undefined) return manual;
+  return Math.round(
+    defaultCap(remaining + published) * Math.max(1, Math.sqrt(cumulativeSize / CAP_BASE_SIZE)),
+  );
 }
 
 export type Selection = { picked: Candidate[]; capped: Map<string, { kept: number; total: number }> };
@@ -32,13 +66,20 @@ export function selectThemes(candidates: Candidate[], opts: SelectOptions): Sele
 
   const totals = new Map<string, number>();
   for (const c of pool) totals.set(c.franchise, (totals.get(c.franchise) ?? 0) + 1);
-  const capOf = (f: string) => opts.caps[f] ?? defaultCap(totals.get(f) ?? 0);
+  const pub = (f: string) => opts.published?.[f] ?? 0;
+  /** Plafond cumulé (vagues précédentes comprises). */
+  const cumCap = (f: string) => franchiseCap(opts.caps[f], totals.get(f) ?? 0, pub(f), opts.cumulativeSize);
+  /** Places restantes pour cette vague. */
+  const capOf = (f: string) => cumCap(f) - pub(f);
 
   const picked: Candidate[] = byScore.filter((c) => forced.has(c.theme.id));
   const pickedIds = new Set(picked.map((c) => c.theme.id));
   // Les openings forcés comptent dans le plafond de leur franchise, mais passent même s'il est atteint.
   const kept = new Map<string, number>();
   for (const c of picked) kept.set(c.franchise, (kept.get(c.franchise) ?? 0) + 1);
+  // Une chanson (dans sa franchise) une seule fois : les versions d'un même OP (OP1 / OP1-TV, S1 / S2).
+  const songs = new Set(opts.publishedSongs);
+  for (const c of picked) songs.add(songKey(c.franchise, c.theme.songTitle));
 
   const eligible = byScore.filter((c) => !pickedIds.has(c.theme.id));
   const take = (list: Candidate[], quota: number) => {
@@ -47,6 +88,9 @@ export function selectThemes(candidates: Candidate[], opts: SelectOptions): Sele
       if (picked.length >= opts.size || n >= quota) break;
       if (pickedIds.has(c.theme.id)) continue;
       if ((kept.get(c.franchise) ?? 0) >= capOf(c.franchise)) continue;
+      const song = songKey(c.franchise, c.theme.songTitle);
+      if (songs.has(song)) continue;
+      songs.add(song);
       picked.push(c);
       pickedIds.add(c.theme.id);
       kept.set(c.franchise, (kept.get(c.franchise) ?? 0) + 1);
@@ -66,7 +110,7 @@ export function selectThemes(candidates: Candidate[], opts: SelectOptions): Sele
   const capped = new Map<string, { kept: number; total: number }>();
   for (const [f, total] of totals) {
     const k = picked.filter((c) => c.franchise === f).length;
-    if (total > capOf(f) && k < total) capped.set(f, { kept: k, total });
+    if (total > capOf(f) && k < total) capped.set(f, { kept: k + pub(f), total: total + pub(f) });
   }
   return { picked, capped };
 }

@@ -36,6 +36,34 @@ export function cwebpArgs(png: string, out: string): string[] {
   return ["-quiet", "-q", "72", png, "-o", out];
 }
 
+/**
+ * Vignette tirée d'une vidéo du miroir local : l'image la plus représentative (filtre `thumbnail`) des 8 s
+ * du moment fort, encodée directement en webp (ffmpeg du PC Windows avec libwebp).
+ */
+export function localThumbArgs(file: string, start: number, out: string): string[] {
+  return [
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-y",
+    "-ss",
+    String(start),
+    "-t",
+    "8",
+    "-i",
+    file,
+    "-frames:v",
+    "1",
+    "-vf",
+    `thumbnail=120,crop='min(iw,ih)':'min(iw,ih)',scale=${THUMB_SIZE}:${THUMB_SIZE}`,
+    "-c:v",
+    "libwebp",
+    "-quality",
+    "72",
+    out,
+  ];
+}
+
 /** Durée de la vidéo en secondes, ou `undefined` si ffprobe ne peut pas la lire. */
 export async function probeDuration(
   url: string,
@@ -60,7 +88,15 @@ export async function probeDuration(
   }
 }
 
-export type ThumbJob = { id: string; videoUrl: string; at: number; fallback: string };
+export type ThumbJob = {
+  id: string;
+  videoUrl: string;
+  /** Instant de l'image, en secondes (vidéo locale : début de la fenêtre de 8 s). */
+  at: number;
+  fallback: string;
+  /** Vidéo du miroir local (`--thumbs-from`) : préférée à `videoUrl`. */
+  localFile?: string;
+};
 export type ThumbResult = { id: string; thumb: string; fallback: boolean };
 
 /**
@@ -97,16 +133,20 @@ export async function makeThumbs(
         results[i] = { id: job.id, thumb: rel, fallback: false };
       } else {
         try {
-          const png = join(outDir, `${job.id}.tmp.png`);
-          try {
-            // Le serveur vidéo répond parfois 503 : un second essai après une pause.
-            await runner("ffmpeg", ffmpegArgs(job.videoUrl, job.at, png)).catch(async () => {
-              await new Promise((r) => setTimeout(r, opts.retryDelay ?? 3000));
-              return runner("ffmpeg", ffmpegArgs(job.videoUrl, job.at, png));
-            });
-            await runner("cwebp", cwebpArgs(png, file));
-          } finally {
-            await rm(png, { force: true });
+          if (job.localFile) {
+            await runner("ffmpeg", localThumbArgs(job.localFile, job.at, file));
+          } else {
+            const png = join(outDir, `${job.id}.tmp.png`);
+            try {
+              // Le serveur vidéo répond parfois 503 : un second essai après une pause.
+              await runner("ffmpeg", ffmpegArgs(job.videoUrl, job.at, png)).catch(async () => {
+                await new Promise((r) => setTimeout(r, opts.retryDelay ?? 3000));
+                return runner("ffmpeg", ffmpegArgs(job.videoUrl, job.at, png));
+              });
+              await runner("cwebp", cwebpArgs(png, file));
+            } finally {
+              await rm(png, { force: true });
+            }
           }
           await access(file);
           results[i] = { id: job.id, thumb: rel, fallback: false };

@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -51,6 +51,7 @@ async function main() {
       "dry-run": { type: "boolean", default: false },
       "reset-wave": { type: "boolean", default: false },
       curation: { type: "string" },
+      "thumbs-from": { type: "string" },
     },
   });
   const wave = Number(values.wave);
@@ -103,6 +104,16 @@ async function main() {
             },
           })
       : undefined,
+    // --thumbs-from <dossier média> : vignettes tirées des vidéos du miroir (<dossier>/<id>.webm) quand elles y sont.
+    localVideo: values["thumbs-from"]
+      ? async (id) => {
+          const file = join(values["thumbs-from"] as string, `${id}.webm`);
+          return access(file).then(
+            () => file,
+            () => undefined,
+          );
+        }
+      : undefined,
     log: (m) => console.log(m),
   };
 
@@ -139,6 +150,7 @@ async function main() {
     thumbFallbacks: res.thumbFallbacks,
     players: seen.players.map((p) => p.name),
     seenTotals: res.seenTotals,
+    seenFranchise: res.seenForSelection,
   });
 
   await mkdir(cacheDir, { recursive: true });

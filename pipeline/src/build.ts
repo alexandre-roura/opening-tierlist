@@ -5,10 +5,11 @@ import { type MergeDiff, mergeCatalog } from "./merge.ts";
 import type { AnimeInfo, Candidate, Catalog, RawTheme, Theme } from "./model.ts";
 import { computeScores } from "./score.ts";
 import {
-  defaultCap,
+  franchiseCap,
   isLocalizedVariant,
   orderFranchiseByViews,
   selectThemes,
+  songKey,
   withWholeFranchises,
 } from "./select.ts";
 import type { MalListEntry } from "./sources/mal.ts";
@@ -36,6 +37,8 @@ export type Sources = {
   embeddable?: (id: string) => Promise<boolean>;
   duration?: (url: string) => Promise<number | undefined>;
   thumbs?: (jobs: ThumbJob[]) => Promise<ThumbResult[]>;
+  /** Vidéo du miroir local d'un opening (`--thumbs-from`), pour en tirer la vignette. */
+  localVideo?: (id: string) => Promise<string | undefined>;
   log: (msg: string) => void;
 };
 
@@ -62,6 +65,8 @@ export type BuildResult = {
   sources: Record<string, string>;
   /** Animes et franchises distincts vus par chaque joueur (parmi les animes connus d'AniList). */
   seenTotals: Record<string, { animes: number; franchises: number }>;
+  /** Openings retenus vus au sens de la sélection (franchise vue si seenByFranchise). */
+  seenForSelection: number;
   /** Openings comparés (avec vues et score), pour auditer la sélection franchise par franchise. */
   audit: Array<{
     id: string;
@@ -142,8 +147,9 @@ export async function buildWave(
   for (const a of await src.animeByMalIds(allSeenMal)) animes.set(a.anilistId, a);
   const extraIds = [
     ...seen.players.flatMap((p) => p.anilist),
-    ...previous.themes.filter((t) => t.wave === opts.wave).map((t) => t.anime.anilistId),
-  ].filter((id) => !animes.has(id));
+    // Vague en cours et vagues précédentes (ces dernières pour compter leurs OP dans les plafonds de franchise).
+    ...previous.themes.filter((t) => t.wave <= opts.wave).map((t) => t.anime.anilistId),
+  ].filter((id, i, all) => !animes.has(id) && all.indexOf(id) === i);
   if (extraIds.length) for (const a of await src.animeByIds(extraIds)) animes.set(a.anilistId, a);
   // Toutes les saisons des franchises connues (ex. Gintama', Gintama': Enchousen), même hors du top AniList.
   for (let round = 0; round < 4; round++) {
@@ -211,6 +217,17 @@ export async function buildWave(
   });
   log(`${candidates.length} openings candidats`);
 
+  // Plafonds cumulés : les OP des vagues précédentes comptent dans le plafond de leur franchise.
+  const earlierThemes = previous.themes.filter((t) => t.wave < opts.wave);
+  const published: Record<string, number> = {};
+  const publishedSongs = new Set<string>();
+  for (const t of earlierThemes) {
+    const f = franchiseOf.get(t.anime.anilistId) ?? t.anime.franchise;
+    published[f] = (published[f] ?? 0) + 1;
+    publishedSongs.add(songKey(f, t.song.title));
+  }
+  const cumulativeSize = earlierThemes.length + opts.size;
+
   // 5. Ids publiés de cette vague : toujours repris.
   const retired = new Set(curation.retire);
   const prevIds = previous.themes
@@ -232,9 +249,15 @@ export async function buildWave(
       seenShare: curation.seenShare,
       force,
       exclude: curation.exclude,
+      // Présélection large : deux fois les places restantes de chaque franchise.
       caps: Object.fromEntries(
-        [...franchiseTotals].map(([f, n]) => [f, 2 * (curation.caps[f] ?? defaultCap(n))]),
+        [...franchiseTotals].map(([f, n]) => {
+          const pub = published[f] ?? 0;
+          return [f, pub + 2 * (franchiseCap(curation.caps[f], n, pub, cumulativeSize) - pub)];
+        }),
       ),
+      published,
+      publishedSongs,
     }).picked;
     // Tous les OP des franchises présélectionnées : chaque saison a sa chance (ex. Gintama', Gintama°).
     const shortlist = withWholeFranchises(preShortlist, candidates);
@@ -318,6 +341,9 @@ export async function buildWave(
     force,
     exclude: curation.exclude,
     caps: curation.caps,
+    published,
+    cumulativeSize,
+    publishedSongs,
   });
   const missingForced = force.filter((id) => !picked.some((c) => c.theme.id === id));
   if (missingForced.length) log(`  forcés introuvables chez AnimeThemes : ${missingForced.join(", ")}`);
@@ -359,14 +385,20 @@ export async function buildWave(
   let thumbs = new Map<string, ThumbResult>();
   if (src.thumbs) {
     log("ffmpeg : vignettes");
-    const results = await src.thumbs(
-      picked.map((c) => ({
+    const jobs: ThumbJob[] = [];
+    for (const c of picked) {
+      const start = highlights.get(c.theme.id)?.start ?? 45;
+      const localFile = await src.localVideo?.(c.theme.id);
+      jobs.push({
         id: c.theme.id,
         videoUrl: c.theme.videoUrl,
-        at: (highlights.get(c.theme.id)?.start ?? 45) + 2,
+        // Vidéo locale : fenêtre de 8 s depuis le moment fort ; à distance : une image 2 s après.
+        at: localFile ? start : start + 2,
         fallback: c.anime.cover,
-      })),
-    );
+        ...(localFile ? { localFile } : {}),
+      });
+    }
+    const results = await src.thumbs(jobs);
     thumbs = new Map(results.map((r) => [r.id, r]));
   }
 
@@ -429,5 +461,15 @@ export async function buildWave(
     score: Math.round(c.score * 10_000) / 10_000,
     picked: pickedIds.has(c.theme.id),
   }));
-  return { catalog, diff, candidates: candidates.length, capped, thumbFallbacks, sources, seenTotals, audit };
+  return {
+    catalog,
+    diff,
+    candidates: candidates.length,
+    capped,
+    thumbFallbacks,
+    sources,
+    seenTotals,
+    seenForSelection: picked.filter((c) => c.seenBy.length > 0).length,
+    audit,
+  };
 }

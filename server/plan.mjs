@@ -1,6 +1,6 @@
 // Choisit, pour chaque opening du catalogue, le fichier AnimeThemes à garder en local (1080p de préférence).
 // Écrit <MEDIA_DIR>/plan.json. Usage : node server/plan.mjs
-import { mkdir } from "node:fs/promises";
+import { mkdir, stat } from "node:fs/promises";
 import { CATALOG, MEDIA_DIR, UA } from "./config.mjs";
 import { readJson, writeJson } from "./io.mjs";
 import { candidatesFor, compareRank, rank, safeVideoLink } from "./lib.mjs";
@@ -41,8 +41,19 @@ for (let i = 0; i < ids.length; i += 25) {
   await sleep(1500);
 }
 
+// Un opening déjà téléchargé garde son fichier : AnimeThemes ne renvoie pas toujours la même liste
+// (le 2026-12-14, MobPsycho100-OP1-BD1080 avait disparu de la réponse), et une vague jouée ne doit pas changer.
+const previousPlan = new Map((await readJson(`${MEDIA_DIR}/plan.json`, [])).map((p) => [p.id, p]));
+const downloaded = await readJson(`${MEDIA_DIR}/sources.json`, {});
+const present = async (file) => (await stat(`${MEDIA_DIR}/${file}`).catch(() => null))?.size > 0;
+
 const plan = [];
 for (const t of catalog.themes) {
+  const prev = previousPlan.get(t.id);
+  if (prev?.source && downloaded[t.id] === prev.source && (await present(prev.file))) {
+    plan.push(prev);
+    continue;
+  }
   const base = basename(t.video.url);
   const alternates = new Set((t.video.alternates ?? []).map(basename));
   // Seulement l'entrée (version) du fichier du catalogue : une autre version (autre montage) ne sert qu'en repli.

@@ -12,11 +12,14 @@ seenShare: 0.75
 # Un opening compte comme vu dès qu'un joueur a vu une saison de sa franchise (décision d'Alexandre, 2026-12-13).
 seenByFranchise: true
 
-# Plafond d'openings par franchise (sinon max(1, round(1.2 × √nombre d'OP))).
-# Naruto et One Piece : 15 OP chacun visés sur 500, dont 8 en vague 1 (décision d'Alexandre, 2026-12-13).
+# Plafond d'openings par franchise, en TOTAL CUMULÉ sur toutes les vagues : les OP déjà publiés d'une franchise
+# comptent dedans. Par défaut : round(defaultCap(OP de la franchise, vagues précédentes comprises) × √(taille cumulée / 200)),
+# avec defaultCap(n) = max(1, round(1.2 × √n)) ; l'échelle ne descend jamais sous 1.
+# Naruto et One Piece : 15 OP chacun visés sur 500 (décision d'Alexandre, 2026-12-13) : 8 en vague 1,
+# 12 cumulés en vague 2 (350 OP), monter à 15 en vague 3.
 caps:
-  naruto: 8
-  one-piece: 8
+  naruto: 12
+  one-piece: 12
 
 # Nom de franchise imposé, par id AniList d'un de ses animes.
 franchises: {}
@@ -29,7 +32,9 @@ force:
   - GintamaEnchousen-OP3
   - Gintama-OP1-YorinukiGintamaSan
   - Gintama-OP1
-exclude: []
+# GuiltyCrown-OP1 : « Euterpe » sur l'épisode 1 (236 s), pas une version TV d'opening (2026-12-14).
+exclude:
+  - GuiltyCrown-OP1
 
 # Moment fort manuel, en secondes depuis le début de la vidéo.
 highlight:
@@ -41,7 +46,8 @@ highlight:
   NarutoShippuuden-OP3: 42
 
 # Vagues déjà jouées : elles sont figées, `--reset-wave` les refuse. Ajouter le numéro dès la première partie.
-frozenWaves: []
+# Vague 1 figée le 2026-12-14, avant la construction de la vague 2.
+frozenWaves: [1]
 
 # Ids publiés qu'on retire volontairement du catalogue, et renommages (ancien id → nouvel id).
 retire: []

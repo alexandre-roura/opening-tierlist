@@ -55,7 +55,7 @@ Pipeline (depuis `pipeline/`) :
 ## Serveur vidéo (PC Windows)
 
 - Scripts dans `server/` (Node, sans dépendance) : `plan.mjs` (choix du fichier 1080p par opening), `download.mjs`, `youtube.mjs` (1080p YouTube de même durée pour les récents sous 1080p), `verify.mjs` (manque, doublon, résolution, durée TV ; rapport `D:/OpeningTierlist/media/verify-report.md`), `serve.mjs` (port 8787, Range, ETag, CORS limité à Pages, Tailscale et localhost, app sous /opening-tierlist/), `supervise.mjs` (relance avec délai croissant), `release.mjs` (build propre de `main` dans `D:/OpeningTierlist/app`, servi à la place de `app/dist`), `start.ps1` (lancé par la tâche planifiée « OpeningTierlist » au démarrage du PC, session ouverte ou non ; `install-task.ps1` la réinstalle, en administrateur). Fonctions pures dans `lib.mjs`, tests : `node --test server/*.test.mjs`.
-- Après un changement de catalogue : `node server/plan.mjs`, `node server/download.mjs`, `node server/youtube.mjs`, `node server/verify.mjs`, puis, après chaque commit de l'app sur `main` : `node server/release.mjs` (l'app servie ne vient jamais de l'arbre de travail).
+- Après un changement de catalogue : `node server/plan.mjs`, `node server/download.mjs`, `node server/youtube.mjs` (essai `--dry` relu, refus en `--skip=`, voir memory.md), `node server/verify.mjs`, les vignettes (`npm run build-catalog -- --wave N --size 150 --thumbs-from D:/OpeningTierlist/media` dans `pipeline/`), puis, après chaque commit de l'app sur `main` : `node server/release.mjs` (l'app servie ne vient jamais de l'arbre de travail).
 - yt-dlp et Tailscale viennent de winget ; Funnel : `tailscale funnel --bg 8787`.
 
 ## Conventions

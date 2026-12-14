@@ -1,9 +1,11 @@
 import type { Candidate } from "./model.ts";
 import {
   defaultCap,
+  franchiseCap,
   isLocalizedVariant,
   orderFranchiseByViews,
   selectThemes,
+  songKey,
   withWholeFranchises,
 } from "./select.ts";
 
@@ -16,7 +18,7 @@ function cand(franchise: string, score: number, seen = false, id?: string): Cand
       anilistId: n,
       animeName: franchise,
       sequence: 1,
-      songTitle: "s",
+      songTitle: `s${n}`,
       artists: [],
       videoUrl: "",
       hasNc: false,
@@ -120,5 +122,76 @@ describe("orderFranchiseByViews", () => {
     const d = { ...cand("other", 0.6), raw: { youtubeViews: 1 } };
     orderFranchiseByViews([a, b, c, d]);
     expect([b.score, a.score, c.score, d.score]).toEqual([0.9, 0.7, 0.5, 0.6]);
+  });
+});
+
+describe("cumulative caps across waves", () => {
+  it("scales the default cap with the cumulative catalog size", () => {
+    // 20 OP en tout (16 restants + 4 publiés) : defaultCap = 5 ; ×√(350/200) ≈ 6,6 → 7.
+    expect(franchiseCap(undefined, 16, 4, 350)).toBe(7);
+    expect(franchiseCap(undefined, 20, 0, 200)).toBe(5);
+    // Une petite vague ne réduit jamais le plafond.
+    expect(franchiseCap(undefined, 20, 0, 3)).toBe(5);
+    // Plafond manuel : total cumulé, pas d'échelle.
+    expect(franchiseCap(12, 30, 8, 350)).toBe(12);
+  });
+
+  it("counts openings already published in earlier waves against the cap", () => {
+    const pool = Array.from({ length: 30 }, (_, i) =>
+      cand("naruto", 1 - i / 100, false, `Naruto-OP${i + 1}`),
+    );
+    const { picked, capped } = selectThemes(pool, {
+      ...base,
+      size: 20,
+      caps: { naruto: 12 },
+      published: { naruto: 8 },
+    });
+    expect(picked).toHaveLength(4);
+    expect(capped.get("naruto")).toEqual({ kept: 12, total: 38 });
+  });
+
+  it("uses the scaled default cap minus what is published", () => {
+    const pool = Array.from({ length: 16 }, (_, i) =>
+      cand("bleach", 1 - i / 100, false, `Bleach-OP${i + 1}`),
+    );
+    const { picked } = selectThemes(pool, {
+      ...base,
+      size: 20,
+      published: { bleach: 4 },
+      cumulativeSize: 350,
+    });
+    expect(picked).toHaveLength(3);
+  });
+
+  it("never picks from a franchise already over its cap", () => {
+    const pool = [cand("ft", 0.9, false, "FT-OP9"), cand("other", 0.1)];
+    const { picked } = selectThemes(pool, { ...base, caps: { ft: 5 }, published: { ft: 6 } });
+    expect(picked.map((c) => c.franchise)).toEqual(["other"]);
+  });
+});
+
+describe("same song twice", () => {
+  const song = (c: Candidate, title: string) => {
+    c.theme.songTitle = title;
+    return c;
+  };
+
+  it("keeps only the best-scored opening of a song within a franchise", () => {
+    const pool = [
+      song(cand("lagoon", 0.9, false, "BlackLagoonS2-OP1"), "Red Fraction"),
+      song(cand("lagoon", 0.8, false, "BlackLagoon-OP1"), "Red fraction!"),
+      song(cand("other", 0.7, false, "Other-OP1"), "Red Fraction"),
+    ];
+    const { picked } = selectThemes(pool, base);
+    expect(picked.map((c) => c.theme.id)).toEqual(["BlackLagoonS2-OP1", "Other-OP1"]);
+  });
+
+  it("skips a song already published in an earlier wave of the same franchise", () => {
+    const pool = [song(cand("pokemon", 0.9, false, "Pokemon-OP4"), "Mezase Pokemon Master"), cand("x", 0.1)];
+    const { picked } = selectThemes(pool, {
+      ...base,
+      publishedSongs: new Set([songKey("pokemon", "Mezase Pokémon Master")]),
+    });
+    expect(picked.map((c) => c.theme.id)).not.toContain("Pokemon-OP4");
   });
 });

@@ -12,6 +12,8 @@ export type ReportInput = {
   thumbFallbacks: string[];
   players: string[];
   seenTotals?: Record<string, { animes: number; franchises: number }>;
+  /** Openings dont la franchise est vue (critère de la sélection quand seenByFranchise est vrai). */
+  seenFranchise?: number;
 };
 
 const pct = (n: number, d: number) => (d === 0 ? "0 %" : `${Math.round((100 * n) / d)} %`);
@@ -28,6 +30,10 @@ export function renderReport(r: ReportInput): string {
   lines.push(`- Candidats : ${r.candidates}`);
   lines.push(`- Openings dans la vague : ${wave.length}`);
   lines.push(`- Vus par au moins un joueur : ${seen.length} (${pct(seen.length, wave.length)})`);
+  if (r.seenFranchise !== undefined)
+    lines.push(
+      `- Franchise vue par au moins un joueur (critère de sélection) : ${r.seenFranchise} (${pct(r.seenFranchise, wave.length)})`,
+    );
   for (const p of r.players) {
     const n = wave.filter((t) => (t.seenBy ?? []).includes(p)).length;
     lines.push(`- Vus par ${p} : ${n}`);

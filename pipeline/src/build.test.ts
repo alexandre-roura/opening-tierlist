@@ -123,4 +123,45 @@ describe("buildWave", () => {
     });
     await expect(buildWave(empty, parseCuration(""), seen, down, opts)).rejects.toBeInstanceOf(BuildError);
   });
+
+  it("counts earlier waves' openings against the franchise cap (cumulative caps)", async () => {
+    const w1 = await buildWave(empty, parseCuration("force: [Alpha-OP1]"), seen, sources(), {
+      ...opts,
+      size: 1,
+    });
+    expect(w1.catalog.themes.map((t) => t.id)).toEqual(["Alpha-OP1"]);
+    const res = await buildWave(w1.catalog, parseCuration("caps: { alpha: 1 }"), seen, sources(), {
+      ...opts,
+      wave: 2,
+      size: 3,
+    });
+    const wave2 = res.catalog.themes.filter((t) => t.wave === 2).map((t) => t.id);
+    expect(wave2).not.toContain("Alpha-OP2");
+    expect(wave2.sort()).toEqual(["Beta-OP1", "Gamma-OP1"]);
+    // La vague 1 reste identique, octet pour octet.
+    expect(res.catalog.themes.find((t) => t.wave === 1)).toEqual(w1.catalog.themes[0]);
+  });
+
+  it("takes thumbs from the local mirror when a video is there", async () => {
+    let seenJobs: Parameters<NonNullable<Sources["thumbs"]>>[0] = [];
+    const res = await buildWave(
+      empty,
+      parseCuration(""),
+      seen,
+      sources({
+        localVideo: async (id) => (id === "Alpha-OP1" ? `M:/media/${id}.webm` : undefined),
+        thumbs: async (jobs) => {
+          seenJobs = jobs;
+          return jobs.map((j) => ({ id: j.id, thumb: `thumbs/${j.id}.webp`, fallback: false }));
+        },
+      }),
+      opts,
+    );
+    expect(res.catalog.themes).toHaveLength(3);
+    const alpha = seenJobs.find((j) => j.id === "Alpha-OP1");
+    expect(alpha).toMatchObject({ localFile: "M:/media/Alpha-OP1.webm", at: 45 });
+    const beta = seenJobs.find((j) => j.id === "Beta-OP1");
+    expect(beta?.localFile).toBeUndefined();
+    expect(beta?.at).toBe(47);
+  });
 });
