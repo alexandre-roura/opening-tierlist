@@ -58,8 +58,8 @@ describe("SettingsPage", () => {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
     expect(document.title).toBe("Paramètres · Openings");
-    // Without a Google OAuth client, no YouTube Music section.
-    expect(screen.queryByRole("heading", { level: 2, name: "YouTube Music" })).not.toBeInTheDocument();
+    // The Google OAuth client is set, so the YouTube Music section shows.
+    expect(screen.getByRole("heading", { level: 2, name: "YouTube Music" })).toBeInTheDocument();
   });
 
   it("clip length saves", async () => {

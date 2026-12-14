@@ -13,7 +13,7 @@ Mis à jour le 2026-12-13 (soir).
 
 ## Prochaines étapes
 
-0. Playlist YouTube Music (2026-12-14) : code livré, section masquée tant qu'Alexandre n'a pas créé l'ID client Google (`docs/youtube-music.md`). Quand il le donne : le mettre dans `DEFAULT_CLIENT_ID` (`app/src/youtubeMusic/auth.ts`), pousser, `node server/release.mjs`.
+0. Playlist YouTube Music (2026-12-14) : en ligne, ID client Google renseigné ; à tester par Alexandre (Paramètres > YouTube Music > Synchroniser).
 
 1. Faire confirmer par Alexandre les choix de la notation : notes de 1 à 5, égalité vers le meilleur tier, « Tout effacer » garde les notes.
 2. Reporter le script des vignettes locales dans le pipeline (option `--thumbs-from <dossier média>`), sinon une reconstruction remet les couvertures.

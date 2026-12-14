@@ -28,7 +28,7 @@ export const SCOPE = "https://www.googleapis.com/auth/youtube";
  * OAuth client (« Application Web ») of Alexandre's Google Cloud project. Not a secret: it only works from the
  * origins listed in that project. `VITE_GOOGLE_CLIENT_ID` overrides it; empty = the feature is hidden.
  */
-const DEFAULT_CLIENT_ID = "";
+const DEFAULT_CLIENT_ID = "209641359290-99847dsa71l4a3dkuko7v4fm6bnetfua.apps.googleusercontent.com";
 export const CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_CLIENT_ID;
 
 export class AuthError extends Error {}
