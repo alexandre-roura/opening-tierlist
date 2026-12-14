@@ -52,6 +52,9 @@ const titles = IDS.map((id) => `Song ${id}`);
 
 async function currentTitle(): Promise<string> {
   const h1 = await screen.findByRole("heading", { level: 1 });
+  // The render that showed it came from IndexedDB, outside act: its effects (the store subscriptions among them)
+  // may not have run yet, and a click right now would be missed by the card.
+  await act(async () => {});
   return h1.textContent ?? "";
 }
 

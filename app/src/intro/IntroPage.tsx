@@ -68,7 +68,8 @@ export function IntroPage() {
     }
   }, [index]);
 
-  useEffect(() => {
+  // Bound at commit (layout effect), not after paint: a key pressed as soon as the first slide shows is not lost.
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "ArrowRight" || e.key === "PageDown") {

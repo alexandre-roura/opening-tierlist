@@ -106,21 +106,34 @@ export function GamePage() {
 
   // The replayed tile is gone (Annuler took its placement back): the replay ends. Undoing its rank makes it the
   // current opening again: it then keeps playing as is, and the opening that was waiting is not resumed.
+  // That case waits for the live queue to show it as current too: ending the replay sooner would load the opening
+  // that was waiting for one render (its version reset), then the undone one again.
   const gone = replayId !== null && placements !== undefined && (!replayTheme || !replayPlacement);
+  const [endAs, setEndAs] = useState<{ themeId: string; restore: boolean } | null>(null);
   useLayoutEffect(() => {
     if (!gone || !replayId) return;
     let alive = true;
     db.meta
       .get("queue")
       .then((q) => {
-        if (!alive || useUi.getState().replay?.themeId !== replayId) return;
-        useUi.getState().endReplay({ restore: q?.value.current !== replayId });
+        if (alive) setEndAs({ themeId: replayId, restore: q?.value.current !== replayId });
       })
       .catch(console.error);
     return () => {
       alive = false;
     };
   }, [gone, replayId]);
+  const liveCurrent = queue?.current;
+  useLayoutEffect(() => {
+    if (!endAs) return;
+    if (useUi.getState().replay?.themeId !== endAs.themeId) {
+      setEndAs(null);
+      return;
+    }
+    if (!endAs.restore && liveCurrent !== endAs.themeId) return;
+    setEndAs(null);
+    useUi.getState().endReplay({ restore: endAs.restore });
+  }, [endAs, liveCurrent]);
   // Leaving the page ends a replay, without a resume left over for the next visit, and the tier edit mode.
   // Here rather than in the edit button: that one mounts with the board, after an edit request from Paramètres
   // turned the mode on, and StrictMode's remount of it would turn the mode off again.
