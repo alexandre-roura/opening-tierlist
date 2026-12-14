@@ -9,6 +9,7 @@ Mis à jour le 2026-12-13 (soir).
 - Miroir : 200/200 fichiers dans `D:/OpeningTierlist/media`, 1080p quand AnimeThemes l'a ; pour les récents sans 1080p, version YouTube 1080p de même durée (`server/youtube.mjs`, choix relus à la main, `--skip=` pour refuser un choix).
 - Vignettes : tirées des vidéos du miroir (image la plus représentative des 8 s du moment fort), `catalog/thumbs/`. Script ponctuel, pas encore dans le pipeline.
 - Ajouté ce jour : écran Liste, pop-up de notation par critères (touche N, moyenne, tier suggéré qui pulse, bouton « Classer en … »), fondu entre openings, préchargement du suivant, menu partout, corrections des audits (`docs/audits/`).
+- 2026-12-14 : gestes tactiles du lecteur (`app/src/game/useScreenTaps.ts`), en ligne. À essayer sur un vrai téléphone (iPhone : le plein écran natif de la vidéo garde les gestes d'iOS).
 
 ## Prochaines étapes
 
