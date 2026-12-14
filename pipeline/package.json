@@ -8,7 +8,8 @@
     "test": "vitest run",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
-    "youtube-ids": "tsx src/youtube-ids.ts"
+    "youtube-ids": "tsx src/youtube-ids.ts",
+    "youtube-full": "tsx src/youtube-full.ts"
   },
   "dependencies": {
     "yaml": "^2.9.1"

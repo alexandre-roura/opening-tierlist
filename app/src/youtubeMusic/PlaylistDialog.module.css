@@ -1,0 +1,122 @@
+@layer components {
+  .dialog {
+    margin: auto;
+    padding: 0;
+    width: min(32rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    background: var(--color-card);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dialog::backdrop {
+    background: var(--color-backdrop);
+  }
+
+  .head,
+  .line,
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .foot {
+    border-bottom: 0;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .thumb {
+    width: 4rem;
+    height: 2.25rem;
+    border-radius: var(--radius-ghost-small);
+    object-fit: cover;
+    flex: none;
+  }
+
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .song {
+    display: block;
+    font-weight: 700;
+  }
+
+  .small {
+    font-size: 0.875rem;
+  }
+
+  .label {
+    font-weight: 600;
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+  }
+
+  .close:hover {
+    background: var(--color-row);
+  }
+
+  .search {
+    min-height: 2.25rem;
+    width: 10rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    background: var(--color-card);
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  .list {
+    overflow-y: auto;
+    min-height: 6rem;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--color-hairline);
+    cursor: pointer;
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row[data-in] {
+    cursor: default;
+    color: var(--color-mute);
+  }
+
+  .check {
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+    accent-color: var(--color-ink);
+  }
+
+  .empty {
+    padding: 1.5rem 1rem;
+    text-align: center;
+  }
+}

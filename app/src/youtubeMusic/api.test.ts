@@ -6,14 +6,14 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 describe("youtubeClient", () => {
   it("sends the token and reads every page of the playlist", async () => {
     const pages = [
-      { nextPageToken: "p2", items: [{ id: "1", snippet: { resourceId: { videoId: "va" } } }] },
-      { items: [{ id: "2", snippet: { resourceId: { videoId: "vb" } } }] },
+      { nextPageToken: "p2", items: [{ id: "1", snippet: { position: 0, resourceId: { videoId: "va" } } }] },
+      { items: [{ id: "2", snippet: { position: 1, resourceId: { videoId: "vb" } } }] },
     ];
     const fetchFn = vi.fn(async () => json(pages.shift()));
     const items = await youtubeClient("tok", fetchFn).listItems("PL1");
     expect(items).toEqual([
-      { itemId: "1", videoId: "va" },
-      { itemId: "2", videoId: "vb" },
+      { itemId: "1", videoId: "va", position: 0 },
+      { itemId: "2", videoId: "vb", position: 1 },
     ]);
     const [url, init] = fetchFn.mock.calls[1] as unknown as [string, RequestInit];
     expect(url).toContain("pageToken=p2");

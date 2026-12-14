@@ -11,8 +11,12 @@ export type Filters = {
   seen: string | "all" | "none";
   wave: number | "all";
   decade: number | "all";
+  /** Signets, ou openings dans une playlist YouTube Music à la dernière synchro. */
+  music: "all" | "bookmarked" | "synced";
   sort: Sort;
 };
+export type MusicSets = { bookmarked: ReadonlySet<string>; synced: ReadonlySet<string> };
+const NO_MUSIC: MusicSets = { bookmarked: new Set(), synced: new Set() };
 
 export const DEFAULT_FILTERS: Filters = {
   query: "",
@@ -21,6 +25,7 @@ export const DEFAULT_FILTERS: Filters = {
   seen: "all",
   wave: "all",
   decade: "all",
+  music: "all",
   sort: "popularity",
 };
 
@@ -57,7 +62,7 @@ const byAnime = (a: Row, b: Row) =>
   ) || a.theme.sequence - b.theme.sequence;
 
 /** `tierOrder` : ids des tiers dans l'ordre du tableau (S, A, B…), pour le tri par tier. */
-export function filterThemes(rows: Row[], f: Filters, tierOrder: Tier[] = []): Row[] {
+export function filterThemes(rows: Row[], f: Filters, tierOrder: Tier[] = [], music = NO_MUSIC): Row[] {
   const q = fold(f.query);
   const words = q ? q.split(" ") : [];
   const out = rows.filter(({ theme: t, status, tier }) => {
@@ -71,6 +76,7 @@ export function filterThemes(rows: Row[], f: Filters, tierOrder: Tier[] = []): R
     if (f.seen !== "all" && f.seen !== "none" && !t.seenBy?.includes(f.seen)) return false;
     if (f.wave !== "all" && t.wave !== f.wave) return false;
     if (f.decade !== "all" && Math.floor(t.year / 10) * 10 !== f.decade) return false;
+    if (f.music !== "all" && !music[f.music].has(t.id)) return false;
     return true;
   });
   const rank = (r: Row) =>

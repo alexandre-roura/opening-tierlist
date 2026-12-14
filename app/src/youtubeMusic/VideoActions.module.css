@@ -1,0 +1,49 @@
+@layer components {
+  .bar {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    display: flex;
+    gap: 0.45rem;
+    opacity: 0;
+    transition: opacity 0.15s var(--ease);
+  }
+
+  *:hover > .bar,
+  .bar:focus-within,
+  .bar[data-shown] {
+    opacity: 1;
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-veil);
+    color: var(--color-on-media);
+  }
+
+  .icon svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon svg[data-on] {
+    fill: currentColor;
+  }
+
+  @media (hover: none) {
+    .bar {
+      transition: none;
+    }
+  }
+}

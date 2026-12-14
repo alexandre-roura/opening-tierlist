@@ -14,7 +14,7 @@ Mis à jour le 2026-12-14.
 
 ## Prochaines étapes
 
-0. Playlist YouTube Music (2026-12-14) : en ligne, ID client Google renseigné ; à tester par Alexandre (Paramètres > YouTube Music > Synchroniser).
+0. YouTube Music v2 (2026-12-14, maquettes 1, 2, 3, 6A, 7, 8 validées par Alexandre ; 4 et 5 sans avis, faites) : page Musique, aperçu, signets, popup playlists depuis le lecteur, versions 1 min 30 / complète. À tester par Alexandre ; maquettes : https://claude.ai/artifact/E4KyDaXQsQCRM9ebeQ9kt9.
 
 1. Faire confirmer par Alexandre les choix de la notation : notes de 1 à 5, égalité vers le meilleur tier, « Tout effacer » garde les notes.
 3. Idées de `docs/audits/2026-12-13-idees.md` : **aucune validée** par Alexandre, ne rien implémenter sans son accord.

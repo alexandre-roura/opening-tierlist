@@ -35,6 +35,11 @@ export class AuthError extends Error {}
 
 let script: Promise<Gis> | null = null;
 
+/** Charge le script Google à l'avance : la fenêtre de connexion s'ouvre alors dans le clic (pas bloquée). */
+export function preloadGis(): void {
+  if (CLIENT_ID) loadGis().catch(() => {});
+}
+
 function loadGis(): Promise<Gis> {
   if (window.google?.accounts?.oauth2) return Promise.resolve(window.google);
   script ??= new Promise<Gis>((resolve, reject) => {
@@ -74,7 +79,22 @@ export async function getToken(clientId = CLIENT_ID): Promise<string> {
   });
 }
 
+/** The token if one is still valid, without any popup (automatic sync). */
+export function cachedToken(): string | null {
+  return cached && cached.until > Date.now() ? cached.token : null;
+}
+
 /** Forgets the token (rejected by YouTube: expired or revoked). */
 export function dropToken(): void {
   cached = null;
+}
+
+/** « Se déconnecter de Google » : the token is revoked at Google, then forgotten. */
+export async function signOut(): Promise<void> {
+  const token = cached?.token;
+  cached = null;
+  if (!token) return;
+  await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`, {
+    method: "POST",
+  }).catch(() => {});
 }

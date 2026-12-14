@@ -1,0 +1,97 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Theme } from "../catalog/types";
+import { db } from "../db/db";
+import { useUi } from "../state/ui";
+import type { YouTubeClient } from "./api";
+import { PlaylistDialog } from "./PlaylistDialog";
+import { useYtSession } from "./session";
+import { getBookmarks } from "./store";
+import { VideoActions } from "./VideoActions";
+
+const fake = vi.hoisted(() => ({ client: null as unknown }));
+vi.mock("./session", async (orig) => {
+  const real = await orig<typeof import("./session")>();
+  return {
+    ...real,
+    connect: vi.fn(async () => fake.client as YouTubeClient),
+    refreshPlaylists: vi.fn(async () => {
+      const list = [
+        { id: "P1", title: "Openings S/A", count: 38, privacy: "private" },
+        { id: "P2", title: "Voiture", count: 112, privacy: "private" },
+        { id: "P3", title: "Chill", count: 41, privacy: "private" },
+      ];
+      real.useYtSession.getState().setPlaylists(list);
+      return list;
+    }),
+  };
+});
+
+const theme = {
+  id: "Idol",
+  song: { title: "Idol", artists: ["YOASOBI"] },
+  anime: { title: "Oshi no Ko" },
+  thumb: "t.webp",
+  video: { url: "u", youtube: "tv", youtubeFull: "full" },
+} as Theme;
+
+function client() {
+  return {
+    itemsOf: vi.fn(async (id: string, videos: readonly string[]) =>
+      id === "P3" && videos.includes("full") ? [{ itemId: "x", videoId: "full", position: 0 }] : [],
+    ),
+    addItem: vi.fn(async (id: string) => `item-${id}`),
+    removeItem: vi.fn(async () => null),
+    createPlaylist: vi.fn(async () => "P4"),
+  };
+}
+
+beforeEach(async () => {
+  await db.delete();
+  await db.open();
+  useUi.setState({ toast: null });
+  useYtSession.setState({ playlists: null });
+  fake.client = client();
+});
+
+describe("PlaylistDialog", () => {
+  it("greys the playlists that already have it, adds to the checked ones, Annuler takes it back", async () => {
+    const onClose = vi.fn();
+    render(<PlaylistDialog theme={theme} open onClose={onClose} />);
+    const chill = await screen.findByRole("checkbox", { name: /Chill/ });
+    expect(chill).toBeDisabled();
+    expect(screen.getByText("Déjà dedans")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Complète" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Openings S\/A/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Voiture/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter à 2 playlists" }));
+    const yt = fake.client as ReturnType<typeof client>;
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(yt.addItem.mock.calls).toEqual([
+      ["P1", "full"],
+      ["P2", "full"],
+    ]);
+    const toast = useUi.getState().toast;
+    expect(toast?.text).toBe("Idol ajouté à 2 playlists");
+    await toast?.onUndo?.();
+    expect(yt.removeItem).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("VideoActions", () => {
+  it("bookmark by button and by M", async () => {
+    render(
+      <div>
+        <VideoActions theme={theme} shown />
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mettre en signet" }));
+    expect(await screen.findByRole("button", { name: "Retirer le signet" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.keyDown(window, { key: "m" });
+    expect(await screen.findByRole("button", { name: "Mettre en signet" })).toBeInTheDocument();
+    expect(await getBookmarks()).toEqual({});
+  });
+});

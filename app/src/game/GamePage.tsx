@@ -9,6 +9,7 @@ import type { Tier } from "../domain/tiers";
 import { useSettings } from "../settings/useSettings";
 import { useUi } from "../state/ui";
 import { usePageTitle } from "../ui/usePageTitle";
+import { AutoSync } from "../youtubeMusic/AutoSync";
 import { moveReplayed, rankCurrent, removeTier, skipCurrent, undoLast, undoWithFeedback } from "./commands";
 import { DndBoard } from "./DndBoard";
 import styles from "./GamePage.module.css";
@@ -224,6 +225,7 @@ export function GamePage() {
 
   return (
     <main>
+      <AutoSync />
       <DndBoard
         tiers={tiers}
         current={current}

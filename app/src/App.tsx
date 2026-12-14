@@ -6,6 +6,7 @@ const MENU = [
   { to: "/partie", label: "Partie" },
   { to: "/liste", label: "Liste" },
   { to: "/criteres", label: "Critères" },
+  { to: "/youtube-music", label: "Musique" },
   { to: "/parametres", label: "Paramètres" },
 ] as const;
 

@@ -5,6 +5,7 @@ import { db } from "../db/db";
 import { usePlacements, useTiers } from "../db/hooks";
 import { Segmented } from "../settings/Segmented";
 import { usePageTitle } from "../ui/usePageTitle";
+import { useYtData } from "../youtubeMusic/useYtData";
 import { DEFAULT_FILTERS, type Filters, filterThemes, rowsFor, type Status, tierCounts } from "./filter";
 import styles from "./ListPage.module.css";
 
@@ -28,7 +29,12 @@ export function ListPage() {
 
   const rows = useMemo(() => rowsFor(themes, placements ?? [], skipped ?? []), [themes, placements, skipped]);
   const tierIds = useMemo(() => (tiers ?? []).map((t) => t.id), [tiers]);
-  const shown = useMemo(() => filterThemes(rows, f, tierIds), [rows, f, tierIds]);
+  const yt = useYtData();
+  const music = useMemo(
+    () => ({ bookmarked: new Set(Object.keys(yt?.bookmarks ?? {})), synced: new Set(yt?.synced ?? []) }),
+    [yt],
+  );
+  const shown = useMemo(() => filterThemes(rows, f, tierIds, music), [rows, f, tierIds, music]);
   const counts = tierCounts(rows);
   const tierById = new Map((tiers ?? []).map((t) => [t.id, t]));
   const ranked = rows.filter((r) => r.status === "ranked").length;
@@ -123,6 +129,14 @@ export function ListPage() {
           </label>
         )}
         <label className={styles.field}>
+          Musique
+          <select value={f.music} onChange={(e) => set("music", e.target.value as Filters["music"])}>
+            <option value="all">Tous</option>
+            <option value="bookmarked">Signets</option>
+            <option value="synced">Dans la playlist</option>
+          </select>
+        </label>
+        <label className={styles.field}>
           Tri
           <select value={f.sort} onChange={(e) => set("sort", e.target.value as Filters["sort"])}>
             <option value="popularity">Popularité</option>
@@ -154,6 +168,18 @@ export function ListPage() {
               </div>
               <span className={styles.year}>{t.year}</span>
               <span className={styles.seen}>{t.seenBy?.join(", ")}</span>
+              <span className={styles.marks}>
+                {music.bookmarked.has(t.id) && (
+                  <svg viewBox="0 0 24 24" role="img" aria-label="Signet">
+                    <path d="M6 3h12v18l-6-4-6 4z" />
+                  </svg>
+                )}
+                {music.synced.has(t.id) && (
+                  <svg viewBox="0 0 24 24" role="img" aria-label="Dans la playlist">
+                    <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z" />
+                  </svg>
+                )}
+              </span>
               {def ? (
                 <span className={styles.tier} style={{ "--c": `var(--tier-${def.color})` } as CSSProperties}>
                   {def.label}

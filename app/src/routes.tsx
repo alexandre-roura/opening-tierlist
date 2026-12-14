@@ -8,6 +8,7 @@ import { ListPage } from "./list/ListPage";
 import { Root } from "./Root";
 import { SettingsPage } from "./settings/SettingsPage";
 import { RouteError } from "./ui/RouteError";
+import { YouTubeMusicPage } from "./youtubeMusic/YouTubeMusicPage";
 
 export const routes: RouteObject[] = [
   {
@@ -23,6 +24,7 @@ export const routes: RouteObject[] = [
           { path: "liste", element: <ListPage /> },
           { path: "parametres", element: <SettingsPage /> },
           { path: "criteres", element: <CriteriaPage /> },
+          { path: "youtube-music", element: <YouTubeMusicPage /> },
         ],
       },
       { path: "*", element: <Navigate to="/" replace /> },

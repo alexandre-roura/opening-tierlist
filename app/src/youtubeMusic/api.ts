@@ -1,5 +1,3 @@
-import type { PlaylistItem } from "./plan";
-
 const API = "https://www.googleapis.com/youtube/v3";
 export const PLAYLIST_TITLE = "Openings S/A";
 
@@ -16,10 +14,24 @@ export class YouTubeError extends Error {
 export const isQuota = (e: unknown): boolean =>
   e instanceof YouTubeError && /quota|rateLimit/i.test(e.reason);
 
+export type PlaylistItem = { itemId: string; videoId: string; position: number };
+export type Playlist = { id: string; title: string; count: number; privacy: string };
+
 type Fetch = typeof fetch;
 
-export function youtubeClient(token: string, fetchFn: Fetch = fetch) {
+/** Unités de quota par appel (YouTube Data API v3) : une lecture 1, une écriture 50. */
+export const COST = { read: 1, write: 50 } as const;
+
+/**
+ * The calls the app makes. `onSpend` hears each call's quota cost (the local quota counter).
+ */
+export function youtubeClient(
+  token: string,
+  fetchFn: Fetch = fetch,
+  onSpend: (units: number) => void = () => {},
+) {
   async function call<T>(method: string, path: string, query: Record<string, string>, body?: unknown) {
+    onSpend(method === "GET" ? COST.read : COST.write);
     const res = await fetchFn(`${API}/${path}?${new URLSearchParams(query)}`, {
       method,
       headers: {
@@ -37,7 +49,54 @@ export function youtubeClient(token: string, fetchFn: Fetch = fetch) {
     return (res.status === 204 ? null : await res.json()) as T;
   }
 
+  async function pages<T>(path: string, query: Record<string, string>): Promise<T[]> {
+    const all: T[] = [];
+    let pageToken = "";
+    do {
+      const r = await call<{ nextPageToken?: string; items?: T[] }>("GET", path, {
+        ...query,
+        maxResults: "50",
+        ...(pageToken ? { pageToken } : {}),
+      });
+      all.push(...(r.items ?? []));
+      pageToken = r.nextPageToken ?? "";
+    } while (pageToken);
+    return all;
+  }
+
+  type RawItem = { id: string; snippet: { position: number; resourceId: { videoId: string } } };
+  const toItem = (it: RawItem): PlaylistItem => ({
+    itemId: it.id,
+    videoId: it.snippet.resourceId.videoId,
+    position: it.snippet.position,
+  });
+
   return {
+    /** Le nom de la chaîne du compte connecté. */
+    async channelTitle(): Promise<string | null> {
+      const r = await call<{ items?: { snippet: { title: string } }[] }>("GET", "channels", {
+        part: "snippet",
+        mine: "true",
+      });
+      return r.items?.[0]?.snippet.title ?? null;
+    },
+
+    /** Toutes les playlists du compte. */
+    async myPlaylists(): Promise<Playlist[]> {
+      const raw = await pages<{
+        id: string;
+        snippet: { title: string };
+        contentDetails: { itemCount: number };
+        status?: { privacyStatus?: string };
+      }>("playlists", { part: "snippet,contentDetails,status", mine: "true" });
+      return raw.map((p) => ({
+        id: p.id,
+        title: p.snippet.title,
+        count: p.contentDetails.itemCount,
+        privacy: p.status?.privacyStatus ?? "private",
+      }));
+    },
+
     /** True when the playlist still exists on the signed-in account. */
     async playlistExists(id: string): Promise<boolean> {
       const r = await call<{ items?: unknown[] }>("GET", "playlists", { part: "id", id }).catch(
@@ -49,41 +108,62 @@ export function youtubeClient(token: string, fetchFn: Fetch = fetch) {
       return (r?.items?.length ?? 0) > 0;
     },
 
-    async createPlaylist(): Promise<string> {
+    async createPlaylist(title = PLAYLIST_TITLE): Promise<string> {
       const r = await call<{ id: string }>(
         "POST",
         "playlists",
         { part: "snippet,status" },
-        { snippet: { title: PLAYLIST_TITLE }, status: { privacyStatus: "private" } },
+        { snippet: { title }, status: { privacyStatus: "private" } },
       );
       return r.id;
     },
 
     async listItems(playlistId: string): Promise<PlaylistItem[]> {
-      const items: PlaylistItem[] = [];
-      let pageToken = "";
-      do {
-        const r = await call<{
-          nextPageToken?: string;
-          items?: { id: string; snippet: { resourceId: { videoId: string } } }[];
-        }>("GET", "playlistItems", {
-          part: "snippet",
-          playlistId,
-          maxResults: "50",
-          ...(pageToken ? { pageToken } : {}),
-        });
-        for (const it of r.items ?? []) items.push({ itemId: it.id, videoId: it.snippet.resourceId.videoId });
-        pageToken = r.nextPageToken ?? "";
-      } while (pageToken);
-      return items;
+      return (await pages<RawItem>("playlistItems", { part: "snippet", playlistId })).map(toItem);
     },
 
-    addItem(playlistId: string, videoId: string): Promise<unknown> {
-      return call(
+    /** Les éléments de la playlist qui sont l'une de ces vidéos (une lecture par vidéo). */
+    async itemsOf(playlistId: string, videoIds: readonly string[]): Promise<PlaylistItem[]> {
+      const found: PlaylistItem[] = [];
+      for (const videoId of videoIds) {
+        const r = await call<{ items?: RawItem[] }>("GET", "playlistItems", {
+          part: "snippet",
+          playlistId,
+          videoId,
+        }).catch((e: unknown) => {
+          if (e instanceof YouTubeError && e.status === 404) return { items: [] };
+          throw e;
+        });
+        found.push(...(r.items ?? []).map(toItem));
+      }
+      return found;
+    },
+
+    async addItem(playlistId: string, videoId: string, position?: number): Promise<string> {
+      const r = await call<{ id: string }>(
         "POST",
         "playlistItems",
         { part: "snippet" },
-        { snippet: { playlistId, resourceId: { kind: "youtube#video", videoId } } },
+        {
+          snippet: {
+            playlistId,
+            resourceId: { kind: "youtube#video", videoId },
+            ...(position !== undefined ? { position } : {}),
+          },
+        },
+      );
+      return r.id;
+    },
+
+    moveItem(item: PlaylistItem, playlistId: string, position: number): Promise<unknown> {
+      return call(
+        "PUT",
+        "playlistItems",
+        { part: "snippet" },
+        {
+          id: item.itemId,
+          snippet: { playlistId, position, resourceId: { kind: "youtube#video", videoId: item.videoId } },
+        },
       );
     },
 

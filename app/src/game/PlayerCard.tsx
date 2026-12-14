@@ -13,6 +13,7 @@ import type { Theme } from "../catalog/types";
 import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
+import { VideoActions } from "../youtubeMusic/VideoActions";
 import { FullscreenControls } from "./FullscreenControls";
 import styles from "./PlayerCard.module.css";
 import { usePreloadNext } from "./preload";
@@ -178,6 +179,7 @@ export function PlayerCard({
               {taps.seek.total} s
             </span>
           )}
+          {!floating && !full.active && <VideoActions theme={theme} shown={taps.shown} />}
           {full.active && (
             <FullscreenControls
               theme={theme}
