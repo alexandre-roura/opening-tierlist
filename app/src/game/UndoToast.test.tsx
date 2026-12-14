@@ -158,4 +158,32 @@ describe("UndoToast", () => {
     act(() => vi.advanceTimersByTime(3500));
     expect(screen.getByRole("status")).not.toHaveTextContent("Gurenge");
   });
+
+  it("a swipe sideways closes it, a short one brings it back", () => {
+    render(<UndoToast />);
+    act(() => useUi.getState().showToast("« Gurenge » passé"));
+    const toast = () => screen.getByText("« Gurenge » passé").parentElement as HTMLElement;
+    const drag = (to: number) => {
+      const el = toast();
+      fireEvent.pointerDown(el, { pointerId: 1, clientX: 100, clientY: 10 });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: 100 + to / 2, clientY: 12 });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: 100 + to, clientY: 12 });
+      fireEvent.pointerUp(el, { pointerId: 1, clientX: 100 + to, clientY: 12 });
+    };
+    drag(30);
+    expect(screen.getByRole("status")).toHaveTextContent("Gurenge");
+    expect(toast().style.translate).toBe("");
+    drag(-90);
+    expect(screen.getByRole("status")).not.toHaveTextContent("Gurenge");
+  });
+
+  it("a swipe starting on Annuler does not close it", () => {
+    render(<UndoToast />);
+    act(() => useUi.getState().showToast("« Gurenge » passé"));
+    const button = screen.getByRole("button", { name: "Annuler" });
+    fireEvent.pointerDown(button, { pointerId: 1, clientX: 100, clientY: 10 });
+    fireEvent.pointerMove(button, { pointerId: 1, clientX: 200, clientY: 10 });
+    fireEvent.pointerUp(button, { pointerId: 1, clientX: 200, clientY: 10 });
+    expect(screen.getByRole("status")).toHaveTextContent("Gurenge");
+  });
 });

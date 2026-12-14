@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useUi } from "../state/ui";
 import { undoLast, undoWithFeedback } from "./commands";
@@ -8,6 +8,8 @@ export { LONG_TOAST_MS } from "../state/ui";
 export { UNDO_FAILED } from "./commands";
 
 export const TOAST_MS = 3500;
+/** Glisser le toast sur le côté au-delà de cette distance (px) le ferme ; en deçà, il revient. */
+export const SWIPE_CLOSE_PX = 60;
 
 /** The element shown in fullscreen, if any: only its subtree is visible then. */
 function useFullscreenElement(): Element | null {
@@ -29,7 +31,10 @@ export function UndoToast() {
   // Keyed by toast id: a new toast replaces the focused one without any blur event.
   const [focusedId, setFocusedId] = useState<number | null>(null);
   const focused = toast != null && focusedId === toast.id;
-  const held = hovered || focused;
+  // Swiped sideways (finger or mouse): follows the pointer, closes past SWIPE_CLOSE_PX, else comes back.
+  const [dx, setDx] = useState(0);
+  const swipe = useRef<{ id: number; x: number; y: number; on: boolean } | null>(null);
+  const held = hovered || focused || dx !== 0;
   const fullscreen = useFullscreenElement();
 
   useEffect(() => {
@@ -45,6 +50,30 @@ export function UndoToast() {
     setHovered(false);
     setFocusedId(null);
   }
+  if (!toast && dx !== 0) setDx(0);
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if ((e.target as Element).closest("button")) return;
+    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const s = swipe.current;
+    if (!s || s.id !== e.pointerId) return;
+    const mx = e.clientX - s.x;
+    if (!s.on) {
+      if (Math.abs(mx) < 8 || Math.abs(mx) < Math.abs(e.clientY - s.y)) return;
+      s.on = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    setDx(mx);
+  };
+  const onPointerEnd = (e: PointerEvent<HTMLDivElement>) => {
+    const s = swipe.current;
+    if (!s || s.id !== e.pointerId) return;
+    swipe.current = null;
+    setDx(0);
+    if (s.on && e.type === "pointerup" && Math.abs(e.clientX - s.x) > SWIPE_CLOSE_PX) clearToast();
+  };
 
   const region = (
     <div role="status" className={styles.region}>
@@ -53,6 +82,12 @@ export function UndoToast() {
         <div
           key={toast.id}
           className={styles.toast}
+          data-swiping={dx !== 0 || undefined}
+          style={dx ? { translate: `${dx}px 0`, opacity: Math.max(0, 1 - Math.abs(dx) / 160) } : undefined}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           onFocus={() => setFocusedId(toast.id)}
