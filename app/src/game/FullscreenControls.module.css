@@ -36,7 +36,9 @@
   }
 
   .overlay[data-idle] .top,
-  .overlay[data-idle] .bottom {
+  .overlay[data-idle] .bottom,
+  .overlay[data-waking] .top,
+  .overlay[data-waking] .bottom {
     pointer-events: none;
   }
 

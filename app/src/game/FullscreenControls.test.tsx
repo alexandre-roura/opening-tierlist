@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
-import { FullscreenControls, IDLE_MS } from "./FullscreenControls";
+import { FullscreenControls } from "./FullscreenControls";
 
 const theme = {
   id: "t1",
@@ -9,7 +9,7 @@ const theme = {
   song: { title: "Yuusha" },
 } as Theme;
 
-function setup() {
+function setup(state: { idle?: boolean; waking?: boolean } = {}) {
   const fns = {
     onToggle: vi.fn(),
     onRank: vi.fn(),
@@ -25,6 +25,8 @@ function setup() {
     <div onClick={outer}>
       <FullscreenControls
         theme={theme}
+        idle={state.idle ?? false}
+        waking={state.waking}
         playing={false}
         mode="clip"
         range={[0, 90]}
@@ -66,16 +68,18 @@ describe("FullscreenControls", () => {
     expect(onExit).toHaveBeenCalled();
   });
 
-  it("fades out when idle and comes back on a move", () => {
-    vi.useFakeTimers();
-    const { r } = setup();
+  it("marks the overlay asleep or waking", () => {
+    const awake = setup().r;
+    const overlay = (r: typeof awake) => r.container.firstElementChild?.firstElementChild as HTMLElement;
+    expect(overlay(awake).dataset.idle).toBeUndefined();
+    awake.unmount();
+    expect(overlay(setup({ idle: true }).r).dataset.idle).toBe("true");
+  });
+
+  it("marks the bars as controls (a touch there is not a tap on the screen)", () => {
+    const { r } = setup({ waking: true });
     const overlay = r.container.firstElementChild?.firstElementChild as HTMLElement;
-    expect(overlay.dataset.idle).toBeUndefined();
-    act(() => vi.advanceTimersByTime(IDLE_MS + 10));
-    expect(overlay.dataset.idle).toBe("true");
-    act(() => {
-      window.dispatchEvent(new Event("pointermove"));
-    });
-    expect(overlay.dataset.idle).toBeUndefined();
+    expect(overlay.dataset.waking).toBe("true");
+    expect(overlay.querySelectorAll("[data-controls]")).toHaveLength(2);
   });
 });

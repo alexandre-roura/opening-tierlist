@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
 import { useUi } from "../state/ui";
 import { DOUBLE_CLICK_MS, PlayerCard } from "./PlayerCard";
+import { TAP_WINDOW_MS } from "./useScreenTaps";
 
 const theme: Theme = {
   id: "t1",
@@ -101,5 +102,74 @@ describe("PlayerCard", () => {
     vi.advanceTimersByTime(DOUBLE_CLICK_MS + 10);
     expect(play.mock.calls.length + pause.mock.calls.length).toBe(before + 1);
     vi.useRealTimers();
+  });
+
+  describe("at the finger", () => {
+    function touchSetup() {
+      vi.useFakeTimers();
+      const { container } = render(<PlayerCard theme={theme} onSkip={() => {}} />);
+      const scr = container.querySelector("video")?.parentElement as HTMLElement;
+      scr.getBoundingClientRect = () => ({
+        left: 0,
+        top: 0,
+        width: 300,
+        height: 169,
+        right: 300,
+        bottom: 169,
+        x: 0,
+        y: 0,
+        toJSON() {},
+      });
+      const video = container.querySelector("video") as HTMLVideoElement;
+      Object.defineProperty(video, "duration", { configurable: true, value: 90 });
+      act(() => {
+        video.dispatchEvent(new Event("loadedmetadata"));
+      });
+      let id = 1;
+      const tapAt = (x: number) => {
+        const init = { pointerType: "touch", pointerId: id++, clientX: x, clientY: 80 };
+        fireEvent.pointerDown(scr, init);
+        fireEvent.pointerUp(scr, init);
+        // the browser's click after a touch
+        fireEvent.click(scr, { detail: 1 });
+      };
+      const play = vi.mocked(HTMLMediaElement.prototype.play);
+      const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+      return { container, video, tapAt, play, pause };
+    }
+
+    it("a tap shows the controls without pausing; a tap in the centre then pauses", () => {
+      const { container, video, tapAt, pause } = touchSetup();
+      Object.defineProperty(video, "paused", { configurable: true, value: false });
+      const before = pause.mock.calls.length;
+      const icons = () => container.querySelectorAll("svg").length;
+      const iconsBefore = icons();
+      tapAt(150);
+      act(() => vi.advanceTimersByTime(DOUBLE_CLICK_MS + 50));
+      expect(pause.mock.calls.length).toBe(before);
+      expect(icons()).toBe(iconsBefore + 1);
+      act(() => vi.advanceTimersByTime(500));
+      tapAt(150);
+      act(() => vi.advanceTimersByTime(DOUBLE_CLICK_MS + 50));
+      expect(pause.mock.calls.length).toBe(before + 1);
+      vi.useRealTimers();
+    });
+
+    it("a double tap on the right moves 5 s forward, on the left 5 s back", () => {
+      const { video, tapAt, container } = touchSetup();
+      expect(video.currentTime).toBe(30);
+      video.currentTime = 40;
+      tapAt(280);
+      tapAt(280);
+      expect(video.currentTime).toBe(45);
+      expect(container.textContent).toContain("+5 s");
+      act(() => vi.advanceTimersByTime(1000));
+      tapAt(20);
+      tapAt(20);
+      expect(video.currentTime).toBe(40);
+      expect(container.textContent).toContain("−5 s");
+      act(() => vi.advanceTimersByTime(TAP_WINDOW_MS + 10));
+      vi.useRealTimers();
+    });
   });
 });

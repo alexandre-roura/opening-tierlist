@@ -19,6 +19,7 @@ import { usePreloadNext } from "./preload";
 import { RatingPopover } from "./RatingPopover";
 import { SeekBar } from "./SeekBar";
 import { usePlayer } from "./usePlayer";
+import { useScreenTaps } from "./useScreenTaps";
 
 /** What the page drives from the keyboard (Space, F and I), and where playback is (to come back to it). */
 export type PlayerControls = { toggle(): void; switchMode(): void; selectIntro(): void; position(): number };
@@ -83,7 +84,29 @@ export function PlayerCard({
   useEffect(() => closeRating, [theme.id, closeRating]);
   const rating = ratingOpen;
 
-  const { toggle, setMode, position } = player;
+  const { toggle, setMode, position, seekBy } = player;
+  const taps = useScreenTaps({ playing, toggle, seekBy });
+  const { show: showControls, hide: hideControls } = taps;
+  // Fullscreen: the controls come up on entering it and at each mouse move or key; leaving it puts them away.
+  useEffect(() => {
+    if (!full.active) {
+      hideControls();
+      return;
+    }
+    showControls();
+    const wake = (e: Event) => {
+      if ((e as PointerEvent).pointerType === "touch") return;
+      showControls();
+    };
+    addEventListener("pointermove", wake);
+    addEventListener("pointerdown", wake);
+    addEventListener("keydown", wake);
+    return () => {
+      removeEventListener("pointermove", wake);
+      removeEventListener("pointerdown", wake);
+      removeEventListener("keydown", wake);
+    };
+  }, [full.active, showControls, hideControls]);
   useImperativeHandle(
     controls,
     () => ({
@@ -96,15 +119,19 @@ export function PlayerCard({
   );
 
   // A click on the screen waits for a possible second one: a double-click goes fullscreen without a pause blip.
+  // At the finger, the gestures of useScreenTaps replace the click and the double-click.
   const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(clickTimer.current), []);
+  const lastPointer = useRef("");
   const onScreenClick = (e: MouseEvent) => {
+    if (lastPointer.current === "touch") return;
     clearTimeout(clickTimer.current);
     if (e.detail > 1) return;
     if (e.detail === 0) toggle();
     else clickTimer.current = setTimeout(toggle, DOUBLE_CLICK_MS);
   };
   const onScreenDoubleClick = () => {
+    if (lastPointer.current === "touch") return;
     clearTimeout(clickTimer.current);
     full.toggle();
   };
@@ -121,6 +148,12 @@ export function PlayerCard({
           ref={screenRef}
           onClick={onScreenClick}
           onDoubleClick={onScreenDoubleClick}
+          onPointerDown={(e) => {
+            lastPointer.current = e.pointerType;
+            taps.handlers.onPointerDown(e);
+          }}
+          onPointerUp={taps.handlers.onPointerUp}
+          onPointerCancel={taps.handlers.onPointerCancel}
         >
           {/* biome-ignore lint/a11y/useMediaCaption: anime openings, no captions */}
           <video
@@ -132,9 +165,24 @@ export function PlayerCard({
           />
           <div ref={youtubeRef} className={styles.youtube} hidden={!player.onYoutube} />
           {videoError && <p className={styles.unavailable}>Vidéo indisponible</p>}
+          {taps.shown && (
+            <span className={styles.center}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {playing ? <path d="M8 5h3v14H8zM13 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
+              </svg>
+            </span>
+          )}
+          {taps.seek && (
+            <span key={taps.seek.key} className={styles.seek} data-side={taps.seek.side} aria-hidden="true">
+              {taps.seek.side === "left" ? "−" : "+"}
+              {taps.seek.total} s
+            </span>
+          )}
           {full.active && (
             <FullscreenControls
               theme={theme}
+              idle={!taps.shown}
+              waking={taps.waking}
               playing={playing}
               mode={mode}
               range={player.range}

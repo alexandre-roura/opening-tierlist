@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useState } from "react";
 import type { Theme } from "../catalog/types";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode, Range } from "../player/clip";
@@ -12,11 +12,12 @@ const VERSIONS = [
   ["full", "Complet"],
 ] as const;
 
-/** Délai sans mouvement avant que les contrôles s'effacent. */
-export const IDLE_MS = 2500;
-
 type Props = {
   theme: Theme;
+  /** Effacés (`useScreenTaps` : délai sans geste pendant la lecture). */
+  idle: boolean;
+  /** Ils viennent d'apparaître au doigt : visibles mais pas encore actifs. */
+  waking?: boolean;
   /** Volume de départ, de 0 à 1. */
   volume: number;
   onVolume: (v: number) => void;
@@ -37,31 +38,12 @@ type Props = {
 
 /**
  * Contrôles du lecteur en plein écran, par-dessus la vidéo : titre, barre et temps, lecture, versions, volume,
- * passer et classer dans un tier. Ils s'effacent après un moment sans mouvement et reviennent au moindre geste.
+ * passer et classer dans un tier. Ils s'effacent après un moment sans geste et reviennent au moindre geste.
  */
 export function FullscreenControls(p: Props) {
-  const [idle, setIdle] = useState(false);
   const [volume, setVolume] = useState(p.volume);
   // iOS: the volume is read-only (hardware buttons), a slider would do nothing.
   const [canVolume] = useState(volumeAdjustable);
-
-  useEffect(() => {
-    let timer = setTimeout(() => setIdle(true), IDLE_MS);
-    const wake = () => {
-      setIdle(false);
-      clearTimeout(timer);
-      timer = setTimeout(() => setIdle(true), IDLE_MS);
-    };
-    addEventListener("pointermove", wake);
-    addEventListener("pointerdown", wake);
-    addEventListener("keydown", wake);
-    return () => {
-      clearTimeout(timer);
-      removeEventListener("pointermove", wake);
-      removeEventListener("pointerdown", wake);
-      removeEventListener("keydown", wake);
-    };
-  }, []);
 
   const changeVolume = (v: number) => {
     setVolume(v);
@@ -73,15 +55,16 @@ export function FullscreenControls(p: Props) {
     // biome-ignore lint/a11y/useKeyWithClickEvents: same
     <div
       className={styles.overlay}
-      data-idle={idle || undefined}
+      data-idle={p.idle || undefined}
+      data-waking={p.waking || undefined}
       onClick={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
     >
-      <div className={styles.top}>
+      <div className={styles.top} data-controls>
         <p className={styles.title}>{p.theme.song.title}</p>
         <p className={styles.anime}>{p.theme.anime.titleFr ?? p.theme.anime.title}</p>
       </div>
-      <div className={styles.bottom} data-no-drag>
+      <div className={styles.bottom} data-controls data-no-drag>
         <SeekBar range={p.range} time={p.time} onSeek={p.onSeek} />
         <div className={styles.row}>
           <button type="button" onClick={p.onToggle}>

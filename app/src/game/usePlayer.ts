@@ -453,6 +453,16 @@ export function usePlayer(
     [rangeNow, seekTo],
   );
 
+  /** Moves playback by `d` seconds, inside the window of the current version. */
+  const seekBy = useCallback(
+    (d: number) => {
+      if (!media.current) return;
+      const [a, b] = rangeNow(useUi.getState().mode);
+      seekTo(Math.min(b, Math.max(a, position() + d)));
+    },
+    [rangeNow, position, seekTo],
+  );
+
   const setMode = useCallback(
     (m: Mode) => {
       const v = media.current;
@@ -480,6 +490,7 @@ export function usePlayer(
     range: rangeFor(mode, duration),
     toggle,
     seekFrac,
+    seekBy,
     setMode,
     position,
     setVolume,

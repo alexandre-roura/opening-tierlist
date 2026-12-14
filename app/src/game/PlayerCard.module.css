@@ -31,6 +31,64 @@
     overflow: hidden;
     position: relative;
     cursor: pointer;
+    /* the double tap on a side seeks: no zoom */
+    touch-action: manipulation;
+  }
+
+  /* Au doigt (useScreenTaps) : l'état de lecture au centre quand les contrôles sont là ; un toucher au centre
+     met en pause ou relance. */
+  .center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-veil);
+    color: var(--color-on-media);
+    pointer-events: none;
+  }
+
+  .center svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    fill: currentColor;
+  }
+
+  /* Double toucher sur un côté : « −5 s » ou « +5 s » (cumulé), qui s'efface. */
+  .seek {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-control);
+    background: var(--color-veil);
+    color: var(--color-on-media);
+    font-size: 0.9rem;
+    font-weight: 700;
+    pointer-events: none;
+    animation: seek-hint 0.7s var(--ease) forwards;
+  }
+
+  .seek[data-side="left"] {
+    left: 12%;
+  }
+
+  .seek[data-side="right"] {
+    right: 12%;
+  }
+
+  @keyframes seek-hint {
+    0%,
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
   }
 
   .video {
@@ -148,6 +206,10 @@
     .fullscreen,
     .video {
       transition: none;
+    }
+
+    .seek {
+      animation: none;
     }
   }
 
