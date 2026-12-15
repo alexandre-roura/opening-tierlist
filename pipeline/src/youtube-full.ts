@@ -65,13 +65,11 @@ let found = 0;
 for (const [i, t] of todo.entries()) {
   const artists = [...new Set(t.song.artists)];
   try {
-    let id = pickFullSong(await search(`${artists[0] ?? ""} ${t.song.title}`.trim()), t.song.title, artists);
-    if (!id)
-      id = pickFullSong(
-        await search(`${t.song.title} ${artists[0] ?? ""} full`.trim()),
-        t.song.title,
-        artists,
-      );
+    const pick = (hits: SongHit[]) => pickFullSong(hits, t.song.title, artists, t.anime.title);
+    // Artiste inconnu : l'anime le remplace dans la recherche.
+    const by = artists[0] ?? t.anime.title;
+    const id =
+      pick(await search(`${by} ${t.song.title}`)) ?? pick(await search(`${t.song.title} ${by} full`));
     // Jamais la même vidéo que le clip : ce serait la version TV.
     if (id && id !== t.video.youtube) {
       t.video.youtubeFull = id;
