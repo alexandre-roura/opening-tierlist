@@ -153,7 +153,9 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
             <div className={styles.grow}>
               <span className={styles.song}>{theme.song.title}</span>
               <span className={styles.small}>
-                {[theme.song.artists.join(", "), theme.anime.titleFr ?? theme.anime.title].join(" · ")}
+                {[[...new Set(theme.song.artists)].join(", "), theme.anime.titleFr ?? theme.anime.title].join(
+                  " · ",
+                )}
               </span>
             </div>
             <button type="button" className={styles.close} aria-label="Fermer" onClick={onClose}>

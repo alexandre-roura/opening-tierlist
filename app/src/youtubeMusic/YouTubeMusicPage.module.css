@@ -360,8 +360,14 @@
       justify-content: flex-start;
     }
 
+    /* Le choix de version passe sous le titre. */
     .item {
       flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .song {
+      flex-basis: 9rem;
     }
 
     .paste {

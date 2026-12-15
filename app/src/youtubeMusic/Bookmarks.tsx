@@ -145,13 +145,15 @@ export function Bookmarks({
             onChange={() => setOff(allOn ? new Set(selectable) : new Set())}
           />
           <span className={`${styles.label} ${styles.count}`}>{`${selected.length} sélectionnés`}</span>
-          <span className={styles.small}>Version de tous</span>
-          <Segmented<Version>
-            label="Version de tous"
-            options={VERSIONS}
-            value={selected.every((id) => versionOf(id) === "full") && selected.length ? "full" : "tv"}
-            onChange={(version) => void Promise.all(selected.map((id) => setTrack(id, { version })))}
-          />
+          <div className={styles.acts}>
+            <span className={styles.small}>Version de tous</span>
+            <Segmented<Version>
+              label="Version de tous"
+              options={VERSIONS}
+              value={selected.every((id) => versionOf(id) === "full") && selected.length ? "full" : "tv"}
+              onChange={(version) => void Promise.all(selected.map((id) => setTrack(id, { version })))}
+            />
+          </div>
           {playlists ? (
             <select
               className={styles.select}

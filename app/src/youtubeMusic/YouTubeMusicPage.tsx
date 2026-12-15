@@ -102,7 +102,7 @@ export function SongRow({
       <div className={styles.song}>
         <b>{theme?.song.title ?? "?"}</b>
         <span className={styles.small}>
-          {[theme?.song.artists.join(", "), theme?.anime.titleFr ?? theme?.anime.title, note]
+          {[[...new Set(theme?.song.artists)].join(", "), theme?.anime.titleFr ?? theme?.anime.title, note]
             .filter(Boolean)
             .join(" · ")}
         </span>
