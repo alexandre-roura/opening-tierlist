@@ -120,7 +120,7 @@ export function Bookmarks({
 
   return (
     <section>
-      <div className={styles.head}>
+      <div className={`${styles.head} ${styles.listHead}`}>
         <h2 className={styles.section}>{`Signets · ${ids.length}`}</h2>
         <Segmented
           label="Signets affichés"
@@ -144,7 +144,7 @@ export function Bookmarks({
             }}
             onChange={() => setOff(allOn ? new Set(selectable) : new Set())}
           />
-          <span className={styles.label} style={{ flex: 1 }}>{`${selected.length} sélectionnés`}</span>
+          <span className={`${styles.label} ${styles.count}`}>{`${selected.length} sélectionnés`}</span>
           <span className={styles.small}>Version de tous</span>
           <Segmented<Version>
             label="Version de tous"

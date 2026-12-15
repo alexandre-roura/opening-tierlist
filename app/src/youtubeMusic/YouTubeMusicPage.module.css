@@ -261,6 +261,20 @@
     gap: var(--space-base);
   }
 
+  .listHead {
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
+  .listHead .section {
+    margin: 0;
+  }
+
+  .count {
+    flex: 1;
+    white-space: nowrap;
+  }
+
   .bar {
     height: 0.5rem;
     border-radius: var(--radius-pill);

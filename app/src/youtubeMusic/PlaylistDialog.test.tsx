@@ -76,6 +76,16 @@ describe("PlaylistDialog", () => {
     await toast?.onUndo?.();
     expect(yt.removeItem).toHaveBeenCalledTimes(2);
   });
+
+  it("a parent re-render (the player's clock) neither reloads nor unchecks", async () => {
+    const { rerender } = render(<PlaylistDialog theme={theme} open onClose={() => {}} />);
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Voiture/ }));
+    const yt = fake.client as ReturnType<typeof client>;
+    const reads = yt.itemsOf.mock.calls.length;
+    for (let i = 0; i < 3; i++) rerender(<PlaylistDialog theme={theme} open onClose={() => {}} />);
+    expect(await screen.findByRole("checkbox", { name: /Voiture/ })).toBeChecked();
+    expect(yt.itemsOf).toHaveBeenCalledTimes(reads);
+  });
 });
 
 describe("VideoActions", () => {

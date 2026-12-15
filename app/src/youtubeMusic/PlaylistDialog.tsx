@@ -23,6 +23,9 @@ type Props = { theme: Theme; open: boolean; onClose(): void };
  */
 export function PlaylistDialog({ theme, open, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Le lecteur se redessine sans cesse avec un nouvel `onClose` : hors des dépendances, sinon tout se relit en boucle.
+  const close = useRef(onClose);
+  close.current = onClose;
   const playlists = useYtSession((s) => s.playlists);
   const [yt, setYt] = useState<YouTubeClient | null>(null);
   const [has, setHas] = useState<Set<string> | null>(null);
@@ -63,13 +66,13 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
       } catch (e) {
         console.error(e);
         useUi.getState().showToast(errorText(e), false);
-        if (alive) onClose();
+        if (alive) close.current();
       }
     })();
     return () => {
       alive = false;
     };
-  }, [open, theme, onClose]);
+  }, [open, theme]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
