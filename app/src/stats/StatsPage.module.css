@@ -1,0 +1,296 @@
+@layer components {
+  /* Same width and title as the Liste, its neighbour. */
+  .page {
+    --pill: 2.5rem;
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+
+  /* A label longer than three characters: every pill widens, so they stay aligned. */
+  .long {
+    --pill: 6rem;
+  }
+
+  .title {
+    margin: var(--space-section) 0 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-base);
+    margin-top: var(--space-card-gap);
+  }
+
+  .section {
+    margin-top: 3rem;
+  }
+
+  .title + .section {
+    margin-top: var(--space-card-gap);
+  }
+
+  .heading {
+    margin: 0 0 var(--space-card-pad);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .section ol,
+  .section ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Visually hidden, read by screen readers. */
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pill {
+    display: grid;
+    place-items: center;
+    width: var(--pill);
+    min-height: 1.75rem;
+    padding: 0.2rem 0.35rem;
+    border-radius: var(--radius-control);
+    background: var(--c);
+    color: var(--color-tier-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .number {
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  /* Openings per tier: the seek bar's track and fill. */
+  .distribution li {
+    display: grid;
+    grid-template-columns: var(--pill) minmax(0, 1fr) 2rem;
+    gap: var(--space-base);
+    align-items: center;
+    padding: 0.3rem 0;
+  }
+
+  .bar {
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-hairline);
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-ink);
+  }
+
+  .thumb {
+    display: block;
+    width: 4.5rem;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-ghost-small);
+    background: var(--color-tile-fallback);
+  }
+
+  .text {
+    display: grid;
+    min-width: 0;
+  }
+
+  .name,
+  .detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .name {
+    font-weight: 700;
+  }
+
+  /* A long title is cut before its OP number, never through it. */
+  .opening {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .seq {
+    flex: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .detail {
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Against the tide: two lists side by side, popularity rank and tier in columns. */
+  .sides {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: var(--space-card-gap) var(--space-section);
+  }
+
+  .side {
+    min-width: 0;
+  }
+
+  .gapHead,
+  .gap {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem var(--pill);
+    gap: var(--space-card-pad);
+    align-items: center;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .gapHead {
+    align-items: end;
+    padding: 0.4rem 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .gapHead h3 {
+    grid-column: span 2;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .gapHead span {
+    text-align: right;
+  }
+
+  .gapHead span:last-child {
+    text-align: center;
+  }
+
+  .gap,
+  .mean {
+    padding: 0.6rem 0;
+  }
+
+  .gap:last-child {
+    border-bottom: 0;
+  }
+
+  /* Means: name on the left, the scale of tiers on the right (first tier at its left end). */
+  .mean {
+    display: grid;
+    grid-template-columns: minmax(0, 23.5rem) minmax(0, 1fr);
+    gap: 0.35rem var(--space-base);
+    align-items: center;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .mean.withThumb {
+    grid-template-columns: 4.5rem minmax(0, 18rem) minmax(0, 1fr);
+  }
+
+  /* The line runs from the centre of the first pill to the centre of the last one, one tick per tier. */
+  .scale {
+    position: relative;
+    height: 1.75rem;
+    margin-inline: calc(var(--pill) / 2);
+    background:
+      linear-gradient(var(--color-hairline), var(--color-hairline)) center / 100% 1px no-repeat,
+      repeating-linear-gradient(
+        to right,
+        var(--color-hairline) 0 1px,
+        transparent 1px calc((100% - 1px) / var(--steps))
+      )
+      center / 100% 0.5rem no-repeat;
+  }
+
+  .at {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .more {
+    margin-top: var(--space-card-pad);
+  }
+
+  @media (max-width: 860px) {
+    .long {
+      --pill: 5rem;
+    }
+
+    .thumb {
+      width: 4rem;
+    }
+
+    .gapHead,
+    .gap {
+      grid-template-columns: 4rem minmax(0, 1fr) 4rem var(--pill);
+      gap: 0.6rem;
+    }
+  }
+
+  /* Phone: the scale goes under the name. */
+  @media (max-width: 560px) {
+    /* The season is often at the end of the title: it wraps, with its OP number, rather than being cut. */
+    .opening {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.25;
+    }
+
+    .opening .name {
+      display: inline;
+      white-space: normal;
+    }
+
+    .mean {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mean.withThumb {
+      grid-template-columns: 4rem minmax(0, 1fr);
+      column-gap: 0.6rem;
+    }
+
+    .mean .text {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .mean .detail {
+      flex: none;
+    }
+
+    .withThumb .thumb {
+      grid-row: span 2;
+    }
+  }
+}

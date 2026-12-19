@@ -7,6 +7,7 @@ import { IntroPage } from "./intro/IntroPage";
 import { ListPage } from "./list/ListPage";
 import { Root } from "./Root";
 import { SettingsPage } from "./settings/SettingsPage";
+import { StatsPage } from "./stats/StatsPage";
 import { RouteError } from "./ui/RouteError";
 import { YouTubeMusicPage } from "./youtubeMusic/YouTubeMusicPage";
 
@@ -22,6 +23,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: "partie", element: <GamePage /> },
           { path: "liste", element: <ListPage /> },
+          { path: "stats", element: <StatsPage /> },
           { path: "parametres", element: <SettingsPage /> },
           { path: "criteres", element: <CriteriaPage /> },
           { path: "youtube-music", element: <YouTubeMusicPage /> },

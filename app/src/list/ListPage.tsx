@@ -1,9 +1,11 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { type CSSProperties, useMemo, useState } from "react";
+import { Link } from "react-router";
 import { getCatalog } from "../db/actions";
 import { db } from "../db/db";
 import { usePlacements, useTiers } from "../db/hooks";
 import { Segmented } from "../settings/Segmented";
+import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
 import { useYtData } from "../youtubeMusic/useYtData";
 import { DEFAULT_FILTERS, type Filters, filterThemes, rowsFor, type Status, tierCounts } from "./filter";
@@ -43,7 +45,12 @@ export function ListPage() {
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>Liste</h1>
+      <div className={styles.head}>
+        <h1 className={styles.title}>Liste</h1>
+        <Link to="/stats" className={buttons.tool}>
+          Stats
+        </Link>
+      </div>
 
       <fieldset className={styles.progress}>
         <legend className={styles.sr}>Progression</legend>
