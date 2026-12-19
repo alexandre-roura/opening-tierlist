@@ -193,6 +193,24 @@ export function skip(themeId: string): Promise<void> {
   });
 }
 
+/**
+ * Makes an unranked opening the current one. The opening that was playing goes back to the queue, not skipped: no
+ * skip entry, no draw counted. A skipped opening loses its skip entry (undo restores it). Nothing is written when
+ * it is already the current one, nor when it is refused (ranked, or out of the catalogue).
+ */
+export function playNow(themeId: string): Promise<"started" | "current" | "refused"> {
+  return db.transaction("rw", tables(), async () => {
+    const queueBefore = await readQueue();
+    if (!catalog.byId.has(themeId) || (await db.placements.get(themeId))) return "refused";
+    if (queueBefore.current === themeId) return "current";
+    const skippedBefore = (await db.skipped.get(themeId)) ?? null;
+    await db.skipped.delete(themeId);
+    await db.meta.put({ key: "queue", value: { ...queueBefore, current: themeId } });
+    await pushHistory({ kind: "play", themeId, before: null, after: null, queueBefore, skippedBefore });
+    return "started";
+  });
+}
+
 export function undo(): Promise<HistoryEntry | null> {
   return db.transaction("rw", tables(), async () => {
     const last = await db.history.orderBy("id").last();
@@ -205,7 +223,7 @@ export function undo(): Promise<HistoryEntry | null> {
       await db.tiers.put({ ...last.tier, order });
       await db.placements.bulkPut(last.moved);
     } else {
-      if (last.kind !== "skip") {
+      if (last.kind === "rank" || last.kind === "move") {
         if (last.before) await db.placements.put(last.before);
         else await db.placements.delete(last.themeId);
       }

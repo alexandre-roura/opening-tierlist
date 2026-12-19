@@ -1,4 +1,4 @@
-import { deleteTier, getCatalog, move, rank, skip, undo } from "../db/actions";
+import { deleteTier, ensureCurrent, getCatalog, move, playNow, rank, skip, undo } from "../db/actions";
 import { type Backup, replaceWithBackup, restoreBackup, restoreProgress, wipeProgress } from "../db/backup";
 import { db } from "../db/db";
 import type { Tier } from "../domain/tiers";
@@ -92,6 +92,20 @@ export function skipCurrent(expectedId?: string): Promise<boolean> {
     await skip(id);
     ui().showToast(`« ${song} » passé`);
     return true;
+  });
+}
+
+/**
+ * Plays an unranked opening now (from the Liste). Resolves to whether it is the current one: no toast when it
+ * already was, false when it cannot be (ranked meanwhile, out of the catalogue).
+ */
+export function startNow(themeId: string): Promise<boolean> {
+  return serial(async () => {
+    // The Liste may be the first page opened: the queue does not exist yet.
+    await ensureCurrent();
+    const result = await playNow(themeId);
+    if (result === "started") ui().showToast(`« ${await songOf(themeId)} » en cours`);
+    return result !== "refused";
   });
 }
 

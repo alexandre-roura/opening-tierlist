@@ -5,11 +5,11 @@ import { DEFAULT_TIERS, type Tier, type TierDef } from "../domain/tiers";
 
 export type Snapshot = { song: string; anime: string; thumb: string };
 export type Placement = { themeId: string; tier: Tier; order: string; snapshot: Snapshot };
-/** Undo of a rank, a move or a skip: one theme's placement, skip entry and the queue before it. */
+/** Undo of a rank, a move, a skip or a « play now »: one theme's placement, skip entry and the queue before it. */
 export type PlacementEntry = {
   id?: number;
   at: number;
-  kind: "rank" | "move" | "skip";
+  kind: "rank" | "move" | "skip" | "play";
   themeId: string;
   before: Placement | null;
   after: Placement | null;

@@ -42,6 +42,8 @@ export function GamePage() {
   // at mount; the request is then dropped from the history entry, so a reload does not reopen the editor.
   const location = useLocation();
   const editRequest = useRef<boolean>((location.state as { editTiers?: unknown } | null)?.editTiers === true);
+  // A ranked row of the Liste: the page opens on its replay. Read once and dropped, like the edit request.
+  const replayRequest = useRef((location.state as { replay?: unknown } | null)?.replay);
   const editing = useUi((s) => s.editingTiers);
   const replayState = useUi((s) => s.replay);
   // Edit mode: whose label field takes the focus (a tier just added, selected; the heir of a deleted one).
@@ -149,6 +151,16 @@ export function GamePage() {
   useEffect(() => {
     if (!editRequest.current) return;
     useUi.getState().setEditingTiers(true);
+    navigate(".", { replace: true, state: null });
+  }, [navigate]);
+
+  // Started before the first card, so the current opening never loads first; it then starts as a new one on return.
+  // An opening that is not ranked any more, or out of the catalogue, ends its replay at once (`gone`).
+  useEffect(() => {
+    const id = replayRequest.current;
+    if (typeof id !== "string") return;
+    const resume = { mode: "clip", time: 0, themeId: null, positions: {}, playing: true } as const;
+    useUi.getState().startReplay(id, resume);
     navigate(".", { replace: true, state: null });
   }, [navigate]);
 

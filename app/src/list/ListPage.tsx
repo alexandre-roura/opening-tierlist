@@ -1,13 +1,16 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { type CSSProperties, useMemo, useState } from "react";
+import { type CSSProperties, useMemo } from "react";
+import { useNavigate } from "react-router";
 import { getCatalog } from "../db/actions";
 import { db } from "../db/db";
-import { usePlacements, useTiers } from "../db/hooks";
+import { usePlacements, useQueueState, useTiers } from "../db/hooks";
+import { startNow } from "../game/commands";
 import { Segmented } from "../settings/Segmented";
 import { usePageTitle } from "../ui/usePageTitle";
 import { useYtData } from "../youtubeMusic/useYtData";
-import { DEFAULT_FILTERS, type Filters, filterThemes, rowsFor, type Status, tierCounts } from "./filter";
+import { type Filters, filterThemes, rowsFor, type Status, tierCounts } from "./filter";
 import styles from "./ListPage.module.css";
+import { useListView } from "./useListView";
 
 const STATUS: Record<Status, string> = { ranked: "Classé", todo: "À classer", skipped: "Passé" };
 const PLAYERS = ["Alex", "Ami"];
@@ -18,18 +21,26 @@ const STATUS_OPTIONS: readonly { value: Filters["status"]; label: string }[] = [
   { value: "skipped", label: "Passés" },
 ];
 
+const PLAY_ICON = "M8 5v14l11-7z";
+const REPLAY_ICON = "M4 4v6h6M4.6 10A8 8 0 1 1 4 13";
+
 export function ListPage() {
   usePageTitle("Liste");
   const { themes } = getCatalog();
   const placements = usePlacements();
   const tiers = useTiers();
   const skipped = useLiveQuery(() => db.skipped.toArray());
-  const [f, setF] = useState<Filters>(DEFAULT_FILTERS);
+  const currentId = useQueueState()?.current;
+  const yt = useYtData();
+  const loaded = placements !== undefined && tiers !== undefined && skipped !== undefined && yt !== undefined;
+  const { filters, setFilters: setF, leaving } = useListView(loaded);
+  // Back on a list filtered by a tier deleted meanwhile: that filter goes.
+  const tierGone = filters.tier !== "all" && tiers !== undefined && !tiers.some((t) => t.id === filters.tier);
+  const f = useMemo<Filters>(() => (tierGone ? { ...filters, tier: "all" } : filters), [filters, tierGone]);
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((cur) => ({ ...cur, [k]: v }));
 
   const rows = useMemo(() => rowsFor(themes, placements ?? [], skipped ?? []), [themes, placements, skipped]);
   const tierIds = useMemo(() => (tiers ?? []).map((t) => t.id), [tiers]);
-  const yt = useYtData();
   const music = useMemo(
     () => ({ bookmarked: new Set(Object.keys(yt?.bookmarks ?? {})), synced: new Set(yt?.synced ?? []) }),
     [yt],
@@ -40,6 +51,21 @@ export function ListPage() {
   const ranked = rows.filter((r) => r.status === "ranked").length;
   const waves = [...new Set(themes.map((t) => t.wave))].sort((a, b) => a - b);
   const decades = [...new Set(themes.map((t) => Math.floor(t.year / 10) * 10))].sort((a, b) => a - b);
+
+  const navigate = useNavigate();
+  // A ranked opening is replayed; any other one becomes the current one. One row opens once (double click).
+  const open = async (id: string, status: Status) => {
+    if (leaving.current) return;
+    leaving.current = true;
+    try {
+      if (status === "ranked") navigate("/partie", { state: { replay: id } });
+      else if (await startNow(id)) navigate("/partie");
+      else leaving.current = false;
+    } catch (e) {
+      leaving.current = false;
+      console.error(e);
+    }
+  };
 
   return (
     <main className={styles.page}>
@@ -155,38 +181,54 @@ export function ListPage() {
         {shown.map(({ theme: t, status, tier }) => {
           const def = tier ? tierById.get(tier) : undefined;
           return (
-            <li key={t.id} className={styles.row} data-theme-id={t.id}>
-              <img className={styles.thumb} src={t.thumb} alt="" loading="lazy" />
-              <div className={styles.main}>
-                <span className={styles.anime}>
-                  {t.anime.titleFr ?? t.anime.title}{" "}
-                  <span className={styles.seq}>{`${t.kind}${t.sequence}`}</span>
-                </span>
-                <span className={styles.song}>
-                  {t.song.title} · {[...new Set(t.song.artists)].join(", ")}
-                </span>
-              </div>
-              <span className={styles.year}>{t.year}</span>
-              <span className={styles.seen}>{t.seenBy?.join(", ")}</span>
-              <span className={styles.marks}>
-                {music.bookmarked.has(t.id) && (
-                  <svg viewBox="0 0 24 24" role="img" aria-label="Signet">
-                    <path d="M6 3h12v18l-6-4-6 4z" />
+            <li key={t.id} className={styles.item} data-theme-id={t.id}>
+              <button
+                type="button"
+                className={styles.row}
+                data-ranked={status === "ranked" || undefined}
+                onClick={() => open(t.id, status)}
+              >
+                <span className={styles.cover}>
+                  <img className={styles.thumb} src={t.thumb} alt="" loading="lazy" />
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={status === "ranked" ? REPLAY_ICON : PLAY_ICON} />
                   </svg>
-                )}
-                {music.synced.has(t.id) && (
-                  <svg viewBox="0 0 24 24" role="img" aria-label="Dans la playlist">
-                    <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z" />
-                  </svg>
-                )}
-              </span>
-              {def ? (
-                <span className={styles.tier} style={{ "--c": `var(--tier-${def.color})` } as CSSProperties}>
-                  {def.label}
+                  <span className={styles.sr}>{status === "ranked" ? "Réécouter" : "Jouer"}</span>
+                </span>{" "}
+                <span className={styles.main}>
+                  <span className={styles.anime}>
+                    <span className={styles.name}>{t.anime.titleFr ?? t.anime.title}</span>{" "}
+                    <span className={styles.seq}>{`${t.kind}${t.sequence}`}</span>
+                  </span>
+                  <span className={styles.song}>
+                    {t.song.title} · {[...new Set(t.song.artists)].join(", ")}
+                  </span>
                 </span>
-              ) : (
-                <span className={styles.status}>{STATUS[status]}</span>
-              )}
+                <span className={styles.year}>{t.year}</span>
+                <span className={styles.seen}>{t.seenBy?.join(", ")}</span>
+                <span className={styles.marks}>
+                  {music.bookmarked.has(t.id) && (
+                    <svg viewBox="0 0 24 24" role="img" aria-label="Signet">
+                      <path d="M6 3h12v18l-6-4-6 4z" />
+                    </svg>
+                  )}
+                  {music.synced.has(t.id) && (
+                    <svg viewBox="0 0 24 24" role="img" aria-label="Dans la playlist">
+                      <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z" />
+                    </svg>
+                  )}
+                </span>
+                {def ? (
+                  <span
+                    className={styles.tier}
+                    style={{ "--c": `var(--tier-${def.color})` } as CSSProperties}
+                  >
+                    {def.label}
+                  </span>
+                ) : (
+                  <span className={styles.status}>{t.id === currentId ? "En cours" : STATUS[status]}</span>
+                )}
+              </button>
             </li>
           );
         })}

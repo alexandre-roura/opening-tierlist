@@ -108,7 +108,7 @@ function isHistory(v: unknown): v is HistoryEntry {
   }
   const placementOrNull = (p: unknown) => p === null || isPlacementShape(p);
   return (
-    (v.kind === "rank" || v.kind === "move" || v.kind === "skip") &&
+    (v.kind === "rank" || v.kind === "move" || v.kind === "skip" || v.kind === "play") &&
     isStr(v.themeId) &&
     placementOrNull(v.before) &&
     placementOrNull(v.after) &&

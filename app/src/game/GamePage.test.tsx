@@ -490,6 +490,29 @@ describe("GamePage: replay a ranked opening", () => {
     expect(tilesOf(container, "A")[0]).not.toHaveAttribute("data-replaying");
   });
 
+  it("asked by the Liste: opens on the replay, then forgets the request; Retour plays the current one", async () => {
+    const placed = { tier: "B", order: "a0", snapshot: { song: "x", anime: "x", thumb: "x" } };
+    await db.placements.put({ themeId: "T2-OP1", ...placed });
+    const { router } = renderGame({ replay: "T2-OP1" }, true);
+    expect(await currentTitle()).toBe("Song T2-OP1");
+    expect(banner()).toHaveTextContent("Réécoute · classé en B");
+    expect(router.state.location.state).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retour à la partie" }));
+    await waitFor(async () => expect(await currentTitle()).not.toBe("Song T2-OP1"));
+    expect(screen.getByRole("button", { name: "Passer" })).toBeInTheDocument();
+    expect(await db.placements.count()).toBe(1);
+  });
+
+  it("asked by the Liste for an opening not ranked any more, or unknown: the game, no replay", async () => {
+    for (const replay of ["T2-OP1", "retiré-OP1"]) {
+      const { unmount } = renderGame({ replay });
+      expect(titles).toContain(await currentTitle());
+      await waitFor(() => expect(useUi.getState().replay).toBeNull());
+      expect(screen.queryByText(/^Réécoute/)).toBeNull();
+      unmount();
+    }
+  });
+
   it("ArrowRight ends replay without skipping", async () => {
     const { container } = renderGame();
     const { current } = await replayAfterRank(container, "2", "A");

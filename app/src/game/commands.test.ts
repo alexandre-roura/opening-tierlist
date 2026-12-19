@@ -13,6 +13,7 @@ import {
   rankCurrent,
   removeTier,
   skipCurrent,
+  startNow,
   undoLast,
   wipeTierList,
 } from "./commands";
@@ -80,6 +81,27 @@ describe("commands", () => {
     const cur = (await ensureCurrent()) as string;
     await skipCurrent();
     expect(toast()?.text).toBe(`« Song ${cur} » passé`);
+  });
+
+  it("startNow plays the opening, creating the queue if needed; its toast undoes it", async () => {
+    expect(await db.meta.get("queue")).toBeUndefined();
+    expect(await startNow("b")).toBe(true);
+    // Drawn first or not, « b » is now the current one.
+    expect((await db.meta.get("queue"))?.value.current).toBe("b");
+    expect(await startNow("c")).toBe(true);
+    expect(toast()).toMatchObject({ text: "« Song c » en cours", undoable: true });
+    await undoLast();
+    expect((await db.meta.get("queue"))?.value.current).toBe("b");
+  });
+
+  it("startNow of the current opening shows no toast; of a ranked one, does nothing", async () => {
+    const cur = (await ensureCurrent()) as string;
+    expect(await startNow(cur)).toBe(true);
+    expect(toast()).toBeNull();
+    await rankCurrent("S");
+    useUi.setState({ toast: null });
+    expect(await startNow(cur)).toBe(false);
+    expect(toast()).toBeNull();
   });
 
   it("undoLast toasts Annulé without undo button; nothing when history is empty", async () => {
