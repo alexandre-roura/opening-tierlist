@@ -1,5 +1,6 @@
 import { type ChangeEvent, type ReactNode, useRef } from "react";
 import { Link } from "react-router";
+import { AutosaveRows } from "../autosave/AutosaveRows";
 import { backupFileName, exportBackup, parseBackup } from "../db/backup";
 import { useTiers } from "../db/hooks";
 import { importBackup, wipeTierList } from "../game/commands";
@@ -137,6 +138,7 @@ export function SettingsPage() {
             <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={onFile} />
           </div>
         </Row>
+        <AutosaveRows />
         <Row label="Tout recommencer">
           <button type="button" className={buttons.tool} onClick={() => wipeTierList().catch(console.error)}>
             Tout effacer

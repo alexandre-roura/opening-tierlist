@@ -1,0 +1,12 @@
+@layer components {
+  /* Out of the flow: the menu does not move when it appears. The link is its frame. */
+  .dot {
+    position: absolute;
+    top: 0.2rem;
+    right: 0.2rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+  }
+}

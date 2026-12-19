@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router";
 import styles from "./App.module.css";
+import { PauseDot } from "./autosave/PauseDot";
 import { DevReset } from "./dev/DevReset";
 
 const MENU = [
@@ -22,6 +23,7 @@ export function App() {
             {MENU.map(({ to, label }) => (
               <NavLink key={to} to={to} className={styles.menuLink}>
                 {label}
+                {to === "/parametres" && <PauseDot />}
               </NavLink>
             ))}
           </nav>
