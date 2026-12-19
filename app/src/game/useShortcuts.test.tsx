@@ -15,6 +15,7 @@ function handlers(): ShortcutHandlers {
     onReplay: vi.fn(),
     onBack: vi.fn(),
     onRate: vi.fn(),
+    onFind: vi.fn(),
   };
 }
 
@@ -32,6 +33,11 @@ function Harness({
     <div>
       <div role="slider" aria-valuenow={0} tabIndex={0} data-testid="slider" />
       <input data-testid="input" />
+      <search>
+        <button type="button" data-testid="in-search">
+          Fermer
+        </button>
+      </search>
       {/* biome-ignore lint/a11y/useSemanticElements: mimics the dnd-kit card wrapper (role group) */}
       <div role="group" aria-roledescription="draggable" data-testid="drag" onKeyDown={onOwnKey} />
       <button type="button" data-testid="label">
@@ -55,6 +61,28 @@ describe("shortcuts", () => {
     fireEvent.keyDown(getByTestId("tile"), { key: "R" });
     expect(h.onReplay).toHaveBeenCalledWith("x0");
     expect(h.onRank).not.toHaveBeenCalled();
+  });
+
+  it("/ opens the search (Maj+: on AZERTY), once per press, not while editing the tiers", () => {
+    const h = handlers();
+    render(<Harness h={h} tiers={[{ id: "t", label: "/", color: "red", order: "a0" }]} />);
+    // fireEvent is false when the key was kept from the browser (Firefox's quick find).
+    expect(fireEvent.keyDown(window, { key: "/", code: "Period", shiftKey: true })).toBe(false);
+    expect(h.onFind).toHaveBeenCalledTimes(1);
+    expect(h.onRank).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "/", repeat: true });
+    useUi.setState({ editingTiers: true });
+    fireEvent.keyDown(window, { key: "/" });
+    expect(h.onFind).toHaveBeenCalledTimes(1);
+  });
+
+  it("no shortcut runs from inside the search, its buttons included", () => {
+    const h = handlers();
+    const { getByTestId } = render(<Harness h={h} />);
+    for (const key of ["1", "s", " ", "f", "i", "n", "/", "ArrowRight", "Escape"])
+      fireEvent.keyDown(getByTestId("in-search"), { key });
+    fireEvent.keyDown(getByTestId("in-search"), { key: "z", ctrlKey: true });
+    for (const fn of Object.values(h)) expect(fn).not.toHaveBeenCalled();
   });
 
   it("Escape goes back to the game, except while editing the tiers", () => {

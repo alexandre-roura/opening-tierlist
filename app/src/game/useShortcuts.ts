@@ -15,11 +15,13 @@ export type ShortcutHandlers = {
   onBack?(): void;
   /** N: opens or closes the ratings popover. */
   onRate?(): void;
+  /** /: search among the ranked openings. */
+  onFind?(): void;
 };
 
-// Widgets that own their keys: text fields, the seek bar, the tier colour picker (arrows, Space, Enter).
+// Widgets that own their keys: text fields, the seek bar, the tier colour picker (arrows, Space, Enter), the search.
 const TYPING =
-  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup]";
+  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup], search";
 // Space/Enter activate buttons and start dnd-kit keyboard drags ([aria-roledescription]) — but only when the
 // focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.
 const OWNS_SPACE = "button, a[href], [role=button], [aria-roledescription]";
@@ -29,8 +31,8 @@ let keyboardFocus = false;
 
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
- * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, → skip, Ctrl/Cmd+Z undo, R on a focused tile
- * replay it, Escape back from a replay. While the tiers are being edited, ranking, skipping and replay keys are off
+ * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, / search, → skip, Ctrl/Cmd+Z undo, R on a
+ * focused tile replay it, Escape back from a replay. While the tiers are being edited, ranking, skipping and replay keys are off
  * (Escape then leaves the edit mode).
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
@@ -102,6 +104,12 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         return;
       }
       if (editing) return;
+      // By character: Maj+: on AZERTY. Kept from Firefox's own quick find.
+      if (e.key === "/") {
+        e.preventDefault();
+        h.onFind?.();
+        return;
+      }
       if (e.key === "r" || e.key === "R") {
         const id = target?.closest("[data-theme-id]")?.getAttribute("data-theme-id");
         if (id) {

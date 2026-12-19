@@ -373,6 +373,12 @@ Comme dans un lecteur ordinaire.
 - Au lâcher, il glisse jusqu'au trou (0.2s) avant que la case n'apparaisse.
 - Ombre « Soulevé ».
 
+### Recherche rapide
+`/` ou la loupe (bouton d'outils carré de 2.5rem, avant « Modifier les tiers ») ouvre une recherche parmi les openings classés seulement. Pas de loupe sans opening classé, ni pendant l'édition des tiers.
+- **Panneau :** flotte au-dessus de la page (fond carte, filet, coins de 12px, ombre « Flottant », 30rem de large) sur la droite de la carte du lecteur, calé sur ses bords intérieurs ; il colle au haut de la fenêtre quand on descend. La vidéo reste visible et continue. **Mobile :** toute la largeur, en haut de ce que le clavier virtuel laisse visible.
+- **Contenu :** le champ (celui de la Liste, 16px au moins) et la croix « Fermer ». Les résultats viennent dessous dès la saisie, en rangées de la Liste : vignette, anime et numéro, chanson et artiste, pastille du tier. Le titre se coupe avant le numéro. Sans réponse : « Aucun résultat ». Rien d'autre.
+- **Choix en cours :** fond rangée ; `↑` `↓` ou la souris le déplacent. `Entrée`, un clic ou un toucher réécoute ; `Échap`, la croix ou un appui dehors ferme et rend le focus.
+
 ### Toast d'annulation
 - **Style :** inversé, fond encre, texte papier, coins de 10px, centré en bas à 1.25rem du bord.
 - **Contenu :** le message (« « Titre » en S », « déplacé en A ») et un bouton « Annuler » sur fond blanc à 14 %, coins de 6px, texte 600.
