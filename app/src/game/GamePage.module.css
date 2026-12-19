@@ -1,4 +1,21 @@
 @layer components {
+  /* From the resume screen: the player and the board fade in, in the same card. */
+  .arrive {
+    animation: arrive 0.25s var(--ease);
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arrive {
+      animation: none;
+    }
+  }
+
   .headingRow {
     display: flex;
     align-items: center;

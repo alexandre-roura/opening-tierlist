@@ -14,6 +14,8 @@ import { moveReplayed, rankCurrent, removeTier, skipCurrent, undoLast, undoWithF
 import { DndBoard } from "./DndBoard";
 import styles from "./GamePage.module.css";
 import type { PlayerControls, ReplayInfo } from "./PlayerCard";
+import { ResumeCard } from "./ResumeCard";
+import { useEvening } from "./useEvening";
 import { useShortcuts } from "./useShortcuts";
 
 /**
@@ -42,6 +44,8 @@ export function GamePage() {
   // at mount; the request is then dropped from the history entry, so a reload does not reopen the editor.
   const location = useLocation();
   const editRequest = useRef<boolean>((location.state as { editTiers?: unknown } | null)?.editTiers === true);
+  // A visit with a request (its navigation state) goes straight to the game, without the resume screen.
+  const asked = useRef(location.state != null);
   const editing = useUi((s) => s.editingTiers);
   const replayState = useUi((s) => s.replay);
   // Edit mode: whose label field takes the focus (a tier just added, selected; the heir of a deleted one).
@@ -169,7 +173,15 @@ export function GamePage() {
   };
 
   // Until the page shows the live queue (and its tiers), shortcuts do nothing: no rank, skip or undo blind.
-  const live = synced && placements !== undefined && tiers !== undefined && settings !== undefined;
+  const ready = synced && placements !== undefined && tiers !== undefined && settings !== undefined;
+  const { phase, recent, resume, resumed } = useEvening({
+    ready,
+    asked: asked.current,
+    waiting: current !== null,
+    placements,
+  });
+  // Nor do they on the resume screen, where Space resumes.
+  const live = ready && phase === "game";
   const ifLive =
     <A extends unknown[]>(fn: (...args: A) => void) =>
     (...args: A) => {
@@ -183,7 +195,7 @@ export function GamePage() {
         if (replaying) moveReplayed(tier, undefined, replaying).catch(console.error);
         else if (current) rankCurrent(tier, undefined, current.id).catch(console.error);
       }),
-      onToggle: ifLive(() => controls.current?.toggle()),
+      onToggle: phase === "resume" ? resume : ifLive(() => controls.current?.toggle()),
       onMode: ifLive(() => controls.current?.switchMode()),
       onIntro: ifLive(() => controls.current?.selectIntro()),
       onSkip: ifLive(() => (useUi.getState().replay ? back() : skip())),
@@ -211,6 +223,13 @@ export function GamePage() {
   }, [live]);
 
   if (failed) throw failed.error;
+  if (ready && phase === "resume") {
+    return (
+      <main>
+        <ResumeCard recent={recent} tiers={tiers} byId={byId} onResume={resume} />
+      </main>
+    );
+  }
   if (!live) return null;
 
   // Its tiles go to the next tier (the previous one for the last): that tier's label field takes the focus.
@@ -224,7 +243,7 @@ export function GamePage() {
   };
 
   return (
-    <main>
+    <main className={resumed ? styles.arrive : undefined}>
       <AutoSync />
       <DndBoard
         tiers={tiers}

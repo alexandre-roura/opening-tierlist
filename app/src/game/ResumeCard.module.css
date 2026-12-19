@@ -1,0 +1,84 @@
+@layer components {
+  /* The player card's own box (PlayerCard.module.css), not draggable. */
+  article.card {
+    cursor: auto;
+    touch-action: auto;
+    user-select: auto;
+  }
+
+  .frame {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
+  /* Two rows of five take exactly the place of the video and its seek bar (0.4rem + 1.25rem): when the player
+     comes in, the card keeps its size. Below a tile, its tier cell takes the rest of the row. */
+  .recent {
+    --tile: 20cqi;
+    --gap: 2px;
+    --row: calc((100cqi * 9 / 16 + 1.65rem - var(--gap)) / 2);
+    display: grid;
+    grid-template-columns: repeat(5, var(--tile));
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-screen);
+    background: var(--color-row);
+    list-style: none;
+  }
+
+  .recent li {
+    display: grid;
+    grid-template-rows: var(--tile) 1fr;
+    height: var(--row);
+    min-width: 0;
+  }
+
+  .recent[data-rows="2"] li:nth-child(-n + 5) {
+    height: calc(var(--row) + var(--gap));
+    border-bottom: var(--gap) solid var(--color-card);
+  }
+
+  .tier {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--c);
+    color: var(--color-tier-ink);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Labels longer than two characters, as in the board's tier cells. */
+  .long {
+    padding: 0.15rem 0.25rem;
+    font-size: 1rem;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  /* The button is as wide as the home menu's; on a phone, as the card. */
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem);
+    gap: var(--space-base);
+  }
+
+  @media (max-width: 860px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tier {
+      font-size: 1.35rem;
+    }
+
+    .long {
+      font-size: 0.75rem;
+    }
+  }
+}

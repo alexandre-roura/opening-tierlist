@@ -344,6 +344,13 @@ La carte entière (vidéo, titre, boutons) est la chose qu'on attrape.
 - **Flottant :** voir Layout ; entre avec une montée de 1rem et un fondu (0.35s).
 - **Réécoute :** un clic sur une case d'opening (ou `R` sur la case qui a le focus) charge cet opening dans la carte, en extrait ; l'opening en cours attend et reprend dans sa version et à son temps au retour. Au-dessus du titre, un bandeau d'une ligne : « Réécoute · classé en » en encre (0.8rem) suivi d'une pastille du libellé du tier (fond pastel du tier, encre de tier, 700, coins de 6px : la seule couleur de tier hors du tableau, permise parce qu'elle désigne un rang), et à droite un bouton d'outils « Retour à la partie ». Passer disparaît (Lecture/Pause prend la rangée) ; dans le lecteur flottant, sans bandeau, sa place devient « Retour ». La case réécoutée porte un anneau encre de 2px, à l'intérieur de la case. Classer (glisser la carte, case de tier, chiffres, lettre) déplace l'opening réécouté ; `→`, `Échap` et « Retour à la partie » reviennent à la partie. Une case retirée du catalogue (sans vidéo) ne se réécoute pas.
 
+### Écran de reprise
+La carte du lecteur avant le premier opening de la soirée (dernière action il y a 3 h ou plus). Elle est seule sous l'en-tête : le tableau répéterait les mêmes cases, avec des commandes inertes, et sa place dépend de la hauteur du lecteur ; il arrive avec lui.
+- **Mosaïque :** à la place exacte de la vidéo et de sa barre, coins de 8px, les 10 derniers classés au plus, du plus récent au plus ancien, deux rangées de cinq séparées par 2px. Chaque case d'opening porte dessous sa case de tier (pastel, libellé en Lettre de tier ; au-delà de 2 caractères, 1rem, 0.75rem sur mobile). Les places vides montrent le fond rangée ; jusqu'à cinq openings, une seule rangée. Les cases ne se cliquent ni ne se glissent.
+- **Panneau :** « Derniers classés » en Headline, puis « Reprendre » en bouton principal, 18rem de large (toute la carte sur mobile). Aucun autre texte, rien sur l'opening qui attend.
+- **Commandes :** `Entrée` et `Espace` reprennent ; les autres raccourcis de partie ne font rien.
+- **Transition :** le lecteur et le tableau apparaissent en fondu (0.25s, rien en mouvement réduit) ; la carte garde sa place et, sur ordinateur avec deux rangées, sa taille au pixel près.
+
 ### Barre de lecture
 Comme dans un lecteur ordinaire.
 - **Piste :** 4px, pilule, couleur filet ; passe à 6px au survol ou pendant qu'on cherche. Zone cliquable de 1.25rem de haut.
@@ -399,7 +406,7 @@ Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les cr
 **Critères.** Titre de page (700, 1.75rem), puis une rangée par critère séparée par un filet : numéro et nom (700, 1.35rem, numéro en encre et chiffres tabulaires) à gauche, cadre de média de 15rem à droite ; sur mobile, le cadre passe dessous (22rem au plus). Ni phrase d'introduction, ni note.
 
 ### Bouton principal
-L'inversion encre du toast, désormais établie comme bouton. Réservé à deux commandes : « Commencer la Tier list » (accueil) et « Lancer la partie » (dernière diapositive).
+L'inversion encre du toast, désormais établie comme bouton. Réservé aux trois commandes qui lancent la partie, jamais deux sur le même écran : « Commencer la Tier list » (accueil), « Lancer la partie » (dernière diapositive) et « Reprendre » (écran de reprise).
 - **Style :** fond encre, texte papier, 700 à 1rem, coins de 10px, hauteur minimale 3rem, marge interne 0.7rem 1.4rem.
 - **Hover :** fond encre survolée. **Appui :** échelle 0.98 (0.15s).
 - Partout ailleurs, le bouton d'outils reste le bouton par défaut.
