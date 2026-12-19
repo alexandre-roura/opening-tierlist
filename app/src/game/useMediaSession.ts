@@ -54,7 +54,7 @@ function setPosition(state: MediaPositionState | null): void {
 }
 
 /**
- * Skipping is off like for the → key (single replay, tier edit mode, drag, notes), and behind a modal dialog.
+ * Skipping is off like for the → key (single replay, tier edit mode, drag, notes), and behind a modal dialog or the search.
  * Read when the key is pressed: a headset does not wait for a render.
  */
 function canSkipNow(): boolean {
@@ -64,7 +64,7 @@ function canSkipNow(): boolean {
     !editingTiers &&
     !drag &&
     !ratingOpen &&
-    !document.querySelector("dialog[open]")
+    !document.querySelector("dialog[open], search")
   );
 }
 

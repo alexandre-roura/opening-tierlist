@@ -35,13 +35,18 @@
 
   .headingRow {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-tight);
     margin: var(--space-section) 0 0.6rem;
   }
 
-  .headingRow button {
-    padding-inline: 0.8rem;
+  /* The tools move under the heading when they do not fit beside it (phones). */
+  .headingTools {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-tight);
   }
 
   .heading {

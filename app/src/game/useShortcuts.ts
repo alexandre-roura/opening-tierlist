@@ -24,14 +24,17 @@ export type ShortcutHandlers = {
   onVolume?(dir: 1 | -1): boolean;
   /** V: marks the opening on screen « à revoir », or takes the mark off. */
   onFlag?(): void;
+  /** /: search among the ranked openings. */
+  onFind?(): void;
 };
 
-// Widgets that own their keys: text fields, the seek bar, the tier colour picker, an open menu (arrows, Space, Enter).
+// Widgets that own their keys: text fields, the seek bar, the tier colour picker, an open menu (arrows, Space, Enter),
+// the search.
 const TYPING =
-  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup], [role=menu]";
+  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup], [role=menu], search";
 // The sound and ±5 s keys are narrower: a slider or a radio group has no use for letters, nor the seek bar for ↑ ↓.
 const OWNS_LETTERS =
-  "input:not([type=range]), textarea, select, [contenteditable=''], [contenteditable='true'], [role=menu], dialog";
+  "input:not([type=range]), textarea, select, [contenteditable=''], [contenteditable='true'], [role=menu], search, dialog";
 const OWNS_UP_DOWN = `${OWNS_LETTERS}, [role=radiogroup]`;
 // Space/Enter activate buttons and start dnd-kit keyboard drags ([aria-roledescription]) — but only when the
 // focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.
@@ -42,10 +45,10 @@ let keyboardFocus = false;
 
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
- * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, V « à revoir », → skip, Ctrl/Cmd+Z undo,
- * Ctrl/Cmd+Shift+Z or Ctrl+Y redo, R on a focused tile replay it, Escape back from a replay, M mute, J / L ±5 s, ↑ / ↓
- * volume. While the tiers are being edited, ranking, skipping and replay keys are off (Escape then leaves the edit
- * mode), and ↑ / ↓ scroll the page.
+ * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, V « à revoir », / search, → skip,
+ * Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or Ctrl+Y redo, R on a focused tile replay it, Escape back from a replay, M mute,
+ * J / L ±5 s, ↑ / ↓ volume. While the tiers are being edited, ranking, skipping and replay keys are off (Escape then
+ * leaves the edit mode), and ↑ / ↓ scroll the page.
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
   const ref = useRef(handlers);
@@ -153,6 +156,12 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         return;
       }
       if (editing) return;
+      // By character: Maj+: on AZERTY. Kept from Firefox's own quick find.
+      if (e.key === "/") {
+        e.preventDefault();
+        h.onFind?.();
+        return;
+      }
       if (e.key === "r" || e.key === "R") {
         const id = target?.closest("[data-theme-id]")?.getAttribute("data-theme-id");
         if (id) {

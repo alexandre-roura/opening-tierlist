@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { AddTierButton, EditTiersButton, type FocusRequest, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
@@ -22,8 +22,10 @@ import {
   undoWithFeedback,
 } from "./commands";
 import { DndBoard } from "./DndBoard";
+import { searchable } from "./find";
 import styles from "./GamePage.module.css";
 import type { PlayerControls, ReplayInfo } from "./PlayerCard";
+import { QuickFind, QuickFindButton } from "./QuickFind";
 import { ResumeCard } from "./ResumeCard";
 import { ReviewButton } from "./ReviewButton";
 import { useEvening } from "./useEvening";
@@ -212,6 +214,20 @@ export function GamePage() {
     window.scrollTo?.(0, 0);
   };
 
+  // « / »: the search among the ranked openings. None in edit mode (nothing is replayed there), nor with none ranked.
+  const [finding, setFinding] = useState(false);
+  const finder = useRef<HTMLButtonElement>(null);
+  const closeFind = useCallback(() => setFinding(false), []);
+  const ranked = useMemo(() => searchable(placements ?? [], byId, tiers ?? []), [placements, byId, tiers]);
+  const canFind = !editing && ranked.length > 0;
+  if (finding && !canFind) setFinding(false);
+  const openFind = () => {
+    // It would open out of sight: behind the fullscreen video, or under a modal dialog.
+    if (!canFind || document.fullscreenElement || document.querySelector("dialog[open]")) return;
+    useUi.getState().setRatingOpen(false);
+    setFinding(true);
+  };
+
   // Until the page shows the live queue (and its tiers), shortcuts do nothing: no rank, skip or undo blind.
   const ready = synced && placements !== undefined && tiers !== undefined && settings !== undefined;
   const { phase, recent, resume, resumed } = useEvening({
@@ -247,10 +263,12 @@ export function GamePage() {
       onUndo: ifLive(() => undoWithFeedback(undoLast)),
       onRedo: ifLive(redoWithFeedback),
       onReplay: ifLive((id) => startReplay(id)),
+      onFind: ifLive(openFind),
       // Escape closes the notes first; the replay ends on the next one.
       onBack: ifLive(() => {
         const ui = useUi.getState();
-        if (ui.ratingOpen) ui.setRatingOpen(false);
+        if (finding) closeFind();
+        else if (ui.ratingOpen) ui.setRatingOpen(false);
         else back();
       }),
       onRate: ifLive(() => {
@@ -297,6 +315,9 @@ export function GamePage() {
   return (
     <main className={resumed ? styles.arrive : undefined}>
       <AutoSync />
+      {finding && canFind && (
+        <QuickFind openings={ranked} onPick={(id) => startReplay(id)} onClose={closeFind} opener={finder} />
+      )}
       <DndBoard
         tiers={tiers}
         current={current}
@@ -318,8 +339,13 @@ export function GamePage() {
             <h2 ref={heading} className={styles.heading}>
               Tier list
             </h2>
-            {toReview.length > 0 && !replayId && !editing && <ReviewButton onClick={startReview} />}
-            <EditTiersButton />
+            <div className={styles.headingTools}>
+              {canFind && (
+                <QuickFindButton ref={finder} open={finding} onToggle={finding ? closeFind : openFind} />
+              )}
+              {toReview.length > 0 && !replayId && !editing && <ReviewButton onClick={startReview} />}
+              <EditTiersButton />
+            </div>
           </div>
         }
         tierEditor={(tier, index) => (
