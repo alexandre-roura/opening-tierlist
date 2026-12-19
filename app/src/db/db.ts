@@ -1,10 +1,18 @@
 import Dexie, { type EntityTable, type Table } from "dexie";
+import type { JournalRow } from "../domain/journal";
 import type { QueueState, SkipEntry } from "../domain/queue";
 import type { Scores } from "../domain/rating";
 import { DEFAULT_TIERS, type Tier, type TierDef } from "../domain/tiers";
 
 export type Snapshot = { song: string; anime: string; thumb: string };
-export type Placement = { themeId: string; tier: Tier; order: string; snapshot: Snapshot };
+export type Placement = {
+  themeId: string;
+  tier: Tier;
+  order: string;
+  snapshot: Snapshot;
+  /** When it was put in this tier by a gesture; placements older than the journal have none. */
+  placedAt?: number;
+};
 /** Undo of a rank, a move or a skip: one theme's placement, skip entry and the queue before it. */
 export type PlacementEntry = {
   id?: number;
@@ -15,6 +23,8 @@ export type PlacementEntry = {
   after: Placement | null;
   queueBefore: QueueState;
   skippedBefore: SkipEntry | null;
+  /** Its rows in the journal (`JournalRow.action`); entries older than the journal have none. */
+  action?: string;
 };
 /** Undo of a tier deletion: the deleted tier and the placements it held, as they were before. */
 export type TierDeleteEntry = {
@@ -23,6 +33,7 @@ export type TierDeleteEntry = {
   kind: "tier-delete";
   tier: TierDef;
   moved: Placement[];
+  action?: string;
 };
 export type HistoryEntry = PlacementEntry | TierDeleteEntry;
 export type MetaRow = { key: string; value: QueueState };
@@ -56,6 +67,8 @@ export class TierDB extends Dexie {
   highlightOverrides!: EntityTable<HighlightOverride, "themeId">;
   tiers!: EntityTable<TierDef, "id">;
   ratings!: EntityTable<RatingRow, "themeId">;
+  /** Every action ever made, append-only: written by `record` (journal.ts) alone. */
+  journal!: EntityTable<JournalRow, "id">;
 
   constructor(name = "opening-tierlist") {
     super(name);
@@ -66,6 +79,7 @@ export class TierDB extends Dexie {
       .upgrade((tx) => seedTiers(tx.table("tiers")));
     // A new table only: nothing to move, every other row stays as it is.
     this.version(3).stores({ ...V1, tiers: "id", ratings: "themeId" });
+    this.version(4).stores({ journal: "id, at, themeId" });
     // Dexie runs `upgrade` only on an existing database; a new one (first visit, dev reset) is populated.
     this.on("populate", (tx) => seedTiers(tx.table("tiers")));
   }

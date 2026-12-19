@@ -18,6 +18,21 @@ const STATUS_OPTIONS: readonly { value: Filters["status"]; label: string }[] = [
   { value: "skipped", label: "Passés" },
 ];
 
+const DAY = new Intl.DateTimeFormat("fr", { day: "numeric", month: "short" });
+const DAY_YEAR = new Intl.DateTimeFormat("fr", { day: "numeric", month: "short", year: "numeric" });
+
+/** « 12 déc. », with the year when it is not this one. */
+function RankedOn({ at }: { at: number }) {
+  const d = new Date(at);
+  const format = d.getFullYear() === new Date().getFullYear() ? DAY : DAY_YEAR;
+  return (
+    <time className={styles.date} dateTime={d.toISOString()}>
+      <span className={styles.sr}>Classé le </span>
+      {format.format(d)}
+    </time>
+  );
+}
+
 export function ListPage() {
   usePageTitle("Liste");
   const { themes } = getCatalog();
@@ -143,6 +158,7 @@ export function ListPage() {
             <option value="anime">Anime</option>
             <option value="year">Année</option>
             <option value="tier">Tier</option>
+            <option value="recent">Récents</option>
           </select>
         </label>
       </div>
@@ -152,7 +168,7 @@ export function ListPage() {
       </p>
 
       <ol className={styles.list}>
-        {shown.map(({ theme: t, status, tier }) => {
+        {shown.map(({ theme: t, status, tier, placedAt }) => {
           const def = tier ? tierById.get(tier) : undefined;
           return (
             <li key={t.id} className={styles.row} data-theme-id={t.id}>
@@ -180,13 +196,19 @@ export function ListPage() {
                   </svg>
                 )}
               </span>
-              {def ? (
-                <span className={styles.tier} style={{ "--c": `var(--tier-${def.color})` } as CSSProperties}>
-                  {def.label}
-                </span>
-              ) : (
-                <span className={styles.status}>{STATUS[status]}</span>
-              )}
+              <div className={styles.rank}>
+                {def ? (
+                  <span
+                    className={styles.tier}
+                    style={{ "--c": `var(--tier-${def.color})` } as CSSProperties}
+                  >
+                    {def.label}
+                  </span>
+                ) : (
+                  <span className={styles.status}>{STATUS[status]}</span>
+                )}
+                {placedAt !== null && <RankedOn at={placedAt} />}
+              </div>
             </li>
           );
         })}

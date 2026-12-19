@@ -2,8 +2,8 @@ import type { Theme } from "../catalog/types";
 import type { Tier } from "../domain/tiers";
 
 export type Status = "ranked" | "todo" | "skipped";
-export type Row = { theme: Theme; status: Status; tier: Tier | null };
-export type Sort = "popularity" | "anime" | "year" | "tier";
+export type Row = { theme: Theme; status: Status; tier: Tier | null; placedAt: number | null };
+export type Sort = "popularity" | "anime" | "year" | "tier" | "recent";
 export type Filters = {
   query: string;
   status: Status | "all";
@@ -31,15 +31,16 @@ export const DEFAULT_FILTERS: Filters = {
 
 export function rowsFor(
   themes: Theme[],
-  placements: Array<{ themeId: string; tier: Tier }>,
+  placements: Array<{ themeId: string; tier: Tier; placedAt?: number }>,
   skipped: Array<{ themeId: string }>,
 ): Row[] {
-  const tierOf = new Map(placements.map((p) => [p.themeId, p.tier]));
+  const placementOf = new Map(placements.map((p) => [p.themeId, p]));
   const skippedIds = new Set(skipped.map((s) => s.themeId));
   return themes.map((theme) => {
-    const tier = tierOf.get(theme.id) ?? null;
+    const placement = placementOf.get(theme.id);
+    const tier = placement?.tier ?? null;
     const status: Status = tier ? "ranked" : skippedIds.has(theme.id) ? "skipped" : "todo";
-    return { theme, status, tier };
+    return { theme, status, tier, placedAt: placement?.placedAt ?? null };
   });
 }
 
@@ -86,6 +87,11 @@ export function filterThemes(rows: Row[], f: Filters, tierOrder: Tier[] = [], mu
     anime: byAnime,
     year: (a, b) => b.theme.year - a.theme.year || byAnime(a, b),
     tier: (a, b) => rank(a) - rank(b) || b.theme.popularity.score - a.theme.popularity.score,
+    // Dated first, then ranked without a date, then the rest.
+    recent: (a, b) =>
+      (b.placedAt ?? -1) - (a.placedAt ?? -1) ||
+      Number(b.tier !== null) - Number(a.tier !== null) ||
+      b.theme.popularity.score - a.theme.popularity.score,
   };
   return out.sort(sorters[f.sort]);
 }

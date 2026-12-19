@@ -69,4 +69,26 @@ describe("ListPage", () => {
     await waitFor(() => expect(rows()).toHaveLength(1));
     expect(within(status).getByRole("button", { name: "Classés" })).toHaveAttribute("aria-pressed", "true");
   });
+
+  it("dates the ranked openings that have one, with the year when it is not this one", async () => {
+    const [a, b, c] = getCatalog().themes;
+    if (!a || !b || !c) throw new Error("catalogue vide");
+    const year = new Date().getFullYear();
+    const snapshot = { song: "s", anime: "a", thumb: "t" };
+    await db.placements.bulkPut([
+      { themeId: a.id, tier: "S", order: "a0", snapshot, placedAt: new Date(year, 0, 5, 12).getTime() },
+      { themeId: b.id, tier: "S", order: "a1", snapshot, placedAt: new Date(2021, 11, 12, 12).getTime() },
+      { themeId: c.id, tier: "S", order: "a2", snapshot },
+    ]);
+    const { container } = renderPage();
+    await waitFor(() => expect(container.querySelectorAll("time")).toHaveLength(2));
+    fireEvent.change(screen.getByRole("combobox", { name: "Tri" }), { target: { value: "recent" } });
+    const first = [...rows()].slice(0, 3);
+    expect(first.map((li) => li.getAttribute("data-theme-id"))).toEqual([a.id, b.id, c.id]);
+    expect(first.map((li) => li.querySelector("time")?.textContent)).toEqual([
+      "Classé le 5 janv.",
+      "Classé le 12 déc. 2021",
+      undefined,
+    ]);
+  });
 });

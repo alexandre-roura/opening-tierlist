@@ -4,6 +4,7 @@ import { byOrder, keyAt } from "../domain/order";
 import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
 import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
 import { db, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
+import { alignJournal, migrateJournal, type NewRow, record, spotOf, stamp } from "./journal";
 import { askPersistentStorage } from "./persist";
 
 let catalog = loadCatalog();
@@ -16,7 +17,7 @@ export function getCatalog(): ReturnType<typeof loadCatalog> {
   return catalog;
 }
 
-const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers, db.ratings];
+const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers, db.ratings, db.journal];
 
 function snapshotOf(t: Theme): Snapshot {
   return { song: t.song.title, anime: t.anime.titleFr ?? t.anime.title, thumb: t.thumb };
@@ -99,6 +100,7 @@ export function ensureCurrent(): Promise<string | null> {
       await db.ratings.delete(r.themeId);
       if (!(await db.ratings.get(target))) await db.ratings.put({ ...r, themeId: target });
     }
+    if (await migrateJournal(aliases)) await alignJournal(aliases);
     if (state.current) {
       const target = resolveId(state.current, aliases);
       if (target !== state.current) {
@@ -139,7 +141,9 @@ export function rank(themeId: string, tier: Tier, index?: number): Promise<void>
     const snapshot = theme ? snapshotOf(theme) : before?.snapshot;
     if (!snapshot) throw new Error(`cannot rank unknown theme: ${themeId}`);
     const keys = await orderedKeys(tier, themeId);
-    const after: Placement = { themeId, tier, order: keyAt(keys, index ?? keys.length), snapshot };
+    const { action, at } = await stamp();
+    const order = keyAt(keys, index ?? keys.length);
+    const after: Placement = { themeId, tier, order, snapshot, placedAt: at };
     await db.placements.put(after);
     await db.skipped.delete(themeId);
     const next: QueueState = {
@@ -149,7 +153,8 @@ export function rank(themeId: string, tier: Tier, index?: number): Promise<void>
     };
     next.current = await draw(next);
     await db.meta.put({ key: "queue", value: next });
-    await pushHistory({ kind: "rank", themeId, before, after, queueBefore, skippedBefore });
+    await pushHistory({ kind: "rank", themeId, before, after, queueBefore, skippedBefore, action });
+    await record({ action, at }, [{ kind: "rank", themeId, from: spotOf(before), to: spotOf(after) }]);
   });
 }
 
@@ -162,14 +167,18 @@ export function move(themeId: string, tier: Tier, index: number): Promise<boolea
     if (!before) return false;
     const theme = catalog.byId.get(themeId);
     const keys = await orderedKeys(tier, themeId);
+    const { action, at } = await stamp();
     const after: Placement = {
-      themeId,
+      ...before,
       tier,
       order: keyAt(keys, index),
       snapshot: theme ? snapshotOf(theme) : before.snapshot,
     };
+    // Reordering inside a tier is not ranking again: the date (or its absence) stays.
+    if (tier !== before.tier) after.placedAt = at;
     await db.placements.put(after);
-    await pushHistory({ kind: "move", themeId, before, after, queueBefore, skippedBefore: null });
+    await pushHistory({ kind: "move", themeId, before, after, queueBefore, skippedBefore: null, action });
+    await record({ action, at }, [{ kind: "move", themeId, from: spotOf(before), to: spotOf(after) }]);
     return true;
   });
 }
@@ -189,7 +198,17 @@ export function skip(themeId: string): Promise<void> {
     };
     next.current = await draw(next);
     await db.meta.put({ key: "queue", value: next });
-    await pushHistory({ kind: "skip", themeId, before: null, after: null, queueBefore, skippedBefore });
+    const { action, at } = await stamp();
+    await pushHistory({
+      kind: "skip",
+      themeId,
+      before: null,
+      after: null,
+      queueBefore,
+      skippedBefore,
+      action,
+    });
+    await record({ action, at }, [{ kind: "skip", themeId, from: null, to: null }]);
   });
 }
 
@@ -197,12 +216,18 @@ export function undo(): Promise<HistoryEntry | null> {
   return db.transaction("rw", tables(), async () => {
     const last = await db.history.orderBy("id").last();
     if (!last) return null;
+    const undone = { kind: "undo" as const, ...(last.action === undefined ? {} : { undoes: last.action }) };
+    const ids = last.kind === "tier-delete" ? last.moved.map((p) => p.themeId) : [last.themeId];
+    const before = await db.placements.bulkGet(ids);
+    const rows: NewRow[] = [];
     if (last.kind === "tier-delete") {
       const keys = (await sortedTiers()).map((t) => t.order);
       // A tier added or moved since may have taken the key: slot the restored tier right after it.
       const i = keys.indexOf(last.tier.order);
       const order = i === -1 ? last.tier.order : keyAt(keys, i + 1);
-      await db.tiers.put({ ...last.tier, order });
+      const tier = { ...last.tier, order };
+      await db.tiers.put(tier);
+      rows.push({ ...undone, tier });
       await db.placements.bulkPut(last.moved);
     } else {
       if (last.kind !== "skip") {
@@ -215,6 +240,11 @@ export function undo(): Promise<HistoryEntry | null> {
       }
       await db.meta.put({ key: "queue", value: last.queueBefore });
     }
+    const after = await db.placements.bulkGet(ids);
+    ids.forEach((themeId, i) => {
+      rows.push({ ...undone, themeId, from: spotOf(before[i]), to: spotOf(after[i]) });
+    });
+    await record(await stamp(), rows);
     await db.history.delete(last.id as number);
     return last;
   });
@@ -295,6 +325,16 @@ export function deleteTier(id: Tier): Promise<void> {
     });
     await db.placements.bulkPut(after);
     await db.tiers.delete(id);
-    await pushHistory({ kind: "tier-delete", tier, moved });
+    const { action, at } = await stamp();
+    await pushHistory({ kind: "tier-delete", tier, moved, action });
+    await record({ action, at }, [
+      { kind: "tier-delete", tier, into: target.id },
+      ...moved.map((p, n) => ({
+        kind: "tier-delete" as const,
+        themeId: p.themeId,
+        from: spotOf(p),
+        to: spotOf(after[n]),
+      })),
+    ]);
   });
 }

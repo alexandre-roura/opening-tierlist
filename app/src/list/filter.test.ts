@@ -88,6 +88,28 @@ describe("filterThemes", () => {
   });
 });
 
+describe("Récents", () => {
+  it("last ranked first, then ranked without a date, then the rest", () => {
+    const dated = rowsFor(
+      [...themes, mk("A-OP1"), mk("B-OP1")],
+      [
+        { themeId: "A-OP1", tier: "S", placedAt: 1 },
+        { themeId: "Gintama-OP1", tier: "S" },
+        { themeId: "B-OP1", tier: "D", placedAt: 2 },
+      ],
+      skipped,
+    );
+    expect(dated.map((r) => r.placedAt)).toEqual([null, null, null, 1, 2]);
+    expect(filterThemes(dated, { ...DEFAULT_FILTERS, sort: "recent" }).map((r) => r.theme.id)).toEqual([
+      "B-OP1",
+      "A-OP1",
+      "Gintama-OP1",
+      "Naruto-OP1",
+      "Frieren-OP1",
+    ]);
+  });
+});
+
 describe("tierCounts", () => {
   it("counts placements per tier", () => {
     expect(tierCounts(rows)).toEqual(new Map([["S", 1]]));

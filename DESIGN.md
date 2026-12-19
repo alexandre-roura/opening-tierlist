@@ -424,6 +424,11 @@ Plein écran sur fond papier, sans en-tête.
 - **Groupe segmenté :** un contour filet de 6px autour de boutons collés (écart 2px), Label en encre, fond rangée au survol, choix en cours en fond encre et texte papier (`aria-pressed`). Sert à « Durée de l'extrait » (15, 20, 25, 30 s) et « Version au lancement » (Intro, Extrait, Complet).
 - **Actions :** boutons d'outils (« Revoir l'intro », « Modifier les tiers », « Exporter », « Importer », « Tout effacer », ce dernier en encre comme les autres). « Tout effacer » et l'import passent par le toast avec « Annuler », affiché 8 s ; un fichier refusé donne « Fichier non reconnu », sans « Annuler ».
 
+### Date de classement (Liste)
+- **Colonne :** le jour où l'opening est entré dans son tier, en encre (0.85rem, chiffres tabulaires), entre les signets et le tier, aligné à gauche de sa colonne : « 12 déc. », avec l'année quand ce n'est pas celle en cours. Pas d'intitulé visible ; « Classé le » pour les lecteurs d'écran. Un classement sans date laisse la place vide, sans tiret.
+- **Mobile (≤ 860px) :** sous le tier, alignée à droite, en 0.75rem ; la rangée garde sa hauteur.
+- **Tri « Récents » :** les derniers classés d'abord, puis les classés sans date, puis le reste.
+
 ### Cadre de média
 Le contenant des GIF et vidéos (Tenor, YouTube sans cookie, AnimeThemes, jamais copiés dans le dépôt) : un cadre 16:9 fond rangée, coins de 8px, média plein cadre et muet. Aucune légende visible : le libellé du média n'est que le nom accessible du cadre. Si le média échoue, il est retiré et le cadre vide reste ; un critère sans média montre le cadre vide. Seule la diapositive visible (et celle qui part) charge son média.
 
