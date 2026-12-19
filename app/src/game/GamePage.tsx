@@ -10,7 +10,15 @@ import { useSettings } from "../settings/useSettings";
 import { useUi } from "../state/ui";
 import { usePageTitle } from "../ui/usePageTitle";
 import { AutoSync } from "../youtubeMusic/AutoSync";
-import { moveReplayed, rankCurrent, removeTier, skipCurrent, undoLast, undoWithFeedback } from "./commands";
+import {
+  moveReplayed,
+  rankCurrent,
+  redoWithFeedback,
+  removeTier,
+  skipCurrent,
+  undoLast,
+  undoWithFeedback,
+} from "./commands";
 import { DndBoard } from "./DndBoard";
 import styles from "./GamePage.module.css";
 import type { PlayerControls, ReplayInfo } from "./PlayerCard";
@@ -188,6 +196,7 @@ export function GamePage() {
       onIntro: ifLive(() => controls.current?.selectIntro()),
       onSkip: ifLive(() => (useUi.getState().replay ? back() : skip())),
       onUndo: ifLive(() => undoWithFeedback(undoLast)),
+      onRedo: ifLive(redoWithFeedback),
       onReplay: ifLive(startReplay),
       // Escape closes the notes first; the replay ends on the next one.
       onBack: ifLive(() => {

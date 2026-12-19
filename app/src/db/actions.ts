@@ -6,6 +6,7 @@ import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type Tie
 import { db, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
 import { alignJournal, migrateJournal, type NewRow, record, spotOf, stamp } from "./journal";
 import { askPersistentStorage } from "./persist";
+import { type RedoEntry, readRedo, redoIds, writeRedo } from "./redo";
 
 let catalog = loadCatalog();
 
@@ -43,7 +44,9 @@ async function draw(state: QueueState): Promise<string | null> {
 // Omit distributed over the union, so each kind keeps its own fields.
 type NewEntry<E = HistoryEntry> = E extends HistoryEntry ? Omit<E, "id" | "at"> : never;
 
+/** Every undoable action ends here: whatever had been undone before it cannot be redone any more. */
 async function pushHistory(entry: NewEntry): Promise<void> {
+  await writeRedo([]);
   await db.history.add({ ...entry, at: Date.now() });
   const excess = (await db.history.count()) - HISTORY_LIMIT;
   if (excess > 0) {
@@ -110,6 +113,9 @@ export function ensureCurrent(): Promise<string | null> {
     }
     // Undo across a catalog id change is not supported.
     if (migrated) await db.history.clear();
+    // Nor is redo, whose openings may be nowhere else (undone, so neither placed nor skipped).
+    if (migrated || redoIds(await readRedo()).some((id) => resolveId(id, aliases) !== id))
+      await writeRedo([]);
 
     const placed = state.current ? await db.placements.get(state.current) : undefined;
     if (state.current === null || placed || !byId.has(state.current)) {
@@ -219,6 +225,12 @@ export function undo(): Promise<HistoryEntry | null> {
     const undone = { kind: "undo" as const, ...(last.action === undefined ? {} : { undoes: last.action }) };
     const ids = last.kind === "tier-delete" ? last.moved.map((p) => p.themeId) : [last.themeId];
     const before = await db.placements.bulkGet(ids);
+    const redoable: RedoEntry = {
+      entry: last,
+      placements: before.filter((p) => p !== undefined),
+      skipped: last.kind === "tier-delete" ? null : ((await db.skipped.get(last.themeId)) ?? null),
+      queue: last.kind === "rank" || last.kind === "skip" ? await readQueue() : null,
+    };
     const rows: NewRow[] = [];
     if (last.kind === "tier-delete") {
       const keys = (await sortedTiers()).map((t) => t.order);
@@ -246,7 +258,72 @@ export function undo(): Promise<HistoryEntry | null> {
     });
     await record(await stamp(), rows);
     await db.history.delete(last.id as number);
+    await writeRedo([...(await readRedo()), redoable]);
     return last;
+  });
+}
+
+/** Whether the tier list is still as the undo of that action left it (tiers renamed, reordered or added aside). */
+async function canRedo({ entry, placements }: RedoEntry): Promise<boolean> {
+  const tiers = new Set(await db.tiers.toCollection().primaryKeys());
+  if (!placements.every((p) => tiers.has(p.tier))) return false;
+  if (entry.kind === "tier-delete") {
+    const held = new Set(await db.placements.where("tier").equals(entry.tier.id).primaryKeys());
+    return (
+      tiers.has(entry.tier.id) &&
+      tiers.size > 1 &&
+      held.size === placements.length &&
+      placements.every((p) => held.has(p.themeId))
+    );
+  }
+  if (entry.kind === "move") {
+    const now = await db.placements.get(entry.themeId);
+    return now?.tier === entry.before?.tier && now?.order === entry.before?.order;
+  }
+  return (await readQueue()).current === entry.themeId;
+}
+
+/**
+ * Plays the last undone action again: same placements, same next opening. A new gesture for the journal and for the
+ * history, so it can be undone in turn. Resolves to null when there is nothing (left) to redo.
+ */
+export function redo(): Promise<HistoryEntry | null> {
+  return db.transaction("rw", tables(), async () => {
+    const stack = await readRedo();
+    const top = stack.pop();
+    if (!top) return null;
+    if (!(await canRedo(top))) {
+      await writeRedo([]);
+      return null;
+    }
+    const { entry, placements, skipped, queue } = top;
+    if (entry.kind === "tier-delete") {
+      const tiers = await sortedTiers();
+      const i = tiers.findIndex((t) => t.id === entry.tier.id);
+      const into = placements[0]?.tier ?? (tiers[i + 1] ?? (tiers[i - 1] as TierDef)).id;
+      await removeTier(tiers[i] as TierDef, into, placements);
+    } else {
+      const { themeId, kind } = entry;
+      const before = await db.placements.get(themeId);
+      await db.placements.bulkPut(placements);
+      const queueBefore = await readQueue();
+      if (queue) {
+        if (skipped) await db.skipped.put(skipped);
+        else await db.skipped.delete(themeId);
+        // The next opening is the one already drawn; only one that left the catalog (or a new wave) is drawn again.
+        const known = queue.current !== null && catalog.byId.has(queue.current);
+        const current = known ? queue.current : await draw(queue);
+        await db.meta.put({ key: "queue", value: { ...queue, current } });
+      }
+      const { action, at } = await stamp();
+      const { id: _, at: __, ...again } = entry;
+      await pushHistory({ ...again, queueBefore, action });
+      await record({ action, at }, [
+        { kind, themeId, from: kind === "skip" ? null : spotOf(before), to: spotOf(entry.after) },
+      ]);
+    }
+    await writeRedo(stack);
+    return entry;
   });
 }
 
@@ -323,18 +400,25 @@ export function deleteTier(id: Tier): Promise<void> {
       keys.push(order);
       return { ...p, tier: target.id, order };
     });
-    await db.placements.bulkPut(after);
-    await db.tiers.delete(id);
-    const { action, at } = await stamp();
-    await pushHistory({ kind: "tier-delete", tier, moved, action });
-    await record({ action, at }, [
-      { kind: "tier-delete", tier, into: target.id },
-      ...moved.map((p, n) => ({
-        kind: "tier-delete" as const,
-        themeId: p.themeId,
-        from: spotOf(p),
-        to: spotOf(after[n]),
-      })),
-    ]);
+    await removeTier(tier, target.id, after);
   });
+}
+
+/** Deletes `tier` once its openings are placed as in `after`: shared by the deletion and its redo. */
+async function removeTier(tier: TierDef, into: Tier, after: Placement[]): Promise<void> {
+  const moved = (await db.placements.where("tier").equals(tier.id).toArray()).sort(byOrder);
+  const to = new Map(after.map((p) => [p.themeId, p]));
+  await db.placements.bulkPut(after);
+  await db.tiers.delete(tier.id);
+  const { action, at } = await stamp();
+  await pushHistory({ kind: "tier-delete", tier, moved, action });
+  await record({ action, at }, [
+    { kind: "tier-delete", tier, into },
+    ...moved.map((p) => ({
+      kind: "tier-delete" as const,
+      themeId: p.themeId,
+      from: spotOf(p),
+      to: spotOf(to.get(p.themeId)),
+    })),
+  ]);
 }

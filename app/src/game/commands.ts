@@ -1,5 +1,12 @@
-import { deleteTier, getCatalog, move, rank, skip, undo } from "../db/actions";
-import { type Backup, replaceWithBackup, restoreBackup, restoreProgress, wipeProgress } from "../db/backup";
+import { deleteTier, getCatalog, move, rank, redo, skip, undo } from "../db/actions";
+import {
+  type Backup,
+  type Before,
+  replaceWithBackup,
+  restoreBackup,
+  restoreProgress,
+  wipeProgress,
+} from "../db/backup";
 import { db } from "../db/db";
 import { mergeWithBackup } from "../db/merge";
 import type { MergeResult } from "../domain/merge";
@@ -109,12 +116,22 @@ export function removeTier(tier: Tier): Promise<void> {
 export function undoLast(): Promise<void> {
   return serial(async () => {
     const undone = await undo();
-    if (undone) ui().showToast("Annulé", false);
+    if (undone) ui().showRedoToast("Annulé");
+  });
+}
+
+export function redoLast(): Promise<void> {
+  return serial(async () => {
+    const redone = await redo();
+    if (!redone) return;
+    if (redone.kind === "rank" || redone.kind === "move") ui().markFresh(redone.themeId);
+    ui().showToast("Rétabli");
   });
 }
 
 /** Shown when an « Annuler » fails: nothing to undo from there. */
 export const UNDO_FAILED = "Annulation impossible";
+export const REDO_FAILED = "Rétablissement impossible";
 
 /**
  * « Annuler » from the toast button or Ctrl+Z: runs `onUndo` (the game's undo, or a heavy action's own); a failure
@@ -124,6 +141,14 @@ export function undoWithFeedback(onUndo: () => Promise<void>): void {
   onUndo().catch((e: unknown) => {
     console.error(e);
     ui().showToast(UNDO_FAILED, false);
+  });
+}
+
+/** « Rétablir », from the toast button or the keyboard. */
+export function redoWithFeedback(): void {
+  redoLast().catch((e: unknown) => {
+    console.error(e);
+    ui().showToast(REDO_FAILED, false);
   });
 }
 
@@ -143,7 +168,7 @@ function forgetGameUi(): void {
  * that toast is live keeps the first snapshot: its « Annuler » goes back to before the first one, never to the
  * already emptied state. `full`: an import is in the chain, so « Annuler » puts back every table.
  */
-let pending: { toastId: number; snapshot: Backup; full: boolean } | null = null;
+let pending: { toastId: number; snapshot: Before; full: boolean } | null = null;
 
 /** The snapshot to keep for a new heavy action: the pending one while its toast is still the one shown. */
 function livePending(): typeof pending {
@@ -151,15 +176,15 @@ function livePending(): typeof pending {
 }
 
 /** Puts back the database as it was before the chain (the « Annuler » of a wipe or an import). */
-function restoreSnapshot(snapshot: Backup, full: boolean): Promise<void> {
+function restoreSnapshot(snapshot: Before, full: boolean): Promise<void> {
   return serial(async () => {
     pending = null;
-    await (full ? restoreBackup(snapshot) : restoreProgress(snapshot));
+    await (full ? restoreBackup : restoreProgress)(snapshot, snapshot.redo);
     forgetGameUi();
   });
 }
 
-function heavyToast(text: string, snapshot: Backup, full: boolean): void {
+function heavyToast(text: string, snapshot: Before, full: boolean): void {
   ui().showActionToast(text, () => restoreSnapshot(snapshot, full), LONG_TOAST_MS);
   pending = { toastId: ui().toast?.id ?? -1, snapshot, full };
 }

@@ -11,6 +11,7 @@ import {
   moveReplayed,
   moveTile,
   rankCurrent,
+  redoLast,
   removeTier,
   skipCurrent,
   undoLast,
@@ -82,15 +83,48 @@ describe("commands", () => {
     expect(toast()?.text).toBe(`« Song ${cur} » passé`);
   });
 
-  it("undoLast toasts Annulé without undo button; nothing when history is empty", async () => {
+  it("undoLast toasts Annulé with « Rétablir » alone; nothing when history is empty", async () => {
     await ensureCurrent();
     await undoLast();
     expect(toast()).toBeNull();
     await rankCurrent("A");
     await undoLast();
     expect(toast()?.text).toBe("Annulé");
-    expect(toast()?.undoable).toBe(false);
+    expect(toast()).toMatchObject({ undoable: false, redoable: true });
     expect(await db.placements.count()).toBe(0);
+  });
+
+  it("redoLast toasts Rétabli, undoable; nothing when there is nothing to redo", async () => {
+    const id = (await ensureCurrent()) as string;
+    await redoLast();
+    expect(toast()).toBeNull();
+    await rankCurrent("A");
+    await undoLast();
+    useUi.setState({ freshId: null });
+    await redoLast();
+    expect(toast()).toMatchObject({ text: "Rétabli", undoable: true });
+    expect(toast()?.redoable).toBeUndefined();
+    expect(useUi.getState().freshId).toBe(id);
+    expect((await db.placements.get(id))?.tier).toBe("A");
+    await undoLast();
+    expect(await db.placements.count()).toBe(0);
+  });
+
+  it("wipe and import empty the redo stack, their Annuler brings it back", async () => {
+    const id = (await ensureCurrent()) as string;
+    const empty = await exportBackup();
+    await rankCurrent("A");
+    await undoLast();
+    for (const heavy of [wipeTierList, () => importBackup(empty)]) {
+      await heavy();
+      const heavyToast = toast();
+      await redoLast();
+      expect(toast()).toBe(heavyToast);
+      expect(await db.placements.count()).toBe(0);
+      await toast()?.onUndo?.();
+    }
+    await redoLast();
+    expect((await db.placements.get(id))?.tier).toBe("A");
   });
 
   it("a double « 3 » on the same theme ranks once", async () => {

@@ -12,6 +12,7 @@ function handlers(): ShortcutHandlers {
     onIntro: vi.fn(),
     onSkip: vi.fn(),
     onUndo: vi.fn(),
+    onRedo: vi.fn(),
     onReplay: vi.fn(),
     onBack: vi.fn(),
     onRate: vi.fn(),
@@ -132,6 +133,29 @@ describe("shortcuts", () => {
     fireEvent.keyDown(window, { key: "z", metaKey: true });
     expect(h.onUndo).toHaveBeenCalledTimes(2);
     expect(h.onRank).not.toHaveBeenCalled();
+  });
+
+  it("Ctrl+Shift+Z, Cmd+Shift+Z and Ctrl+Y redo, once per press; nothing else does", () => {
+    const h = handlers();
+    const { getByTestId } = render(<Harness h={h} />);
+    const presses = [
+      { key: "Z", ctrlKey: true, shiftKey: true },
+      { key: "Z", metaKey: true, shiftKey: true },
+      { key: "z", ctrlKey: true, shiftKey: true }, // Caps Lock
+      { key: "y", ctrlKey: true },
+    ];
+    for (const press of presses) {
+      expect(fireEvent.keyDown(window, press)).toBe(false);
+      expect(fireEvent.keyDown(window, { ...press, repeat: true })).toBe(false);
+    }
+    expect(h.onRedo).toHaveBeenCalledTimes(presses.length);
+    fireEvent.keyDown(window, { key: "y" });
+    fireEvent.keyDown(window, { key: "y", metaKey: true });
+    fireEvent.keyDown(window, { key: "Z", shiftKey: true });
+    fireEvent.keyDown(window, { key: "Z", ctrlKey: true, shiftKey: true, altKey: true });
+    fireEvent.keyDown(getByTestId("input"), { key: "y", ctrlKey: true });
+    expect(h.onRedo).toHaveBeenCalledTimes(presses.length);
+    expect(h.onUndo).not.toHaveBeenCalled();
   });
 
   it("a held Ctrl+Z (auto-repeat) undoes once, default still prevented", () => {

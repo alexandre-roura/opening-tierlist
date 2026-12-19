@@ -159,6 +159,71 @@ describe("GamePage", () => {
     await waitFor(() => expect(tilesOf(container, "t-new")).toHaveLength(1));
   });
 
+  it("Ctrl+Shift+Z ranks again and brings the same next opening", async () => {
+    const { container } = renderGame();
+    const { current } = await rankWith(container, "2", "A");
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(0));
+    await screen.findByText("Annulé");
+    fireEvent.keyDown(document.body, { key: "Z", ctrlKey: true, shiftKey: true });
+    await screen.findByText("Rétabli");
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(1));
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+  });
+
+  it("a redo that fails shows « Rétablissement impossible »", async () => {
+    renderGame();
+    await currentTitle();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const tx = vi.spyOn(db, "transaction").mockRejectedValueOnce(new Error("bloquée"));
+    fireEvent.keyDown(document.body, { key: "y", ctrlKey: true });
+    expect(await screen.findByText("Rétablissement impossible")).toBeInTheDocument();
+    tx.mockRestore();
+    error.mockRestore();
+  });
+
+  it("redo while another opening is replayed: the replay goes on, the way back is the next opening", async () => {
+    const { container } = renderGame();
+    const { ranked: replayed } = await rankWith(container, "1", "S");
+    const { ranked, current } = await rankWith(container, "2", "A");
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    await waitFor(async () => expect(await currentTitle()).toBe(ranked));
+    await clickTile(container, "S", replayed);
+    fireEvent.keyDown(document.body, { key: "y", ctrlKey: true });
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(1));
+    expect(await currentTitle()).toBe(replayed);
+    expect(useUi.getState().replay).not.toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+  });
+
+  it("undo then redo of the rank of the opening replayed: back to the game, on the next opening", async () => {
+    const { container } = renderGame();
+    const { ranked, current } = await rankWith(container, "2", "A");
+    await clickTile(container, "A", ranked);
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(useUi.getState().replay).toBeNull());
+    await waitFor(async () => expect(await currentTitle()).toBe(ranked));
+    fireEvent.keyDown(document.body, { key: "y", ctrlKey: true });
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+    expect(useUi.getState().replay).toBeNull();
+    expect(tilesOf(container, "A")).toHaveLength(1);
+  });
+
+  it("redo of a move follows the replayed opening", async () => {
+    const { container } = renderGame();
+    const { ranked } = await rankWith(container, "2", "A");
+    await clickTile(container, "A", ranked);
+    fireEvent.keyDown(document.body, { key: "3" });
+    await waitFor(() => expect(tilesOf(container, "B")).toHaveLength(1));
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(1));
+    fireEvent.keyDown(document.body, { key: "y", ctrlKey: true });
+    await waitFor(() => expect(tilesOf(container, "B")).toHaveLength(1));
+    await waitFor(() => expect(screen.getByText(/^Réécoute/).parentElement).toHaveTextContent("B"));
+    expect(await currentTitle()).toBe(ranked);
+  });
+
   it("a Ctrl+Z that fails shows « Annulation impossible », as the toast's button", async () => {
     const { container } = renderGame();
     await currentTitle();

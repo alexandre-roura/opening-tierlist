@@ -377,6 +377,7 @@ Comme dans un lecteur ordinaire.
 - **Style :** inversé, fond encre, texte papier, coins de 10px, centré en bas à 1.25rem du bord.
 - **Contenu :** le message (« « Titre » en S », « déplacé en A ») et un bouton « Annuler » sur fond blanc à 14 %, coins de 6px, texte 600.
 - **Comportement :** apparaît après chaque classement ou déplacement, monte de 0.5rem avec un fondu (0.2s), disparaît après 3.5 s.
+- **Rétablir :** annuler affiche « Annulé » avec « Rétablir » à la place du bouton ; rétablir affiche « Rétabli » avec « Annuler ». Même place, même style ; un double appui (moins de 0.4s) ne compte qu'une fois. La zone tactile du bouton couvre toute la fin du toast.
 
 ### Édition des tiers
 Le bouton d'outils « Modifier les tiers », à droite du titre « Tier list », passe le tableau en édition et devient « Terminé » (`Échap` sort aussi). Pendant l'édition, rien ne se glisse et rien ne se classe ; les cases d'opening restent visibles.

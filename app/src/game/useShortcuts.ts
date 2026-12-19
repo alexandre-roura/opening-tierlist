@@ -9,6 +9,7 @@ export type ShortcutHandlers = {
   onIntro(): void;
   onSkip(): void;
   onUndo(): void;
+  onRedo?(): void;
   /** R on a focused tile: replay that opening. */
   onReplay?(themeId: string): void;
   /** Escape: back to the game from a replay (or closes the ratings first: the page decides). */
@@ -29,8 +30,8 @@ let keyboardFocus = false;
 
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
- * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, → skip, Ctrl/Cmd+Z undo, R on a focused tile
- * replay it, Escape back from a replay. While the tiers are being edited, ranking, skipping and replay keys are off
+ * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, → skip, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or
+ * Ctrl+Y redo, R on a focused tile replay it, Escape back from a replay. While the tiers are being edited, ranking, skipping and replay keys are off
  * (Escape then leaves the edit mode).
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
@@ -60,6 +61,15 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         e.preventDefault();
         // A held Ctrl+Z auto-repeats: one undo per press, not the whole history.
         if (!e.repeat) h.onUndo();
+        return;
+      }
+      const key = e.key.toLowerCase();
+      const redo =
+        (key === "z" && e.shiftKey && (e.metaKey || e.ctrlKey)) ||
+        (key === "y" && e.ctrlKey && !e.metaKey && !e.shiftKey);
+      if (redo && !e.altKey) {
+        e.preventDefault();
+        if (!e.repeat) h.onRedo?.();
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
