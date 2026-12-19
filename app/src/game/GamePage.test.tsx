@@ -7,6 +7,7 @@ import type { Catalog, Theme } from "../catalog/types";
 import { CRITERIA } from "../content/media";
 import { setCatalog } from "../db/actions";
 import { db } from "../db/db";
+import { EVENING_GAP_MS } from "../domain/evening";
 import { saveSetting } from "../settings/settings";
 import { useUi } from "../state/ui";
 import { RouteError } from "../ui/RouteError";
@@ -77,6 +78,7 @@ const tilesOf = (container: HTMLElement, tier: string) =>
   container.querySelectorAll(`[data-tier="${tier}"] [data-theme-id]`);
 
 beforeEach(async () => {
+  localStorage.clear();
   await db.delete();
   await db.open();
   setCatalog(loadCatalog(fixture));
@@ -757,5 +759,150 @@ describe("GamePage: notes", () => {
     expect(useUi.getState().replay).not.toBeNull();
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(useUi.getState().replay).toBeNull();
+  });
+});
+
+describe("GamePage, a new evening", () => {
+  const placed = (themeId: string, placedAt?: number) => ({
+    themeId,
+    tier: "S",
+    order: `a${themeId[1]}`,
+    snapshot: { song: `Song ${themeId}`, anime: "x", thumb: "" },
+    ...(placedAt === undefined ? {} : { placedAt }),
+  });
+  /** T1 then T2 ranked, the last one `ago` milliseconds ago. */
+  async function ranked(ago: number) {
+    const at = Date.now() - ago;
+    const rows = [placed("T1-OP1", at - 1000), placed("T2-OP1", at)];
+    await db.placements.bulkPut(rows);
+    await db.journal.bulkAdd(
+      rows.map(({ themeId, tier, order, placedAt = 0 }) => ({
+        id: themeId,
+        action: themeId,
+        at: placedAt,
+        kind: "rank" as const,
+        themeId,
+        from: null,
+        to: { tier, order, placedAt },
+      })),
+    );
+  }
+  const resume = () => screen.findByRole("button", { name: "Reprendre" });
+  const inGame = () => screen.findByRole("button", { name: "Passer" });
+  const noScreen = () => expect(screen.queryByRole("button", { name: "Reprendre" })).toBeNull();
+
+  it("shows the last ranked openings, no video, and nothing of the one that waits", async () => {
+    await ranked(EVENING_GAP_MS);
+    const { container } = renderGame(null, true);
+    await resume();
+    expect(
+      [...container.querySelectorAll("[data-theme-id]")].map((t) => t.getAttribute("data-theme-id")),
+    ).toEqual(["T2-OP1", "T1-OP1"]);
+    expect(container.querySelector("video")).toBeNull();
+    expect(container.innerHTML).not.toMatch(/T[34]-OP1/);
+  });
+
+  it("ignores the game's keys, then resumes with Enter or Space", async () => {
+    for (const key of ["Enter", " "]) {
+      localStorage.clear();
+      await db.placements.clear();
+      await db.journal.clear();
+      await ranked(EVENING_GAP_MS);
+      const before = await db.meta.get("queue");
+      const { unmount } = renderGame();
+      await resume();
+      for (const k of ["s", "1", "ArrowRight", "n", "f", "i", "Escape"])
+        fireEvent.keyDown(document.body, { key: k });
+      fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+      await act(async () => {});
+      await resume();
+      expect(await db.journal.count()).toBe(2);
+      if (before) expect(await db.meta.get("queue")).toEqual(before);
+      fireEvent.keyDown(document.body, { key });
+      await inGame();
+      noScreen();
+      unmount();
+    }
+  });
+
+  it("does not come back in the same evening, even when nothing was ranked since", async () => {
+    await ranked(EVENING_GAP_MS * 5);
+    const first = renderGame();
+    fireEvent.click(await resume());
+    await inGame();
+    first.unmount();
+    renderGame();
+    await inGame();
+    noScreen();
+  });
+
+  it("comes back when it was left without resuming", async () => {
+    await ranked(EVENING_GAP_MS);
+    const first = renderGame(null, true);
+    await resume();
+    first.unmount();
+    renderGame(null, true);
+    await resume();
+  });
+
+  it("stays away: first visit, recent action, edit request, nothing left to play", async () => {
+    const first = renderGame();
+    await inGame();
+    noScreen();
+    first.unmount();
+
+    localStorage.clear();
+    await ranked(EVENING_GAP_MS - 60_000);
+    const second = renderGame();
+    await inGame();
+    noScreen();
+    second.unmount();
+
+    localStorage.clear();
+    await db.journal.clear();
+    await ranked(EVENING_GAP_MS);
+    const third = renderGame({ editTiers: true });
+    await screen.findByRole("button", { name: "Terminé" });
+    noScreen();
+    third.unmount();
+
+    localStorage.clear();
+    await db.placements.bulkPut([placed("T3-OP1", 1), placed("T4-OP1", 1)]);
+    renderGame();
+    await screen.findByText("Tout est classé pour l'instant");
+    noScreen();
+  });
+
+  it("without any date, goes straight to the game", async () => {
+    await db.placements.bulkPut([placed("T1-OP1"), placed("T2-OP1")]);
+    renderGame();
+    await inGame();
+    noScreen();
+  });
+
+  it("keeps an opening removed from the catalogue", async () => {
+    await ranked(EVENING_GAP_MS);
+    await db.placements.put({ ...placed("T9-OP1", Date.now() - EVENING_GAP_MS), tier: "A" });
+    renderGame();
+    await resume();
+    expect(screen.getByRole("img", { name: /Song T9-OP1.*retiré du catalogue/ })).toBeInTheDocument();
+  });
+
+  it("comes back on a tab left open, unless an opening is playing", async () => {
+    await ranked(60_000);
+    renderGame();
+    await inGame();
+    const later = Date.now() + EVENING_GAP_MS;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(later);
+    try {
+      act(() => useUi.setState({ playing: true }));
+      fireEvent.focus(window);
+      noScreen();
+      act(() => useUi.setState({ playing: false }));
+      fireEvent.focus(window);
+      await resume();
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

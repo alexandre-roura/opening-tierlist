@@ -1,4 +1,38 @@
 @layer components {
+  /* From the resume screen: the player and the board fade in, in the same card. */
+  .arrive {
+    animation: arrive 0.25s var(--ease);
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arrive {
+      animation: none;
+    }
+  }
+
+  /* The resume screen: centred between the header and the bottom of the window (the shell's own bottom room,
+     6rem, is kept for the toast over the game only). */
+  .resume {
+    --header: 4.5rem;
+    --bottom: 1.5rem;
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - var(--header) - var(--bottom));
+    margin-bottom: calc(var(--bottom) - 6rem);
+  }
+
+  @media (max-width: 560px) {
+    .resume {
+      --header: 7.65rem;
+    }
+  }
+
   .headingRow {
     display: flex;
     align-items: center;

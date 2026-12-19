@@ -1,0 +1,120 @@
+@layer components {
+  /* As wide as its tiles: they grow with the height of the window, up to about the size of the thumbnails. */
+  .card {
+    --size: clamp(5rem, 19svh, 13rem);
+    width: min(100%, calc(var(--cols) * var(--size) + 2 * var(--space-card-pad) + 2px));
+    /* Room for the title on one line, above the button, when a single tile is there. */
+    min-width: min(100%, 15rem);
+    padding: var(--space-card-pad);
+    background: var(--color-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+  }
+
+  .frame {
+    container-type: inline-size;
+  }
+
+  /* Full rows only; below a tile, its tier cell. */
+  .recent {
+    --tile: calc(100cqi / var(--cols));
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--tile));
+    row-gap: 2px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-screen);
+    list-style: none;
+  }
+
+  .recent li {
+    display: grid;
+    grid-template-rows: var(--tile) clamp(2.5rem, var(--tile) * 0.4, 4.5rem);
+    min-width: 0;
+  }
+
+  .tier {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--c);
+    color: var(--color-tier-ink);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Labels longer than two characters, as in the board's tier cells. */
+  .long {
+    padding: 0.15rem 0.25rem;
+    font-size: 1rem;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .bar {
+    display: grid;
+    gap: var(--space-base);
+    margin-top: var(--space-base);
+  }
+
+  .title {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  /* Wide enough for both: the title and the button share the line under the tiles. */
+  @container (min-width: 24rem) {
+    .bar {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      margin-top: var(--space-card-pad);
+      padding-left: 0.25rem;
+    }
+
+    .bar button {
+      min-width: 11rem;
+    }
+  }
+
+  /* A phone on its side: the title and the button beside the tiles, so the button stays on screen. */
+  @media (max-height: 480px) and (orientation: landscape) {
+    .card {
+      width: auto;
+      min-width: 0;
+    }
+
+    .frame {
+      container-type: normal;
+      display: grid;
+      grid-template-columns: auto 14rem;
+      gap: var(--space-base);
+      align-items: end;
+    }
+
+    .recent {
+      --tile: var(--size);
+    }
+
+    .bar {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .tier {
+      font-size: 1.35rem;
+    }
+
+    .long {
+      font-size: 0.75rem;
+    }
+  }
+}
