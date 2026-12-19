@@ -64,7 +64,13 @@ export function useEvening({ ready, asked, waiting, placements }: Options) {
     markEvening();
     const onReturn = () => {
       const ui = useUi.getState();
-      const busy = ui.playing || ui.replay || ui.editingTiers || ui.drag || document.fullscreenElement;
+      const busy =
+        ui.playing ||
+        ui.replay ||
+        ui.editingTiers ||
+        ui.drag ||
+        ui.duel !== null ||
+        document.fullscreenElement;
       if (document.visibilityState !== "visible" || busy || !now.current.due()) return;
       ui.setRatingOpen(false);
       setPhase("resume");

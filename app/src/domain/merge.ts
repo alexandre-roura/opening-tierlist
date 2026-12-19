@@ -189,6 +189,7 @@ function union<T extends { themeId: string }>(mine: T[], theirs: T[], both: (a: 
  *   filled of the tiers only one side has are deleted the same way, with a row in the journal.
  * - Labels and colours: the local ones, unless only the other side changed the default. Order of the tiers: local.
  * - « À revoir » marks and reports: those of both sides.
+ * - Duels under way: the local ones, then those of the tiers without any here.
  * - Settings and game in progress: local. Undo history: dropped as soon as anything changes.
  */
 export function mergeBackup(
@@ -376,8 +377,11 @@ export function mergeBackup(
     removed: mine.placements.filter((p) => !placedIds.has(p.themeId)).length,
   };
   if (isSame(merged, mine)) return { backup: local, changed: false, ...counts };
+  // A tier's duels go on where they were here; those of a tier without any come from the other side.
+  const own = new Set(local.duels?.map((d) => d.key));
+  const duels = [...(local.duels ?? []), ...(other.duels ?? []).filter((d) => !own.has(d.key))];
   return {
-    backup: { ...local, ...merged, queue: local.queue ?? other.queue, history: [] },
+    backup: { ...local, ...merged, duels, queue: local.queue ?? other.queue, history: [] },
     changed: true,
     ...counts,
   };

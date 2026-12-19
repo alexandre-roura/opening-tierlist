@@ -31,7 +31,7 @@ import { markEvening } from "./useEvening";
 // same undo. Commands run one after another so a burst of keys never ranks the same theme twice.
 let chain: Promise<unknown> = Promise.resolve();
 
-function serial<T>(fn: () => Promise<T>): Promise<T> {
+export function serial<T>(fn: () => Promise<T>): Promise<T> {
   const run = chain.then(fn);
   chain = run.catch(() => undefined);
   return run;

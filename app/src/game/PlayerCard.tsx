@@ -29,7 +29,7 @@ import { useMediaSession } from "./useMediaSession";
 import { usePlayer } from "./usePlayer";
 import { type Side, useScreenTaps } from "./useScreenTaps";
 
-/** What the page drives from the keyboard, and where playback is (to come back to it). */
+/** What the page drives from the keyboard, where playback is (to come back to it), and its volume. */
 export type PlayerControls = {
   toggle(): void;
   switchMode(): void;
@@ -39,6 +39,8 @@ export type PlayerControls = {
   jump(side: Side): void;
   /** False when ↑ and ↓ stay the page's: the card floats over the board being scrolled, or iOS (fixed volume). */
   stepVolume(dir: 1 | -1): boolean;
+  /** The volume chosen here, 0 when muted: the duels start at it. */
+  volume(): number;
 };
 
 /** Replaying an already ranked opening: the tier it sits in, read live (rename, recolour, move). */
@@ -112,7 +114,7 @@ export function PlayerCard({
   useEffect(() => closeRating, [theme.id, closeRating]);
   const rating = ratingOpen;
 
-  const { toggle, setMode, position, seekBy, stepVolume, toggleMute } = player;
+  const { toggle, setMode, position, seekBy, stepVolume, toggleMute, volume } = player;
   // « Signaler » ouvert : les contrôles de la vidéo ne s'effacent pas.
   const [reporting, setReporting] = useState(false);
   const taps = useScreenTaps({ playing: playing && !reporting, toggle, seekBy });
@@ -161,8 +163,9 @@ export function PlayerCard({
         showVolume();
         return true;
       },
+      volume: () => volume,
     }),
-    [toggle, setMode, position, switchSound, jump, stepVolume, showVolume, ownsArrows],
+    [toggle, setMode, position, switchSound, jump, stepVolume, showVolume, ownsArrows, volume],
   );
 
   // A click on the screen waits for a possible second one: a double-click goes fullscreen without a pause blip.

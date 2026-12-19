@@ -3,7 +3,16 @@ import type { Theme } from "../catalog/types";
 import { byOrder, keyAt } from "../domain/order";
 import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
 import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
-import { db, type FlagRow, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
+import {
+  db,
+  type FlagRow,
+  HISTORY_LIMIT,
+  type HistoryEntry,
+  type Placement,
+  type PlacementEntry,
+  type Snapshot,
+} from "./db";
+import { readDuel, writeDuel } from "./duelRows";
 import { alignJournal, migrateJournal, type NewRow, record, spotOf, stamp } from "./journal";
 import { askPersistentStorage } from "./persist";
 import { type RedoEntry, readRedo, redoIds, writeRedo } from "./redo";
@@ -54,15 +63,19 @@ async function draw(state: QueueState): Promise<string | null> {
 // Omit distributed over the union, so each kind keeps its own fields.
 type NewEntry<E = HistoryEntry> = E extends HistoryEntry ? Omit<E, "id" | "at"> : never;
 
-/** Every undoable action ends here: whatever had been undone before it cannot be redone any more. */
-async function pushHistory(entry: NewEntry): Promise<void> {
+/**
+ * Every undoable action ends here: whatever had been undone before it cannot be redone any more. The oldest entries go
+ * past HISTORY_LIMIT. Resolves to the id of the new one.
+ */
+export async function pushHistory(entry: NewEntry): Promise<number> {
   await writeRedo([]);
-  await db.history.add({ ...entry, at: Date.now() });
+  const id = await db.history.add({ ...entry, at: Date.now() });
   const excess = (await db.history.count()) - HISTORY_LIMIT;
   if (excess > 0) {
     const keys = await db.history.orderBy("id").limit(excess).primaryKeys();
     await db.history.bulkDelete(keys);
   }
+  return id as number;
 }
 
 async function sortedTiers(): Promise<TierDef[]> {
@@ -340,13 +353,15 @@ export function undo(): Promise<HistoryEntry | null> {
     const last = await db.history.orderBy("id").last();
     if (!last) return null;
     const undone = { kind: "undo" as const, ...(last.action === undefined ? {} : { undoes: last.action }) };
-    const ids = last.kind === "tier-delete" ? last.moved.map((p) => p.themeId) : [last.themeId];
+    const held = last.kind === "tier-delete" ? last.moved : last.kind === "duel" ? last.before : null;
+    const ids = held ? held.map((p) => p.themeId) : [(last as PlacementEntry).themeId];
     const before = await db.placements.bulkGet(ids);
     const redoable: RedoEntry = {
       entry: last,
       placements: before.filter((p) => p !== undefined),
-      skipped: last.kind === "tier-delete" ? null : ((await db.skipped.get(last.themeId)) ?? null),
-      queue: last.kind === "move" || last.kind === "tier-delete" ? null : await readQueue(),
+      skipped: "themeId" in last ? ((await db.skipped.get(last.themeId)) ?? null) : null,
+      queue: "themeId" in last && last.kind !== "move" ? await readQueue() : null,
+      ...(last.kind === "duel" ? { duel: await readDuel(last.tier) } : {}),
     };
     const rows: NewRow[] = [];
     if (last.kind === "tier-delete") {
@@ -358,6 +373,9 @@ export function undo(): Promise<HistoryEntry | null> {
       await db.tiers.put(tier);
       rows.push({ ...undone, tier });
       await db.placements.bulkPut(last.moved);
+    } else if (last.kind === "duel") {
+      await db.placements.bulkPut(last.before);
+      await writeDuel(last.tier, last.duelBefore);
     } else {
       if (last.kind === "rank" || last.kind === "move") {
         if (last.before) await db.placements.put(last.before);
@@ -372,6 +390,8 @@ export function undo(): Promise<HistoryEntry | null> {
     }
     const after = await db.placements.bulkGet(ids);
     ids.forEach((themeId, i) => {
+      // A duel keeps the openings it did not move.
+      if (last.kind === "duel" && before[i]?.order === after[i]?.order) return;
       rows.push({ ...undone, themeId, from: spotOf(before[i]), to: spotOf(after[i]) });
     });
     if (!isOffJournal(last)) await record(await stamp(), rows);
@@ -379,6 +399,19 @@ export function undo(): Promise<HistoryEntry | null> {
     await writeRedo([...(await readRedo()), redoable]);
     return last;
   });
+}
+
+/** The journal's rows of a tier put in another order: only the openings that changed place. */
+export function reorderRows(before: readonly Placement[], after: readonly Placement[]): NewRow[] {
+  const was = new Map(before.map((p) => [p.themeId, p]));
+  return after
+    .filter((p) => was.get(p.themeId)?.order !== p.order)
+    .map((p) => ({
+      kind: "move",
+      themeId: p.themeId,
+      from: spotOf(was.get(p.themeId)),
+      to: spotOf(p),
+    }));
 }
 
 /** Whether the tier list is still as the undo of that action left it (tiers renamed, reordered or added aside). */
@@ -393,6 +426,10 @@ async function canRedo({ entry, placements }: RedoEntry): Promise<boolean> {
       held.size === placements.length &&
       placements.every((p) => held.has(p.themeId))
     );
+  }
+  if (entry.kind === "duel") {
+    const now = await db.placements.bulkGet(entry.before.map((p) => p.themeId));
+    return entry.before.every((p, i) => now[i]?.tier === p.tier && now[i]?.order === p.order);
   }
   if (entry.kind === "move") {
     const now = await db.placements.get(entry.themeId);
@@ -424,6 +461,17 @@ export function redo(): Promise<HistoryEntry | null> {
       const i = tiers.findIndex((t) => t.id === entry.tier.id);
       const into = placements[0]?.tier ?? (tiers[i + 1] ?? (tiers[i - 1] as TierDef)).id;
       await removeTier(tiers[i] as TierDef, into, placements);
+    } else if (entry.kind === "duel") {
+      const { tier } = entry;
+      const duelBefore = await readDuel(tier);
+      const before = (await db.placements.bulkGet(placements.map((p) => p.themeId))).filter(
+        (p) => p !== undefined,
+      );
+      await db.placements.bulkPut(placements);
+      await writeDuel(tier, top.duel ?? null);
+      const { action, at } = await stamp();
+      await pushHistory({ kind: "duel", tier, before, duelBefore, action });
+      await record({ action, at }, reorderRows(before, placements));
     } else {
       const { themeId, kind } = entry;
       const before = await db.placements.get(themeId);

@@ -28,9 +28,12 @@ export async function stamp(): Promise<Stamp> {
   return { action: newActionId(at), at };
 }
 
-/** The only way to write to the journal: appends the rows of one gesture, in the transaction of the action itself. */
-export async function record({ action, at }: Stamp, rows: NewRow[]): Promise<void> {
-  await db.journal.bulkAdd(rows.map((r, i) => ({ ...r, id: `${action}-${i}`, action, at })));
+/**
+ * The only way to write to the journal: appends the rows of one gesture, in the transaction of the action itself.
+ * `from`: how many this gesture already has (a visit to the duels writes several times).
+ */
+export async function record({ action, at }: Stamp, rows: NewRow[], from = 0): Promise<void> {
+  await db.journal.bulkAdd(rows.map((r, i) => ({ ...r, id: `${action}-${from + i}`, action, at })));
 }
 
 export function spotOf(p: Placement | null | undefined): Spot | null {

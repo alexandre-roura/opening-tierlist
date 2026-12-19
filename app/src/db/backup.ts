@@ -1,3 +1,4 @@
+import { isDuelState } from "../domain/duel";
 import type { JournalRow, ThemeRow } from "../domain/journal";
 import type { QueueState, SkipEntry } from "../domain/queue";
 import { isScores } from "../domain/rating";
@@ -14,6 +15,7 @@ import {
   type Report,
   type SettingRow,
 } from "./db";
+import { allDuels, type DuelRow, isDuelRow, putDuels } from "./duelRows";
 import { alignJournal, migrateJournal } from "./journal";
 import { type RedoEntry, readRedo, writeRedo } from "./redo";
 
@@ -38,6 +40,8 @@ export type Backup = {
   flags?: FlagRow[];
   /** Optional too. */
   reports?: Report[];
+  /** Optional: the tiers' duels under way, or done. */
+  duels?: DuelRow[];
 };
 
 /** The state before a wipe or an import, for « Annuler ». What can be redone is in it, never in a file. */
@@ -78,6 +82,7 @@ export function exportBackup(now = new Date()): Promise<Backup> {
     journal: await db.journal.toArray(),
     flags: await db.flags.toArray(),
     reports: await db.reports.toArray(),
+    duels: await allDuels(),
   }));
 }
 
@@ -146,6 +151,14 @@ function isHistory(v: unknown): v is HistoryEntry {
   if (v.kind === "tier-delete") {
     return isTier(v.tier) && Array.isArray(v.moved) && v.moved.every(isPlacementShape);
   }
+  if (v.kind === "duel") {
+    return (
+      isStr(v.tier) &&
+      Array.isArray(v.before) &&
+      v.before.every(isPlacementShape) &&
+      (v.duelBefore === null || isDuelState(v.duelBefore))
+    );
+  }
   const placementOrNull = (p: unknown) => p === null || isPlacementShape(p);
   return (
     (v.kind === "rank" || v.kind === "move" || v.kind === "skip" || v.kind === "play") &&
@@ -204,19 +217,20 @@ export function parseBackup(text: string): Backup | null {
   if (!(skipped as unknown[]).every(isSkip)) return null;
   if (!(settings as unknown[]).every(isSetting)) return null;
   if (!(highlightOverrides as unknown[]).every(isOverride)) return null;
-  const { ratings, journal, flags, reports } = data;
+  const { ratings, journal, flags, reports, duels } = data;
   if (ratings !== undefined && !(Array.isArray(ratings) && ratings.every(isRating))) return null;
   if (journal !== undefined && !(Array.isArray(journal) && journal.every(isJournalRow))) return null;
   if (flags !== undefined && !(Array.isArray(flags) && flags.every(isFlag))) return null;
   if (reports !== undefined && !(Array.isArray(reports) && reports.every(isReport))) return null;
+  if (duels !== undefined && !(Array.isArray(duels) && duels.every(isDuelRow))) return null;
   return data as Backup;
 }
 
 /**
  * Replaces every table with the backup's rows, in one transaction. A backup made before the notes, the « à revoir »
- * marks or the reports existed (no `ratings`, `flags` or `reports` field) leaves the current ones as they are; one made
- * before the journal keeps the current rows, brought in line with the placements it puts back. Nothing is left to redo,
- * unless `redo` brings it back.
+ * marks, the reports or the duels existed (no `ratings`, `flags`, `reports` or `duels` field) leaves the current ones as
+ * they are; one made before the journal keeps the current rows, brought in line with the placements it puts back.
+ * Nothing is left to redo, unless `redo` brings it back.
  */
 export function restoreBackup(b: Backup, redo: RedoEntry[] = []): Promise<void> {
   return db.transaction("rw", ALL_TABLES(), async () => {
@@ -227,6 +241,7 @@ export function restoreBackup(b: Backup, redo: RedoEntry[] = []): Promise<void> 
         !(t === db.flags && b.flags === undefined) &&
         !(t === db.reports && b.reports === undefined),
     );
+    const duels = b.duels ?? (await allDuels());
     await Promise.all(replaced.map((t) => t.clear()));
     await db.tiers.bulkPut(b.tiers);
     await db.placements.bulkPut(b.placements);
@@ -236,6 +251,7 @@ export function restoreBackup(b: Backup, redo: RedoEntry[] = []): Promise<void> 
     await db.settings.bulkPut(b.settings);
     await db.highlightOverrides.bulkPut(b.highlightOverrides);
     if (b.ratings !== undefined) await db.ratings.bulkPut(b.ratings);
+    await putDuels(duels);
     if (b.reports !== undefined) await db.reports.bulkPut(b.reports);
     if (b.flags !== undefined) await db.flags.bulkPut(b.flags);
     if (b.journal !== undefined) await db.journal.bulkPut(b.journal);
@@ -271,6 +287,7 @@ export function restoreProgress(b: Backup, redo: RedoEntry[] = []): Promise<void
     await db.skipped.bulkPut(b.skipped);
     await db.flags.bulkPut(b.flags ?? []);
     if (b.queue !== null) await db.meta.put({ key: "queue", value: b.queue });
+    await putDuels(b.duels ?? []);
     if (b.journal !== undefined) await db.journal.bulkPut(b.journal);
     await writeRedo(redo);
   });

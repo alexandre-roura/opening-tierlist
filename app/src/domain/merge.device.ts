@@ -139,7 +139,8 @@ export class Device {
   undo(at: number): this {
     const last = this.b.history.at(-1);
     // The game caps the tiers when it adds one, not when an undo brings one back: left out of the model.
-    if (!last || (last.kind === "tier-delete" && this.b.tiers.length >= MAX_TIERS)) return this;
+    if (!last || last.kind === "duel" || (last.kind === "tier-delete" && this.b.tiers.length >= MAX_TIERS))
+      return this;
     this.b.history.pop();
     const undone = { kind: "undo", ...(last.action ? { undoes: last.action } : {}) };
     const ids = last.kind === "tier-delete" ? last.moved.map((p) => p.themeId) : [last.themeId];

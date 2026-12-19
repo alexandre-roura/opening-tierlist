@@ -6,6 +6,8 @@ import { db } from "../db/db";
 import { useFlags, usePlacements, useQueueState, useScoresOf, useTiers } from "../db/hooks";
 import { isComplete, suggestTier, type Verdict, verdictPulse } from "../domain/rating";
 import type { Tier } from "../domain/tiers";
+import { DuelButton } from "../duel/DuelButton";
+import { DuelHost } from "../duel/DuelHost";
 import { useSettings } from "../settings/useSettings";
 import { useUi } from "../state/ui";
 import { usePageTitle } from "../ui/usePageTitle";
@@ -343,6 +345,7 @@ export function GamePage() {
               {canFind && (
                 <QuickFindButton ref={finder} open={finding} onToggle={finding ? closeFind : openFind} />
               )}
+              <DuelButton tiers={tiers} placements={placements} />
               {toReview.length > 0 && !replayId && !editing && <ReviewButton onClick={startReview} />}
               <EditTiersButton />
             </div>
@@ -357,6 +360,13 @@ export function GamePage() {
             focus={focusTier?.id === tier.id ? focusTier : null}
           />
         )}
+      />
+      <DuelHost
+        tiers={tiers}
+        placements={placements}
+        byId={byId}
+        clipLen={settings.clipLen}
+        controls={controls}
       />
       {editing && <AddTierButton tiers={tiers} onAdded={(id) => focusOn(id, true)} />}
     </main>

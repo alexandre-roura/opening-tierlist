@@ -1,3 +1,4 @@
+import type { DuelState } from "../domain/duel";
 import type { QueueState, SkipEntry } from "../domain/queue";
 import { db, type HistoryEntry, type Placement } from "./db";
 
@@ -9,6 +10,8 @@ export type RedoEntry = {
   skipped: SkipEntry | null;
   /** Null for a move or a tier deletion, which leave it as it is. */
   queue: QueueState | null;
+  /** The state of the tier's duels after it (a duel only). */
+  duel?: DuelState | null;
 };
 
 // One row of `meta`, the last undone action at the end: it goes with the queue when the progress is cleared, and
@@ -28,7 +31,7 @@ export async function writeRedo(stack: RedoEntry[]): Promise<void> {
 /** Every opening the stack names, the ones it would make current included. */
 export function redoIds(stack: readonly RedoEntry[]): string[] {
   return stack.flatMap(({ entry, placements, queue }) => [
-    ...(entry.kind === "tier-delete" ? [] : [entry.themeId]),
+    ...("themeId" in entry ? [entry.themeId] : []),
     ...placements.map((p) => p.themeId),
     ...(queue?.current ? [queue.current] : []),
   ]);

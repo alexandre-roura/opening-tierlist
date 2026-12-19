@@ -92,7 +92,8 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
       if (e.key === "Tab") keyboardFocus = true;
       const h = ref.current;
       const target = e.target instanceof Element ? e.target : null;
-      if (e.defaultPrevented) return;
+      // The duels, over the game, have keys of their own.
+      if (e.defaultPrevented || useUi.getState().duel !== null) return;
       if (!useUi.getState().drag && onPlayerKey(e, target)) return;
       if (target?.closest(TYPING)) return;
       if (useUi.getState().drag) return;

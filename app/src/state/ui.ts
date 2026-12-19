@@ -57,6 +57,8 @@ type UiState = {
   returning: Resume | null;
   /** « Noter »: the ratings popover of the opening on screen is open. */
   ratingOpen: boolean;
+  /** The tier whose duels are on screen, over the game: the keys are theirs. */
+  duel: Tier | null;
   setRatingOpen(open: boolean): void;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;
@@ -101,6 +103,7 @@ export const initialUiState = {
   markedHere: null,
   returning: null,
   ratingOpen: false,
+  duel: null,
 } satisfies Partial<UiState>;
 
 export const useUi = create<UiState>((set, get) => ({

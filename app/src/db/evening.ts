@@ -18,7 +18,7 @@ export function lastActivity(): Promise<LastActivity> {
     const history = await db.history.orderBy("id").toArray();
     const ranked = new Map<string, number>();
     for (const h of history) {
-      if (h.kind === "tier-delete" || !h.after || h.before?.tier === h.after.tier) continue;
+      if (!("themeId" in h) || !h.after || h.before?.tier === h.after.tier) continue;
       ranked.set(h.themeId, h.at);
     }
     const dates = [row?.at, history.at(-1)?.at].filter((d) => d !== undefined);
