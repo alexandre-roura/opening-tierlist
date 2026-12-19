@@ -80,13 +80,15 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await setup(page);
     await rankInS(page, 4);
     const before = await titlesOf(page);
-    await expect.poll(() => playing(page)).toEqual([true, false, false]);
-    await openDuels(page);
-    await expect.poll(() => playing(page)).toEqual([false, true, false]);
     const gameTime = () =>
       page.evaluate(
         () => document.querySelector<HTMLVideoElement>("[data-drag-handle] video")?.currentTime ?? 0,
       );
+    await expect.poll(() => playing(page)).toEqual([true, false, false]);
+    // At its clip already, not still loading: opening the duel then leaves its time alone.
+    await expect.poll(gameTime).toBeGreaterThan(0);
+    await openDuels(page);
+    await expect.poll(() => playing(page)).toEqual([false, true, false]);
     const stopped = await gameTime();
 
     // The other video: one click, and only one plays.
