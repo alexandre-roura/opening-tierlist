@@ -88,7 +88,7 @@ export function PlayerCard({
   const youtubeRef = useRef<HTMLDivElement>(null);
   const player = usePlayer(videoRef, theme, clipLen, startMode, youtubeRef, sound);
   const full = useFullscreen(screenRef, videoRef, player.onYoutube);
-  usePreloadNext(theme.id, startMode, clipLen);
+  usePreloadNext(videoRef, theme.id, startMode, clipLen, !replay);
   const mode = useUi((s) => s.mode);
   const playing = useUi((s) => s.playing);
   const videoError = useUi((s) => s.videoError);
