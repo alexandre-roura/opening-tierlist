@@ -220,6 +220,9 @@ export function GamePage() {
         const ui = useUi.getState();
         ui.setRatingOpen(!ui.ratingOpen);
       }),
+      onMute: ifLive(() => controls.current?.toggleMute()),
+      onJump: ifLive((side) => controls.current?.jump(side)),
+      onVolume: (dir) => live && (controls.current?.stepVolume(dir) ?? false),
     },
     tiers ?? [],
   );
@@ -263,6 +266,7 @@ export function GamePage() {
         controls={controls}
         clipLen={settings.clipLen}
         startMode={settings.startMode}
+        sound={settings.sound}
         replay={replay}
         onReplay={startReplay}
         onBack={back}

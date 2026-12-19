@@ -29,6 +29,8 @@ export function SeekBar({ range, time, onSeek }: Props) {
         role="slider"
         tabIndex={0}
         aria-label="Position dans la vidéo"
+        aria-keyshortcuts="J L"
+        title="Reculer (J), avancer (L)"
         aria-valuemin={0}
         aria-valuemax={Math.round(total)}
         aria-valuenow={Math.round(elapsed)}

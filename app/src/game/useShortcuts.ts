@@ -16,11 +16,21 @@ export type ShortcutHandlers = {
   onBack?(): void;
   /** N: opens or closes the ratings popover. */
   onRate?(): void;
+  /** M: mutes, or gives the sound back. */
+  onMute?(): void;
+  /** J and L: 5 s back or forward. */
+  onJump?(side: "left" | "right"): void;
+  /** ↑ and ↓: one step of volume. False when the player leaves the arrows to the page (it then scrolls). */
+  onVolume?(dir: 1 | -1): boolean;
 };
 
 // Widgets that own their keys: text fields, the seek bar, the tier colour picker (arrows, Space, Enter).
 const TYPING =
   "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup]";
+// The sound and ±5 s keys are narrower: a slider or a radio group has no use for letters, nor the seek bar for ↑ ↓.
+const OWNS_LETTERS =
+  "input:not([type=range]), textarea, select, [contenteditable=''], [contenteditable='true'], dialog";
+const OWNS_UP_DOWN = `${OWNS_LETTERS}, [role=radiogroup]`;
 // Space/Enter activate buttons and start dnd-kit keyboard drags ([aria-roledescription]) — but only when the
 // focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.
 const OWNS_SPACE = "button, a[href], [role=button], [aria-roledescription]";
@@ -31,8 +41,9 @@ let keyboardFocus = false;
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
  * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, → skip, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or
- * Ctrl+Y redo, R on a focused tile replay it, Escape back from a replay. While the tiers are being edited, ranking, skipping and replay keys are off
- * (Escape then leaves the edit mode).
+ * Ctrl+Y redo, R on a focused tile replay it, Escape back from a replay, M mute, J / L ±5 s, ↑ / ↓ volume. While the
+ * tiers are being edited, ranking, skipping and replay keys are off (Escape then leaves the edit mode), and ↑ / ↓ scroll
+ * the page.
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
   const ref = useRef(handlers);
@@ -44,6 +55,28 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
 
   useEffect(() => {
     let swallowSpaceUp = false;
+    // A held ↑ or ↓ stays what it was at the press: a page scrolled back up to the player never turns the sound up.
+    let volumeHeld = false;
+    const onPlayerKey = (e: KeyboardEvent, target: Element | null): boolean => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return false;
+      const h = ref.current;
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        if (e.repeat && !volumeHeld) return true;
+        volumeHeld =
+          !useUi.getState().editingTiers &&
+          !target?.closest(OWNS_UP_DOWN) &&
+          (h.onVolume?.(e.key === "ArrowUp" ? 1 : -1) ?? false);
+        if (volumeHeld) e.preventDefault();
+        return true;
+      }
+      const key = e.key.toLowerCase();
+      if ((key !== "m" && key !== "j" && key !== "l") || target?.closest(OWNS_LETTERS)) return false;
+      e.preventDefault();
+      if (e.repeat) return true;
+      if (key === "m") h.onMute?.();
+      else h.onJump?.(key === "j" ? "left" : "right");
+      return true;
+    };
     const onPointer = () => {
       keyboardFocus = false;
     };
@@ -54,7 +87,9 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
       if (e.key === "Tab") keyboardFocus = true;
       const h = ref.current;
       const target = e.target instanceof Element ? e.target : null;
-      if (e.defaultPrevented || target?.closest(TYPING)) return;
+      if (e.defaultPrevented) return;
+      if (!useUi.getState().drag && onPlayerKey(e, target)) return;
+      if (target?.closest(TYPING)) return;
       if (useUi.getState().drag) return;
 
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "z") {

@@ -89,7 +89,7 @@ describe("PlaylistDialog", () => {
 });
 
 describe("VideoActions", () => {
-  it("bookmark by button and by M", async () => {
+  it("bookmark by button and by Shift+M (M alone is the sound)", async () => {
     render(
       <div>
         <VideoActions theme={theme} shown />
@@ -101,6 +101,9 @@ describe("VideoActions", () => {
       "true",
     );
     fireEvent.keyDown(window, { key: "m" });
+    await Promise.resolve();
+    expect(Object.keys(await getBookmarks())).toEqual([theme.id]);
+    fireEvent.keyDown(window, { key: "M", shiftKey: true });
     expect(await screen.findByRole("button", { name: "Mettre en signet" })).toBeInTheDocument();
     expect(await getBookmarks()).toEqual({});
   });

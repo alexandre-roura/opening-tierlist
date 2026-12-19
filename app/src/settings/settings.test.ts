@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "../db/db";
-import { readSettings, saveSetting } from "./settings";
+import { DEFAULT_SETTINGS, readSettings, saveSetting, saveSettingNow } from "./settings";
 
 beforeEach(async () => {
   await db.delete();
@@ -9,7 +9,7 @@ beforeEach(async () => {
 
 describe("readSettings", () => {
   it("defaults when empty", () => {
-    expect(readSettings([])).toEqual({ clipLen: 25, startMode: "clip" });
+    expect(readSettings([])).toEqual(DEFAULT_SETTINGS);
   });
 
   it("keeps valid values", () => {
@@ -18,7 +18,7 @@ describe("readSettings", () => {
         { key: "clipLen", value: 15 },
         { key: "startMode", value: "intro" },
       ]),
-    ).toEqual({ clipLen: 15, startMode: "intro" });
+    ).toEqual({ ...DEFAULT_SETTINGS, clipLen: 15, startMode: "intro" });
   });
 
   it("invalid values fall back", () => {
@@ -26,9 +26,10 @@ describe("readSettings", () => {
       readSettings([
         { key: "clipLen", value: 17 },
         { key: "startMode", value: "loud" },
+        { key: "sound", value: { volume: 7, muted: 1 } },
         { key: "other", value: 1 },
       ]),
-    ).toEqual({ clipLen: 25, startMode: "clip" });
+    ).toEqual(DEFAULT_SETTINGS);
   });
 });
 
@@ -36,5 +37,20 @@ describe("saveSetting", () => {
   it("persists", async () => {
     await saveSetting("clipLen", 30);
     expect(readSettings(await db.settings.toArray()).clipLen).toBe(30);
+  });
+
+  it("persists the sound", async () => {
+    await saveSetting("sound", { volume: 0.4, muted: true });
+    expect(readSettings(await db.settings.toArray()).sound).toEqual({ volume: 0.4, muted: true });
+  });
+});
+
+describe("saveSettingNow", () => {
+  it("persists, committed before it returns", async () => {
+    const commit = vi.spyOn(IDBTransaction.prototype, "commit");
+    saveSettingNow("sound", { volume: 0.2, muted: false });
+    expect(commit).toHaveBeenCalledOnce();
+    commit.mockRestore();
+    expect(readSettings(await db.settings.toArray()).sound).toEqual({ volume: 0.2, muted: false });
   });
 });

@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
 import { useUi } from "../state/ui";
-import { DOUBLE_CLICK_MS, PlayerCard } from "./PlayerCard";
+import { DOUBLE_CLICK_MS, PlayerCard, type PlayerControls } from "./PlayerCard";
+import { VOLUME_SHOW_MS } from "./SoundFeedback";
 import { TAP_WINDOW_MS } from "./useScreenTaps";
 
 const theme: Theme = {
@@ -102,6 +104,73 @@ describe("PlayerCard", () => {
     vi.advanceTimersByTime(DOUBLE_CLICK_MS + 10);
     expect(play.mock.calls.length + pause.mock.calls.length).toBe(before + 1);
     vi.useRealTimers();
+  });
+
+  describe("sound and ±5 s keys", () => {
+    function keys(props: Partial<Parameters<typeof PlayerCard>[0]> = {}) {
+      vi.useFakeTimers();
+      const controls = createRef<PlayerControls>();
+      const card = (p = {}) => (
+        <PlayerCard theme={theme} onSkip={() => {}} controls={controls} {...props} {...p} />
+      );
+      const view = render(card());
+      const level = () => view.container.querySelector("[data-volume-hint]")?.textContent ?? null;
+      const press = (fn: (c: PlayerControls) => void) =>
+        act(() => {
+          fn(controls.current as PlayerControls);
+        });
+      return { ...view, level, press, card, controls };
+    }
+    afterEach(() => vi.useRealTimers());
+
+    it("the level shows during the presses, then goes away", () => {
+      const { level, press } = keys({ sound: { volume: 0.5, muted: false } });
+      expect(level()).toBeNull();
+      press((c) => c.stepVolume(1));
+      expect(level()).toBe("60 %");
+      act(() => vi.advanceTimersByTime(VOLUME_SHOW_MS - 100));
+      press((c) => c.stepVolume(1));
+      act(() => vi.advanceTimersByTime(VOLUME_SHOW_MS - 100));
+      expect(level()).toBe("70 %");
+      act(() => vi.advanceTimersByTime(200));
+      expect(level()).toBeNull();
+    });
+
+    it("a stored mute shows at once, with a button that gives the sound back without pausing", () => {
+      const { level } = keys({ sound: { volume: 0.5, muted: true } });
+      const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+      const play = vi.mocked(HTMLMediaElement.prototype.play);
+      const before = pause.mock.calls.length + play.mock.calls.length;
+      expect(level()).toBeNull();
+      const button = screen.getByRole("button", { name: "Rétablir le son" });
+      expect(button).toHaveAttribute("aria-keyshortcuts", "M");
+      fireEvent.click(button, { detail: 1 });
+      act(() => vi.advanceTimersByTime(DOUBLE_CLICK_MS + 10));
+      expect(pause.mock.calls.length + play.mock.calls.length).toBe(before);
+      expect(screen.queryByRole("button", { name: "Rétablir le son" })).toBeNull();
+      expect(level()).toBe("50 %");
+    });
+
+    it("floating, the arrows are the page's; the mute still works and shows", () => {
+      const { level, press, controls } = keys({ floating: true });
+      expect(controls.current?.stepVolume(-1)).toBe(false);
+      expect(level()).toBeNull();
+      press((c) => c.toggleMute());
+      expect(level()).toBe("0 %");
+      expect(screen.getByRole("button", { name: "Rétablir le son" })).toBeInTheDocument();
+    });
+
+    it("jumps add up in the same hint as the double tap; none without a video", () => {
+      const { container, press, controls } = keys();
+      press((c) => c.jump("right"));
+      press((c) => c.jump("right"));
+      expect(container.textContent).toContain("+10 s");
+      expect(controls.current?.position()).toBe(40);
+      act(() => vi.advanceTimersByTime(1000));
+      act(() => useUi.setState({ videoError: true }));
+      press((c) => c.jump("left"));
+      expect(container.textContent).not.toContain("−5 s");
+    });
   });
 
   describe("at the finger", () => {

@@ -24,7 +24,7 @@ async function bookmark(themeId: string): Promise<void> {
 
 /**
  * En haut à droite de la vidéo, comme sur YouTube : Signet et Ajouter à une playlist. Visibles au survol, au
- * clavier et quand les contrôles tactiles sont levés (`shown`). Touches M (signet) et P (playlist).
+ * clavier et quand les contrôles tactiles sont levés (`shown`). Touches Maj+M (signet) et P (playlist).
  */
 export function VideoActions({ theme, shown }: { theme: Theme; shown: boolean }) {
   const [open, setOpen] = useState(false);
@@ -37,7 +37,7 @@ export function VideoActions({ theme, shown }: { theme: Theme; shown: boolean })
       const target = e.target instanceof Element ? e.target : null;
       if (target?.closest(TYPING) || target?.closest("dialog")) return;
       const key = e.key.toLowerCase();
-      if (key === "m") {
+      if (key === "m" && e.shiftKey) {
         e.preventDefault();
         void bookmark(theme.id);
       } else if (key === "p" && CLIENT_ID) {
@@ -63,7 +63,8 @@ export function VideoActions({ theme, shown }: { theme: Theme; shown: boolean })
           className={styles.icon}
           aria-label={marked ? "Retirer le signet" : "Mettre en signet"}
           aria-pressed={!!marked}
-          aria-keyshortcuts="M"
+          aria-keyshortcuts="Shift+M"
+          title={marked ? "Retirer le signet (Maj+M)" : "Mettre en signet (Maj+M)"}
           {...stop}
           onClick={(e) => {
             e.stopPropagation();
