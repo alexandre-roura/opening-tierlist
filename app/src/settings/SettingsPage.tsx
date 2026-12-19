@@ -1,5 +1,6 @@
 import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
 import { Link } from "react-router";
+import { AutosaveRows } from "../autosave/AutosaveRows";
 import { type Backup, backupFileName, exportBackup, parseBackup } from "../db/backup";
 import { db } from "../db/db";
 import { useTiers } from "../db/hooks";
@@ -154,6 +155,7 @@ export function SettingsPage() {
             <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={onFile} />
           </div>
         </Row>
+        <AutosaveRows />
         <Row label="Autre appareil">
           <button
             type="button"

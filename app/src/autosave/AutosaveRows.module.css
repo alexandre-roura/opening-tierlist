@@ -1,0 +1,16 @@
+@layer components {
+  /* As tall as a button, so the row keeps the height of its neighbours. */
+  .saved {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    font-size: 0.875rem;
+    font-feature-settings: "tnum" 1;
+  }
+
+  @media (max-width: 560px) {
+    .saved {
+      min-height: 0;
+    }
+  }
+}
