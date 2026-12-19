@@ -127,7 +127,7 @@
 
   .row {
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem 5.5rem 2.75rem 6rem;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem 5.5rem 3.8rem 6rem;
     gap: var(--space-base);
     align-items: center;
     padding: 0.5rem var(--space-card-pad);

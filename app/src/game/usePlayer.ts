@@ -4,6 +4,7 @@ import { clipRange, fromFrac, type Mode, type Range, resumeAt, shouldLoop } from
 import { fadeMs, ramp } from "../player/fade";
 import { largeCover } from "../player/media";
 import { YoutubeMedia } from "../player/youtube";
+import { sourceFailed, sourceLoaded } from "../reports/autoReport";
 import { useUi } from "../state/ui";
 
 /** Ce que le lecteur pilote : le <video>, ou le clip YouTube de secours qui l'imite. */
@@ -183,7 +184,11 @@ export function usePlayer(
       const onMeta = () => {
         stopWatch();
         if (fadingOut.current) return;
-        if (m.duration > 0 && isMirror(sources.current[attempt.current] ?? "")) mirrorDown = false;
+        const loaded = sources.current[attempt.current];
+        if (m.duration > 0 && loaded) {
+          if (isMirror(loaded)) mirrorDown = false;
+          sourceLoaded(loaded);
+        }
         setDuration(finiteOrUndefined(m.duration));
         if (startAt.current !== null) {
           m.currentTime = startAt.current;
@@ -222,12 +227,21 @@ export function usePlayer(
         ["play", onPlay],
         ["pause", onPause],
         ["ended", onEnded],
-        ["error", onError],
+        ["error", () => onFailure(true)],
       ];
       for (const [e, f] of events) m.addEventListener(e, f);
       return () => {
         for (const [e, f] of events) m.removeEventListener(e, f);
       };
+    };
+    // Une vraie panne (`real`) peut finir en signalement ; le miroir éteint n'en est pas une : c'est tout le PC.
+    const onFailure = (real: boolean) => {
+      const th = themeRef.current;
+      const failed = sources.current[attempt.current];
+      if (!fadingOut.current && th && failed && !isMirror(failed)) {
+        sourceFailed(th.id, failed, real, media.current === v ? v.error : null);
+      }
+      onError();
     };
     // Fichier introuvable, serveur en panne ou intégration refusée : on passe au filet de secours suivant, au
     // même moment de l'opening. La piste audio s'affiche avec la couverture de l'anime.
@@ -273,7 +287,7 @@ export function usePlayer(
       watchLoad();
       v.play().catch(() => {});
     };
-    fail.current = onError;
+    fail.current = () => onFailure(false);
     const unbind = bind(v);
     return () => {
       unbind();
@@ -485,6 +499,15 @@ export function usePlayer(
   /** The volume the user chose (0 when muted), not the one a fade is passing through. */
   const volume = useCallback(() => (media.current?.muted ? 0 : userVolume.current), []);
 
+  /** Le fichier qui joue ; undefined tant que rien n'est chargé. */
+  const source = useCallback(
+    () =>
+      !fadingOut.current && media.current && media.current.duration > 0
+        ? sources.current[attempt.current]
+        : undefined,
+    [],
+  );
+
   return {
     time,
     range: rangeFor(mode, duration),
@@ -496,5 +519,6 @@ export function usePlayer(
     setVolume,
     volume,
     onYoutube,
+    source,
   };
 }

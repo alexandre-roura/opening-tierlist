@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
+import { db } from "../db/db";
 import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
 import { audioFallback, isMirror, LOAD_TIMEOUT_MS, sourcesFor, usePlayer } from "./usePlayer";
@@ -698,5 +699,73 @@ describe("player fixes", () => {
     });
     expect(video.getAttribute("poster")).toBe("https://s4.anilist.co/x/cover/large/b.png");
     expect(video.dataset.audio).toBe("");
+  });
+});
+
+describe("automatic reports", () => {
+  const V = "https://v.animethemes.moe";
+  const withAlternate = { ...mk("a"), video: { url: `${V}/A.webm`, alternates: [`${V}/A-NC.webm`] } };
+  const fire = (video: HTMLVideoElement, type: string) =>
+    act(() => {
+      video.dispatchEvent(new Event(type));
+    });
+  /** Laisse une écriture éventuelle aboutir avant de lire. */
+  const reports = async () => {
+    await new Promise((r) => setTimeout(r, 20));
+    return db.reports.toArray();
+  };
+  beforeEach(async () => {
+    await db.reports.clear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  /** A player whose first source loaded: the failures of earlier tests are settled. */
+  async function ready() {
+    const s = setup(() => Promise.resolve(), withAlternate);
+    await flush();
+    fire(s.video, "loadedmetadata");
+    return s;
+  }
+
+  it("a broken file is reported once the fallback plays, without a toast", async () => {
+    useUi.setState({ toast: null });
+    const { video, hook } = await ready();
+    expect(hook.result.current.source()).toBe(`${V}/A.webm`);
+    fire(video, "error");
+    expect(await reports()).toEqual([]);
+    fire(video, "loadedmetadata");
+    expect(await reports()).toMatchObject([
+      { themeId: "a", type: "video", auto: true, source: `${V}/A.webm` },
+    ]);
+    expect(hook.result.current.source()).toBe(`${V}/A-NC.webm`);
+    expect(useUi.getState().toast).toBeNull();
+  });
+
+  it("offline, or with the download cut: nothing", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const first = await ready();
+    fire(first.video, "error");
+    fire(first.video, "loadedmetadata");
+    expect(await reports()).toEqual([]);
+    online.mockReturnValue(true);
+    const { video } = await ready();
+    Object.defineProperty(video, "error", { value: { code: 2 }, configurable: true });
+    fire(video, "error");
+    fire(video, "loadedmetadata");
+    expect(await reports()).toEqual([]);
+  });
+
+  it("a source that only took too long: nothing", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { video } = await ready();
+    fire(video, "error");
+    act(() => vi.advanceTimersByTime(LOAD_TIMEOUT_MS + 1));
+    vi.useRealTimers();
+    const next = await ready();
+    fire(next.video, "loadedmetadata");
+    expect(await reports()).toEqual([]);
   });
 });

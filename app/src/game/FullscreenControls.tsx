@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import type { Theme } from "../catalog/types";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode, Range } from "../player/clip";
@@ -34,6 +34,8 @@ type Props = {
   onExit: () => void;
   tiers?: readonly TierDef[];
   onRank?: (tier: Tier) => void;
+  /** Commandes rares, en haut à droite. */
+  actions?: ReactNode;
 };
 
 /**
@@ -63,8 +65,11 @@ export function FullscreenControls(p: Props) {
       onDoubleClick={(e) => e.stopPropagation()}
     >
       <div className={styles.top} data-controls>
-        <p className={styles.title}>{p.theme.song.title}</p>
-        <p className={styles.anime}>{p.theme.anime.titleFr ?? p.theme.anime.title}</p>
+        <div className={styles.names}>
+          <p className={styles.title}>{p.theme.song.title}</p>
+          <p className={styles.anime}>{p.theme.anime.titleFr ?? p.theme.anime.title}</p>
+        </div>
+        {p.actions}
       </div>
       <div className={styles.bottom} data-controls data-no-drag>
         <SeekBar range={p.range} time={p.time} onSeek={p.onSeek} />

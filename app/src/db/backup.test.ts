@@ -93,6 +93,26 @@ describe("exportBackup", () => {
     expect(await db.ratings.count()).toBe(0);
   });
 
+  it("carries the reports; an older backup without them is still valid and keeps the current ones", async () => {
+    const report = { themeId: "T01-OP1", type: "video", at: 5, auto: true, source: "u" } as const;
+    await db.reports.put(report);
+    const b = await exportBackup();
+    expect(b.reports).toEqual([report]);
+    await db.reports.clear();
+    const parsed = parseBackup(JSON.stringify(b));
+    await restoreBackup(parsed as NonNullable<typeof parsed>);
+    expect(await db.reports.toArray()).toEqual([report]);
+
+    const { reports: _, ...old } = b;
+    const parsedOld = parseBackup(JSON.stringify(old));
+    expect(parsedOld).not.toBeNull();
+    await restoreBackup(parsedOld as NonNullable<typeof parsedOld>);
+    expect(await db.reports.toArray()).toEqual([report]);
+
+    await restoreBackup({ ...b, reports: [] });
+    expect(await db.reports.count()).toBe(0);
+  });
+
   it("has the header fields", async () => {
     const b = await exportBackup(new Date("2026-12-03T10:00:00Z"));
     expect(b.app).toBe("opening-tierlist");
@@ -180,6 +200,14 @@ describe("parseBackup", () => {
     expect(bad({ ratings: [{ scores: { 2: 3 } }] })).toBeNull();
     expect(bad({ ratings: [{ themeId: "T01-OP1", scores: { 2: 7 } }] })).toBeNull();
     expect(bad({ ratings: {} })).toBeNull();
+    const report = { themeId: "T01-OP1", type: "clip", at: 1, auto: false };
+    expect(bad({ reports: [report] })).not.toBeNull();
+    expect(bad({ reports: [{ ...report, source: "youtube:x" }] })).not.toBeNull();
+    expect(bad({ reports: [{ ...report, type: "autre" }] })).toBeNull();
+    expect(bad({ reports: [{ ...report, at: "1" }] })).toBeNull();
+    expect(bad({ reports: [{ ...report, auto: undefined }] })).toBeNull();
+    expect(bad({ reports: [{ ...report, source: 1 }] })).toBeNull();
+    expect(bad({ reports: {} })).toBeNull();
   });
 
   it("rejects history entries that undo could not read", async () => {
@@ -268,6 +296,12 @@ describe("wipeProgress", () => {
     await db.ratings.put({ themeId: "T01-OP1", scores: { 1: 3 } });
     await wipeProgress();
     expect(await db.ratings.count()).toBe(1);
+  });
+
+  it("keeps the reports", async () => {
+    await db.reports.put({ themeId: "T01-OP1", type: "version", at: 1, auto: false });
+    await wipeProgress();
+    expect(await db.reports.count()).toBe(1);
   });
 
   it("restore brings back placements, queue and history", async () => {

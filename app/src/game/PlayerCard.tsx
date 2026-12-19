@@ -12,6 +12,7 @@ import {
 import type { Theme } from "../catalog/types";
 import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
+import { ReportButton } from "../reports/ReportButton";
 import { useUi } from "../state/ui";
 import { VideoActions } from "../youtubeMusic/VideoActions";
 import { FullscreenControls } from "./FullscreenControls";
@@ -86,7 +87,9 @@ export function PlayerCard({
   const rating = ratingOpen;
 
   const { toggle, setMode, position, seekBy } = player;
-  const taps = useScreenTaps({ playing, toggle, seekBy });
+  // « Signaler » ouvert : les contrôles de la vidéo ne s'effacent pas.
+  const [reporting, setReporting] = useState(false);
+  const taps = useScreenTaps({ playing: playing && !reporting, toggle, seekBy });
   const { show: showControls, hide: hideControls } = taps;
   // Fullscreen: the controls come up on entering it and at each mouse move or key; leaving it puts them away.
   useEffect(() => {
@@ -137,6 +140,16 @@ export function PlayerCard({
     full.toggle();
   };
 
+  const report = (
+    <ReportButton
+      key={theme.id}
+      themeId={theme.id}
+      source={player.source}
+      onHold={setReporting}
+      fullscreen={full.active}
+    />
+  );
+
   // Children keep their positions in both modes (conditional slots, never a different wrapper): the same
   // <video> stays mounted, so nothing reloads or restarts.
   return (
@@ -179,7 +192,11 @@ export function PlayerCard({
               {taps.seek.total} s
             </span>
           )}
-          {!floating && !full.active && <VideoActions theme={theme} shown={taps.shown} />}
+          {!floating && !full.active && (
+            <VideoActions theme={theme} shown={taps.shown || reporting}>
+              {report}
+            </VideoActions>
+          )}
           {full.active && (
             <FullscreenControls
               theme={theme}
@@ -199,6 +216,7 @@ export function PlayerCard({
               onExit={full.toggle}
               tiers={tiers}
               onRank={onRank}
+              actions={report}
             />
           )}
           {!floating && !full.active && full.available && (

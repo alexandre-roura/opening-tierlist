@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Theme } from "../catalog/types";
-import { DEFAULT_FILTERS, filterThemes, rowsFor, tierCounts } from "./filter";
+import { DEFAULT_FILTERS, type Filters, filterThemes, rowsFor, tierCounts } from "./filter";
 
 const mk = (
   id: string,
@@ -79,6 +79,20 @@ describe("filterThemes", () => {
     expect(ids({ seen: "none" })).toEqual(["Frieren-OP1"]);
     expect(ids({ wave: 2 })).toEqual(["Frieren-OP1"]);
     expect(ids({ decade: 2000 })).toEqual(["Naruto-OP1", "Gintama-OP1"]);
+  });
+
+  it("filters the reported openings, all types or one", () => {
+    const reports = new Map([
+      ["Gintama-OP1", ["video", "clip"] as const],
+      ["Naruto-OP1", ["version"] as const],
+    ]);
+    const ids = (report: Filters["report"]) =>
+      filterThemes(rows, { ...DEFAULT_FILTERS, report }, [], undefined, reports)
+        .map((r) => r.theme.id)
+        .sort();
+    expect(ids("any")).toEqual(["Gintama-OP1", "Naruto-OP1"]);
+    expect(ids("clip")).toEqual(["Gintama-OP1"]);
+    expect(ids("all")).toHaveLength(rows.length);
   });
 
   it("sorts by anime, year (newest first) or tier", () => {

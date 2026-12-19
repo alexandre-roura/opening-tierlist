@@ -16,7 +16,7 @@ export function getCatalog(): ReturnType<typeof loadCatalog> {
   return catalog;
 }
 
-const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers, db.ratings];
+const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers, db.ratings, db.reports];
 
 function snapshotOf(t: Theme): Snapshot {
   return { song: t.song.title, anime: t.anime.titleFr ?? t.anime.title, thumb: t.thumb };
@@ -98,6 +98,14 @@ export function ensureCurrent(): Promise<string | null> {
       if (target === r.themeId) continue;
       await db.ratings.delete(r.themeId);
       if (!(await db.ratings.get(target))) await db.ratings.put({ ...r, themeId: target });
+    }
+    // Reports too; on a collision the latest one stays.
+    for (const r of await db.reports.toArray()) {
+      const target = resolveId(r.themeId, aliases);
+      if (target === r.themeId) continue;
+      await db.reports.delete([r.themeId, r.type]);
+      const own = await db.reports.get([target, r.type]);
+      if (!own || own.at < r.at) await db.reports.put({ ...r, themeId: target });
     }
     if (state.current) {
       const target = resolveId(state.current, aliases);

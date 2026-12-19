@@ -31,6 +31,19 @@ export type HighlightOverride = { themeId: string; start: number };
 /** The criteria scores given to an opening (« Noter »), kept for its next listen. */
 export type RatingRow = { themeId: string; scores: Scores };
 
+/** Ce qui ne va pas : le fichier, la version (longue, doublée…) ou le moment choisi pour l'extrait. */
+export type ReportType = "video" | "version" | "clip";
+export const REPORT_TYPES: readonly ReportType[] = ["video", "version", "clip"];
+export type Report = {
+  themeId: string;
+  type: ReportType;
+  at: number;
+  /** Posé par le lecteur après une panne, pas à la main. */
+  auto: boolean;
+  /** Le fichier en cause : celui qui jouait, ou celui qui est tombé en panne. Absent s'il n'est pas connu. */
+  source?: string;
+};
+
 export const HISTORY_LIMIT = 30;
 
 const V1 = {
@@ -56,6 +69,7 @@ export class TierDB extends Dexie {
   highlightOverrides!: EntityTable<HighlightOverride, "themeId">;
   tiers!: EntityTable<TierDef, "id">;
   ratings!: EntityTable<RatingRow, "themeId">;
+  reports!: Table<Report, [string, ReportType]>;
 
   constructor(name = "opening-tierlist") {
     super(name);
@@ -66,6 +80,7 @@ export class TierDB extends Dexie {
       .upgrade((tx) => seedTiers(tx.table("tiers")));
     // A new table only: nothing to move, every other row stays as it is.
     this.version(3).stores({ ...V1, tiers: "id", ratings: "themeId" });
+    this.version(5).stores({ reports: "[themeId+type], themeId" });
     // Dexie runs `upgrade` only on an existing database; a new one (first visit, dev reset) is populated.
     this.on("populate", (tx) => seedTiers(tx.table("tiers")));
   }

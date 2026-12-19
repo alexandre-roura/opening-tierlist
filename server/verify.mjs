@@ -1,6 +1,7 @@
 // Vérifie le dossier des vidéos : un fichier par opening du catalogue, complet, lisible, à la bonne résolution,
-// sans doublon ni fichier en trop. Écrit <MEDIA_DIR>/verify-report.md. Usage : node server/verify.mjs [--deep]
+// sans doublon ni fichier en trop. Écrit <MEDIA_DIR>/verify-report.md. Usage : node server/verify.mjs [--deep] [--reports <export.json>]
 // --deep décode chaque vidéo en entier avec ffmpeg (plus long) pour trouver les fichiers abîmés.
+// --reports ajoute les signalements d'un export de l'app (Paramètres, « Exporter »).
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
@@ -8,10 +9,18 @@ import { readdir, stat, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { CATALOG, MEDIA_DIR } from "./config.mjs";
 import { readJson } from "./io.mjs";
+import { describeReports, readReports } from "./lib.mjs";
 
 const run = promisify(execFile);
 const deep = process.argv.includes("--deep");
 const catalog = await readJson(CATALOG);
+const reportsAt = process.argv.findIndex((a) => a === "--reports" || a.startsWith("--reports="));
+let reports = null;
+if (reportsAt !== -1) {
+  const file = process.argv[reportsAt].slice("--reports=".length) || process.argv[reportsAt + 1];
+  if (!file || file.startsWith("--")) throw new Error("--reports attend un fichier : l'export JSON de l'app");
+  reports = describeReports(readReports(await readJson(file)), catalog);
+}
 const plan = await readJson(`${MEDIA_DIR}/plan.json`);
 const sources = await readJson(`${MEDIA_DIR}/sources.json`, {});
 const planById = new Map(plan.map((p) => [p.id, p]));
@@ -33,6 +42,8 @@ for (const t of catalog.themes) {
   const p = planById.get(t.id);
   const row = { id: t.id, expected: p?.resolution ?? null, status: "ok", notes: [] };
   rows.push(row);
+  const reported = reports?.notes.get(t.id);
+  if (reported) row.notes.push(`signalé : ${reported.join(" + ")}`);
   if (!files.has(file)) {
     row.status = "manquant";
     problems.push(`${t.id} : fichier manquant`);
@@ -105,8 +116,10 @@ const md = [
   `- En 1080p : ${rows.filter((r) => r.height >= 1080).length}, en dessous : ${below.length}`,
   `- Taille totale : ${(total / 1e9).toFixed(2)} Go`,
   `- Problèmes : ${problems.length}`,
+  ...(reports ? [`- Signalements : ${reports.lines.length}`] : []),
   ``,
   ...(problems.length ? ["## Problèmes", "", ...problems.map((p) => `- ${p}`), ""] : []),
+  ...(reports?.lines.length ? ["## Signalements", "", ...reports.lines, ""] : []),
   `## Sous 1080p`,
   "",
   ...below.map((r) => `- ${r.id} : ${r.height}p`),

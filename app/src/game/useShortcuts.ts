@@ -17,9 +17,9 @@ export type ShortcutHandlers = {
   onRate?(): void;
 };
 
-// Widgets that own their keys: text fields, the seek bar, the tier colour picker (arrows, Space, Enter).
+// Widgets that own their keys: text fields, the seek bar, the tier colour picker, an open menu (arrows, Space, Enter).
 const TYPING =
-  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup]";
+  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup], [role=menu]";
 // Space/Enter activate buttons and start dnd-kit keyboard drags ([aria-roledescription]) — but only when the
 // focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.
 const OWNS_SPACE = "button, a[href], [role=button], [aria-roledescription]";

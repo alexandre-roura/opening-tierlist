@@ -344,6 +344,14 @@ La carte entière (vidéo, titre, boutons) est la chose qu'on attrape.
 - **Flottant :** voir Layout ; entre avec une montée de 1rem et un fondu (0.35s).
 - **Réécoute :** un clic sur une case d'opening (ou `R` sur la case qui a le focus) charge cet opening dans la carte, en extrait ; l'opening en cours attend et reprend dans sa version et à son temps au retour. Au-dessus du titre, un bandeau d'une ligne : « Réécoute · classé en » en encre (0.8rem) suivi d'une pastille du libellé du tier (fond pastel du tier, encre de tier, 700, coins de 6px : la seule couleur de tier hors du tableau, permise parce qu'elle désigne un rang), et à droite un bouton d'outils « Retour à la partie ». Passer disparaît (Lecture/Pause prend la rangée) ; dans le lecteur flottant, sans bandeau, sa place devient « Retour ». La case réécoutée porte un anneau encre de 2px, à l'intérieur de la case. Classer (glisser la carte, case de tier, chiffres, lettre) déplace l'opening réécouté ; `→`, `Échap` et « Retour à la partie » reviennent à la partie. Une case retirée du catalogue (sans vidéo) ne se réécoute pas.
 
+### Signaler
+Une action rare : un triangle d'alerte parmi les icônes sur la vidéo (à gauche des autres), visible comme elles au survol, au clavier et au toucher ; en plein écran, la même icône nue en haut à droite, centrée sur la première ligne du titre. Absente du lecteur flottant.
+- **Icône :** contour au repos, pleine (point d'exclamation en creux) quand l'opening porte un signalement, posé à la main ou par le lecteur.
+- **Menu :** trois choix (« Mauvaise vidéo », « Mauvaise version », « Mauvais extrait »), rangées de 2.5rem (2.75rem au doigt), Body small en 600, coche à droite pour un type déjà signalé. Surface carte, filet, coins de 10px, ombre « Flottant », aligné à droite sous l'icône, au premier plan (il dépasse de la vidéo sur téléphone). En plein écran : fond écran, filet clair.
+- **Comportement :** un choix signale et ferme ; un type coché se retire. Toast avec « Annuler ». Flèches, `Échap`, clic dehors ou défilement. Les contrôles de la vidéo restent tant qu'il est ouvert.
+- **Liste :** le triangle en contour parmi les marques de la rangée ; le filtre « Signalement » n'existe que s'il y a au moins un signalement.
+- **Automatique :** une panne de fichier se signale sans toast ni message.
+
 ### Barre de lecture
 Comme dans un lecteur ordinaire.
 - **Piste :** 4px, pilule, couleur filet ; passe à 6px au survol ou pendant qu'on cherche. Zone cliquable de 1.25rem de haut.
