@@ -60,7 +60,7 @@ Pipeline (depuis `pipeline/`) :
 
 ## Conventions
 
-- YouTube Music (page Musique, signets, popup playlists) : `app/src/youtubeMusic/`, tout est décrit dans `docs/youtube-music.md`. Touches du lecteur réservées : F, I, M, N, P, R (jamais un tier).
+- YouTube Music (page Musique, signets, popup playlists) : `app/src/youtubeMusic/`, tout est décrit dans `docs/youtube-music.md`. Touches réservées (jamais un tier) : F, I, J, L, M, N, P, R, V. Aussi : Maj+M (signet), ↑ ↓ (volume), / (recherche), Ctrl+Z, Ctrl+Maj+Z ou Ctrl+Y (rétablir).
 
 - Racine CSS à 15 px (`1rem` = 15 px, calculs JS compris). Couleurs et mesures : seulement les tokens de `DESIGN.md` / `app/src/styles/tokens.css`. La couleur est réservée aux tiers.
 - Aucun prochain opening n'apparaît dans le DOM.
