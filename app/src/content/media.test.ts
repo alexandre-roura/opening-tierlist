@@ -19,9 +19,9 @@ describe("media", () => {
     expect(CRITERIA.map((c) => c.n)).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it("kinds: image, image, none, video, none; popup media are images", () => {
-    expect(CRITERIA.map((c) => c.media?.kind ?? null)).toEqual(["image", "image", null, "video", null]);
-    expect(all.filter((m) => m.kind === "image")).toHaveLength(4);
+  it("kinds: image, image, image, video, none; popup media are images", () => {
+    expect(CRITERIA.map((c) => c.media?.kind ?? null)).toEqual(["image", "image", "image", "video", null]);
+    expect(all.filter((m) => m.kind === "image")).toHaveLength(5);
   });
 
   it("every url is https and remote", () => {
@@ -42,6 +42,9 @@ describe("media", () => {
     expect(CRITERIA[0]?.media).toMatchObject({ src: "https://media.tenor.com/Ldo8K8OS9T4AAAAd/k-on.gif" });
     expect(CRITERIA[1]?.media).toMatchObject({
       src: "https://media.tenor.com/cdkTE6EwKFAAAAAd/zidane-c%27est-les-%C3%A9motions.gif",
+    });
+    expect(CRITERIA[2]?.media).toMatchObject({
+      src: "https://media.tenor.com/XztwMF83LlIAAAAd/mai-headpats.gif",
     });
     expect(CRITERIA[3]?.media).toMatchObject({
       kind: "video",

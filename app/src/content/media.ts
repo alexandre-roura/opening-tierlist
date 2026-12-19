@@ -32,7 +32,15 @@ export const CRITERIA: readonly Criterion[] = [
       label: "Zidane, « c'est les émotions »",
     },
   },
-  { n: 3, title: "Le trigger, l'intro", media: null },
+  {
+    n: 3,
+    title: "Le trigger, l'intro",
+    media: {
+      kind: "image",
+      src: "https://media.tenor.com/XztwMF83LlIAAAAd/mai-headpats.gif",
+      label: "Bunny Girl Senpai, Mai et Sakuta",
+    },
+  },
   {
     n: 4,
     title: "Le visuel",
