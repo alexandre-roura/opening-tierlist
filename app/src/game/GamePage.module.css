@@ -7,6 +7,12 @@
     margin: var(--space-section) 0 0.6rem;
   }
 
+  .headingTools {
+    position: relative;
+    display: flex;
+    gap: var(--space-tight);
+  }
+
   .heading {
     margin: 0;
     font-size: 1rem;

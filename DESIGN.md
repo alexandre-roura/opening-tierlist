@@ -424,6 +424,12 @@ Plein écran sur fond papier, sans en-tête.
 - **Groupe segmenté :** un contour filet de 6px autour de boutons collés (écart 2px), Label en encre, fond rangée au survol, choix en cours en fond encre et texte papier (`aria-pressed`). Sert à « Durée de l'extrait » (15, 20, 25, 30 s) et « Version au lancement » (Intro, Extrait, Complet).
 - **Actions :** boutons d'outils (« Revoir l'intro », « Modifier les tiers », « Exporter », « Importer », « Tout effacer », ce dernier en encre comme les autres). « Tout effacer » et l'import passent par le toast avec « Annuler », affiché 8 s ; un fichier refusé donne « Fichier non reconnu », sans « Annuler ».
 
+### Duel
+- **Entrée :** bouton d'outils « Duel », à gauche de « Modifier les tiers », seulement si un tier contient au moins deux openings. Il ouvre une petite surface carte (filet, aucune ombre) avec ces tiers, chacun dans son pastel.
+- **Écran :** plein écran sur papier. « Duel » et le tier à gauche, « Annuler » et « Retour » à droite, puis une barre d'avancement de 4px (piste filet, remplissage encre), sans chiffre visible.
+- **Face-à-face :** deux cartes égales, côte à côte, empilées sur un téléphone tenu droit ; les vidéos perdent de la hauteur avant que l'écran ne défile. Une seule joue ; l'autre reste sur sa vignette avec le rond de lecture. « Choisir » occupe la largeur de la carte, avec la flèche du clavier, masquée au doigt. Choix : bouton en encre et autre carte à 35 %, 260 ms.
+- **Fin :** la rangée du tier, en haut, avec des cases de 8rem (5.5rem sur téléphone), et « Recommencer ». Aucun message.
+
 ### Cadre de média
 Le contenant des GIF et vidéos (Tenor, YouTube sans cookie, AnimeThemes, jamais copiés dans le dépôt) : un cadre 16:9 fond rangée, coins de 8px, média plein cadre et muet. Aucune légende visible : le libellé du média n'est que le nom accessible du cadre. Si le média échoue, il est retiré et le cadre vide reste ; un critère sans média montre le cadre vide. Seule la diapositive visible (et celle qui part) charge son média.
 

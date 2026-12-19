@@ -22,8 +22,14 @@ import { SeekBar } from "./SeekBar";
 import { usePlayer } from "./usePlayer";
 import { useScreenTaps } from "./useScreenTaps";
 
-/** What the page drives from the keyboard (Space, F and I), and where playback is (to come back to it). */
-export type PlayerControls = { toggle(): void; switchMode(): void; selectIntro(): void; position(): number };
+/** What the page drives from the keyboard (Space, F and I), where playback is (to come back to it), its volume. */
+export type PlayerControls = {
+  toggle(): void;
+  switchMode(): void;
+  selectIntro(): void;
+  position(): number;
+  volume(): number;
+};
 
 /** Replaying an already ranked opening: the tier it sits in, read live (rename, recolour, move). */
 export type ReplayInfo = { label: string; color: TierColor };
@@ -85,7 +91,7 @@ export function PlayerCard({
   useEffect(() => closeRating, [theme.id, closeRating]);
   const rating = ratingOpen;
 
-  const { toggle, setMode, position, seekBy } = player;
+  const { toggle, setMode, position, seekBy, volume } = player;
   const taps = useScreenTaps({ playing, toggle, seekBy });
   const { show: showControls, hide: hideControls } = taps;
   // Fullscreen: the controls come up on entering it and at each mouse move or key; leaving it puts them away.
@@ -115,8 +121,9 @@ export function PlayerCard({
       switchMode: () => setMode(useUi.getState().mode === "clip" ? "full" : "clip"),
       selectIntro: () => setMode("intro"),
       position,
+      volume,
     }),
-    [toggle, setMode, position],
+    [toggle, setMode, position, volume],
   );
 
   // A click on the screen waits for a possible second one: a double-click goes fullscreen without a pause blip.

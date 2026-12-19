@@ -1,3 +1,4 @@
+import { isDuelState } from "../domain/duel";
 import type { QueueState, SkipEntry } from "../domain/queue";
 import { isScores } from "../domain/rating";
 import { isTierColor, MAX_TIERS, type TierDef } from "../domain/tiers";
@@ -9,6 +10,7 @@ import {
   type RatingRow,
   type SettingRow,
 } from "./db";
+import { allDuels, type DuelRow, isDuelRow, putDuels } from "./duelRows";
 
 export const BACKUP_SCHEMA = 1;
 
@@ -25,6 +27,8 @@ export type Backup = {
   highlightOverrides: HighlightOverride[];
   /** Optional: backups made before the ratings existed have none. */
   ratings?: RatingRow[];
+  /** Optional: the tiers' duels under way, or done. */
+  duels?: DuelRow[];
 };
 
 const ALL_TABLES = () => [
@@ -52,6 +56,7 @@ export function exportBackup(now = new Date()): Promise<Backup> {
     settings: await db.settings.toArray(),
     highlightOverrides: await db.highlightOverrides.toArray(),
     ratings: await db.ratings.toArray(),
+    duels: await allDuels(),
   }));
 }
 
@@ -106,6 +111,14 @@ function isHistory(v: unknown): v is HistoryEntry {
   if (v.kind === "tier-delete") {
     return isTier(v.tier) && Array.isArray(v.moved) && v.moved.every(isPlacementShape);
   }
+  if (v.kind === "duel") {
+    return (
+      isStr(v.tier) &&
+      Array.isArray(v.before) &&
+      v.before.every(isPlacementShape) &&
+      (v.duelBefore === null || isDuelState(v.duelBefore))
+    );
+  }
   const placementOrNull = (p: unknown) => p === null || isPlacementShape(p);
   return (
     (v.kind === "rank" || v.kind === "move" || v.kind === "skip") &&
@@ -139,16 +152,19 @@ export function parseBackup(text: string): Backup | null {
   if (!(highlightOverrides as unknown[]).every(isOverride)) return null;
   const { ratings } = data;
   if (ratings !== undefined && !(Array.isArray(ratings) && ratings.every(isRating))) return null;
+  const { duels } = data;
+  if (duels !== undefined && !(Array.isArray(duels) && duels.every(isDuelRow))) return null;
   return data as Backup;
 }
 
 /**
  * Replaces every table with the backup's rows, in one transaction. A backup made before the notes existed (no
- * `ratings` field) leaves the current notes as they are.
+ * `ratings` field) leaves the current notes as they are; likewise for the duels.
  */
 export function restoreBackup(b: Backup): Promise<void> {
   return db.transaction("rw", ALL_TABLES(), async () => {
     const replaced = b.ratings === undefined ? ALL_TABLES().filter((t) => t !== db.ratings) : ALL_TABLES();
+    const duels = b.duels ?? (await allDuels());
     await Promise.all(replaced.map((t) => t.clear()));
     await db.tiers.bulkPut(b.tiers);
     await db.placements.bulkPut(b.placements);
@@ -158,6 +174,7 @@ export function restoreBackup(b: Backup): Promise<void> {
     await db.settings.bulkPut(b.settings);
     await db.highlightOverrides.bulkPut(b.highlightOverrides);
     if (b.ratings !== undefined) await db.ratings.bulkPut(b.ratings);
+    await putDuels(duels);
   });
 }
 
@@ -176,6 +193,7 @@ export function restoreProgress(b: Backup): Promise<void> {
     await db.history.bulkPut(b.history);
     await db.skipped.bulkPut(b.skipped);
     if (b.queue !== null) await db.meta.put({ key: "queue", value: b.queue });
+    await putDuels(b.duels ?? []);
   });
 }
 

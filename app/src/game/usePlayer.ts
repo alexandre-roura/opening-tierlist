@@ -18,7 +18,7 @@ type Media = EventTarget & {
 };
 
 const finiteOrUndefined = (d: number) => (Number.isFinite(d) ? d : undefined);
-const isMuteForced = () => new URLSearchParams(location.search).has("mute");
+export const isMuteForced = () => new URLSearchParams(location.search).has("mute");
 const reducedMotion = () =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -40,6 +40,11 @@ export const isMirror = (url: string, mediaBase = MEDIA_BASE): boolean =>
 
 // The mirror failed or hung once: for the rest of the session it comes after the AnimeThemes files.
 let mirrorDown = false;
+
+/** A source answered or failed in another player (the duels): the mirror's state is shared. */
+export function noteSource(url: string, ok: boolean): void {
+  if (isMirror(url)) mirrorDown = !ok;
+}
 
 /**
  * Filets de secours d'un opening, dans l'ordre : le miroir local (`<base>/<id>.webm`), la vidéo AnimeThemes,

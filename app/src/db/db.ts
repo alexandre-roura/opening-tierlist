@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable, type Table } from "dexie";
+import type { DuelState } from "../domain/duel";
 import type { QueueState, SkipEntry } from "../domain/queue";
 import type { Scores } from "../domain/rating";
 import { DEFAULT_TIERS, type Tier, type TierDef } from "../domain/tiers";
@@ -24,7 +25,16 @@ export type TierDeleteEntry = {
   tier: TierDef;
   moved: Placement[];
 };
-export type HistoryEntry = PlacementEntry | TierDeleteEntry;
+/** Undo of a visit to a tier's duels: its placements and the state of its duels, as they were before. */
+export type DuelEntry = {
+  id?: number;
+  at: number;
+  kind: "duel";
+  tier: Tier;
+  before: Placement[];
+  duelBefore: DuelState | null;
+};
+export type HistoryEntry = PlacementEntry | TierDeleteEntry | DuelEntry;
 export type MetaRow = { key: string; value: QueueState };
 export type SettingRow = { key: string; value: unknown };
 export type HighlightOverride = { themeId: string; start: number };

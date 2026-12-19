@@ -4,6 +4,7 @@ import { byOrder, keyAt } from "../domain/order";
 import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
 import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
 import { db, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
+import { writeDuel } from "./duelRows";
 import { askPersistentStorage } from "./persist";
 
 let catalog = loadCatalog();
@@ -42,13 +43,15 @@ async function draw(state: QueueState): Promise<string | null> {
 // Omit distributed over the union, so each kind keeps its own fields.
 type NewEntry<E = HistoryEntry> = E extends HistoryEntry ? Omit<E, "id" | "at"> : never;
 
-async function pushHistory(entry: NewEntry): Promise<void> {
-  await db.history.add({ ...entry, at: Date.now() });
+/** Adds an entry (the oldest ones go past HISTORY_LIMIT); resolves to its id. */
+export async function pushHistory(entry: NewEntry): Promise<number> {
+  const id = await db.history.add({ ...entry, at: Date.now() });
   const excess = (await db.history.count()) - HISTORY_LIMIT;
   if (excess > 0) {
     const keys = await db.history.orderBy("id").limit(excess).primaryKeys();
     await db.history.bulkDelete(keys);
   }
+  return id as number;
 }
 
 async function sortedTiers(): Promise<TierDef[]> {
@@ -204,6 +207,9 @@ export function undo(): Promise<HistoryEntry | null> {
       const order = i === -1 ? last.tier.order : keyAt(keys, i + 1);
       await db.tiers.put({ ...last.tier, order });
       await db.placements.bulkPut(last.moved);
+    } else if (last.kind === "duel") {
+      await db.placements.bulkPut(last.before);
+      await writeDuel(last.tier, last.duelBefore);
     } else {
       if (last.kind !== "skip") {
         if (last.before) await db.placements.put(last.before);
