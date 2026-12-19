@@ -3,7 +3,7 @@ import type { Theme } from "../catalog/types";
 import { clipRange, fromFrac, type Mode, type Range, resumeAt, shouldLoop } from "../player/clip";
 import { fadeMs, ramp } from "../player/fade";
 import { largeCover } from "../player/media";
-import { DEFAULT_SOUND, type Sound } from "../player/sound";
+import { DEFAULT_SOUND, type Sound, stepLevel } from "../player/sound";
 import { YoutubeMedia } from "../player/youtube";
 import { useUi } from "../state/ui";
 import { useSound } from "./useSound";
@@ -153,7 +153,9 @@ export function usePlayer(
     (m: Mode): Range =>
       rangeForNow.current(
         m,
-        media.current ? finiteOrUndefined(media.current.duration) : undefined,
+        // Fading out, the media is still the previous opening: the catalog's duration first, when it has one.
+        (fadingOut.current && themeRef.current?.video.duration) ||
+          (media.current ? finiteOrUndefined(media.current.duration) : undefined),
         clipLenRef.current,
       ),
     [],
@@ -445,6 +447,11 @@ export function usePlayer(
       const next = chooseVolume(vol);
       const m = media.current;
       if (!m) return;
+      // The opening fading out keeps fading: the next one comes in at the new volume.
+      if (fadingOut.current) {
+        if (next.muted) m.muted = true;
+        return;
+      }
       stopRamp();
       // Silent before the volume from before a mute comes back, never the other way round.
       if (next.muted) m.muted = true;
@@ -452,6 +459,15 @@ export function usePlayer(
       m.muted = isMuted();
     },
     [stopRamp, chooseVolume, isMuted],
+  );
+
+  /** One step of 10 % up or down, on round values. A muted player counts as 0. */
+  const stepVolume = useCallback(
+    (dir: 1 | -1) => {
+      const { volume, muted } = chosen.current;
+      setVolume(stepLevel(muted ? 0 : volume, dir));
+    },
+    [chosen, setVolume],
   );
 
   /** Mutes, or gives the volume from before back. Muted by the browser (autoplay), it only lifts that. */
@@ -517,6 +533,7 @@ export function usePlayer(
     setMode,
     position,
     setVolume,
+    stepVolume,
     toggleMute,
     /** The volume the user chose (0 when muted), not the one a fade is passing through. */
     volume: sound.muted ? 0 : sound.volume,

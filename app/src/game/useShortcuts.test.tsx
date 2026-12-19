@@ -15,6 +15,9 @@ function handlers(): ShortcutHandlers {
     onReplay: vi.fn(),
     onBack: vi.fn(),
     onRate: vi.fn(),
+    onMute: vi.fn(),
+    onJump: vi.fn(),
+    onVolume: vi.fn(() => true),
   };
 }
 
@@ -32,6 +35,11 @@ function Harness({
     <div>
       <div role="slider" aria-valuenow={0} tabIndex={0} data-testid="slider" />
       <input data-testid="input" />
+      <input type="range" data-testid="range" />
+      <dialog open>
+        <button type="button" data-testid="in-dialog" />
+      </dialog>
+      <div role="radiogroup" data-testid="radios" />
       {/* biome-ignore lint/a11y/useSemanticElements: mimics the dnd-kit card wrapper (role group) */}
       <div role="group" aria-roledescription="draggable" data-testid="drag" onKeyDown={onOwnKey} />
       <button type="button" data-testid="label">
@@ -250,6 +258,91 @@ describe("shortcuts", () => {
     fireEvent.keyDown(window, { key: "s", ctrlKey: true });
     fireEvent.keyDown(window, { key: "a", metaKey: true });
     expect(h.onRank).not.toHaveBeenCalled();
+  });
+
+  it("M mutes and J / L jump, once per press, never a rank even with a tier of that name", () => {
+    const h = handlers();
+    const tiers = ["M", "J", "L"].map((label, i) => ({ ...(DEFAULT_TIERS[i] as TierDef), label }));
+    render(<Harness h={h} tiers={tiers} />);
+    for (const key of ["m", "M", "j", "L"]) {
+      expect(fireEvent.keyDown(window, { key })).toBe(false);
+      fireEvent.keyDown(window, { key, repeat: true });
+    }
+    expect(h.onMute).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(h.onJump as () => void).mock.calls).toEqual([["left"], ["right"]]);
+    expect(h.onRank).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "3", code: "Digit3" });
+    expect(h.onRank).toHaveBeenCalledExactlyOnceWith(tiers[2]?.id);
+  });
+
+  it("Shift+M (the bookmark) and Ctrl, Alt or Cmd leave the sound keys alone", () => {
+    const h = handlers();
+    render(<Harness h={h} />);
+    for (const mod of ["shiftKey", "ctrlKey", "altKey", "metaKey"]) {
+      for (const key of ["m", "j", "l", "ArrowUp"]) fireEvent.keyDown(window, { key, [mod]: true });
+    }
+    expect(h.onMute).not.toHaveBeenCalled();
+    expect(h.onJump).not.toHaveBeenCalled();
+    expect(h.onVolume).not.toHaveBeenCalled();
+  });
+
+  it("up and down change the volume, again while held", () => {
+    const h = handlers();
+    render(<Harness h={h} />);
+    expect(fireEvent.keyDown(window, { key: "ArrowUp" })).toBe(false);
+    expect(fireEvent.keyDown(window, { key: "ArrowDown" })).toBe(false);
+    expect(fireEvent.keyDown(window, { key: "ArrowDown", repeat: true })).toBe(false);
+    expect(vi.mocked(h.onVolume as () => boolean).mock.calls).toEqual([[1], [-1], [-1]]);
+  });
+
+  it("arrows the player leaves to the page stay the page's until released", () => {
+    const h = handlers();
+    const onVolume = vi.fn(() => false);
+    render(<Harness h={{ ...h, onVolume }} />);
+    expect(fireEvent.keyDown(window, { key: "ArrowUp" })).toBe(true);
+    // The card is back in place while the key is still down.
+    onVolume.mockReturnValue(true);
+    expect(fireEvent.keyDown(window, { key: "ArrowUp", repeat: true })).toBe(true);
+    expect(onVolume).toHaveBeenCalledTimes(1);
+    expect(fireEvent.keyDown(window, { key: "ArrowUp" })).toBe(false);
+  });
+
+  it("the seek bar and the volume slider let the sound keys through; a field and a dialog keep them", () => {
+    const h = handlers();
+    const { getByTestId } = render(<Harness h={h} />);
+    for (const id of ["slider", "range", "label", "tile"]) {
+      fireEvent.keyDown(getByTestId(id), { key: "m" });
+      fireEvent.keyDown(getByTestId(id), { key: "ArrowUp" });
+    }
+    expect(h.onMute).toHaveBeenCalledTimes(4);
+    expect(h.onVolume).toHaveBeenCalledTimes(4);
+    for (const id of ["input", "in-dialog"]) {
+      for (const key of ["m", "j", "ArrowDown"])
+        expect(fireEvent.keyDown(getByTestId(id), { key })).toBe(true);
+    }
+    expect(fireEvent.keyDown(getByTestId("radios"), { key: "ArrowDown" })).toBe(true);
+    expect(h.onMute).toHaveBeenCalledTimes(4);
+    expect(h.onJump).not.toHaveBeenCalled();
+    expect(h.onVolume).toHaveBeenCalledTimes(4);
+    fireEvent.keyDown(getByTestId("radios"), { key: "m" });
+    expect(h.onMute).toHaveBeenCalledTimes(5);
+  });
+
+  it("editing the tiers: up and down scroll, M and J / L still work; nothing during a drag", () => {
+    const h = handlers();
+    render(<Harness h={h} />);
+    useUi.setState({ editingTiers: true });
+    expect(fireEvent.keyDown(window, { key: "ArrowDown" })).toBe(true);
+    fireEvent.keyDown(window, { key: "m" });
+    fireEvent.keyDown(window, { key: "l" });
+    expect(h.onVolume).not.toHaveBeenCalled();
+    expect(h.onMute).toHaveBeenCalledTimes(1);
+    expect(h.onJump).toHaveBeenCalledExactlyOnceWith("right");
+    useUi.setState({ editingTiers: false, drag: {} as never });
+    for (const key of ["m", "j", "ArrowUp"]) expect(fireEvent.keyDown(window, { key })).toBe(true);
+    useUi.setState({ drag: null });
+    expect(h.onVolume).not.toHaveBeenCalled();
+    expect(h.onMute).toHaveBeenCalledTimes(1);
   });
 
   it("stops listening on unmount", () => {

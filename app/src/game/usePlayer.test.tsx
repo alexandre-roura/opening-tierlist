@@ -777,6 +777,67 @@ describe("remembered sound", () => {
     expect(video.volume).toBe(0.8);
   });
 
+  it("steps by 10 % on round values; a muted player starts again from 10 %", async () => {
+    still();
+    const { video, hook } = setup(play, mk("a"), { sound: { volume: 0.85, muted: false } });
+    await flush();
+    act(() => hook.result.current.stepVolume(1));
+    expect(video.volume).toBe(0.9);
+    // A held key: several steps may land before a render.
+    act(() => {
+      hook.result.current.stepVolume(-1);
+      hook.result.current.stepVolume(-1);
+    });
+    expect(video.volume).toBe(0.7);
+    act(() => hook.result.current.toggleMute());
+    act(() => hook.result.current.stepVolume(-1));
+    expect(hook.result.current.volume).toBe(0);
+    act(() => hook.result.current.stepVolume(1));
+    expect(video.muted).toBe(false);
+    expect(video.volume).toBe(0.1);
+  });
+
+  it("a volume change between two openings never brings the leaving one back up", async () => {
+    vi.useFakeTimers();
+    const { video, hook } = setup(play, mk("a"), { sound: { volume: 0.5, muted: false } });
+    act(() => vi.advanceTimersByTime(2000));
+    Object.defineProperty(video, "readyState", { value: 2, configurable: true });
+    hook.rerender({ t: mk("b") });
+    act(() => vi.advanceTimersByTime(200));
+    const low = video.volume;
+    expect(low).toBeLessThan(0.5);
+    act(() => hook.result.current.stepVolume(1));
+    expect(video.volume).toBe(low);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(video.src).toMatch(/b\.webm$/);
+    expect(video.volume).toBeCloseTo(0.6);
+  });
+
+  it("a jump between two openings moves the next one, inside its own extract", async () => {
+    vi.useFakeTimers();
+    const { video, hook } = setup(play);
+    act(() => vi.advanceTimersByTime(2000));
+    // The leaving opening is much shorter than the next one's highlight.
+    Object.defineProperty(video, "duration", { value: 20, configurable: true });
+    Object.defineProperty(video, "readyState", { value: 2, configurable: true });
+    hook.rerender({ t: { ...mk("b"), video: { url: "/b.webm", duration: 90 } } });
+    act(() => hook.result.current.seekBy(5));
+    expect(hook.result.current.position()).toBe(35);
+    act(() => vi.advanceTimersByTime(2000));
+  });
+
+  it("a seek between two openings holds when the catalog has no duration for the next one", async () => {
+    vi.useFakeTimers();
+    const { video, hook } = setup(play);
+    act(() => vi.advanceTimersByTime(2000));
+    Object.defineProperty(video, "readyState", { value: 2, configurable: true });
+    hook.rerender({ t: mk("b") });
+    act(() => hook.result.current.setMode("full"));
+    act(() => hook.result.current.seekFrac(0.5));
+    expect(hook.result.current.position()).toBe(50);
+    act(() => vi.advanceTimersByTime(2000));
+  });
+
   it("writes once, after the last change", async () => {
     vi.useFakeTimers();
     const { hook } = setup(play);

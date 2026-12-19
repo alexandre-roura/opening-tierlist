@@ -12,6 +12,7 @@ import {
 import type { Theme } from "../catalog/types";
 import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
+import { volumeAdjustable } from "../player/media";
 import type { Sound } from "../player/sound";
 import { useUi } from "../state/ui";
 import { VideoActions } from "../youtubeMusic/VideoActions";
@@ -20,11 +21,21 @@ import styles from "./PlayerCard.module.css";
 import { usePreloadNext } from "./preload";
 import { RatingPopover } from "./RatingPopover";
 import { SeekBar } from "./SeekBar";
+import { MutedButton, useVolumeHint, VolumeHint } from "./SoundFeedback";
 import { usePlayer } from "./usePlayer";
-import { useScreenTaps } from "./useScreenTaps";
+import { type Side, useScreenTaps } from "./useScreenTaps";
 
-/** What the page drives from the keyboard (Space, F and I), and where playback is (to come back to it). */
-export type PlayerControls = { toggle(): void; switchMode(): void; selectIntro(): void; position(): number };
+/** What the page drives from the keyboard, and where playback is (to come back to it). */
+export type PlayerControls = {
+  toggle(): void;
+  switchMode(): void;
+  selectIntro(): void;
+  position(): number;
+  toggleMute(): void;
+  jump(side: Side): void;
+  /** False when ↑ and ↓ stay the page's: the card floats over the board being scrolled, or iOS (fixed volume). */
+  stepVolume(dir: 1 | -1): boolean;
+};
 
 /** Replaying an already ranked opening: the tier it sits in, read live (rename, recolour, move). */
 export type ReplayInfo = { label: string; color: TierColor };
@@ -89,9 +100,16 @@ export function PlayerCard({
   useEffect(() => closeRating, [theme.id, closeRating]);
   const rating = ratingOpen;
 
-  const { toggle, setMode, position, seekBy } = player;
+  const { toggle, setMode, position, seekBy, stepVolume, toggleMute } = player;
   const taps = useScreenTaps({ playing, toggle, seekBy });
-  const { show: showControls, hide: hideControls } = taps;
+  const { show: showControls, hide: hideControls, jump } = taps;
+  const { stamp: volumeStamp, show: showVolume } = useVolumeHint();
+  const [canVolume] = useState(volumeAdjustable);
+  const ownsArrows = canVolume && (!floating || full.active);
+  const switchSound = useCallback(() => {
+    toggleMute();
+    showVolume();
+  }, [toggleMute, showVolume]);
   // Fullscreen: the controls come up on entering it and at each mouse move or key; leaving it puts them away.
   useEffect(() => {
     if (!full.active) {
@@ -119,8 +137,18 @@ export function PlayerCard({
       switchMode: () => setMode(useUi.getState().mode === "clip" ? "full" : "clip"),
       selectIntro: () => setMode("intro"),
       position,
+      toggleMute: switchSound,
+      jump: (side) => {
+        if (!useUi.getState().videoError) jump(side);
+      },
+      stepVolume: (dir) => {
+        if (!ownsArrows) return false;
+        stepVolume(dir);
+        showVolume();
+        return true;
+      },
     }),
-    [toggle, setMode, position],
+    [toggle, setMode, position, switchSound, jump, stepVolume, showVolume, ownsArrows],
   );
 
   // A click on the screen waits for a possible second one: a double-click goes fullscreen without a pause blip.
@@ -183,6 +211,7 @@ export function PlayerCard({
               {taps.seek.total} s
             </span>
           )}
+          {volumeStamp !== null && <VolumeHint key={volumeStamp} volume={player.volume} />}
           {!floating && !full.active && <VideoActions theme={theme} shown={taps.shown} />}
           {full.active && (
             <FullscreenControls
@@ -205,6 +234,7 @@ export function PlayerCard({
               onRank={onRank}
             />
           )}
+          {player.volume === 0 && <MutedButton floating={floating} onUnmute={switchSound} />}
           {!floating && !full.active && full.available && (
             <button
               type="button"

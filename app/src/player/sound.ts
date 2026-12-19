@@ -12,6 +12,14 @@ export function readSound(value: unknown): Sound {
   };
 }
 
+/** The next round volume (a multiple of 10 %) above or below `level`, from 0 to 1. */
+export function stepLevel(level: number, dir: 1 | -1): number {
+  // The margin absorbs the float noise of a level already on a step (0.7 is 7.000000000000001 tenths).
+  const tenths = level * 10;
+  const next = dir > 0 ? Math.floor(tenths + 1e-6) + 1 : Math.ceil(tenths - 1e-6) - 1;
+  return Math.min(10, Math.max(0, next)) / 10;
+}
+
 /**
  * The sound after a volume of `level`. Zero mutes and keeps `before`, the last volume settled on: a slider dragged
  * down to zero goes through every level on its way.

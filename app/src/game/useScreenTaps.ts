@@ -104,6 +104,9 @@ export function useScreenTaps({ playing, toggle, seekBy }: Options) {
     setSeek({ side, total: next.total, key: next.key });
   }, []);
 
+  /** Le même saut au clavier (J et L), avec la même indication. */
+  const jump = useCallback((side: Side) => doSeek(side, performance.now()), [doSeek]);
+
   /** Un toucher dans une zone, à l'instant `now` (ms). */
   const tap = useCallback(
     (zone: Zone, now: number) => {
@@ -182,6 +185,7 @@ export function useScreenTaps({ playing, toggle, seekBy }: Options) {
     show,
     hide,
     tap,
+    jump,
     handlers: { onPointerDown, onPointerUp, onPointerCancel },
   };
 }

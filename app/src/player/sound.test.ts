@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SOUND, readSound, soundAt } from "./sound";
+import { DEFAULT_SOUND, readSound, soundAt, stepLevel } from "./sound";
 
 describe("readSound", () => {
   it("keeps a valid sound", () => {
@@ -31,5 +31,25 @@ describe("soundAt", () => {
   it("zero mutes and keeps the volume from before", () => {
     expect(soundAt(0, 0.8)).toEqual({ volume: 0.8, muted: true });
     expect(soundAt(-0.1, 0.8)).toEqual({ volume: 0.8, muted: true });
+  });
+});
+
+describe("stepLevel", () => {
+  it("goes through every round value, both ways, and stops at the ends", () => {
+    const walk = (from: number, dir: 1 | -1) => {
+      const seen = [from];
+      for (let i = 0; i < 11; i++) seen.push(stepLevel(seen[i] as number, dir));
+      return seen;
+    };
+    expect(walk(0, 1)).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1]);
+    expect(walk(1, -1)).toEqual([1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0, 0]);
+  });
+
+  it("from a level between two steps, stops on the next round one", () => {
+    expect(stepLevel(0.35, 1)).toBe(0.4);
+    expect(stepLevel(0.35, -1)).toBe(0.3);
+    expect(stepLevel(0.05, -1)).toBe(0);
+    expect(stepLevel(0.1 + 0.2, 1)).toBe(0.4);
+    expect(stepLevel(0.1 + 0.2, -1)).toBe(0.2);
   });
 });

@@ -33,6 +33,8 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Lecteur au doigt (2026-12-14, demandé par Alexandre) : comme YouTube, un toucher sur la vidéo affiche les contrôles sans mettre en pause (bouton central lecture/pause, plein écran), un toucher au centre quand ils sont là met en pause ou relance, un toucher sur un côté les cache, un double toucher sur un côté recule ou avance de 5 s (chaque toucher de plus ajoute 5 s). La souris garde clic = pause et double-clic = plein écran. Les contrôles juste apparus ignorent les touchers pendant 0,4 s (pas de classement par accident en plein écran).
 - 2026-12-14 : le toast se ferme d'un glissement sur le côté (au-delà de 60 px) ; plein écran sobre : lecture/pause, passer/retour et quitter en icônes, sans cadres, aucune fonction retirée.
 
+- Touches du son (2026-12-19, idée 5 demandée par Alexandre) : `M` coupe le son ; le signet, qui avait `M`, passe à `Maj+M`. `J` et `L` sont au lecteur, jamais à un tier.
+
 ## Constats techniques
 
 - Liste MAL : `https://myanimelist.net/animelist/<pseudo>/load.json?status=7&offset=N` répond sans clé, 300 entrées par page. Statuts : 1 en cours, 2 terminé, 3 en pause, 4 abandonné, 6 prévu. « Vu » = 1, 2, 3, 4. (2026-12-13 : 291 entrées pour yokhinta.)

@@ -99,6 +99,8 @@ export function FullscreenControls(p: Props) {
               step={0.05}
               value={p.volume}
               aria-label="Volume"
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              title="Volume (↑ ↓)"
               onChange={(e) => p.onVolume(Number(e.currentTarget.value))}
             />
           )}

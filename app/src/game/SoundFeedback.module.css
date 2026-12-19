@@ -1,0 +1,110 @@
+@layer components {
+  .level {
+    position: absolute;
+    top: 12%;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-control);
+    background: var(--color-veil);
+    color: var(--color-on-media);
+    font-size: 0.9rem;
+    font-weight: 700;
+    pointer-events: none;
+    animation: level-hint 1s var(--ease) forwards;
+  }
+
+  .value {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .level svg,
+  .disc svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @keyframes level-hint {
+    0%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* In the corner facing « Plein écran », same size. */
+  .muted {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 0.5rem;
+    display: grid;
+    place-items: end start;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-on-media);
+    cursor: pointer;
+  }
+
+  .disc {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-veil);
+  }
+
+  .muted:focus-visible {
+    outline: 2px solid var(--color-on-media);
+    outline-offset: 2px;
+  }
+
+  /* Plein écran : en haut à droite, le bas est pris par les contrôles. */
+  :fullscreen > .muted {
+    inset: 1.25rem 1.75rem auto auto;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  @media (pointer: coarse) {
+    .muted,
+    :fullscreen > .muted {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+
+  /* Lecteur flottant du téléphone : la cible garde sa taille, le carré dessiné laisse voir la petite vidéo. */
+  @media (max-width: 860px) {
+    .muted[data-floating] {
+      left: 0.25rem;
+      bottom: 0.25rem;
+    }
+
+    .muted[data-floating] .disc {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .level {
+      animation: none;
+    }
+  }
+}

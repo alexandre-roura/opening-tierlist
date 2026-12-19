@@ -352,6 +352,11 @@ Comme dans un lecteur ordinaire.
 - **Temps :** aucun texte visible ; la barre annonce le temps écoulé et la durée aux lecteurs d'écran (`aria-valuetext`). En extrait, la barre couvre la fenêtre de l'extrait ; en complet, toute la vidéo. Chaque version garde sa position.
 - **Clavier :** flèches gauche/droite par pas de 5 s.
 
+### Son sur l'écran vidéo
+- **Niveau :** `M`, `↑` et `↓` montrent le niveau en haut de l'écran vidéo, centré : un haut-parleur au trait (barré à 0 %) et « 70 % » en 700 à 0.9rem, chiffres tabulaires, texte clair sur `veil`, coins de 6px. Il reste le temps des appuis puis s'efface (1s, sans fondu sous mouvement réduit). `J` et `L` reprennent l'indication « −5 s » / « +5 s » du double toucher.
+- **Son coupé :** tant que le son est coupé, un bouton haut-parleur barré reste visible en bas à gauche de la vidéo, en face de « Plein écran » et de la même taille (2rem, 2.75rem au doigt) ; un clic rétablit le son. En plein écran il passe en haut à droite. Dans le lecteur flottant du téléphone, le carré dessiné fait 1.75rem, la cible garde 2.75rem.
+- **Flèches :** `↑` et `↓` règlent le volume tant que le lecteur est à sa place ou en plein écran ; quand il flotte, ou pendant l'édition des tiers, elles font défiler la page.
+
 ### Tableau de tiers (composant signature)
 - **Contenant :** fond rangée, filet de 1px, coins de 10px, débordement coupé.
 - **Rangées :** une par tier, dans l'ordre choisi (S à D par défaut, 10 au plus).
