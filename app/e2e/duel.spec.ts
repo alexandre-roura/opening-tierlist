@@ -98,15 +98,16 @@ test.describe("desktop", { tag: "@desktop" }, () => {
       .click();
     await expect.poll(() => playing(page)).toEqual([false, false, true]);
 
-    // The titles in alphabetical order.
-    const wins = (a: string, b: string) => a.localeCompare(b) < 0;
+    // The titles in alphabetical order, or the reverse when the draw already has it: the order must change.
+    const az = [...before].sort((a, b) => a.localeCompare(b));
+    const sorted = az.join() === before.join() ? az.reverse() : az;
+    const wins = (a: string, b: string) => sorted.indexOf(a) < sorted.indexOf(b);
     for (let n = 0; n < 6; n++) {
       if ((await songs(page).count()) === 0) break;
       const [l, r] = (await songs(page).allTextContents()) as [string, string];
       await page.keyboard.press(wins(l, r) ? "ArrowLeft" : "ArrowRight");
       await expect.poll(() => songs(page).allTextContents()).not.toEqual([l, r]);
     }
-    const sorted = [...before].sort((a, b) => a.localeCompare(b));
     await expect(duels(page).locator("[data-theme-id] span")).toHaveText(sorted);
     expect(await gameTime()).toBe(stopped);
 
