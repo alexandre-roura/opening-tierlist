@@ -37,6 +37,7 @@ import { insertionIndex, type Point, tilePx } from "../domain/insertion";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
 import { type DragInfo, useUi } from "../state/ui";
+import { reducedMotion } from "../ui/media";
 import { moveReplayed, moveTile, rankCurrent } from "./commands";
 import styles from "./DndBoard.module.css";
 import { captureFrame, DragGhost, GHOST_MAX_W } from "./DragGhost";
@@ -99,9 +100,6 @@ export class GuardedKeyboardSensor extends KeyboardSensor {
 }
 
 // --- Helpers ------------------------------------------------------------------------------------------------
-
-const reducedMotion = () =>
-  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Ghost = {
   kind: DragInfo["kind"];
@@ -216,7 +214,7 @@ type Props = {
   onBack?: () => void;
   /** The tier the notes of the opening on screen point to: its letter is marked. */
   suggestedId?: Tier | null;
-  /** The suggested letter pulses once (a complete note); `n` restarts it. Never ranks. */
+  /** The suggested letter pulses once (the note is revealed); `n` restarts it. Never ranks. */
   pulse?: { tier: Tier; n: number } | null;
 };
 

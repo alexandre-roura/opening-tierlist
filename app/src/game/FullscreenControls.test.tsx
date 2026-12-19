@@ -17,6 +17,7 @@ function setup(state: { idle?: boolean; waking?: boolean } = {}) {
     onMode: vi.fn(),
     onSkip: vi.fn(),
     onExit: vi.fn(),
+    onRate: vi.fn(),
   };
   const outer = vi.fn();
   const r = render(
@@ -53,6 +54,15 @@ describe("FullscreenControls", () => {
     expect(screen.getByText("Frieren")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Classer en A" }));
     expect(onRank).toHaveBeenCalledWith("A");
+    expect(outer).not.toHaveBeenCalled();
+  });
+
+  it("« Noter » opens the notes", () => {
+    const { onRate, outer } = setup();
+    const rate = screen.getByRole("button", { name: "Noter" });
+    expect(rate).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(rate);
+    expect(onRate).toHaveBeenCalledOnce();
     expect(outer).not.toHaveBeenCalled();
   });
 

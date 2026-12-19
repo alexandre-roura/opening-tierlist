@@ -13,7 +13,7 @@ export type ShortcutHandlers = {
   onReplay?(themeId: string): void;
   /** Escape: back to the game from a replay (or closes the ratings first: the page decides). */
   onBack?(): void;
-  /** N: opens or closes the ratings popover. */
+  /** N: opens or closes the notes. */
   onRate?(): void;
 };
 
@@ -24,13 +24,16 @@ const TYPING =
 // focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.
 const OWNS_SPACE = "button, a[href], [role=button], [aria-roledescription]";
 
+// The notes: digits and letters typed there never rank, → never skips.
+const NOTES = "[data-notes]";
+
 /** Like :focus-visible (which jsdom lacks): true after Tab, false after any pointer press. */
 let keyboardFocus = false;
 
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
  * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, → skip, Ctrl/Cmd+Z undo, R on a focused tile
- * replay it, Escape back from a replay. While the tiers are being edited, ranking, skipping and replay keys are off
+ * replay it, Escape back from a replay. In the notes, ranking, skipping and replay keys are off. While the tiers are being edited, ranking, skipping and replay keys are off
  * (Escape then leaves the edit mode).
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
@@ -77,8 +80,9 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         return;
       }
       const editing = useUi.getState().editingTiers;
+      const inNotes = target?.closest(NOTES) != null;
       if (e.key === "ArrowRight") {
-        if (editing) return;
+        if (editing || inNotes) return;
         e.preventDefault();
         if (!e.repeat) h.onSkip();
         return;
@@ -101,7 +105,7 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         h.onRate?.();
         return;
       }
-      if (editing) return;
+      if (editing || inNotes) return;
       if (e.key === "r" || e.key === "R") {
         const id = target?.closest("[data-theme-id]")?.getAttribute("data-theme-id");
         if (id) {

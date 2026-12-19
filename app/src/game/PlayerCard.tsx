@@ -12,12 +12,12 @@ import {
 import type { Theme } from "../catalog/types";
 import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
+import { RatingPanel } from "../rating/RatingPanel";
 import { useUi } from "../state/ui";
 import { VideoActions } from "../youtubeMusic/VideoActions";
 import { FullscreenControls } from "./FullscreenControls";
 import styles from "./PlayerCard.module.css";
 import { usePreloadNext } from "./preload";
-import { RatingPopover } from "./RatingPopover";
 import { SeekBar } from "./SeekBar";
 import { usePlayer } from "./usePlayer";
 import { useScreenTaps } from "./useScreenTaps";
@@ -77,13 +77,15 @@ export function PlayerCard({
   const videoError = useUi((s) => s.videoError);
   const ratingOpen = useUi((s) => s.ratingOpen);
   const rateRef = useRef<HTMLButtonElement>(null);
+  const fullRateRef = useRef<HTMLButtonElement>(null);
   const ratingId = useId();
   const closeRating = useCallback(() => useUi.getState().setRatingOpen(false), []);
   // The notes belong to the opening on screen: another one (ranked, skipped, replayed) closes them, and so does
-  // leaving the page. They follow the card when it floats (above it then).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again (and closes) for each new opening
-  useEffect(() => closeRating, [theme.id, closeRating]);
+  // leaving the page, entering or leaving fullscreen (there, Escape does both at once).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again (and closes) for each of them
+  useEffect(() => closeRating, [theme.id, full.active, closeRating]);
   const rating = ratingOpen;
+  const ratingProps = { id: ratingId, themeId: theme.id, tiers: tiers ?? [], onClose: closeRating };
 
   const { toggle, setMode, position, seekBy } = player;
   const taps = useScreenTaps({ playing, toggle, seekBy });
@@ -199,7 +201,13 @@ export function PlayerCard({
               onExit={full.toggle}
               tiers={tiers}
               onRank={onRank}
+              rating={rating}
+              onRate={() => useUi.getState().setRatingOpen(!rating)}
+              rateRef={fullRateRef}
             />
+          )}
+          {full.active && rating && (
+            <RatingPanel key={theme.id} {...ratingProps} opener={fullRateRef} fullscreen />
           )}
           {!floating && !full.active && full.available && (
             <button
@@ -283,16 +291,7 @@ export function PlayerCard({
           )}
         </div>
       </div>
-      {rating && (
-        <RatingPopover
-          id={ratingId}
-          themeId={theme.id}
-          tiers={tiers ?? []}
-          onClose={closeRating}
-          opener={rateRef}
-          above={floating}
-        />
-      )}
+      {!full.active && rating && <RatingPanel key={theme.id} {...ratingProps} opener={rateRef} />}
     </article>
   );
 }

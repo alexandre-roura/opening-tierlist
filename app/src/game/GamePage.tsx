@@ -4,7 +4,7 @@ import { AddTierButton, EditTiersButton, type FocusRequest, TierEditor } from ".
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { db } from "../db/db";
 import { usePlacements, useQueueState, useScoresOf, useTiers } from "../db/hooks";
-import { isComplete, suggestTier, type Verdict, verdictPulse } from "../domain/rating";
+import { isRevealed, suggestTier, type Verdict, verdictPulse } from "../domain/rating";
 import type { Tier } from "../domain/tiers";
 import { useSettings } from "../settings/useSettings";
 import { useUi } from "../state/ui";
@@ -84,14 +84,17 @@ export function GamePage() {
   const shownId = (replay?.theme ?? current)?.id ?? null;
   const tagged = useScoresOf(shownId);
   const scores = tagged?.themeId === shownId ? tagged.scores : undefined;
-  const suggestedId = scores && tiers ? (suggestTier(scores, tiers)?.id ?? null) : null;
+  // Only once the note is revealed: before, nothing on the board hints at it.
+  const asked = useUi((s) => s.noteShownFor !== null && s.noteShownFor === shownId);
+  const suggestedId =
+    scores && tiers && isRevealed(scores, asked) ? (suggestTier(scores, tiers)?.id ?? null) : null;
 
-  // Once all five criteria are rated, the suggested letter pulses once (« it would go there »): again only when the
-  // note becomes complete again or points elsewhere, never for an opening that arrives already rated. Nothing is ranked.
+  // When the note is revealed, the suggested letter pulses once (« it would go there »): again only when it is
+  // revealed again or points elsewhere, never for an opening that arrives already rated. Nothing is ranked.
   const [pulse, setPulse] = useState<{ tier: Tier; n: number } | null>(null);
   const lastVerdict = useRef<Verdict | null>(null);
   const verdictKnown = shownId !== null && scores !== undefined && tiers !== undefined;
-  const verdictTier = verdictKnown && isComplete(scores) ? suggestedId : null;
+  const verdictTier = verdictKnown ? suggestedId : null;
   useEffect(() => {
     if (!verdictKnown || shownId === null) return;
     const next = { themeId: shownId, tier: verdictTier };
@@ -141,7 +144,7 @@ export function GamePage() {
   useEffect(
     () => () => {
       useUi.getState().endReplay();
-      useUi.setState({ returning: null, editingTiers: false, ratingOpen: false });
+      useUi.setState({ returning: null, editingTiers: false, ratingOpen: false, noteShownFor: null });
     },
     [],
   );

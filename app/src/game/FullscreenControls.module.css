@@ -93,6 +93,13 @@
     background: var(--color-on-media-dim);
   }
 
+  /* « Noter », notes ouvertes. */
+  .row .rate[aria-expanded="true"] {
+    opacity: 1;
+    background: var(--color-on-media);
+    color: var(--color-screen);
+  }
+
   .row button:focus-visible,
   .volume:focus-visible {
     outline: 2px solid var(--color-on-media);

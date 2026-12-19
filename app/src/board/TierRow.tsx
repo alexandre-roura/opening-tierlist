@@ -26,7 +26,7 @@ type Props = {
   replayId?: string | null;
   /** The notes point to this tier: its letter gets a tier-ink ring. */
   suggested?: boolean;
-  /** The letter pulses (a complete note points here); the parity of `n` restarts the animation. */
+  /** The letter pulses (a note just revealed points here); the parity of `n` restarts the animation. */
   pulse?: number | null;
 };
 

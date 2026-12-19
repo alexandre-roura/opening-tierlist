@@ -23,6 +23,9 @@ colors:
   tier-grey: "oklch(0.86 0.01 90)"
   screen: "#000000"
   backdrop: "oklch(0.2 0.005 90 / 0.45)"
+  glass: "oklch(0 0 0 / 0.55)"
+  glass-line: "oklch(1 0 0 / 0.14)"
+  glint: "oklch(1 0 0 / 0.65)"
   meme-stroke: "oklch(0.12 0 0)"
 typography:
   headline:
@@ -261,6 +264,8 @@ Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'e
 - **Gris discret** (`mute`) : bordure des boutons au survol et texte d'un bouton désactivé. Jamais un texte secondaire.
 - **Écran** (`screen`) : fond noir de la vidéo et du fantôme de glisser.
 - **Voile de fond** (`backdrop`) : l'encre à 45 % posée sur la page derrière le pop-up.
+- **Verre** (`glass`, bordure et boutons `glass-line`) : panneau des notes posé sur la vidéo en plein écran, flou de 14px derrière. Nulle part ailleurs.
+- **Reflet** (`glint`) : le blanc qui traverse une fois la pastille du tier quand la note se révèle.
 - **Contour mème** (`meme-stroke`) : contour de 4px des libellés blancs posés sur les GIF des choix du pop-up. Réservé à ce style.
 
 ### Named Rules
@@ -355,9 +360,19 @@ Comme dans un lecteur ordinaire.
 ### Tableau de tiers (composant signature)
 - **Contenant :** fond rangée, filet de 1px, coins de 10px, débordement coupé.
 - **Rangées :** une par tier, dans l'ordre choisi (S à D par défaut, 10 au plus).
-- **Case de tier :** fond pastel du tier, libellé en Lettre de tier, encre de tier ; pas de compteur. C'est un bouton : cliquer classe l'opening en cours dans ce tier. Survol : contour pointillé de 2px en encre de tier, rentré de 0.3rem (focus clavier : le même en trait plein ; le tier suggéré par les notes garde son anneau plein collé au bord), et la case se tasse à 98 % à l'appui (pas sous mouvement réduit). Quand les cinq critères sont notés, l'anneau du tier suggéré bat deux fois (0.8s, rien sous mouvement réduit) sans rien classer ; dès une note, la pop-up de notes offre « Classer en X » (bouton d'outils) sous la moyenne.
+- **Case de tier :** fond pastel du tier, libellé en Lettre de tier, encre de tier ; pas de compteur. C'est un bouton : cliquer classe l'opening en cours dans ce tier. Survol : contour pointillé de 2px en encre de tier, rentré de 0.3rem (focus clavier : le même en trait plein ; le tier suggéré par les notes garde son anneau plein collé au bord), et la case se tasse à 98 % à l'appui (pas sous mouvement réduit). L'anneau du tier suggéré n'apparaît qu'une fois la note révélée (voir Notation) ; il bat alors deux fois (0.8s, rien sous mouvement réduit) sans rien classer.
 - **Rangée survolée pendant un glisser :** fond rangée survolée (transition 0.15s).
 - **Rangée vide :** la bande grise nue, à la hauteur d'une case. C'est le seul état vide livré.
+
+### Notation (composant signature)
+« Noter » (bouton de la carte et du plein écran, ou `N`) ouvre les cinq critères, notés de 1 à 5 : Musicalité, Émotions, Trigger, Visuel, Cohérence (sans article, ici seulement). Maquettes validées par Alexandre : radar, plein écran, téléphone.
+- **Radar :** pentagone, deux anneaux (100 % et 60 %) et cinq axes en filet, polygone des notes rempli d'encre à 14 % et contour encre de 2px, libellé « Musicalité 5 » (« – » sans note) au bout de chaque axe. Rien n'y est cliquable ; il suit chaque note en direct.
+- **Note cachée :** tant que les cinq critères ne sont pas notés, ni moyenne, ni tier, ni anneau sur le tableau. À la place, « Afficher la note » (bouton d'outils, désactivé sans aucune note) la révèle quand même.
+- **Révélation :** la pastille du tier (son pastel, encre de tier) entre en zoom 0.4 → 1.12 → 1 avec une légère rotation et un flou qui se dissipe (0.75s), un reflet la traverse une fois ; la moyenne compte de 0 à sa valeur en 1.1s ; « Classer en X » monte en fondu (0.5s, après 0.45s) ; le contour du radar se redessine (1.1s), puis son remplissage apparaît. Une note déjà complète à l'ouverture s'affiche sans animation (sauf sur téléphone, où l'écran de fin se dessine toujours). Mouvement réduit : fondu de 0.2s, sans compte.
+- **Rien ne se classe seul :** seul « Classer en X » classe.
+- **Ordinateur :** carte non modale au milieu de la fenêtre (680px, fond carte, filet, coins de 12px, ombre « Flottant », sans voile). Radar de 290px à gauche, cinq rangées nom + groupe segmenté à droite ; sous un filet, pastille de 44px et moyenne de 20px puis « Classer en X » (ou « Afficher la note »), à droite « Effacer » et la croix. `N`, `Échap`, la croix ou un clic dehors la ferment ; elle ne bouge ni quand la note arrive, ni quand le lecteur flotte.
+- **Plein écran :** panneau de 330px en verre, à 20px du haut et de la droite, jusqu'au-dessus des contrôles. Radar blanc de 240px (remplissage à 22 %), rangées à boutons de 32px (contour blanc translucide ; choisi : fond blanc, texte noir). Note révélée : le radar ne bouge pas, les rangées s'effacent, pastille de 64px et moyenne de 30px en bas, puis « Classer en X » (fond blanc) et « Modifier ». Un clic sur la vidéo garde son sens (pause) et ne le ferme pas. Écran bas (téléphone couché) : radar et rangées côte à côte (570px).
+- **Téléphone (≤ 860px) :** feuille en bas (0.5rem des bords) sur le voile de fond, un critère à la fois : cinq points (celui en cours allongé) et « Fermer », cadre de média de 150px, nom en 28px, cinq boutons de 56px, « Précédent » et « Sans note » (qui retire la note du critère). Une note choisie passe au critère suivant après 0.22s. Fin : radar de 330px, pastille de 64px, moyenne, « Classer en X » en encre (50px) et « Fermer » ; « Revoir » revient au premier critère.
 
 ### Case d'opening
 - **Forme :** carré de 5.5rem (4rem sur mobile), sans rayon, image de couverture plein cadre.
@@ -387,7 +402,7 @@ Le bouton d'outils « Modifier les tiers », à droite du titre « Tier list »,
 - **Supprimer :** passe par le toast « Tier « X » supprimé » avec « Annuler », pas par une modale.
 
 ### Mouvement
-Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.5s (arrivée d'une case). Seule exception, la chute `rebond` du diaporama (0.85s, courbes propres à chaque rebond). Tout mouvement est coupé quand l'utilisateur demande moins d'animations ; le diaporama et le pop-up gardent alors un fondu (0.2s à l'apparition, 0.25s entre deux diapositives).
+Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.5s (arrivée d'une case). Exceptions : la chute `rebond` du diaporama (0.85s, courbes propres à chaque rebond) et la révélation de la note (jusqu'à 1.35s, voir Notation). Tout mouvement est coupé quand l'utilisateur demande moins d'animations ; le diaporama et le pop-up gardent alors un fondu (0.2s à l'apparition, 0.25s entre deux diapositives).
 
 ### Pages
 Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les critères (`/criteres`) et les paramètres (`/parametres`). Toute autre adresse ramène à l'accueil.

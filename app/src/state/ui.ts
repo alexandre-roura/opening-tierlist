@@ -45,8 +45,10 @@ type UiState = {
   replay: { themeId: string; resume: Resume } | null;
   /** Set by `endReplay`, consumed by the player when it loads the current opening back. */
   returning: Resume | null;
-  /** « Noter »: the ratings popover of the opening on screen is open. */
+  /** « Noter »: the notes of the opening on screen are open. */
   ratingOpen: boolean;
+  /** « Afficher la note »: the opening whose note is shown although some criteria have no score. */
+  noteShownFor: string | null;
   setRatingOpen(open: boolean): void;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;
@@ -84,6 +86,7 @@ export const initialUiState = {
   replay: null,
   returning: null,
   ratingOpen: false,
+  noteShownFor: null,
 } satisfies Partial<UiState>;
 
 export const useUi = create<UiState>((set, get) => ({

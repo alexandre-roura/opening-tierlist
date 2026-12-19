@@ -91,6 +91,7 @@ beforeEach(async () => {
     replay: null,
     returning: null,
     ratingOpen: false,
+    noteShownFor: null,
   });
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
@@ -573,7 +574,9 @@ describe("GamePage: notes", () => {
   const radio = (criterion: string, score: string) =>
     within(screen.getByRole("radiogroup", { name: criterion })).getByRole("radio", { name: score });
 
-  it("Noter opens the notes; the suggestion marks its tier letter and stays once closed", async () => {
+  const showNote = () => fireEvent.click(screen.getByRole("button", { name: "Afficher la note" }));
+
+  it("Noter opens the notes; the revealed suggestion marks its tier letter and stays once closed", async () => {
     renderGame();
     await currentTitle();
     const noter = screen.getByRole("button", { name: "Noter" });
@@ -582,8 +585,11 @@ describe("GamePage: notes", () => {
     expect(noter).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("dialog", { name: "Notes" })).toBeInTheDocument();
 
-    fireEvent.click(radio("La musicalité", "4"));
-    fireEvent.click(radio("Le visuel", "4"));
+    fireEvent.click(radio("Musicalité", "4"));
+    fireEvent.click(radio("Visuel", "4"));
+    await waitFor(async () => expect((await db.ratings.toArray())[0]?.scores).toEqual({ 1: 4, 4: 4 }));
+    expect(screen.queryByRole("button", { name: /suggéré/ })).toBeNull();
+    showNote();
     expect(await screen.findByRole("button", { name: "Classer en A (suggéré)" })).toHaveAttribute(
       "data-suggested",
     );
@@ -601,14 +607,13 @@ describe("GamePage: notes", () => {
     await currentTitle();
     fireEvent.click(screen.getByRole("button", { name: "Noter" }));
     const [last, ...first] = [...CRITERIA].reverse();
-    for (const c of first) fireEvent.click(radio(c.title, "4"));
-    // four of five: the letter is suggested, it does not pulse yet
-    const a = await screen.findByRole("button", { name: "Classer en A (suggéré)" });
+    for (const c of first) fireEvent.click(radio(c.short, "4"));
+    // four of five: nothing on the board hints at the note yet
     await waitFor(async () =>
       expect(Object.keys((await db.ratings.toArray())[0]?.scores ?? {})).toHaveLength(4),
     );
-    expect(a).not.toHaveAttribute("data-pulse");
-    fireEvent.click(radio(last?.title ?? "", "4"));
+    expect(screen.queryByRole("button", { name: /suggéré/ })).toBeNull();
+    fireEvent.click(radio(last?.short ?? "", "4"));
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Classer en A (suggéré)" })).toHaveAttribute("data-pulse"),
     );
@@ -624,7 +629,7 @@ describe("GamePage: notes", () => {
       },
     );
     // the note points elsewhere while complete: it pulses again, on the new tier
-    fireEvent.click(radio(last?.title ?? "", "1"));
+    fireEvent.click(radio(last?.short ?? "", "1"));
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Classer en B (suggéré)" })).toHaveAttribute("data-pulse"),
     );
@@ -640,8 +645,8 @@ describe("GamePage: notes", () => {
     const pause = vi.mocked(HTMLMediaElement.prototype.pause);
     const before = pause.mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "Noter" }));
-    fireEvent.click(radio("Les émotions", "5"));
-    await waitFor(() => expect(radio("Les émotions", "5")).toHaveAttribute("aria-checked", "true"));
+    fireEvent.click(radio("Émotions", "5"));
+    await waitFor(() => expect(radio("Émotions", "5")).toHaveAttribute("aria-checked", "true"));
     expect(pause.mock.calls.length).toBe(before);
     expect(useUi.getState().playing).toBe(true);
   });
@@ -652,9 +657,9 @@ describe("GamePage: notes", () => {
     fireEvent.keyDown(document.body, { key: "n" });
     const dialog = screen.getByRole("dialog", { name: "Notes" });
     // the focus goes to the first criterion: « 2 » rates it
-    await waitFor(() => expect(document.activeElement).toBe(radio("La musicalité", "1")));
+    await waitFor(() => expect(document.activeElement).toBe(radio("Musicalité", "1")));
     fireEvent.keyDown(document.activeElement as Element, { key: "2", code: "Digit2" });
-    await waitFor(() => expect(radio("La musicalité", "2")).toHaveAttribute("aria-checked", "true"));
+    await waitFor(() => expect(radio("Musicalité", "2")).toHaveAttribute("aria-checked", "true"));
     expect(tilesOf(container, "A")).toHaveLength(0);
     fireEvent.keyDown(document.activeElement as Element, { key: "n" });
     expect(dialog).not.toBeInTheDocument();
@@ -666,7 +671,8 @@ describe("GamePage: notes", () => {
     const { container } = renderGame();
     const title = await currentTitle();
     fireEvent.click(screen.getByRole("button", { name: "Noter" }));
-    fireEvent.click(radio("La musicalité", "1"));
+    fireEvent.click(radio("Musicalité", "1"));
+    showNote();
     await screen.findByRole("button", { name: "Classer en D (suggéré)" });
 
     fireEvent.click(screen.getByRole("button", { name: "Classer en B" }));
@@ -679,7 +685,7 @@ describe("GamePage: notes", () => {
     await clickTile(container, "B", title);
     expect(await screen.findByRole("button", { name: "Déplacer en D (suggéré)" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Noter" }));
-    await waitFor(() => expect(radio("La musicalité", "1")).toHaveAttribute("aria-checked", "true"));
+    await waitFor(() => expect(radio("Musicalité", "1")).toHaveAttribute("aria-checked", "true"));
   });
 
   it("Escape closes the notes before it ends a replay", async () => {

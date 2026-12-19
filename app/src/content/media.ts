@@ -6,7 +6,14 @@ export type Media =
   /** Muted video looped from `start` to `end` (seconds); no `#t=` fragment in `src`. */
   | { kind: "video"; src: string; start: number; end: number; label: string };
 
-export type Criterion = { n: 1 | 2 | 3 | 4 | 5; title: string; media: Media | null; description?: string };
+export type Criterion = {
+  n: 1 | 2 | 3 | 4 | 5;
+  title: string;
+  /** The name used while rating (« Musicalité »). */
+  short: string;
+  media: Media | null;
+  description?: string;
+};
 
 /** Embed URL for the IFrame API: muted, start/end bounds, no `loop=1&playlist` (it restarts at 0). */
 export function youtubeEmbedUrl(m: { videoId: string; start: number; end: number }): string {
@@ -17,21 +24,24 @@ export const CRITERIA: readonly Criterion[] = [
   {
     n: 1,
     title: "La musicalité",
+    short: "Musicalité",
     media: { kind: "youtube", videoId: "XM6aRpeXh-M", start: 20, end: 50, label: "Dandadan, le concert" },
   },
   {
     n: 2,
     title: "Les émotions",
+    short: "Émotions",
     media: {
       kind: "image",
       src: "https://media.tenor.com/cdkTE6EwKFAAAAAd/zidane-c%27est-les-%C3%A9motions.gif",
       label: "Zidane, « c'est les émotions »",
     },
   },
-  { n: 3, title: "Le trigger, l'intro", media: null },
+  { n: 3, title: "Le trigger, l'intro", short: "Trigger", media: null },
   {
     n: 4,
     title: "Le visuel",
+    short: "Visuel",
     media: {
       kind: "video",
       src: "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm",
@@ -40,7 +50,7 @@ export const CRITERIA: readonly Criterion[] = [
       label: "Les Carnets de l'apothicaire, opening",
     },
   },
-  { n: 5, title: "La cohérence avec son anime", media: null },
+  { n: 5, title: "La cohérence avec son anime", short: "Cohérence", media: null },
 ];
 
 export const POPUP_MEDIA: { never: Media; already: Media } = {

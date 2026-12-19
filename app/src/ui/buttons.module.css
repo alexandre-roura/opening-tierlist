@@ -21,6 +21,12 @@
     border-color: var(--color-mute);
   }
 
+  .tool:disabled {
+    color: var(--color-mute);
+    border-color: var(--color-hairline);
+    cursor: default;
+  }
+
   /* Primary: the ink inversion of the toast. */
   .primary {
     display: inline-flex;

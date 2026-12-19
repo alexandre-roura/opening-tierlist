@@ -3,6 +3,7 @@ import {
   average,
   formatAverage,
   isComplete,
+  isRevealed,
   isScores,
   SCORE_MAX,
   SCORE_MIN,
@@ -118,6 +119,16 @@ describe("isComplete", () => {
     expect(isComplete({})).toBe(false);
     expect(isComplete({ 1: 3, 2: 3, 3: 3, 4: 3 })).toBe(false);
     expect(isComplete({ 1: 3, 2: 3, 3: 3, 4: 3, 5: 1 })).toBe(true);
+  });
+});
+
+describe("isRevealed", () => {
+  it("hides the note until it is complete, or asked for with at least one score", () => {
+    expect(isRevealed({}, false)).toBe(false);
+    expect(isRevealed({ 1: 4, 2: 4, 3: 4, 4: 4 }, false)).toBe(false);
+    expect(isRevealed({ 1: 4, 2: 4, 3: 4, 4: 4, 5: 4 }, false)).toBe(true);
+    expect(isRevealed({ 1: 4 }, true)).toBe(true);
+    expect(isRevealed({}, true)).toBe(false);
   });
 });
 

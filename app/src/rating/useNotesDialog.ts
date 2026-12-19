@@ -1,0 +1,71 @@
+import { type KeyboardEvent, type RefObject, useEffect, useLayoutEffect, useRef } from "react";
+
+type Options = {
+  /** The content is there: the focus may go to the first criterion. */
+  ready: boolean;
+  onClose: () => void;
+  /** « Noter »: gets the focus back when the notes close with the focus inside, and is no outside press. */
+  opener: RefObject<HTMLElement | null>;
+  /** A press outside closes the notes. */
+  closeOutside: boolean;
+  /** Changes when the content does (note revealed, next criterion): a focus lost on the way comes back inside. */
+  view: unknown;
+};
+
+/** What the three layouts of the notes share: focus, Escape and N, a press outside. */
+export function useNotesDialog({ ready, onClose, opener, closeOutside, view }: Options) {
+  const ref = useRef<HTMLDivElement>(null);
+  const focused = useRef(false);
+
+  // Once the stored scores are in, the focus goes to the first criterion (on its chosen score, if any).
+  useLayoutEffect(() => {
+    if (!ready || focused.current) return;
+    focused.current = true;
+    const first = ref.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]');
+    (first && !first.closest("[inert]") ? first : ref.current)?.focus({ preventScroll: true });
+  }, [ready]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: checked again at each change of view
+  useLayoutEffect(() => {
+    if (!focused.current) return;
+    const on = document.activeElement;
+    if (!on || on === document.body || (ref.current?.contains(on) && on.closest("[inert]")))
+      ref.current?.focus({ preventScroll: true });
+  }, [view]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => {
+      if (el?.contains(document.activeElement)) opener.current?.focus({ preventScroll: true });
+    };
+  }, [opener]);
+
+  useEffect(() => {
+    if (!closeOutside) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node | null;
+      if (t && (ref.current?.contains(t) || opener.current?.contains(t))) return;
+      onClose();
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, [onClose, opener, closeOutside]);
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape" || e.key === "n" || e.key === "N") {
+      e.preventDefault();
+      onClose();
+    }
+  };
+
+  return {
+    ref,
+    role: "dialog",
+    "aria-label": "Notes",
+    tabIndex: -1,
+    onKeyDown,
+    "data-notes": "",
+    "data-no-drag": "",
+    "data-own-motion": "",
+  } as const;
+}

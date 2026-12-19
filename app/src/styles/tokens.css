@@ -24,6 +24,11 @@
   --color-veil: oklch(0 0 0 / 0.78);
   --color-on-media: oklch(1 0 0);
   --color-on-media-dim: oklch(1 0 0 / 0.3);
+  /* Frosted panel over the video (the notes in fullscreen): its fill, its border and quiet buttons. */
+  --color-glass: oklch(0 0 0 / 0.55);
+  --color-glass-line: oklch(1 0 0 / 0.14);
+  /* The light that crosses the tier's pastille when the note is revealed. */
+  --color-glint: oklch(1 0 0 / 0.65);
   --color-hole-fill: oklch(0.2 0 0 / 0.08);
   --color-hole-line: oklch(0.2 0 0 / 0.35);
   --color-toast-action: oklch(1 0 0 / 0.14);

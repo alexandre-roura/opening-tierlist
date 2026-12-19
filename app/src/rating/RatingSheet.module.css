@@ -1,0 +1,205 @@
+@layer components {
+  .veil {
+    position: fixed;
+    z-index: 35;
+    inset: 0;
+    background: var(--color-backdrop);
+    animation: rating-fade 0.2s var(--ease);
+  }
+
+  .sheet {
+    position: fixed;
+    z-index: 36;
+    left: var(--float-inset-mobile);
+    right: var(--float-inset-mobile);
+    bottom: var(--float-inset-mobile);
+    max-width: 30rem;
+    margin-inline: auto;
+    max-height: calc(100dvh - 2 * var(--float-inset-mobile));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.9rem;
+    display: grid;
+    gap: 0.9rem;
+    background: var(--color-card);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-float);
+    user-select: none;
+    touch-action: manipulation;
+    animation: rating-rise 0.25s var(--ease);
+  }
+
+  .sheet:focus {
+    outline: none;
+  }
+
+  .head,
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Like the intro's dots, with a finger-sized press around each. */
+  .dots {
+    display: flex;
+    margin-left: -0.4rem;
+  }
+
+  .dot {
+    display: grid;
+    place-items: center;
+    min-width: 1.75rem;
+    height: 2.75rem;
+  }
+
+  .dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-hairline);
+    transition:
+      background-color 0.2s,
+      width 0.2s var(--ease);
+  }
+
+  .dot[data-done]::before,
+  .dot[aria-current]::before {
+    background: var(--color-ink);
+  }
+
+  .dot[aria-current]::before {
+    width: 18px;
+  }
+
+  .question {
+    display: grid;
+    gap: 0.9rem;
+    animation: rating-fade 0.2s var(--ease);
+  }
+
+  /* Twice the class: over the frame's own 16:9, whatever the order of the style sheets. */
+  .media.media {
+    aspect-ratio: auto;
+    height: 150px;
+    grid-template: 100% / 100%;
+  }
+
+  .name {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-tight);
+  }
+
+  .scale button {
+    height: 56px;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.15s var(--ease),
+      color 0.15s var(--ease);
+  }
+
+  .nav button,
+  .head > button,
+  .ask button {
+    min-height: 2.75rem;
+  }
+
+  .end {
+    --verdict-pastille: 64px;
+    --verdict-average: 28px;
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+
+  .radar {
+    width: 330px;
+  }
+
+  /* Empty, it stays (a live region) but takes no gap. */
+  .result:empty {
+    margin-top: -0.75rem;
+  }
+
+  .verdict {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .actions {
+    width: 100%;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-tight);
+    animation: rating-rise 0.5s 0.45s var(--ease) backwards;
+  }
+
+  .actions button {
+    min-height: 50px;
+  }
+
+  .ask {
+    display: flex;
+    gap: var(--space-tight);
+  }
+
+  .rank {
+    padding: 0 0.75rem;
+    border-radius: var(--radius-control);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 1rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .scale button[aria-checked="true"] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  @keyframes rating-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes rating-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet,
+    .actions {
+      animation: rating-fade 0.2s var(--ease);
+    }
+
+    .dot::before,
+    .scale button {
+      transition: none;
+    }
+  }
+}
