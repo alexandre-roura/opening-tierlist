@@ -27,17 +27,35 @@ export function MediaFrame({ media, active, className }: Props) {
   );
 }
 
+/** The PC's copy of the videos, as in game/usePlayer.ts. */
+const MEDIA_BASE: string = import.meta.env.VITE_MEDIA_BASE ?? "";
+/** Longest wait for the PC before AnimeThemes is asked (PC off, Funnel holding the connection). */
+const MIRROR_MS = 7000;
 /** AnimeThemes refuses requests for a while when they come too fast (503): the video is asked for again. */
 export const RETRY_MS = 8000;
 const RETRIES = 4;
 
+/** The PC's copy first (it has this very file), then AnimeThemes, several times. */
+export function videoSources(media: { src: string; mirror?: string }, mediaBase = MEDIA_BASE): string[] {
+  const mirror = mediaBase && media.mirror ? [`${mediaBase.replace(/\/?$/, "/")}${media.mirror}.webm`] : [];
+  return [...mirror, ...Array<string>(RETRIES + 1).fill(media.src)];
+}
+
 function LoopVideo({ media, onError }: { media: Extract<Media, { kind: "video" }>; onError: () => void }) {
   const { start, end } = media;
   const [attempt, setAttempt] = useState(0);
+  const sources = videoSources(media);
+  const src = sources[attempt];
+  const fromMirror = src !== media.src;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (fromMirror) timer.current = setTimeout(() => setAttempt(1), MIRROR_MS);
+    return () => clearTimeout(timer.current);
+  }, [fromMirror]);
   const retry = () => {
-    if (attempt === RETRIES) onError();
+    clearTimeout(timer.current);
+    if (attempt === sources.length - 1) onError();
+    else if (fromMirror) setAttempt(attempt + 1);
     else timer.current = setTimeout(() => setAttempt(attempt + 1), RETRY_MS);
   };
   const restart = (v: HTMLVideoElement) => {
@@ -48,11 +66,14 @@ function LoopVideo({ media, onError }: { media: Extract<Media, { kind: "video" }
     <video
       key={attempt}
       className={styles.media}
-      src={media.src}
+      src={src}
       muted
       autoPlay
       playsInline
-      onLoadedMetadata={(e) => restart(e.currentTarget)}
+      onLoadedMetadata={(e) => {
+        clearTimeout(timer.current);
+        restart(e.currentTarget);
+      }}
       onTimeUpdate={(e) => {
         const t = e.currentTarget.currentTime;
         if (t >= end || t < start - 1) restart(e.currentTarget);

@@ -484,7 +484,7 @@ Deux `<dialog>` sur la surface du pop-up d'import : même barre (titre, croix), 
 - **Fin :** la rangée du tier, en haut, avec des cases de 8rem (5.5rem sur téléphone), et « Recommencer ». Aucun message.
 
 ### Cadre de média
-Le contenant des GIF et vidéos (Tenor, YouTube sans cookie, AnimeThemes, jamais copiés dans le dépôt) : un cadre 16:9 fond rangée, coins de 8px, média plein cadre et muet. Aucune légende visible : le libellé du média n'est que le nom accessible du cadre. Si le média échoue, il est retiré et le cadre vide reste ; un critère sans média montre le cadre vide. Seule la diapositive visible (et celle qui part) charge son média.
+Le contenant des GIF et vidéos (Tenor, YouTube sans cookie, AnimeThemes, jamais copiés dans le dépôt) : un cadre 16:9 fond rangée, coins de 8px, média plein cadre et muet. Aucune légende visible : le libellé du média n'est que le nom accessible du cadre. Si le média échoue, il est retiré et le cadre vide reste ; un critère sans média montre le cadre vide. Le diaporama charge tous ses médias dès l'ouverture, pour que chaque diapositive arrive déjà remplie.
 
 ### Ligne de la Liste
 Toute la ligne est un seul bouton : classée, elle ouvre la partie en réécoute ; sinon, l'opening devient celui en cours (toast « « Titre » en cours » avec « Annuler »).

@@ -4,7 +4,7 @@ export type Media =
   /** Muted YouTube clip looped from `start` to `end` (seconds) through the IFrame API. */
   | { kind: "youtube"; videoId: string; start: number; end: number; label: string }
   /** Muted video looped from `start` to `end` (seconds); no `#t=` fragment in `src`. */
-  | { kind: "video"; src: string; start: number; end: number; label: string };
+  | { kind: "video"; src: string; mirror?: string; start: number; end: number; label: string };
 
 export type Criterion = { n: 1 | 2 | 3 | 4 | 5; title: string; media: Media | null; description?: string };
 
@@ -47,6 +47,7 @@ export const CRITERIA: readonly Criterion[] = [
     media: {
       kind: "video",
       src: "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm",
+      mirror: "KusuriyaNoHitorigoto-OP1",
       start: 58,
       end: 72.5,
       label: "Les Carnets de l'apothicaire, opening",

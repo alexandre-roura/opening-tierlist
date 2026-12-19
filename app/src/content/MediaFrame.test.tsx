@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MediaFrame, RETRY_MS } from "./MediaFrame";
+import { MediaFrame, RETRY_MS, videoSources } from "./MediaFrame";
 import { CRITERIA, type Media } from "./media";
 import { loadYouTubeApi, YOUTUBE_API_TIMEOUT_MS, type YTPlayerEvent, type YTPlayerOptions } from "./youtube";
 
@@ -47,6 +47,14 @@ describe("MediaFrame", () => {
     fireEvent.error(container.querySelector("img") as HTMLImageElement);
     expect(container.querySelector("img")).toBeNull();
     expect(screen.getByRole("img", { name: zidane.label })).toBeInTheDocument();
+  });
+
+  it("the PC's copy comes first, where there is one", () => {
+    const at = { src: "https://v.animethemes.moe/A.webm", mirror: "A-OP1" };
+    expect(videoSources(at, "https://pc.example/media")[0]).toBe("https://pc.example/media/A-OP1.webm");
+    expect(videoSources(at, "https://pc.example/media")[1]).toBe(at.src);
+    expect(videoSources(at, "")[0]).toBe(at.src);
+    expect(videoSources({ src: at.src }, "https://pc.example/media")[0]).toBe(at.src);
   });
 
   it("video error: asked for again a few times, then removed, frame stays", () => {

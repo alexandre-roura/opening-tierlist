@@ -139,27 +139,14 @@ describe("IntroPage", () => {
     expect(screen.getByText("Diapositive 2 sur 7")).toBeInTheDocument();
   });
 
-  it("only the active slide loads media", async () => {
+  it("every media loads as soon as the slideshow opens, and is kept from slide to slide", async () => {
     const user = userEvent.setup();
     renderIntro();
+    const media = () => [...document.querySelectorAll("article img, article video")];
+    const opened = media();
+    expect(opened).toHaveLength(4);
     await user.click(screen.getByRole("button", { name: "Diapositive 3" }));
-    expect(screen.getByRole("heading", { level: 2, name: "2. Les émotions" })).toBeInTheDocument();
-    expect(document.querySelectorAll("img")).toHaveLength(1);
-    expect(document.querySelectorAll("iframe")).toHaveLength(0);
-    expect(document.querySelectorAll("video")).toHaveLength(0);
-  });
-
-  it("the leaving slide keeps its media during the hold, then drops it", () => {
-    vi.useFakeTimers();
-    renderIntro();
-    act(() => {
-      key("ArrowRight");
-      key("ArrowRight");
-    });
-    // Slide 2 (Musicalité) is leaving: its image stays under the falling slide 3.
-    expect(document.querySelectorAll("img")).toHaveLength(2);
-    act(() => vi.advanceTimersByTime(700));
-    expect(document.querySelectorAll("img")).toHaveLength(1);
+    expect(media()).toEqual(opened);
   });
 
   it("the video plays when its slide becomes visible", async () => {
