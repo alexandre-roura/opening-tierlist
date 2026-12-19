@@ -1,5 +1,6 @@
 import { type MouseEvent, type PointerEvent, useEffect, useState } from "react";
 import type { Theme } from "../catalog/types";
+import { FlagButton } from "../game/FlagButton";
 import { useUi } from "../state/ui";
 import { CLIENT_ID, preloadGis } from "./auth";
 import { PlaylistDialog } from "./PlaylistDialog";
@@ -23,7 +24,7 @@ async function bookmark(themeId: string): Promise<void> {
 }
 
 /**
- * En haut à droite de la vidéo, comme sur YouTube : Signet et Ajouter à une playlist. Visibles au survol, au
+ * En haut à droite de la vidéo, comme sur YouTube : Signet, Ajouter à une playlist et À revoir. Visibles au survol, au
  * clavier et quand les contrôles tactiles sont levés (`shown`). Touches M (signet) et P (playlist).
  */
 export function VideoActions({ theme, shown }: { theme: Theme; shown: boolean }) {
@@ -92,6 +93,8 @@ export function VideoActions({ theme, shown }: { theme: Theme; shown: boolean })
             </svg>
           </button>
         )}
+        {/* In the corner: once marked it stays in sight, alone, like the tile's corner. */}
+        <FlagButton themeId={theme.id} className={`${styles.icon} ${styles.flag}`} />
       </div>
       {CLIENT_ID && <PlaylistDialog theme={theme} open={open} onClose={() => setOpen(false)} />}
     </>

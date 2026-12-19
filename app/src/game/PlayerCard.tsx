@@ -10,10 +10,12 @@ import {
   useState,
 } from "react";
 import type { Theme } from "../catalog/types";
+import { useFlags } from "../db/hooks";
 import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
 import { VideoActions } from "../youtubeMusic/VideoActions";
+import { keepReplayed, skipReviewed } from "./commands";
 import { FullscreenControls } from "./FullscreenControls";
 import styles from "./PlayerCard.module.css";
 import { usePreloadNext } from "./preload";
@@ -26,7 +28,7 @@ import { useScreenTaps } from "./useScreenTaps";
 export type PlayerControls = { toggle(): void; switchMode(): void; selectIntro(): void; position(): number };
 
 /** Replaying an already ranked opening: the tier it sits in, read live (rename, recolour, move). */
-export type ReplayInfo = { label: string; color: TierColor };
+export type ReplayInfo = { id: Tier; label: string; color: TierColor };
 
 /** How long a click on the screen waits for a second one (double-click: fullscreen). */
 export const DOUBLE_CLICK_MS = 250;
@@ -76,6 +78,13 @@ export function PlayerCard({
   const playing = useUi((s) => s.playing);
   const videoError = useUi((s) => s.videoError);
   const ratingOpen = useUi((s) => s.ratingOpen);
+  // A review (the marked openings one after the other): Passer goes on to the next one. A marked opening can be kept
+  // in its tier with one button, unless its mark was just put.
+  const reviewing = useUi((s) => s.review !== null) && replay !== null;
+  const justMarked = useUi((s) => s.markedHere === theme.id);
+  const flagged = useFlags()?.has(theme.id) ?? false;
+  const keepable = replay !== null && (reviewing || (flagged && !justMarked));
+  const pass = reviewing ? () => void skipReviewed(theme.id).catch(console.error) : onSkip;
   const rateRef = useRef<HTMLButtonElement>(null);
   const ratingId = useId();
   const closeRating = useCallback(() => useUi.getState().setRatingOpen(false), []);
@@ -194,8 +203,10 @@ export function PlayerCard({
               onSeek={player.seekFrac}
               onToggle={toggle}
               onMode={setMode}
-              onSkip={replay ? (onBack ?? onSkip) : onSkip}
-              skipLabel={replay ? "Retour" : "Passer"}
+              onSkip={replay && !reviewing ? (onBack ?? onSkip) : pass}
+              skipLabel={replay && !reviewing ? "Retour" : "Passer"}
+              onBack={reviewing ? onBack : undefined}
+              keepTier={keepable ? replay?.id : undefined}
               onExit={full.toggle}
               tiers={tiers}
               onRank={onRank}
@@ -228,7 +239,7 @@ export function PlayerCard({
         {replay && !floating && (
           <p className={styles.banner}>
             <span className={styles.bannerText}>
-              Réécoute · classé en{" "}
+              {reviewing ? "À revoir" : "Réécoute"} · classé en{" "}
               <span
                 className={styles.pastille}
                 style={{ "--c": `var(--tier-${replay.color})` } as CSSProperties}
@@ -243,20 +254,34 @@ export function PlayerCard({
         )}
         <h1 className={styles.title}>{theme.song.title}</h1>
         {!floating && <p className={styles.anime}>{theme.anime.titleFr ?? theme.anime.title}</p>}
-        <div className={styles.tools}>
-          <button type="button" onClick={toggle} className={replay && !floating ? styles.wide : undefined}>
+        <div className={styles.tools} data-reviewing={reviewing || undefined}>
+          {keepable && !floating && (
+            <button
+              type="button"
+              className={styles.keep}
+              onClick={() => void keepReplayed(theme.id).catch(console.error)}
+            >
+              Garder en {replay?.label}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={toggle}
+            className={replay && !reviewing && !floating ? styles.wide : undefined}
+          >
             {playing ? "Pause" : "Lecture"}
           </button>
           {/* Replaying: Retour sits in the banner, or here in the floating card (which has no banner). */}
-          {!replay ? (
-            <button type="button" onClick={onSkip}>
+          {(!replay || reviewing) && (
+            <button type="button" onClick={pass}>
               Passer
             </button>
-          ) : floating ? (
+          )}
+          {replay && floating && (
             <button type="button" onClick={onBack}>
               Retour
             </button>
-          ) : null}
+          )}
           {!floating && (
             <button
               ref={rateRef}

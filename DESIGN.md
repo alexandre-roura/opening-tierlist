@@ -434,6 +434,14 @@ Toute la ligne est un seul bouton : classée, elle ouvre la partie en réécoute
 - **Titre long :** coupé avant le numéro de l'opening, qui reste toujours lisible. L'opening en cours porte « En cours » à la place de son statut.
 - **Retour arrière :** filtres, défilement et ligne au focus sont retrouvés ; le menu ouvre une liste neuve.
 
+### À revoir
+Un doute à réécouter plus tard : une marque par opening, posée par `V` ou par le drapeau, jamais colorée.
+- **Drapeau :** à droite des icônes de la vidéo (même pastille que Signet), contour au repos, plein une fois marqué (`aria-pressed`) ; marqué, il reste visible quand les autres s'effacent. En plein écran, une icône de la rangée, sans cadre. Au doigt, une icône cachée laisse passer le toucher.
+- **Coin de case :** triangle encre en haut à droite (30 % de la case), bordé d'un filet papier pour se lire sur une vignette sombre comme claire ; il reste lisible sous l'anneau de réécoute.
+- **Liste :** puce « À revoir » avec son nombre, après les tiers ; drapeau en contour dans la colonne des signes. Filtrée, « Réécouter à la suite » (bouton d'outils) fait face au nombre d'openings.
+- **Enchaînement :** aussi lancé par « À revoir », à gauche de « Modifier les tiers », présent seulement s'il y a de quoi réécouter. Le bandeau dit « À revoir · classé en X ». « Garder en X » occupe la première rangée des boutons ; « Passer » et `→` gardent la marque. Aucun compteur, aucun titre à venir. En plein écran, la case du tier actuel porte un anneau clair de 2px.
+- **Fin de la marque :** garder ou déplacer pendant une réécoute. Classer ou passer l'opening en cours, ou déplacer une case sans la réécouter, la laisse.
+
 ### Ce qui reste à décider
 Ne pas inventer sans validation : les champs de saisie au-delà du champ minimal de l'édition des tiers et leurs états d'erreur, les cases à cocher et interrupteurs, les états vides avec texte, les états de chargement et d'erreur réseau, l'export en image.
 

@@ -89,6 +89,8 @@ beforeEach(async () => {
     drag: null,
     editingTiers: false,
     replay: null,
+    review: null,
+    markedHere: null,
     returning: null,
     ratingOpen: false,
   });
@@ -715,5 +717,62 @@ describe("GamePage: notes", () => {
     expect(useUi.getState().replay).not.toBeNull();
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(useUi.getState().replay).toBeNull();
+  });
+});
+
+describe("GamePage: à revoir", () => {
+  const card = () => screen.getByRole("heading", { level: 1 });
+  const reviewButton = () => screen.findByRole("button", { name: "Réécouter les openings à revoir" });
+
+  it("V marks the opening on screen, which keeps its mark once ranked", async () => {
+    const { container } = renderGame();
+    const title = await currentTitle();
+    fireEvent.keyDown(document.body, { key: "v" });
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "À revoir" })).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(screen.getByText(`« ${title} » à revoir`)).toBeInTheDocument();
+    // Not ranked yet: nothing to replay.
+    expect(screen.queryByRole("button", { name: "Réécouter les openings à revoir" })).toBeNull();
+    fireEvent.keyDown(document.body, { key: "3" });
+    await waitFor(() => expect(tilesOf(container, "B")[0]).toHaveAttribute("data-flagged"));
+    expect(await reviewButton()).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "À revoir" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("reviews one after the other: → keeps the mark, Garder takes it off, then back to the game", async () => {
+    const { container } = renderGame();
+    const marked: string[] = [];
+    for (const n of [1, 2]) {
+      marked.push(await currentTitle());
+      fireEvent.keyDown(document.body, { key: "v" });
+      fireEvent.keyDown(document.body, { key: "3" });
+      await waitFor(() => expect(tilesOf(container, "B")).toHaveLength(n));
+      await waitFor(() => expect(card()).not.toHaveTextContent(marked[n - 1] as string));
+    }
+    const current = await currentTitle();
+    fireEvent.click(await reviewButton());
+    await waitFor(() => expect(card()).toHaveTextContent(marked[0] as string));
+    expect(screen.getByText(/^À revoir · classé en/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Réécouter les openings à revoir" })).toBeNull();
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    await waitFor(() => expect(card()).toHaveTextContent(marked[1] as string));
+    fireEvent.click(await screen.findByRole("button", { name: "Garder en B" }));
+    await waitFor(() => expect(card()).toHaveTextContent(current));
+    await waitFor(() => expect(container.querySelectorAll("[data-flagged]")).toHaveLength(1));
+    expect(tilesOf(container, "B")).toHaveLength(2);
+    expect(await db.skipped.count()).toBe(0);
+  });
+
+  it("a replay of an opening marked on the spot offers no Garder; one marked before does", async () => {
+    const { container } = renderGame();
+    await replayAfterRank(container, "2", "A");
+    fireEvent.keyDown(document.body, { key: "v" });
+    await waitFor(() => expect(tilesOf(container, "A")[0]).toHaveAttribute("data-flagged"));
+    expect(screen.queryByRole("button", { name: /^Garder/ })).toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => expect(useUi.getState().replay).toBeNull());
+    fireEvent.click(tilesOf(container, "A")[0] as HTMLElement);
+    expect(await screen.findByRole("button", { name: "Garder en A" })).toBeInTheDocument();
   });
 });

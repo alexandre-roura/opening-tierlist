@@ -109,8 +109,16 @@
     font-size: 0.9rem;
   }
 
-  .count {
+  .above {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
     margin: var(--space-base) 0 0.4rem;
+  }
+
+  .count {
+    margin: 0;
     font-size: 0.85rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -139,7 +147,7 @@
     text-align: left;
     transition: background-color 0.15s var(--ease);
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem 5.5rem 2.75rem 6rem;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem 5.5rem 4rem 6rem;
     gap: var(--space-base);
     align-items: center;
     padding: 0.5rem var(--space-card-pad);

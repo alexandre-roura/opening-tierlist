@@ -33,6 +33,7 @@ import { createPortal } from "react-dom";
 import { Board } from "../board/Board";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
+import { useFlags } from "../db/hooks";
 import { insertionIndex, type Point, tilePx } from "../domain/insertion";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
@@ -93,7 +94,11 @@ export class GuardedKeyboardSensor extends KeyboardSensor {
         event: ReactKeyboardEvent,
         options: KeyboardSensorOptions,
         context: { active: DraggableNode },
-      ) => !busy() && (KeyboardSensor.activators[0]?.handler(event, options, context) ?? false),
+        // Enter or Space on a button inside the card presses it, it does not lift the card.
+      ) =>
+        !busy() &&
+        event.target === event.currentTarget &&
+        (KeyboardSensor.activators[0]?.handler(event, options, context) ?? false),
     },
   ];
 }
@@ -243,6 +248,7 @@ export function DndBoard({
   const editing = useUi((s) => s.editingTiers);
   const freshId = useUi((s) => s.freshId);
   const setDrag = useUi((s) => s.setDrag);
+  const flagged = useFlags();
 
   const [ghost, setGhost] = useState<Ghost | null>(null);
   const [landing, setLanding] = useState<Landing | null>(null);
@@ -370,7 +376,8 @@ export function DndBoard({
       setGhost({ kind, frame: null, thumb, width: tile.current, height: tile.current, anchor });
     }
     setLanding(null);
-    setDrag({ kind, themeId, overTier: null, index: null });
+    const replayed = kind === "current" && replay !== null;
+    setDrag({ kind, themeId, overTier: null, index: null, ...(replayed && { replayed }) });
     document.body.dataset.dragging = "";
     startScroll();
   };
@@ -410,11 +417,9 @@ export function DndBoard({
       const same = placementsRef.current.filter((p) => p.tier === tier && p.themeId !== d.themeId);
       const was = placementsRef.current.find((p) => p.themeId === d.themeId);
       const unchanged = was?.tier === tier && same.filter((p) => p.order < was.order).length === index;
-      commit = unchanged
-        ? null
-        : replayed
-          ? () => moveReplayed(tier, index, d.themeId)
-          : () => moveTile(d.themeId, tier, index);
+      // Dropped back on its place, the card still confirms an opening marked « à revoir » (moveReplayed decides).
+      if (replayed) commit = () => moveReplayed(tier, index, d.themeId);
+      else commit = unchanged ? null : () => moveTile(d.themeId, tier, index);
     }
     let cleared = false;
     const finish = () => {
@@ -534,10 +539,11 @@ export function DndBoard({
             drag?.overTier != null && drag.index != null ? { tier: drag.overTier, index: drag.index } : null
           }
           // A dragged tile leaves its place, and so does a replayed one dragged by the card.
-          hiddenId={drag && (drag.kind === "tile" || drag.themeId === replay?.theme.id) ? drag.themeId : null}
+          hiddenId={drag && (drag.kind === "tile" || drag.replayed) ? drag.themeId : null}
           freshId={freshId}
           onReplay={editing || !onReplay ? undefined : replayTile}
           replayId={replay?.theme.id ?? null}
+          flagged={flagged}
           suggestedId={editing ? null : suggestedId}
           pulse={editing ? null : pulse}
         />

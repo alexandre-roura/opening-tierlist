@@ -270,6 +270,29 @@ describe("wipeProgress", () => {
     expect(await db.ratings.count()).toBe(1);
   });
 
+  it("the « à revoir » marks go with the tier list, and come back with it", async () => {
+    await db.flags.put({ themeId: "T01-OP1", at: 5 });
+    const before = await wipeProgress();
+    expect(await db.flags.count()).toBe(0);
+    await restoreProgress(before);
+    expect(await db.flags.toArray()).toEqual([{ themeId: "T01-OP1", at: 5 }]);
+  });
+
+  it("carries the marks; an older backup without them keeps the current ones; a bad one is refused", async () => {
+    const data = await valid();
+    await db.flags.put({ themeId: "T01-OP1", at: 5 });
+    expect((await exportBackup()).flags).toEqual([{ themeId: "T01-OP1", at: 5 }]);
+    delete data.flags;
+    const old = parseBackup(JSON.stringify(data));
+    if (!old) throw new Error("refused");
+    await restoreBackup(old);
+    expect(await db.flags.count()).toBe(1);
+    await restoreBackup({ ...old, flags: [] });
+    expect(await db.flags.count()).toBe(0);
+    for (const flags of [{}, [{ themeId: "x" }], [{ at: 1 }]])
+      expect(parseBackup(JSON.stringify({ ...data, flags }))).toBeNull();
+  });
+
   it("restore brings back placements, queue and history", async () => {
     const cur = (await ensureCurrent()) as string;
     await rank(cur, "S");

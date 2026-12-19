@@ -15,6 +15,8 @@ export type PlacementEntry = {
   after: Placement | null;
   queueBefore: QueueState;
   skippedBefore: SkipEntry | null;
+  /** The « à revoir » mark this move (or « Garder », same place before and after) took off. */
+  flag?: FlagRow;
 };
 /** Undo of a tier deletion: the deleted tier and the placements it held, as they were before. */
 export type TierDeleteEntry = {
@@ -30,6 +32,9 @@ export type SettingRow = { key: string; value: unknown };
 export type HighlightOverride = { themeId: string; start: number };
 /** The criteria scores given to an opening (« Noter »), kept for its next listen. */
 export type RatingRow = { themeId: string; scores: Scores };
+
+/** « À revoir »: an opening marked to be replayed, and when. */
+export type FlagRow = { themeId: string; at: number };
 
 export const HISTORY_LIMIT = 30;
 
@@ -56,6 +61,7 @@ export class TierDB extends Dexie {
   highlightOverrides!: EntityTable<HighlightOverride, "themeId">;
   tiers!: EntityTable<TierDef, "id">;
   ratings!: EntityTable<RatingRow, "themeId">;
+  flags!: EntityTable<FlagRow, "themeId">;
 
   constructor(name = "opening-tierlist") {
     super(name);
@@ -66,6 +72,7 @@ export class TierDB extends Dexie {
       .upgrade((tx) => seedTiers(tx.table("tiers")));
     // A new table only: nothing to move, every other row stays as it is.
     this.version(3).stores({ ...V1, tiers: "id", ratings: "themeId" });
+    this.version(6).stores({ flags: "themeId" });
     // Dexie runs `upgrade` only on an existing database; a new one (first visit, dev reset) is populated.
     this.on("populate", (tx) => seedTiers(tx.table("tiers")));
   }

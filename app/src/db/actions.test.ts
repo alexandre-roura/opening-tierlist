@@ -262,6 +262,15 @@ describe("ensureCurrent", () => {
     expect((await db.ratings.get("T00-OP1"))?.scores).toEqual({ 1: 4, 2: 3 });
   });
 
+  it("a « à revoir » mark follows its opening; an existing one wins", async () => {
+    await db.flags.put({ themeId: "old-id", at: 1 });
+    await ensureCurrent();
+    expect(await db.flags.toArray()).toEqual([{ themeId: "T00-OP1", at: 1 }]);
+    await db.flags.put({ themeId: "old-id", at: 2 });
+    await ensureCurrent();
+    expect(await db.flags.toArray()).toEqual([{ themeId: "T00-OP1", at: 1 }]);
+  });
+
   it("migrates an aliased current", async () => {
     await db.meta.put({ key: "queue", value: { seed: 1, draws: 0, current: "old-id", lastFranchise: null } });
     expect(await ensureCurrent()).toBe("T00-OP1");

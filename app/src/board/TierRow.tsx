@@ -24,6 +24,8 @@ type Props = {
   dnd?: boolean;
   onReplay?: (themeId: string) => void;
   replayId?: string | null;
+  /** The openings marked « à revoir ». */
+  flagged?: ReadonlySet<string>;
   /** The notes point to this tier: its letter gets a tier-ink ring. */
   suggested?: boolean;
   /** The letter pulses (a complete note points here); the parity of `n` restarts the animation. */
@@ -45,6 +47,7 @@ export const TierRow = memo(function TierRow({
   dnd,
   onReplay,
   replayId,
+  flagged,
   suggested = false,
   pulse = null,
 }: Props) {
@@ -59,6 +62,7 @@ export const TierRow = memo(function TierRow({
       hidden={p.themeId === hiddenId}
       onReplay={onReplay}
       replaying={p.themeId === replayId}
+      flagged={flagged?.has(p.themeId)}
     />
   );
   // The dragged tile stays mounted (hidden) so dnd-kit keeps its node; the hole is indexed among the others.

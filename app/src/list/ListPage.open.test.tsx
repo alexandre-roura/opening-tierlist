@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ensureCurrent, getCatalog } from "../db/actions";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { ensureCurrent, getCatalog, setCatalog } from "../db/actions";
 import { db } from "../db/db";
 import { useUi } from "../state/ui";
 import { ListPage } from "./ListPage";
@@ -62,6 +62,26 @@ describe("ListPage: open a row", () => {
     expect(router.state.location.state).toEqual({ replay: id });
     expect(await db.history.count()).toBe(0);
     expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+  });
+
+  it("à revoir: the filter, then the ranked ones shown are replayed one after the other", async () => {
+    const [a, b, c] = ids();
+    // A few rows: the queries by role are slow over the whole catalogue.
+    const whole = getCatalog();
+    setCatalog({ ...whole, themes: whole.themes.slice(0, 5) });
+    onTestFinished(() => setCatalog(whole));
+    await place(a);
+    await place(b, "A");
+    for (const [at, themeId] of [a, b, c].entries()) await db.flags.put({ themeId, at });
+    const router = renderApp();
+    const chip = await screen.findByRole("button", { name: "À revoir 3" });
+    expect(screen.queryByRole("button", { name: "Réécouter à la suite" })).toBeNull();
+    fireEvent.click(chip);
+    expect(rows()).toHaveLength(3);
+    const order = [...rows()].map((r) => r.getAttribute("data-theme-id")).filter((id) => id !== c);
+    fireEvent.click(screen.getByRole("button", { name: "Réécouter à la suite" }));
+    await onGame(router);
+    expect(router.state.location.state).toEqual({ replay: order[0], review: [order[1]] });
   });
 
   it("an unranked row becomes the current opening, once even on a double click", async () => {

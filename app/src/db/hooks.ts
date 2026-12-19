@@ -24,6 +24,16 @@ export function useQueueState(): QueueState | undefined {
   return useLiveQuery(async () => (await db.meta.get("queue"))?.value);
 }
 
+/** The openings marked « à revoir », oldest mark first. */
+export function useFlags(): ReadonlySet<string> | undefined {
+  return useLiveQuery(
+    async () =>
+      new Set(
+        (await db.flags.toArray()).sort((a, b) => a.at - b.at).map((f) => f.themeId),
+      ) as ReadonlySet<string>,
+  );
+}
+
 const NO_SCORES: Scores = {};
 
 /** The scores given to this opening (empty when none, or without an opening); undefined while loading. */

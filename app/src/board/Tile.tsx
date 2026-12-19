@@ -14,6 +14,8 @@ type Props = {
   onReplay?: (themeId: string) => void;
   /** The opening being replayed: ink ring. */
   replaying?: boolean;
+  /** Marked « à revoir »: ink corner. */
+  flagged?: boolean;
 };
 
 /** Memoised (stable `onReplay` from the board): a drag re-renders only the tiles whose props changed. */
@@ -25,11 +27,12 @@ export const Tile = memo(function Tile({
   hidden = false,
   onReplay,
   replaying = false,
+  flagged = false,
 }: Props) {
   const { snapshot } = placement;
   const song = theme?.song.title ?? snapshot.song;
   const anime = theme ? (theme.anime.titleFr ?? theme.anime.title) : snapshot.anime;
-  const label = `${song} — ${anime}${theme ? "" : " (retiré du catalogue)"}`;
+  const label = `${song} — ${anime}${theme ? "" : " (retiré du catalogue)"}${flagged ? " (à revoir)" : ""}`;
   const thumb = theme?.thumb ?? snapshot.thumb;
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: placement.themeId,
@@ -50,6 +53,7 @@ export const Tile = memo(function Tile({
       data-theme-id={placement.themeId}
       data-replayable={replayable || undefined}
       data-replaying={replaying || undefined}
+      data-flagged={flagged || undefined}
       aria-keyshortcuts={replayable ? "R" : undefined}
       onClick={replayable ? () => onReplay(placement.themeId) : undefined}
       hidden={hidden}

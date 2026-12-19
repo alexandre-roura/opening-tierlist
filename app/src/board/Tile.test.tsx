@@ -45,6 +45,12 @@ describe("Tile", () => {
     expect(tileOf(container)).not.toHaveAttribute("aria-keyshortcuts");
   });
 
+  it("a tile marked « à revoir » says so", () => {
+    const { container } = render(<Tile placement={placement} theme={theme} flagged />);
+    expect(tileOf(container)).toHaveAttribute("data-flagged");
+    expect(tileOf(container)).toHaveAccessibleName("Song x0 — Anime x0 (à revoir)");
+  });
+
   it("the replayed tile is marked (ink ring)", () => {
     const { container, rerender } = render(<Tile placement={placement} theme={theme} />);
     expect(tileOf(container)).not.toHaveAttribute("data-replaying");

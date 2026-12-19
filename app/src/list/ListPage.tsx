@@ -3,8 +3,10 @@ import { type CSSProperties, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { getCatalog } from "../db/actions";
 import { db } from "../db/db";
-import { usePlacements, useQueueState, useTiers } from "../db/hooks";
+import { useFlags, usePlacements, useQueueState, useTiers } from "../db/hooks";
 import { startNow } from "../game/commands";
+import { FLAG_ICON } from "../game/FlagButton";
+import { ReviewButton } from "../game/ReviewButton";
 import { Segmented } from "../settings/Segmented";
 import { usePageTitle } from "../ui/usePageTitle";
 import { useYtData } from "../youtubeMusic/useYtData";
@@ -32,7 +34,13 @@ export function ListPage() {
   const skipped = useLiveQuery(() => db.skipped.toArray());
   const currentId = useQueueState()?.current;
   const yt = useYtData();
-  const loaded = placements !== undefined && tiers !== undefined && skipped !== undefined && yt !== undefined;
+  const flags = useFlags();
+  const loaded =
+    placements !== undefined &&
+    tiers !== undefined &&
+    skipped !== undefined &&
+    yt !== undefined &&
+    flags !== undefined;
   const { filters, setFilters: setF, leaving } = useListView(loaded);
   // Back on a list filtered by a tier deleted meanwhile: that filter goes.
   const tierGone = filters.tier !== "all" && tiers !== undefined && !tiers.some((t) => t.id === filters.tier);
@@ -45,7 +53,7 @@ export function ListPage() {
     () => ({ bookmarked: new Set(Object.keys(yt?.bookmarks ?? {})), synced: new Set(yt?.synced ?? []) }),
     [yt],
   );
-  const shown = useMemo(() => filterThemes(rows, f, tierIds, music), [rows, f, tierIds, music]);
+  const shown = useMemo(() => filterThemes(rows, f, tierIds, music, flags), [rows, f, tierIds, music, flags]);
   const counts = tierCounts(rows);
   const tierById = new Map((tiers ?? []).map((t) => [t.id, t]));
   const ranked = rows.filter((r) => r.status === "ranked").length;
@@ -65,6 +73,15 @@ export function ListPage() {
       leaving.current = false;
       console.error(e);
     }
+  };
+
+  // The marked openings shown, in the order shown; only the ranked ones can be replayed.
+  const toReview = f.flagged ? shown.filter((r) => r.status === "ranked").map((r) => r.theme.id) : [];
+  const startReview = () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    const [replay, ...review] = toReview;
+    navigate("/partie", { state: { replay, review } });
   };
 
   return (
@@ -95,6 +112,14 @@ export function ListPage() {
             {t.label} <b>{counts.get(t.id) ?? 0}</b>
           </button>
         ))}
+        <button
+          type="button"
+          className={styles.chip}
+          aria-pressed={f.flagged}
+          onClick={() => setF((c) => ({ ...c, flagged: !c.flagged }))}
+        >
+          À revoir <b>{rows.filter((r) => flags?.has(r.theme.id)).length}</b>
+        </button>
       </fieldset>
 
       <div className={styles.filters}>
@@ -173,9 +198,12 @@ export function ListPage() {
         </label>
       </div>
 
-      <p className={styles.count} aria-live="polite">
-        {shown.length} {shown.length > 1 ? "openings" : "opening"}
-      </p>
+      <div className={styles.above}>
+        <p className={styles.count} aria-live="polite">
+          {shown.length} {shown.length > 1 ? "openings" : "opening"}
+        </p>
+        {toReview.length > 0 && <ReviewButton onClick={startReview} label="Réécouter à la suite" />}
+      </div>
 
       <ol className={styles.list}>
         {shown.map(({ theme: t, status, tier }) => {
@@ -207,6 +235,11 @@ export function ListPage() {
                 <span className={styles.year}>{t.year}</span>
                 <span className={styles.seen}>{t.seenBy?.join(", ")}</span>
                 <span className={styles.marks}>
+                  {flags?.has(t.id) && (
+                    <svg viewBox="0 0 24 24" role="img" aria-label="À revoir">
+                      <path d={FLAG_ICON} />
+                    </svg>
+                  )}
                   {music.bookmarked.has(t.id) && (
                     <svg viewBox="0 0 24 24" role="img" aria-label="Signet">
                       <path d="M6 3h12v18l-6-4-6 4z" />

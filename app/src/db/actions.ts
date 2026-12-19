@@ -3,7 +3,7 @@ import type { Theme } from "../catalog/types";
 import { byOrder, keyAt } from "../domain/order";
 import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
 import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
-import { db, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
+import { db, type FlagRow, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
 import { askPersistentStorage } from "./persist";
 
 let catalog = loadCatalog();
@@ -16,7 +16,7 @@ export function getCatalog(): ReturnType<typeof loadCatalog> {
   return catalog;
 }
 
-const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers, db.ratings];
+const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers, db.ratings, db.flags];
 
 function snapshotOf(t: Theme): Snapshot {
   return { song: t.song.title, anime: t.anime.titleFr ?? t.anime.title, thumb: t.thumb };
@@ -99,6 +99,13 @@ export function ensureCurrent(): Promise<string | null> {
       await db.ratings.delete(r.themeId);
       if (!(await db.ratings.get(target))) await db.ratings.put({ ...r, themeId: target });
     }
+    // « À revoir » marks too.
+    for (const f of await db.flags.toArray()) {
+      const target = resolveId(f.themeId, aliases);
+      if (target === f.themeId) continue;
+      await db.flags.delete(f.themeId);
+      if (!(await db.flags.get(target))) await db.flags.put({ ...f, themeId: target });
+    }
     if (state.current) {
       const target = resolveId(state.current, aliases);
       if (target !== state.current) {
@@ -153,8 +160,19 @@ export function rank(themeId: string, tier: Tier, index?: number): Promise<void>
   });
 }
 
-/** Moves a ranked opening; resolves to false (nothing written) when it has no placement. */
-export function move(themeId: string, tier: Tier, index: number): Promise<boolean> {
+/** Takes the « à revoir » mark off, for the history entry that will put it back. */
+async function takeFlag(themeId: string): Promise<{ flag?: FlagRow }> {
+  const flag = await db.flags.get(themeId);
+  if (!flag) return {};
+  await db.flags.delete(themeId);
+  return { flag };
+}
+
+/**
+ * Moves a ranked opening; resolves to false (nothing written) when it has no placement. `unflag`: its « à revoir »
+ * mark goes with the move (undo puts it back).
+ */
+export function move(themeId: string, tier: Tier, index: number, unflag = false): Promise<boolean> {
   return db.transaction("rw", tables(), async () => {
     await assertTier(tier);
     const queueBefore = await readQueue();
@@ -169,9 +187,52 @@ export function move(themeId: string, tier: Tier, index: number): Promise<boolea
       snapshot: theme ? snapshotOf(theme) : before.snapshot,
     };
     await db.placements.put(after);
-    await pushHistory({ kind: "move", themeId, before, after, queueBefore, skippedBefore: null });
+    const flag = unflag ? await takeFlag(themeId) : {};
+    await pushHistory({ kind: "move", themeId, before, after, queueBefore, skippedBefore: null, ...flag });
     return true;
   });
+}
+
+/** « Garder »: a marked opening stays where it is and loses its mark. False when not ranked or not marked. */
+export function keep(themeId: string): Promise<boolean> {
+  return db.transaction("rw", tables(), async () => {
+    const queueBefore = await readQueue();
+    const before = await db.placements.get(themeId);
+    if (!before) return false;
+    const { flag } = await takeFlag(themeId);
+    if (!flag) return false;
+    await pushHistory({
+      kind: "move",
+      themeId,
+      before,
+      after: before,
+      queueBefore,
+      skippedBefore: null,
+      flag,
+    });
+    return true;
+  });
+}
+
+/** Marks an opening « à revoir », or takes the mark off; resolves to whether it is marked now. */
+export function toggleFlag(themeId: string): Promise<boolean> {
+  return db.transaction("rw", db.flags, async () => {
+    if (await db.flags.get(themeId)) {
+      await db.flags.delete(themeId);
+      return false;
+    }
+    await db.flags.put({ themeId, at: Date.now() });
+    return true;
+  });
+}
+
+/** Those of `ids` still to review: marked, ranked and in the catalogue (the others cannot be replayed). */
+export async function reviewable(ids: readonly string[]): Promise<string[]> {
+  const [flags, placed] = await Promise.all([
+    db.flags.toCollection().primaryKeys(),
+    db.placements.toCollection().primaryKeys(),
+  ]);
+  return ids.filter((id) => flags.includes(id) && placed.includes(id) && catalog.byId.has(id));
 }
 
 /** Skips the queue's current opening (throws for any other theme) and draws the next one. */
@@ -227,6 +288,7 @@ export function undo(): Promise<HistoryEntry | null> {
         if (last.before) await db.placements.put(last.before);
         else await db.placements.delete(last.themeId);
       }
+      if (last.flag) await db.flags.put(last.flag);
       if (last.kind !== "move") {
         if (last.skippedBefore) await db.skipped.put(last.skippedBefore);
         else await db.skipped.delete(last.themeId);

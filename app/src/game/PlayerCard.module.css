@@ -277,6 +277,10 @@
     grid-column: span 2;
   }
 
+  .tools .keep {
+    grid-column: 1 / -1;
+  }
+
   /* « Noter » open: ink, like a pressed segment. */
   .tools .rate[aria-expanded="true"] {
     background: var(--color-ink);
@@ -316,7 +320,6 @@
   /* Version: three buttons in one segmented control, on its own row. */
   .versions {
     grid-column: 1 / -1;
-    grid-row: 2;
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
   }
@@ -366,6 +369,10 @@
   .floating .tools {
     grid-template-columns: 1fr 1fr;
     margin-top: 0.4rem;
+  }
+
+  .floating .tools[data-reviewing] {
+    grid-template-columns: 1fr 1fr 1fr;
   }
 
   @media (max-width: 860px) {
