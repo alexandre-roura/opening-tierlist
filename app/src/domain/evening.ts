@@ -4,7 +4,7 @@
  */
 export const EVENING_GAP_MS = 3 * 60 * 60 * 1000;
 
-/** Two rows of five tiles. */
+/** Two rows of five tiles (see `mosaicColumns`). */
 export const RECENT_MAX = 10;
 
 /** Whether `lastActivity` belongs to an earlier evening; false when nothing dated ever happened. */
@@ -29,3 +29,6 @@ export function recentlyRanked<P extends { themeId: string; placedAt?: number }>
     .slice(0, max)
     .map(({ p }) => p);
 }
+
+/** Columns of the mosaic: up to five openings on one row, then two full rows (an odd last one is left out). */
+export const mosaicColumns = (count: number): number => (count <= 5 ? count : Math.floor(count / 2));

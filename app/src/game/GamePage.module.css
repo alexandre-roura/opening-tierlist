@@ -16,6 +16,23 @@
     }
   }
 
+  /* The resume screen: centred between the header and the bottom of the window (the shell's own bottom room,
+     6rem, is kept for the toast over the game only). */
+  .resume {
+    --header: 4.5rem;
+    --bottom: 1.5rem;
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - var(--header) - var(--bottom));
+    margin-bottom: calc(var(--bottom) - 6rem);
+  }
+
+  @media (max-width: 560px) {
+    .resume {
+      --header: 7.65rem;
+    }
+  }
+
   .headingRow {
     display: flex;
     align-items: center;

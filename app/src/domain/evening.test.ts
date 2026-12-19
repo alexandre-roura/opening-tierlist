@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EVENING_GAP_MS, isNewEvening, recentlyRanked } from "./evening";
+import { EVENING_GAP_MS, isNewEvening, mosaicColumns, recentlyRanked } from "./evening";
 
 describe("isNewEvening", () => {
   it("starts once the pause is long enough", () => {
@@ -33,4 +33,8 @@ describe("recentlyRanked", () => {
       "a",
     ]);
   });
+});
+
+it("mosaicColumns never leaves a hole: one row up to five, then two full ones", () => {
+  expect([1, 3, 5, 6, 7, 8, 9, 10].map(mosaicColumns)).toEqual([1, 3, 5, 3, 3, 4, 4, 5]);
 });

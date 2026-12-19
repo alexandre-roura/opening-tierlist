@@ -225,7 +225,7 @@ export function GamePage() {
   if (failed) throw failed.error;
   if (ready && phase === "resume") {
     return (
-      <main>
+      <main className={styles.resume}>
         <ResumeCard recent={recent} tiers={tiers} byId={byId} onResume={resume} />
       </main>
     );

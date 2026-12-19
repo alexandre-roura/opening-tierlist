@@ -2,9 +2,9 @@ import { type CSSProperties, useEffect, useRef } from "react";
 import { Tile } from "../board/Tile";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
+import { mosaicColumns } from "../domain/evening";
 import { graphemeCount, type TierDef } from "../domain/tiers";
 import buttons from "../ui/buttons.module.css";
-import player from "./PlayerCard.module.css";
 import styles from "./ResumeCard.module.css";
 
 type Props = {
@@ -16,8 +16,8 @@ type Props = {
 };
 
 /**
- * The player card before the evening's first opening: the last ones ranked where the video will be, and the gesture
- * that starts the game (browsers refuse sound without one). Nothing here tells which opening waits.
+ * Before the evening's first opening: the last ones ranked, and the gesture that starts the game (browsers refuse
+ * sound without one). Nothing here tells which opening waits.
  */
 export function ResumeCard({ recent, tiers, byId, onResume }: Props) {
   const button = useRef<HTMLButtonElement>(null);
@@ -39,13 +39,17 @@ export function ResumeCard({ recent, tiers, byId, onResume }: Props) {
   }, []);
 
   const tierOf = new Map(tiers.map((t) => [t.id, t]));
+  const known = recent.flatMap((p) => {
+    const tier = tierOf.get(p.tier);
+    return tier ? [{ p, tier }] : [];
+  });
+  const cols = mosaicColumns(known.length);
+  const shown = known.slice(0, cols * 2);
   return (
-    <article className={`${player.card} ${styles.card}`} data-resume>
+    <article className={styles.card} style={{ "--cols": cols } as CSSProperties} data-resume>
       <div className={styles.frame}>
-        <ul className={styles.recent} data-rows={recent.length > 5 ? 2 : 1}>
-          {recent.map((p) => {
-            const tier = tierOf.get(p.tier);
-            if (!tier) return null;
+        <ul className={styles.recent}>
+          {shown.map(({ p, tier }) => {
             return (
               <li key={p.themeId}>
                 <Tile placement={p} theme={byId.get(p.themeId)} />
@@ -59,12 +63,12 @@ export function ResumeCard({ recent, tiers, byId, onResume }: Props) {
             );
           })}
         </ul>
-      </div>
-      <div className={styles.panel}>
-        <h1 className={player.title}>Derniers classés</h1>
-        <button ref={button} type="button" className={buttons.primary} onClick={onResume}>
-          Reprendre
-        </button>
+        <div className={styles.bar}>
+          <h1 className={styles.title}>{shown.length > 1 ? "Derniers classés" : "Dernier classé"}</h1>
+          <button ref={button} type="button" className={buttons.primary} onClick={onResume}>
+            Reprendre
+          </button>
+        </div>
       </div>
     </article>
   );

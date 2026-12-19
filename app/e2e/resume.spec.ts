@@ -61,13 +61,21 @@ async function pastEvening(page: Page, n: number, hours = 20) {
   return waiting;
 }
 
-const size = async (page: Page, selector: string) => {
-  const box = await page.locator(selector).boundingBox();
-  if (!box) throw new Error(`${selector} not visible`);
-  return box;
-};
+/** The resume card sits in the middle of the room under the header. */
+async function expectCentred(page: Page) {
+  const card = await page.locator("[data-resume]").boundingBox();
+  const header = await page.getByRole("banner").boundingBox();
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  if (!card || !header) throw new Error("not visible");
+  expect(Math.abs(card.x * 2 + card.width - width)).toBeLessThanOrEqual(2);
+  const above = card.y - header.y - header.height;
+  expect(Math.abs(above - (height - card.y - card.height))).toBeLessThanOrEqual(24);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(
+    0,
+  );
+}
 
-test("a new evening starts on the last ranked openings, in the player's place", {
+test("a new evening starts on the last ranked openings", {
   tag: "@desktop",
 }, async ({ page }) => {
   const videos = await setup(page);
@@ -78,7 +86,7 @@ test("a new evening starts on the last ranked openings, in the player's place", 
   await expect(page.locator("[data-resume] [data-theme-id]")).toHaveCount(6);
   await expect(page.locator("video")).toHaveCount(0);
   await expect(page.getByText(waiting, { exact: true })).toHaveCount(0);
-  const before = await size(page, "[data-resume]");
+  await expectCentred(page);
 
   // None of the game's keys works here.
   for (const key of ["1", "s", "ArrowRight", "ControlOrMeta+z"]) await page.keyboard.press(key);
@@ -88,10 +96,6 @@ test("a new evening starts on the last ranked openings, in the player's place", 
   await page.keyboard.press("Enter");
   await expect(title(page)).toHaveText(waiting);
   await expect(page.locator("[data-tier] [data-theme-id]")).toHaveCount(6);
-  const after = await size(page, "[data-drag-handle]");
-  for (const k of ["x", "y", "width", "height"] as const) {
-    expect(Math.abs(after[k] - before[k])).toBeLessThanOrEqual(0.5);
-  }
 
   // Same evening: neither the Liste and back, nor a reload, nor another tab asks again.
   await page.getByRole("link", { name: "Liste" }).click();
@@ -124,9 +128,10 @@ test("on a phone the resume screen fits without scrolling", { tag: "@mobile" }, 
   await expect(resume(page)).toBeInViewport({ ratio: 1 });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  const before = await size(page, "[data-resume]");
+  await expectCentred(page);
+  // On its side too: the button stays on screen.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(resume(page)).toBeInViewport({ ratio: 1 });
   await resume(page).tap();
   await expect(title(page)).toHaveText(waiting);
-  const after = await size(page, "[data-drag-handle]");
-  expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(0.5);
 });
