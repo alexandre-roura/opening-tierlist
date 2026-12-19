@@ -12,6 +12,7 @@ import {
 import type { Theme } from "../catalog/types";
 import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
+import type { Sound } from "../player/sound";
 import { useUi } from "../state/ui";
 import { VideoActions } from "../youtubeMusic/VideoActions";
 import { FullscreenControls } from "./FullscreenControls";
@@ -43,6 +44,8 @@ type Props = {
   clipLen?: number;
   /** The version a new opening starts in. */
   startMode?: Mode;
+  /** The stored volume and mute, read once: the player then owns them. */
+  sound?: Sound;
   /** Floating mode: only the video, the title, Lecture and Passer. The <video> element stays the same. */
   floating?: boolean;
   controls?: Ref<PlayerControls>;
@@ -59,6 +62,7 @@ export function PlayerCard({
   onSkip,
   clipLen = 25,
   startMode = "clip",
+  sound,
   floating = false,
   controls,
   replay = null,
@@ -69,7 +73,7 @@ export function PlayerCard({
   const videoRef = useRef<HTMLVideoElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const youtubeRef = useRef<HTMLDivElement>(null);
-  const player = usePlayer(videoRef, theme, clipLen, startMode, youtubeRef);
+  const player = usePlayer(videoRef, theme, clipLen, startMode, youtubeRef, sound);
   const full = useFullscreen(screenRef, videoRef, player.onYoutube);
   usePreloadNext(theme.id, startMode, clipLen);
   const mode = useUi((s) => s.mode);
@@ -189,7 +193,7 @@ export function PlayerCard({
               mode={mode}
               range={player.range}
               time={player.time}
-              volume={player.volume()}
+              volume={player.volume}
               onVolume={player.setVolume}
               onSeek={player.seekFrac}
               onToggle={toggle}

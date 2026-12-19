@@ -18,7 +18,7 @@ type Props = {
   idle: boolean;
   /** Ils viennent d'apparaître au doigt : visibles mais pas encore actifs. */
   waking?: boolean;
-  /** Volume de départ, de 0 à 1. */
+  /** Volume choisi, de 0 à 1 (0 en sourdine). */
   volume: number;
   onVolume: (v: number) => void;
   playing: boolean;
@@ -41,16 +41,10 @@ type Props = {
  * passer et classer dans un tier. Ils s'effacent après un moment sans geste et reviennent au moindre geste.
  */
 export function FullscreenControls(p: Props) {
-  const [volume, setVolume] = useState(p.volume);
   // iOS: the volume is read-only (hardware buttons), a slider would do nothing.
   const [canVolume] = useState(volumeAdjustable);
 
   const skipLabel = p.skipLabel ?? "Passer";
-
-  const changeVolume = (v: number) => {
-    setVolume(v);
-    p.onVolume(v);
-  };
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: stops clicks on the controls from toggling playback
@@ -103,9 +97,9 @@ export function FullscreenControls(p: Props) {
               min={0}
               max={1}
               step={0.05}
-              value={volume}
+              value={p.volume}
               aria-label="Volume"
-              onChange={(e) => changeVolume(Number(e.currentTarget.value))}
+              onChange={(e) => p.onVolume(Number(e.currentTarget.value))}
             />
           )}
           {p.tiers && p.onRank && (

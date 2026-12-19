@@ -235,6 +235,7 @@ export function GamePage() {
         controls={controls}
         clipLen={settings.clipLen}
         startMode={settings.startMode}
+        sound={settings.sound}
         replay={replay}
         onReplay={startReplay}
         onBack={back}
