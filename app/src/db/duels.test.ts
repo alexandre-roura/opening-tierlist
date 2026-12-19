@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../catalog/catalog";
 import type { Catalog, Theme } from "../catalog/types";
 import { choose, type DuelState, duelOf, orderOf } from "../domain/duel";
+import { standingRows } from "../domain/journal";
 import { byOrder } from "../domain/order";
-import { deleteTier, ensureCurrent, move, setCatalog, undo } from "./actions";
+import { deleteTier, ensureCurrent, move, redo, setCatalog, undo } from "./actions";
 import { exportBackup, parseBackup, restoreBackup, restoreProgress, wipeProgress } from "./backup";
 import { db } from "./db";
 import { readDuel } from "./duelRows";
 import { applyDuel, type DuelSession, openDuel, saveDuel } from "./duels";
+import { mergeWithBackup } from "./merge";
 
 function theme(id: string): Theme {
   return {
@@ -181,5 +183,75 @@ describe("backup", () => {
     const entry = { kind: "duel", at: 1, tier: "S", before: [], duelBefore: {} };
     expect(parseBackup(JSON.stringify({ ...old, history: [entry] }))).toBeNull();
     expect(parseBackup(JSON.stringify({ ...old, history: [{ ...entry, duelBefore: null }] }))).not.toBeNull();
+  });
+});
+
+describe("duels with the journal, « Rétablir » and the merge", () => {
+  const spots = async (undone: boolean) =>
+    (await db.journal.toArray()).filter((r) => (r.kind === "undo") === undone && "themeId" in r);
+
+  it("a visit that writes twice is one gesture in the journal; its undo takes all of it back", async () => {
+    const { state, session } = await opened();
+    await play(state, 2);
+    await applyDuel("S", session);
+    await play((await readDuel("S")) as DuelState);
+    await applyDuel("S", session);
+    const rows = await spots(false);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(new Set(rows.map((r) => r.action)).size).toBe(1);
+    expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
+    expect(standingRows(await db.journal.toArray()).filter((r) => r.kind === "move")).toHaveLength(
+      rows.length,
+    );
+    await undo();
+    expect(standingRows(await db.journal.toArray()).filter((r) => r.kind === "move")).toEqual([]);
+  });
+
+  it("keeps the dates of the openings", async () => {
+    await db.placements.toCollection().modify({ placedAt: 42 });
+    const { state, session } = await opened();
+    await play(state);
+    await applyDuel("S", session);
+    expect((await db.placements.toArray()).every((p) => p.placedAt === 42)).toBe(true);
+  });
+
+  it("undone then redone: the order and the state of the duels come back", async () => {
+    const before = await tierIds();
+    const { state, session } = await opened();
+    await play(state);
+    await applyDuel("S", session);
+    const after = await tierIds();
+    const duel = await readDuel("S");
+    expect(after).not.toEqual(before);
+    await undo();
+    expect(await tierIds()).toEqual(before);
+    expect((await redo())?.kind).toBe("duel");
+    expect(await tierIds()).toEqual(after);
+    expect(await readDuel("S")).toEqual(duel);
+    await undo();
+    expect(await tierIds()).toEqual(before);
+  });
+
+  it("is not redone once the tier has changed", async () => {
+    const { state, session } = await opened();
+    await play(state);
+    await applyDuel("S", session);
+    await undo();
+    const first = (await tierIds())[0] as string;
+    await db.placements.update(first, { tier: "A" });
+    expect(await redo()).toBeNull();
+  });
+
+  it("the order it gave reaches the other device", async () => {
+    const other = await exportBackup();
+    const { state, session } = await opened();
+    await play(state);
+    await applyDuel("S", session);
+    const after = await tierIds();
+    const mine = await exportBackup();
+    await restoreBackup(other);
+    await mergeWithBackup(mine);
+    expect(await tierIds()).toEqual(after);
+    expect(await readDuel("S")).toEqual(mine.duels?.[0]?.value);
   });
 });

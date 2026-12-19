@@ -179,6 +179,32 @@ describe("the rest", () => {
     ]);
   });
 
+  it("« à revoir » marks, reports and duels: those of both sides", () => {
+    const a = new Device("a").put(1, "x", "S");
+    const b = new Device("b").put(1, "y", "S");
+    const duel = (key: string, ids: string[]) => ({
+      key,
+      value: { ids, sorted: ids, current: null, past: [] },
+    });
+    a.b.flags = [{ themeId: "x", at: 1 }];
+    b.b.flags = [{ themeId: "y", at: 2 }];
+    a.b.reports = [{ themeId: "x", type: "video", at: 1, auto: false }];
+    b.b.reports = [
+      { themeId: "x", type: "video", at: 3, auto: false },
+      { themeId: "x", type: "clip", at: 2, auto: false },
+    ];
+    a.b.duels = [duel("duel:S", ["x"])];
+    b.b.duels = [duel("duel:S", ["y"]), duel("duel:A", ["z"])];
+    const m = merged(a, b).b;
+    expect(m.flags?.map((f) => f.themeId)).toEqual(["x", "y"]);
+    expect(m.reports?.map((r) => [r.type, r.at])).toEqual([
+      ["clip", 2],
+      ["video", 3],
+    ]);
+    expect(m.duels?.map((d) => d.value.ids)).toEqual([["x"], ["z"]]);
+    expect(parseBackup(JSON.stringify(m))).not.toBeNull();
+  });
+
   it("the local settings and game stay; the highlights add up", () => {
     const a = new Device("a").put(1, "x", "S");
     const b = new Device("b").put(1, "y", "S");

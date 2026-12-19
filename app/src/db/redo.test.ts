@@ -6,13 +6,16 @@ import {
   addTier,
   deleteTier,
   ensureCurrent,
+  keep,
   move,
   moveTier,
+  playNow,
   rank,
   redo,
   renameTier,
   setCatalog,
   skip,
+  toggleFlag,
   undo,
 } from "./actions";
 import {
@@ -280,5 +283,44 @@ describe("wipe and import", () => {
     expect(backup).not.toHaveProperty("redo");
     expect(backup.queue).toEqual((await db.meta.get("queue"))?.value);
     expect(parseBackup(JSON.stringify(backup))).not.toBeNull();
+  });
+});
+
+describe("redo of what came with the other features", () => {
+  it("an opening chosen in the Liste: played again, and nothing goes to the journal", async () => {
+    const first = await current();
+    const chosen = ids(40).find((id) => id !== first) as string;
+    const journal = await db.journal.count();
+    await playNow(chosen);
+    const after = await state();
+    await undo();
+    expect(await current()).toBe(first);
+    expect((await redo())?.kind).toBe("play");
+    expect(await state()).toEqual(after);
+    expect(await db.journal.count()).toBe(journal);
+  });
+
+  it("a kept opening: the mark goes again, comes back with the undo", async () => {
+    const id = await rankNext("A");
+    await toggleFlag(id);
+    await keep(id);
+    expect(await db.flags.count()).toBe(0);
+    await undo();
+    expect(await db.flags.get(id)).toBeDefined();
+    await redo();
+    expect(await db.flags.count()).toBe(0);
+    await undo();
+    expect(await db.flags.get(id)).toBeDefined();
+  });
+
+  it("a marked opening moved, undone, then moved again: the mark goes both times", async () => {
+    const id = await rankNext("A");
+    await toggleFlag(id);
+    await move(id, "S", 0, true);
+    await undo();
+    expect((await db.placements.get(id))?.tier).toBe("A");
+    await redo();
+    expect((await db.placements.get(id))?.tier).toBe("S");
+    expect(await db.flags.count()).toBe(0);
   });
 });
