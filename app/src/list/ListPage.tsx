@@ -38,7 +38,6 @@ export function ListPage() {
   const counts = tierCounts(rows);
   const tierById = new Map((tiers ?? []).map((t) => [t.id, t]));
   const ranked = rows.filter((r) => r.status === "ranked").length;
-  const waves = [...new Set(themes.map((t) => t.wave))].sort((a, b) => a - b);
   const decades = [...new Set(themes.map((t) => Math.floor(t.year / 10) * 10))].sort((a, b) => a - b);
 
   return (
@@ -112,22 +111,6 @@ export function ListPage() {
             ))}
           </select>
         </label>
-        {waves.length > 1 && (
-          <label className={styles.field}>
-            Vague
-            <select
-              value={String(f.wave)}
-              onChange={(e) => set("wave", e.target.value === "all" ? "all" : Number(e.target.value))}
-            >
-              <option value="all">Toutes</option>
-              {waves.map((w) => (
-                <option key={w} value={w}>
-                  {w}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         <label className={styles.field}>
           Musique
           <select value={f.music} onChange={(e) => set("music", e.target.value as Filters["music"])}>

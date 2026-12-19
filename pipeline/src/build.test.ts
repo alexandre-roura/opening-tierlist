@@ -138,8 +138,12 @@ describe("buildWave", () => {
     const wave2 = res.catalog.themes.filter((t) => t.wave === 2).map((t) => t.id);
     expect(wave2).not.toContain("Alpha-OP2");
     expect(wave2.sort()).toEqual(["Beta-OP1", "Gamma-OP1"]);
-    // La vague 1 reste identique, octet pour octet.
-    expect(res.catalog.themes.find((t) => t.wave === 1)).toEqual(w1.catalog.themes[0]);
+    // La vague 1 ne change pas, à part son score (un seul barème pour tout le catalogue).
+    const { popularity: before, ...first } = w1.catalog.themes[0] as Catalog["themes"][number];
+    expect(res.catalog.themes.find((t) => t.wave === 1)).toMatchObject({
+      ...first,
+      popularity: { youtubeViews: before.youtubeViews },
+    });
   });
 
   it("takes thumbs from the local mirror when a video is there", async () => {
@@ -163,5 +167,60 @@ describe("buildWave", () => {
     const beta = seenJobs.find((j) => j.id === "Beta-OP1");
     expect(beta?.localFile).toBeUndefined();
     expect(beta?.at).toBe(47);
+  });
+
+  it("never picks a retired id again in a later wave", async () => {
+    const w1 = await buildWave(empty, parseCuration("force: [Alpha-OP1]"), seen, sources(), {
+      ...opts,
+      size: 1,
+    });
+    const res = await buildWave(w1.catalog, parseCuration("retire: [Alpha-OP1]"), seen, sources(), {
+      ...opts,
+      wave: 2,
+      size: 4,
+    });
+    expect(res.catalog.themes.map((t) => t.id).sort()).toEqual(["Alpha-OP2", "Beta-OP1", "Gamma-OP1"]);
+  });
+
+  it("scores the whole catalogue on one scale, earlier waves included", async () => {
+    // Alpha-OP1, the most viewed, is only in wave 1: it must still set the scale of wave 2.
+    const src = sources({
+      youtube: async (q) => [
+        { title: q, views: q.includes("Alpha-OP1") ? 1e9 : q.includes("Alpha") ? 1e7 : 1e5 },
+      ],
+    });
+    const w1 = await buildWave(empty, parseCuration("force: [Alpha-OP1]"), seen, src, { ...opts, size: 1 });
+    const res = await buildWave(w1.catalog, parseCuration(""), seen, src, { ...opts, wave: 2, size: 3 });
+    const all = await buildWave(empty, parseCuration(""), seen, src, { ...opts, size: 4 });
+    const scores = (c: Catalog) => Object.fromEntries(c.themes.map((t) => [t.id, t.popularity.score]));
+    expect(scores(res.catalog)).toEqual(scores(all.catalog));
+  });
+
+  it("adds a manual opening that AnimeThemes does not have, even in an excluded franchise", async () => {
+    const curation = parseCuration(`
+exclude: [gamma]
+manual:
+  - id: Gamma-OP1-FR
+    anilistId: 3
+    title: Gamma (version française)
+    song: Générique
+    artists: [Chanteur]
+    year: 1999
+    youtube: abcdefghijk
+`);
+    const res = await buildWave(empty, curation, seen, sources({ embeddable: async () => true }), opts);
+    const fr = res.catalog.themes.find((t) => t.id === "Gamma-OP1-FR");
+    expect(fr).toMatchObject({
+      anime: { title: "Gamma (version française)", anilistId: 3, franchise: "gamma" },
+      song: { title: "Générique", artists: ["Chanteur"] },
+      sequence: 1,
+      year: 1999,
+      video: { youtube: "abcdefghijk" },
+    });
+    expect(fr?.video.url).toBeUndefined();
+    expect(res.catalog.themes.map((t) => t.id)).not.toContain("Gamma-OP1");
+    // Publiée en vague 1, elle n'est pas reprise en vague 2.
+    const next = await buildWave(res.catalog, curation, seen, sources(), { ...opts, wave: 2, size: 1 });
+    expect(next.catalog.themes.filter((t) => t.id === "Gamma-OP1-FR")).toHaveLength(1);
   });
 });

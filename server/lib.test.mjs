@@ -7,6 +7,7 @@ import {
   corsFor,
   etagFor,
   inside,
+  manualPlan,
   MEDIA_NAME,
   matchesEtag,
   parseRange,
@@ -116,4 +117,14 @@ test("sameDuration est fausse si une durée manque", () => {
   assert.ok(!sameDuration(90, 100, 5));
   assert.ok(!sameDuration(null, 90, 5));
   assert.ok(!sameDuration(Number.NaN, 90, 5));
+});
+
+test("manualPlan prend la vidéo YouTube d'une entrée hors AnimeThemes", () => {
+  assert.deepEqual(manualPlan({ id: "Pokemon-OP1-FR", video: { youtube: "abcdefghijk" } }), {
+    id: "Pokemon-OP1-FR",
+    file: "Pokemon-OP1-FR.webm",
+    youtube: "abcdefghijk",
+  });
+  assert.equal(manualPlan({ id: "A-OP1", video: { url: "https://v.animethemes.moe/A-OP1.webm", youtube: "x" } }), null);
+  assert.match(manualPlan({ id: "B-OP1", video: {} }).error, /sans vidéo/);
 });

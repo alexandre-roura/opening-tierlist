@@ -2,15 +2,32 @@ import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { DEFAULT_WEIGHTS, type Weights } from "./model.ts";
 
+/** Opening absent d'AnimeThemes, écrit à la main : sa vidéo vient de YouTube. Toujours pris, comme `force`. */
+export type ManualOpening = {
+  id: string;
+  anilistId: number;
+  /** Titre d'anime affiché. */
+  title: string;
+  song: string;
+  artists: string[];
+  year: number;
+  sequence: number;
+  /** Id de la vidéo YouTube (version TV). */
+  youtube: string;
+};
+
 export type Curation = {
   weights: Weights;
   seenShare: number;
   /** Un opening compte comme vu dès qu'un joueur a vu une saison de sa franchise (sélection seulement). */
   seenByFranchise: boolean;
+  /** Nombre minimal d'openings par vague que chaque joueur connaît. */
+  minSeenBy: Record<string, number>;
   caps: Record<string, number>;
   franchises: Record<number, string>;
   force: string[];
   exclude: string[];
+  manual: ManualOpening[];
   highlight: Record<string, number>;
   retire: string[];
   aliases: Record<string, string>;
@@ -57,6 +74,36 @@ function record<T>(file: string, key: string, v: unknown, check: (x: unknown) =>
 const isNum = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x) && x >= 0;
 const isStr = (x: unknown): x is string => typeof x === "string" && x.length > 0;
 
+function manualList(file: string, v: unknown): ManualOpening[] {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v)) throw new ConfigError(`${file} : manual doit être une liste`);
+  return v.map((m, i) => {
+    const where = `${file} : manual ${i + 1}`;
+    if (!isObj(m)) throw new ConfigError(`${where} doit être un objet`);
+    checkKeys(where, m, ["id", "anilistId", "title", "song", "artists", "year", "sequence", "youtube"]);
+    // L'id sert de nom de fichier (vidéo, vignette).
+    if (!isStr(m.id) || !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(m.id))
+      throw new ConfigError(`${where} : id invalide`);
+    if (!isStr(m.youtube) || !/^[A-Za-z0-9_-]{11}$/.test(m.youtube))
+      throw new ConfigError(`${where} : youtube attend un id de vidéo`);
+    if (!isStr(m.title) || !isStr(m.song))
+      throw new ConfigError(`${where} : title et song sont obligatoires`);
+    const sequence = m.sequence ?? 1;
+    if (!isNum(m.anilistId) || !isNum(m.year) || !isNum(sequence))
+      throw new ConfigError(`${where} : anilistId, year et sequence sont des nombres`);
+    return {
+      id: m.id,
+      anilistId: m.anilistId,
+      title: m.title,
+      song: m.song,
+      artists: strList(file, "manual.artists", m.artists),
+      year: m.year,
+      sequence,
+      youtube: m.youtube,
+    };
+  });
+}
+
 export function parseCuration(text: string, file = "curation.yaml"): Curation {
   const doc = (parse(text) ?? {}) as unknown;
   if (!isObj(doc)) throw new ConfigError(`${file} : le document doit être un objet`);
@@ -64,6 +111,8 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
     "weights",
     "seenShare",
     "seenByFranchise",
+    "minSeenBy",
+    "manual",
     "caps",
     "franchises",
     "force",
@@ -90,6 +139,8 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
     weights,
     seenShare,
     seenByFranchise,
+    minSeenBy: record(file, "minSeenBy", doc.minSeenBy, isNum),
+    manual: manualList(file, doc.manual),
     caps: record(file, "caps", doc.caps, isNum),
     franchises,
     force: strList(file, "force", doc.force),

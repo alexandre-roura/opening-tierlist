@@ -28,6 +28,13 @@ describe("ListPage", () => {
     expect(document.title).toBe("Liste · Openings");
   });
 
+  it("shows one catalogue: no wave anywhere", async () => {
+    renderPage();
+    await waitFor(() => expect(rows().length).toBeGreaterThan(0));
+    expect(screen.queryByLabelText(/vague/i)).toBeNull();
+    expect(document.body.textContent).not.toMatch(/vague/i);
+  });
+
   it("searches and filters by tier", async () => {
     const [first] = getCatalog().themes;
     if (!first) throw new Error("catalogue vide");

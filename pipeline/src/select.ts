@@ -14,6 +14,8 @@ export type SelectOptions = {
   cumulativeSize?: number;
   /** Chansons déjà publiées (clés `songKey`) : une même chanson n'est jamais reprise dans sa franchise. */
   publishedSongs?: Set<string>;
+  /** Nombre minimal d'openings retenus que chaque joueur connaît, forcés compris. */
+  minSeenBy?: Record<string, number>;
 };
 
 /** Clé d'une chanson dans sa franchise : même titre à la casse, aux accents et à la ponctuation près. */
@@ -54,7 +56,8 @@ export type Selection = { picked: Candidate[]; capped: Map<string, { kept: numbe
  * Choisit les openings de la vague :
  * 1. `exclude` (id ou franchise) retire ; `force` prend toujours, hors plafond et hors taille ;
  * 2. plafond par franchise (les meilleurs scores restent) ;
- * 3. mélange vu / non vu selon `seenShare`, chaque moitié par score décroissant, l'autre complète si besoin.
+ * 3. `minSeenBy` : les meilleurs openings connus de chaque joueur, jusqu'à son minimum ;
+ * 4. mélange vu / non vu selon `seenShare`, chaque moitié par score décroissant, l'autre complète si besoin.
  */
 export function selectThemes(candidates: Candidate[], opts: SelectOptions): Selection {
   const excluded = new Set(opts.exclude);
@@ -97,6 +100,11 @@ export function selectThemes(candidates: Candidate[], opts: SelectOptions): Sele
       n++;
     }
   };
+
+  for (const [name, min] of Object.entries(opts.minSeenBy ?? {})) {
+    const knows = (c: Candidate) => c.seenBy.includes(name);
+    take(eligible.filter(knows), min - picked.filter(knows).length);
+  }
 
   const remaining = Math.max(0, opts.size - picked.length);
   const forcedSeen = picked.filter((c) => c.seenBy.length > 0).length;

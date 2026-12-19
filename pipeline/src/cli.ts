@@ -118,17 +118,17 @@ async function main() {
   };
 
   const published = JSON.parse(await readFile(join(CATALOG_DIR, "catalog.json"), "utf8")) as Catalog;
-  // --reset-wave : refait la vague de zéro (seulement tant qu'elle n'est pas jouée) ; ses ids ne sont plus forcés.
+  // --reset-wave : refait la vague de zéro et supprime les suivantes (seulement tant qu'elle n'est pas jouée) ; ses ids ne sont plus forcés.
   if (values["reset-wave"]) {
     if (curation.frozenWaves.includes(wave))
       throw new BuildError(
         `la vague ${wave} est figée (frozenWaves dans curation.yaml) : --reset-wave refusé`,
       );
-    const n = published.themes.filter((t) => t.wave === wave).length;
-    console.log(`--reset-wave : les ${n} ids publiés de la vague ${wave} ne sont plus gardés.`);
+    const n = published.themes.filter((t) => t.wave >= wave).length;
+    console.log(`--reset-wave : les ${n} ids publiés depuis la vague ${wave} ne sont plus gardés.`);
   }
   const previous = values["reset-wave"]
-    ? { ...published, themes: published.themes.filter((t) => t.wave !== wave) }
+    ? { ...published, themes: published.themes.filter((t) => t.wave < wave) }
     : published;
   const generatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const res = await buildWave(previous, curation, seen, src, {

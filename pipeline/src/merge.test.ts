@@ -42,6 +42,24 @@ describe("mergeCatalog", () => {
     expect(diff.added).toEqual(["C-OP1"]);
   });
 
+  it("retires ids of an earlier wave and refreshes who has seen the others", () => {
+    const previous = catalog([theme("A-OP1", 1), theme("B-OP1", 1, { seenBy: ["Alex"] }), theme("D-OP1", 1)]);
+    const { catalog: out, diff } = mergeCatalog({
+      ...base,
+      previous,
+      wave: 2,
+      built: [theme("C-OP1", 2)],
+      retire: ["A-OP1"],
+      seenBy: (t) => (t.id === "B-OP1" ? ["Alex", "Ami"] : []),
+    });
+    expect(out.themes.map((t) => [t.id, t.seenBy])).toEqual([
+      ["B-OP1", ["Alex", "Ami"]],
+      ["D-OP1", undefined],
+      ["C-OP1", undefined],
+    ]);
+    expect(diff.removed).toEqual(["A-OP1"]);
+  });
+
   it("refuses to drop published ids", () => {
     expect(() =>
       mergeCatalog({ ...base, previous: catalog([theme("A-OP1", 1)]), wave: 1, built: [theme("B-OP1", 1)] }),

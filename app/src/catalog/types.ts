@@ -13,14 +13,16 @@ export type Theme = {
   sequence: number;
   year: number;
   /**
+   * `url` : fichier AnimeThemes, absent pour un opening écrit à la main (sa vidéo est alors `youtube`) ;
    * `alternates` : autres fichiers du même opening, essayés si `url` ne se charge pas ; `youtube` : id d'un clip
    * YouTube intégrable, essayé ensuite, avant la piste audio seule ; `youtubeFull` : la chanson complète sur YouTube
    * (playlist YouTube Music, version « Complète »).
    */
-  video: { url: string; alternates?: string[]; youtube?: string; youtubeFull?: string; duration?: number };
+  video: { url?: string; alternates?: string[]; youtube?: string; youtubeFull?: string; duration?: number };
   highlight: { start: number; source: "default" | "heatmap" | "audio" | "manual" };
   thumb: string;
   popularity: { anilist: number; youtubeViews?: number; score: number };
+  /** Lot de construction du pipeline : jamais montré ni utilisé par l'app. */
   wave: number;
   seenBy?: string[];
 };

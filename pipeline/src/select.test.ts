@@ -195,3 +195,34 @@ describe("same song twice", () => {
     expect(picked.map((c) => c.theme.id)).not.toContain("Pokemon-OP4");
   });
 });
+
+describe("minSeenBy", () => {
+  const ami = (franchise: string, score: number) => ({ ...cand(franchise, score), seenBy: ["Ami"] });
+  const pool = [
+    ...[0.9, 0.8, 0.7, 0.6].map((s, i) => cand(`alex${i}`, s, true)),
+    ...[0.3, 0.2, 0.1].map((s, i) => ami(`ami${i}`, s)),
+  ];
+
+  it("takes the best openings a player knows until the minimum is reached", () => {
+    const { picked } = selectThemes(pool, { ...base, size: 4, seenShare: 1, minSeenBy: { Ami: 2 } });
+    expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "alex1", "ami0", "ami1"]);
+  });
+
+  it("changes nothing when the minimum is already met", () => {
+    const { picked } = selectThemes(pool, { ...base, size: 5, seenShare: 1, minSeenBy: { Ami: 1 } });
+    expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "alex1", "alex2", "alex3", "ami0"]);
+  });
+
+  it("counts forced openings and stays within the caps", () => {
+    const known = [ami("x", 0.5), ami("x", 0.4), ami("x", 0.3)];
+    const { picked } = selectThemes([...known, ...pool], {
+      ...base,
+      size: 3,
+      seenShare: 1,
+      caps: { x: 1 },
+      force: [known[2]?.theme.id as string],
+      minSeenBy: { Ami: 2 },
+    });
+    expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "ami0", "x"]);
+  });
+});

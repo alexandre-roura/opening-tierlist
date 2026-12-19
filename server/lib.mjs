@@ -138,3 +138,13 @@ export function safeVideoLink(link, basename) {
 export function sameDuration(duration, ref, tolerance) {
   return Number.isFinite(duration) && Number.isFinite(ref) && Math.abs(duration - ref) <= tolerance;
 }
+
+/**
+ * Ligne du plan d'un opening écrit à la main (sans fichier AnimeThemes) : sa vidéo est le clip YouTube du
+ * catalogue, pris tel quel par server/youtube.mjs. null pour un opening AnimeThemes.
+ */
+export function manualPlan(theme) {
+  if (theme.video.url) return null;
+  if (!theme.video.youtube) return { id: theme.id, error: "sans vidéo AnimeThemes ni YouTube" };
+  return { id: theme.id, file: `${theme.id}.webm`, youtube: theme.video.youtube };
+}

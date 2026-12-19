@@ -7,6 +7,8 @@ export type MergeInput = {
   retire: string[];
   aliases: Record<string, string>;
   generatedAt: string;
+  /** Qui a vu l'anime d'un opening déjà publié ; absent : `seenBy` des vagues antérieures inchangé. */
+  seenBy?: (theme: Theme) => string[];
 };
 
 export type MergeDiff = { added: string[]; removed: string[]; changed: string[]; kept: string[] };
@@ -15,7 +17,7 @@ export class MergeError extends Error {}
 
 /**
  * Fusionne la vague construite avec le catalogue publié.
- * - Les vagues antérieures sont recopiées telles quelles.
+ * - Les vagues antérieures gardent leurs openings, sauf ceux de `retire` ; seul `seenBy` y est remis à jour.
  * - Un id publié de la vague courante doit être reconstruit, retiré (`retire`) ou renommé (`aliases`).
  * - Un moment fort manuel déjà publié est conservé si la reconstruction n'en donne pas.
  */
@@ -25,7 +27,16 @@ export function mergeCatalog(input: MergeInput): { catalog: Catalog; diff: Merge
   if (later.length) {
     throw new MergeError(`la vague ${wave} est antérieure à des vagues déjà publiées (${later[0]?.wave})`);
   }
-  const earlier = previous.themes.filter((t) => t.wave < wave);
+  const retired = new Set(input.retire);
+  const before = previous.themes.filter((t) => t.wave < wave);
+  const earlier = before
+    .filter((t) => !retired.has(t.id))
+    .map((t) => {
+      if (!input.seenBy) return t;
+      const { seenBy: _old, ...rest } = t;
+      const now = input.seenBy(t);
+      return now.length ? { ...rest, seenBy: now } : rest;
+    });
   const earlierIds = new Set(earlier.map((t) => t.id));
   const clash = built.filter((t) => earlierIds.has(t.id)).map((t) => t.id);
   if (clash.length) throw new MergeError(`déjà publiés dans une vague antérieure : ${clash.join(", ")}`);
@@ -35,7 +46,6 @@ export function mergeCatalog(input: MergeInput): { catalog: Catalog; diff: Merge
     throw new MergeError(`un thème construit n'est pas dans la vague ${wave}`);
 
   const aliases = { ...previous.aliases, ...input.aliases };
-  const retired = new Set(input.retire);
   const builtById = new Map(built.map((t) => [t.id, t]));
   const prevCurrent = previous.themes.filter((t) => t.wave === wave);
 
@@ -44,12 +54,6 @@ export function mergeCatalog(input: MergeInput): { catalog: Catalog; diff: Merge
     .filter(
       (id) => !builtById.has(id) && !retired.has(id) && !(id in aliases && builtById.has(aliases[id] ?? "")),
     );
-  const lostEarlier = earlier.map((t) => t.id).filter((id) => retired.has(id));
-  if (lostEarlier.length) {
-    throw new MergeError(
-      `retirer un id d'une vague figée n'est pas pris en charge : ${lostEarlier.join(", ")}`,
-    );
-  }
   if (missing.length) {
     throw new MergeError(
       `ids publiés absents de la reconstruction (ajouter retire ou aliases dans curation.yaml) : ${missing.join(", ")}`,
@@ -73,6 +77,7 @@ export function mergeCatalog(input: MergeInput): { catalog: Catalog; diff: Merge
     else diff.kept.push(t.id);
   }
   for (const t of prevCurrent) if (!builtById.has(t.id)) diff.removed.push(t.id);
+  for (const t of before) if (retired.has(t.id)) diff.removed.push(t.id);
 
   const all = [...earlier, ...themes].sort((a, b) => a.wave - b.wave || a.id.localeCompare(b.id));
   const waves = [...new Set(all.map((t) => t.wave))].sort((a, b) => a - b);

@@ -149,6 +149,7 @@ export async function buildWave(
     ...seen.players.flatMap((p) => p.anilist),
     // Vague en cours et vagues précédentes (ces dernières pour compter leurs OP dans les plafonds de franchise).
     ...previous.themes.filter((t) => t.wave <= opts.wave).map((t) => t.anime.anilistId),
+    ...curation.manual.map((m) => m.anilistId),
   ].filter((id, i, all) => !animes.has(id) && all.indexOf(id) === i);
   if (extraIds.length) for (const a of await src.animeByIds(extraIds)) animes.set(a.anilistId, a);
   // Toutes les saisons des franchises connues (ex. Gintama', Gintama': Enchousen), même hors du top AniList.
@@ -182,11 +183,29 @@ export async function buildWave(
 
   // 4. Openings AnimeThemes.
   log(`AnimeThemes : openings de ${animes.size} animes`);
-  const raw = await src.themesByAnilistIds([...animes.keys()]);
+  const raw = [
+    ...(await src.themesByAnilistIds([...animes.keys()])),
+    ...curation.manual.map(
+      (m): RawTheme => ({
+        id: m.id,
+        anilistId: m.anilistId,
+        animeName: m.title,
+        sequence: m.sequence,
+        songTitle: m.song,
+        artists: m.artists,
+        year: m.year,
+        youtube: m.youtube,
+        hasNc: false,
+        maxResolution: 0,
+      }),
+    ),
+  ];
+  const manualIds = new Set(curation.manual.map((m) => m.id));
   const earlierIds = new Set(previous.themes.filter((t) => t.wave < opts.wave).map((t) => t.id));
   // Les versions doublées (OnePiece-OP1-EN) doublonnent l'opening original.
   const fresh = raw.filter(
-    (t) => !earlierIds.has(t.id) && animes.has(t.anilistId) && !isLocalizedVariant(t.id),
+    (t) =>
+      !earlierIds.has(t.id) && animes.has(t.anilistId) && (manualIds.has(t.id) || !isLocalizedVariant(t.id)),
   );
 
   const franchiseOf = groupFranchises([...animes.values()], curation.franchises);
@@ -218,7 +237,8 @@ export async function buildWave(
   log(`${candidates.length} openings candidats`);
 
   // Plafonds cumulés : les OP des vagues précédentes comptent dans le plafond de leur franchise.
-  const earlierThemes = previous.themes.filter((t) => t.wave < opts.wave);
+  const retired = new Set(curation.retire);
+  const earlierThemes = previous.themes.filter((t) => t.wave < opts.wave && !retired.has(t.id));
   const published: Record<string, number> = {};
   const publishedSongs = new Set<string>();
   for (const t of earlierThemes) {
@@ -229,11 +249,12 @@ export async function buildWave(
   const cumulativeSize = earlierThemes.length + opts.size;
 
   // 5. Ids publiés de cette vague : toujours repris.
-  const retired = new Set(curation.retire);
   const prevIds = previous.themes
     .filter((t) => t.wave === opts.wave && !retired.has(t.id) && !(t.id in curation.aliases))
     .map((t) => t.id);
-  const force = [...new Set([...curation.force, ...prevIds])];
+  const force = [...new Set([...curation.force, ...manualIds, ...prevIds])];
+  // Un id retiré ne revient jamais par la sélection.
+  const exclude = [...curation.exclude, ...curation.retire];
 
   // 6. Présélection sans YouTube, puis vues YouTube pour la présélection seulement.
   let pool = candidates;
@@ -248,7 +269,7 @@ export async function buildWave(
       size: opts.size * opts.shortlistFactor,
       seenShare: curation.seenShare,
       force,
-      exclude: curation.exclude,
+      exclude,
       // Présélection large : deux fois les places restantes de chaque franchise.
       caps: Object.fromEntries(
         [...franchiseTotals].map(([f, n]) => {
@@ -339,13 +360,14 @@ export async function buildWave(
     size: opts.size,
     seenShare: curation.seenShare,
     force,
-    exclude: curation.exclude,
+    exclude,
     caps: curation.caps,
     published,
     cumulativeSize,
     publishedSongs,
+    minSeenBy: curation.minSeenBy,
   });
-  const missingForced = force.filter((id) => !picked.some((c) => c.theme.id === id));
+  const missingForced = force.filter((id) => !earlierIds.has(id) && !picked.some((c) => c.theme.id === id));
   if (missingForced.length) log(`  forcés introuvables chez AnimeThemes : ${missingForced.join(", ")}`);
   log(`${picked.length} openings retenus`);
 
@@ -357,17 +379,20 @@ export async function buildWave(
     await Promise.all(
       Array.from({ length: 4 }, async () => {
         for (let c = queue.shift(); c; c = queue.shift()) {
-          durations.set(c.theme.id, await (src.duration as Sources["duration"] & {})(c.theme.videoUrl));
+          if (c.theme.videoUrl)
+            durations.set(c.theme.id, await (src.duration as Sources["duration"] & {})(c.theme.videoUrl));
         }
       }),
     );
   }
   // Clip YouTube de secours (intégration autorisée), essayé avant la piste audio seule.
-  const youtubeIds = new Map<string, string>();
+  const youtubeIds = new Map<string, string>(
+    picked.flatMap((c) => (c.theme.youtube ? [[c.theme.id, c.theme.youtube] as const] : [])),
+  );
   if (src.embeddable) {
     log("YouTube : vidéos intégrables");
     for (const c of picked) {
-      if (!c.youtubeMatches?.length) continue;
+      if (c.theme.youtube || !c.youtubeMatches?.length) continue;
       const id = await attempt(
         `oEmbed (${c.theme.id})`,
         () => pickEmbeddable(c.youtubeMatches ?? [], src.embeddable as (id: string) => Promise<boolean>),
@@ -389,9 +414,10 @@ export async function buildWave(
     for (const c of picked) {
       const start = highlights.get(c.theme.id)?.start ?? 45;
       const localFile = await src.localVideo?.(c.theme.id);
+      if (!localFile && !c.theme.videoUrl) continue;
       jobs.push({
         id: c.theme.id,
-        videoUrl: c.theme.videoUrl,
+        videoUrl: c.theme.videoUrl ?? "",
         // Vidéo locale : fenêtre de 8 s depuis le moment fort ; à distance : une image 2 s après.
         at: localFile ? start : start + 2,
         fallback: c.anime.cover,
@@ -416,9 +442,9 @@ export async function buildWave(
       },
       song: { title: c.theme.songTitle, artists: c.theme.artists },
       sequence: c.theme.sequence,
-      year: c.anime.year ?? c.theme.year ?? 0,
+      year: (manualIds.has(c.theme.id) ? c.theme.year : (c.anime.year ?? c.theme.year)) ?? 0,
       video: {
-        url: c.theme.videoUrl,
+        ...(c.theme.videoUrl ? { url: c.theme.videoUrl } : {}),
         ...(c.theme.alternates?.length ? { alternates: c.theme.alternates } : {}),
         ...(youtubeIds.has(c.theme.id) ? { youtube: youtubeIds.get(c.theme.id) } : {}),
         ...(duration !== undefined ? { duration } : {}),
@@ -442,7 +468,31 @@ export async function buildWave(
     retire: curation.retire,
     aliases: curation.aliases,
     generatedAt: opts.generatedAt,
+    seenBy: (t) => {
+      const a = animes.get(t.anime.anilistId);
+      return a ? seenBy(a) : (t.seenBy ?? []);
+    },
   });
+  // Un seul barème pour tout le catalogue : les scores de vagues construites à part ne se comparent pas.
+  const rawById = new Map(raw.map((t) => [t.id, t]));
+  const finalScores = computeScores(
+    catalog.themes.map((t) => {
+      const a = animes.get(t.anime.anilistId);
+      return {
+        theme: rawById.get(t.id) ?? { sequence: t.sequence, hasNc: false, maxResolution: 0 },
+        raw: {
+          youtubeViews: t.popularity.youtubeViews,
+          anilistPopularity: t.popularity.anilist,
+          malMembers: a && malMembers(a),
+        },
+      };
+    }),
+    curation.weights,
+  );
+  catalog.themes = catalog.themes.map((t, i) => ({
+    ...t,
+    popularity: { ...t.popularity, score: Math.round((finalScores[i] as number) * 10_000) / 10_000 },
+  }));
   const thumbFallbacks = src.thumbs ? [...thumbs.values()].filter((t) => t.fallback).map((t) => t.id) : [];
   const seenTotals: BuildResult["seenTotals"] = {};
   for (const p of seen.players) {

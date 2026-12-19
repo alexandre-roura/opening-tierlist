@@ -25,7 +25,9 @@ export type RawTheme = {
   songTitle: string;
   artists: string[];
   year?: number;
-  videoUrl: string;
+  /** Absente pour un opening écrit à la main (`manual`), dont la vidéo est `youtube`. */
+  videoUrl?: string;
+  youtube?: string;
   /** Autres fichiers du même opening, du plus proche au plus lointain. */
   alternates?: string[];
   hasNc: boolean;

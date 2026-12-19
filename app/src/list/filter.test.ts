@@ -70,14 +70,13 @@ describe("filterThemes", () => {
     expect(ids({ query: "tommy" })).toEqual(["Gintama-OP1"]);
   });
 
-  it("filters by status, tier, seen, wave and decade", () => {
+  it("filters by status, tier, seen and decade", () => {
     expect(ids({ status: "todo" })).toEqual(["Frieren-OP1"]);
     expect(ids({ status: "ranked" })).toEqual(["Gintama-OP1"]);
     expect(ids({ status: "skipped" })).toEqual(["Naruto-OP1"]);
     expect(ids({ tier: "S" })).toEqual(["Gintama-OP1"]);
     expect(ids({ seen: "Ami" })).toEqual(["Gintama-OP1"]);
     expect(ids({ seen: "none" })).toEqual(["Frieren-OP1"]);
-    expect(ids({ wave: 2 })).toEqual(["Frieren-OP1"]);
     expect(ids({ decade: 2000 })).toEqual(["Naruto-OP1", "Gintama-OP1"]);
   });
 

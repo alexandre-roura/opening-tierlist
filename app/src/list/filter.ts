@@ -9,7 +9,6 @@ export type Filters = {
   status: Status | "all";
   tier: Tier | "all";
   seen: string | "all" | "none";
-  wave: number | "all";
   decade: number | "all";
   /** Signets, ou openings dans une playlist YouTube Music à la dernière synchro. */
   music: "all" | "bookmarked" | "synced";
@@ -23,7 +22,6 @@ export const DEFAULT_FILTERS: Filters = {
   status: "all",
   tier: "all",
   seen: "all",
-  wave: "all",
   decade: "all",
   music: "all",
   sort: "popularity",
@@ -74,7 +72,6 @@ export function filterThemes(rows: Row[], f: Filters, tierOrder: Tier[] = [], mu
     if (f.tier !== "all" && tier !== f.tier) return false;
     if (f.seen === "none" && (t.seenBy?.length ?? 0) > 0) return false;
     if (f.seen !== "all" && f.seen !== "none" && !t.seenBy?.includes(f.seen)) return false;
-    if (f.wave !== "all" && t.wave !== f.wave) return false;
     if (f.decade !== "all" && Math.floor(t.year / 10) * 10 !== f.decade) return false;
     if (f.music !== "all" && !music[f.music].has(t.id)) return false;
     return true;

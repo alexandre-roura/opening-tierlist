@@ -77,12 +77,50 @@ function relevant(t, title) {
   return isOp && words.some((w) => v.includes(w));
 }
 
+/** Télécharge une vidéo YouTube (VP9 + Opus, 1080p au plus, `min` au moins) et rend le chemin du webm complet. */
+async function fetchWebm(id, youtube, min) {
+  const tmp = join(WORK, `${id}.yt`);
+  await run(
+    "yt-dlp",
+    [...YT, "-f", `bv*[height>=${min}][height<=1080][vcodec^=vp]+ba[acodec=opus]`, "--merge-output-format", "webm",
+      "-o", `${tmp}.%(ext)s`, "--", `https://www.youtube.com/watch?v=${youtube}`],
+    { maxBuffer: 1 << 26 },
+  );
+  return `${tmp}.webm`;
+}
+
+async function cleanWork(id) {
+  for (const f of await readdir(WORK).catch(() => []))
+    if (f.startsWith(`${id}.yt`)) await rm(join(WORK, f), { force: true }).catch(() => {});
+}
+
 const sources = await readJson(sourcesPath, {});
 const low = plan.filter((p) => p.source && (p.resolution ?? 0) < 1080);
 console.log(`${low.length} openings sous 1080p chez AnimeThemes`);
 await mkdir(KEEP, { recursive: true });
 await mkdir(WORK, { recursive: true });
 const failed = [];
+
+// Openings écrits à la main (hors AnimeThemes) : la vidéo YouTube de curation.yaml, déjà relue.
+for (const p of plan.filter((p) => p.youtube)) {
+  const local = `${MEDIA_DIR}/${p.file}`;
+  if (sources[p.id] === `youtube:${p.youtube}` && (await stat(local).catch(() => null))?.size > 0) continue;
+  if (dry) {
+    console.log(`? ${p.id} : prendrait ${p.youtube} (curation.yaml)`);
+    continue;
+  }
+  try {
+    await rename(await fetchWebm(p.id, p.youtube, 1), local);
+    sources[p.id] = `youtube:${p.youtube}`;
+    await writeJson(sourcesPath, sources);
+    console.log(`+ ${p.id} : YouTube ${p.youtube} (curation.yaml)`);
+  } catch (e) {
+    failed.push(p.id);
+    console.warn(`! ${p.id} : téléchargement YouTube raté (${e.message.split("\n")[0]})`);
+  } finally {
+    await cleanWork(p.id);
+  }
+}
 
 for (const p of low) {
   if (choices[p.id]?.done) continue;
@@ -124,17 +162,11 @@ for (const p of low) {
     console.log(`- ${p.id} : pas de 1080p YouTube de même durée (${ref.toFixed(0)} s), on garde ${p.resolution}p`);
     choices[p.id].done = true;
   } else if (!dry) {
-    const tmp = join(WORK, `${p.id}.yt`);
     try {
-      await run(
-        "yt-dlp",
-        [...YT, "-f", "bv*[height>=1080][height<=1080][vcodec^=vp]+ba[acodec=opus]", "--merge-output-format", "webm",
-          "-o", `${tmp}.%(ext)s`, "--", `https://www.youtube.com/watch?v=${best.id}`],
-        { maxBuffer: 1 << 26 },
-      );
+      const webm = await fetchWebm(p.id, best.id, 1080);
       // On garde le fichier AnimeThemes (copie), puis on remplace d'un seul renommage : jamais d'opening sans fichier.
       if (atFile === local) await copyFile(local, keep);
-      await rename(`${tmp}.webm`, local);
+      await rename(webm, local);
       sources[p.id] = `youtube:${best.id}`;
       await writeJson(sourcesPath, sources);
       choices[p.id].done = true;
@@ -143,8 +175,7 @@ for (const p of low) {
       failed.push(p.id);
       console.warn(`! ${p.id} : téléchargement YouTube raté (${e.message.split("\n")[0]}), on garde AnimeThemes`);
     } finally {
-      for (const f of await readdir(WORK).catch(() => []))
-        if (f.startsWith(`${p.id}.yt`)) await rm(join(WORK, f), { force: true }).catch(() => {});
+      await cleanWork(p.id);
     }
   } else {
     console.log(`? ${p.id} : choisirait ${best.id} « ${best.title} » (${best.channel}), ${best.duration} s / ${ref.toFixed(0)} s`);
