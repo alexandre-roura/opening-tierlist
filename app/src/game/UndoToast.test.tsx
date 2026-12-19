@@ -1,16 +1,19 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useUi } from "../state/ui";
-import { LONG_TOAST_MS, UndoToast } from "./UndoToast";
+import { DOUBLE_PRESS_MS, LONG_TOAST_MS, UndoToast } from "./UndoToast";
 
 const undoLast = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+const redoWithFeedback = vi.hoisted(() => vi.fn());
 vi.mock("./commands", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./commands")>()),
   undoLast,
+  redoWithFeedback,
 }));
 
 beforeEach(() => {
   undoLast.mockClear();
+  redoWithFeedback.mockClear();
   useUi.getState().clearToast();
 });
 
@@ -111,6 +114,22 @@ describe("UndoToast", () => {
     act(() => useUi.getState().showToast("Annulé", false));
     expect(screen.getByRole("status")).toHaveTextContent("Annulé");
     expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+  });
+
+  it("after an undo, « Rétablir » redoes; a double press on « Annuler » does not", async () => {
+    render(<UndoToast />);
+    act(() => useUi.getState().showToast("« Gurenge » en S"));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    act(() => useUi.getState().showRedoToast("Annulé"));
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Rétablir" }));
+    expect(redoWithFeedback).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent("Annulé");
+    await new Promise((resolve) => setTimeout(resolve, DOUBLE_PRESS_MS));
+    fireEvent.click(screen.getByRole("button", { name: "Rétablir" }));
+    expect(redoWithFeedback).toHaveBeenCalledTimes(1);
+    expect(undoLast).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status")).not.toHaveTextContent("Annulé");
   });
 
   it("custom action", () => {

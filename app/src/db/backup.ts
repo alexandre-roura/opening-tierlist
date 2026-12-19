@@ -12,6 +12,7 @@ import {
   type SettingRow,
 } from "./db";
 import { alignJournal, migrateJournal } from "./journal";
+import { type RedoEntry, readRedo, writeRedo } from "./redo";
 
 export const BACKUP_SCHEMA = 1;
 
@@ -31,6 +32,13 @@ export type Backup = {
   /** Optional, like the ratings. */
   journal?: JournalRow[];
 };
+
+/** The state before a wipe or an import, for « Annuler ». What can be redone is in it, never in a file. */
+export type Before = Backup & { redo: RedoEntry[] };
+
+async function readBefore(): Promise<Before> {
+  return { ...(await exportBackup()), redo: await readRedo() };
+}
 
 const ALL_TABLES = () => [
   db.tiers,
@@ -184,9 +192,9 @@ export function parseBackup(text: string): Backup | null {
 /**
  * Replaces every table with the backup's rows, in one transaction. A backup made before the notes existed (no
  * `ratings` field) leaves the current notes as they are; one made before the journal keeps the current rows, brought in
- * line with the placements it puts back.
+ * line with the placements it puts back. Nothing is left to redo, unless `redo` brings it back.
  */
-export function restoreBackup(b: Backup): Promise<void> {
+export function restoreBackup(b: Backup, redo: RedoEntry[] = []): Promise<void> {
   return db.transaction("rw", ALL_TABLES(), async () => {
     const replaced = ALL_TABLES().filter(
       (t) => !(t === db.ratings && b.ratings === undefined) && !(t === db.journal && b.journal === undefined),
@@ -206,6 +214,7 @@ export function restoreBackup(b: Backup): Promise<void> {
       await migrateJournal(aliases);
       await alignJournal(aliases);
     }
+    await writeRedo(redo);
   });
 }
 
@@ -219,7 +228,7 @@ async function clearProgress(): Promise<void> {
  * wipe, so settings, tiers and highlight overrides changed meanwhile stay. A tier its placements need, deleted
  * meanwhile, comes back from `b`.
  */
-export function restoreProgress(b: Backup): Promise<void> {
+export function restoreProgress(b: Backup, redo: RedoEntry[] = []): Promise<void> {
   return db.transaction("rw", ALL_TABLES(), async () => {
     await clearProgress();
     const present = new Set(await db.tiers.toCollection().primaryKeys());
@@ -230,6 +239,7 @@ export function restoreProgress(b: Backup): Promise<void> {
     await db.skipped.bulkPut(b.skipped);
     if (b.queue !== null) await db.meta.put({ key: "queue", value: b.queue });
     if (b.journal !== undefined) await db.journal.bulkPut(b.journal);
+    await writeRedo(redo);
   });
 }
 
@@ -237,18 +247,18 @@ export function restoreProgress(b: Backup): Promise<void> {
  * Clears the tier list and the progress: placements, history, skipped openings, queue, journal. Tiers, settings,
  * highlight overrides and ratings stay. Snapshot and clearing share one transaction; resolves to the state before, for « Annuler ».
  */
-export function wipeProgress(): Promise<Backup> {
+export function wipeProgress(): Promise<Before> {
   return db.transaction("rw", ALL_TABLES(), async () => {
-    const before = await exportBackup();
+    const before = await readBefore();
     await clearProgress();
     return before;
   });
 }
 
 /** Replaces every table with the backup's rows; snapshot and replacing share one transaction. Resolves to the state before. */
-export function replaceWithBackup(b: Backup): Promise<Backup> {
+export function replaceWithBackup(b: Backup): Promise<Before> {
   return db.transaction("rw", ALL_TABLES(), async () => {
-    const before = await exportBackup();
+    const before = await readBefore();
     await restoreBackup(b);
     return before;
   });

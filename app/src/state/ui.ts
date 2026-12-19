@@ -20,11 +20,12 @@ export type Resume = {
   playing: boolean;
 };
 
-/** `onUndo` replaces the game's undo for « Annuler »; `ms` replaces the default duration. */
+/** `onUndo` replaces the game's undo for « Annuler »; `ms` replaces the default duration; `redoable`: « Rétablir ». */
 export type Toast = {
   id: number;
   text: string;
   undoable: boolean;
+  redoable?: boolean;
   onUndo?: () => Promise<void>;
   ms?: number;
 };
@@ -50,6 +51,8 @@ type UiState = {
   setRatingOpen(open: boolean): void;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;
+  /** Toast of an undo, with « Rétablir ». */
+  showRedoToast(text: string): void;
   /** Undoable toast whose « Annuler » runs `onUndo`, shown `ms` milliseconds. */
   showActionToast(text: string, onUndo: () => Promise<void>, ms: number): void;
   clearToast(): void;
@@ -90,6 +93,8 @@ export const useUi = create<UiState>((set, get) => ({
   ...initialUiState,
   setMode: (mode) => set({ mode }),
   showToast: (text, undoable = true) => set({ toast: { id: Date.now() + ++toastCounter, text, undoable } }),
+  showRedoToast: (text) =>
+    set({ toast: { id: Date.now() + ++toastCounter, text, undoable: false, redoable: true } }),
   showActionToast: (text, onUndo, ms) =>
     set({ toast: { id: Date.now() + ++toastCounter, text, undoable: true, onUndo, ms } }),
   clearToast: () => set({ toast: null }),

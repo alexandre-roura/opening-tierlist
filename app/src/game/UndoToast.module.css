@@ -43,6 +43,14 @@
     font-weight: 600;
     font-size: 0.8rem;
     cursor: pointer;
+    position: relative;
+  }
+
+  /* the finger gets the whole end of the toast, not just the button */
+  .toast button::after {
+    content: "";
+    position: absolute;
+    inset: -0.55rem -0.6rem;
   }
 
   .toast button:focus-visible {
