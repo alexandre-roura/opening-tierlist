@@ -17,9 +17,14 @@ type Props = {
   opener: RefObject<HTMLElement | null>;
   /** Rendered inside the fullscreen element, over the video. */
   fullscreen?: boolean;
+  /** Closed, playing its way out; `onGone` once it is over. */
+  leaving: boolean;
+  onGone: () => void;
 };
 
-export type LayoutProps = Pick<Props, "id" | "onClose" | "opener"> & { rating: Rating };
+export type LayoutProps = Pick<Props, "id" | "onClose" | "opener" | "leaving" | "onGone"> & {
+  rating: Rating;
+};
 
 /**
  * « Noter »: the five criteria rated 1 to 5 on a radar. The average and the tier it points to stay hidden until the

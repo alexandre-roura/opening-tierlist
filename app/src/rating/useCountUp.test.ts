@@ -13,7 +13,7 @@ describe("useCountUp", () => {
   it("counts from 0 up to the value", async () => {
     const { result } = renderHook(() => useCountUp(4.2, true));
     expect(result.current).toBeLessThan(4.2);
-    await waitFor(() => expect(result.current).toBe(4.2), { timeout: 2000 });
+    await waitFor(() => expect(result.current).toBe(4.2), { timeout: 3000 });
   });
 
   it("without the reveal, shows the value at once, then follows its changes", async () => {

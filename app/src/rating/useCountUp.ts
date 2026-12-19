@@ -3,6 +3,8 @@ import { reducedMotion } from "../ui/media";
 
 /** The average counts from 0 to its value when the note is revealed; a later change goes there faster. */
 export const COUNT_MS = 1100;
+/** --reveal-average (tokens.css). */
+export const COUNT_DELAY_MS = 550;
 const CHANGE_MS = 400;
 
 export const easeOutCubic = (p: number): number => 1 - (1 - Math.min(1, Math.max(0, p))) ** 3;
@@ -23,7 +25,7 @@ export function useCountUp(target: number, fromZero: boolean): number {
       return;
     }
     const ms = from === 0 ? COUNT_MS : CHANGE_MS;
-    const start = performance.now();
+    const start = performance.now() + (from === 0 ? COUNT_DELAY_MS : 0);
     let raf = requestAnimationFrame(function step() {
       const p = Math.min(1, (performance.now() - start) / ms);
       show(p === 1 ? target : from + (target - from) * easeOutCubic(p));

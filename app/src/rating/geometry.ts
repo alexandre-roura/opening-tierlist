@@ -1,5 +1,4 @@
-import type { CriterionN, Scores } from "../domain/rating";
-import { SCORE_MAX } from "../domain/rating";
+import type { CriterionN } from "../domain/rating";
 
 /** Geometry of the notes' radar, in SVG units: one axis per criterion, the first one up, then clockwise. */
 export const VIEW = { x: -16, y: 0, width: 332, height: 244 };
@@ -10,7 +9,7 @@ export const RINGS = [1, 0.6] as const;
 
 export const AXES = [1, 2, 3, 4, 5] as const satisfies readonly CriterionN[];
 
-const round = (v: number) => Math.round(v * 10) / 10;
+const round = (v: number) => Math.round(v * 100) / 100;
 
 /** The point of axis `n` at `f` (0 to 1) of the radius. */
 export function axisPoint(n: CriterionN, f: number): { x: number; y: number } {
@@ -18,18 +17,13 @@ export function axisPoint(n: CriterionN, f: number): { x: number; y: number } {
   return { x: round(CENTER.x + RADIUS * f * Math.cos(a)), y: round(CENTER.y + RADIUS * f * Math.sin(a)) };
 }
 
-function closedPath(at: (n: CriterionN) => number): string {
+/** The closed polygon whose corners sit at `at` (fractions of the radius, one per axis). */
+export function shapePath(at: readonly number[]): string {
   return `${AXES.map((n, i) => {
-    const p = axisPoint(n, at(n));
+    const p = axisPoint(n, at[i] ?? 0);
     return `${i === 0 ? "M" : "L"}${p.x} ${p.y}`;
   }).join(" ")} Z`;
 }
 
 /** A grid pentagon at `f` of the radius. */
-export const ringPath = (f: number): string => closedPath(() => f);
-
-/** The scores' polygon (a criterion without a score stays at the centre); null when nothing is rated. */
-export function scoresPath(scores: Scores): string | null {
-  if (!AXES.some((n) => scores[n])) return null;
-  return closedPath((n) => (scores[n] ?? 0) / SCORE_MAX);
-}
+export const ringPath = (f: number): string => shapePath(AXES.map(() => f));

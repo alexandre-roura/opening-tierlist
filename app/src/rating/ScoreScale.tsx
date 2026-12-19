@@ -1,5 +1,6 @@
-import { type KeyboardEvent, useRef } from "react";
+import { type CSSProperties, type KeyboardEvent, useRef } from "react";
 import { SCORE_MAX, SCORE_MIN, type Score } from "../domain/rating";
+import styles from "./ScoreScale.module.css";
 
 const SCALE = Array.from({ length: SCORE_MAX - SCORE_MIN + 1 }, (_, i) => (SCORE_MIN + i) as Score);
 
@@ -38,10 +39,30 @@ export function ScoreScale({ labelledBy, value, onPick, className }: Props) {
     e.preventDefault();
     pick(next as Score, direct);
   };
+  // The thumb glides between scores; from none it appears in place (a new one), to none it fades where it was.
+  const thumb = useRef({ value, at: value ?? SCORE_MIN, n: 0 });
+  if (thumb.current.value !== value) {
+    const t = thumb.current;
+    thumb.current = { value, at: value ?? t.at, n: t.value === undefined ? t.n + 1 : t.n };
+  }
+  const { at, n } = thumb.current;
   // Roving focus: the chosen score, else the first one, is the group's only Tab stop.
   const stop = value ?? SCORE_MIN;
   return (
-    <div role="radiogroup" aria-labelledby={labelledBy} className={className} onKeyDown={onKeyDown}>
+    <div
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      className={className ? `${styles.scale} ${className}` : styles.scale}
+      onKeyDown={onKeyDown}
+    >
+      <span
+        key={n}
+        className={styles.thumb}
+        style={{ "--at": at - SCORE_MIN } as CSSProperties}
+        data-new={n > 0 || undefined}
+        data-off={value === undefined || undefined}
+        aria-hidden="true"
+      />
       {SCALE.map((s) => (
         // biome-ignore lint/a11y/useSemanticElements: styled score buttons; native radios would need hiding
         <button

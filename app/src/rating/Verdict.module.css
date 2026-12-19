@@ -44,9 +44,11 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* The reveal: the pastille zooms in out of a blur, then a white glint crosses it once. */
+  /* The reveal: the pastille springs in out of a blur, then a white glint crosses it once. */
   .pastille[data-pop] {
-    animation: verdict-pop 0.75s var(--ease) backwards;
+    animation:
+      verdict-pop 0.75s var(--reveal-pastille) var(--spring-pop) backwards,
+      verdict-clear 0.3s var(--reveal-pastille) var(--ease) backwards;
   }
 
   .pastille[data-pop]::after {
@@ -55,28 +57,34 @@
     inset: 0 auto 0 0;
     width: 45%;
     background: linear-gradient(90deg, transparent, var(--color-glint), transparent);
-    animation: verdict-glint 0.9s 0.45s var(--ease) both;
+    animation: verdict-glint 0.8s calc(var(--reveal-pastille) + 0.35s) var(--ease-through) both;
+  }
+
+  /* The scores changed after the reveal, and the tier with them: a short hop. */
+  .pastille[data-changed] {
+    animation: verdict-hop 0.4s var(--spring);
   }
 
   .average[data-rise] {
-    animation: verdict-rise 0.5s 0.25s var(--ease) backwards;
+    animation: verdict-rise 0.4s var(--reveal-average) var(--ease) backwards;
   }
 
   @keyframes verdict-pop {
-    0% {
-      opacity: 0;
+    from {
       transform: scale(0.4) rotate(-10deg);
+    }
+  }
+
+  @keyframes verdict-clear {
+    from {
+      opacity: 0;
       filter: blur(8px);
     }
+  }
 
-    55% {
-      opacity: 1;
-      transform: scale(1.12) rotate(2deg);
-      filter: blur(0);
-    }
-
-    100% {
-      transform: none;
+  @keyframes verdict-hop {
+    from {
+      transform: scale(0.8);
     }
   }
 
@@ -116,6 +124,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .pastille[data-pop],
+    .pastille[data-changed],
     .average[data-rise] {
       animation: verdict-fade 0.2s var(--ease);
     }

@@ -20,8 +20,8 @@ import { useShortcuts } from "./useShortcuts";
  * The game screen: the opening being played, then the tier list. Every action targets the opening on screen: the
  * current one, or a ranked one being replayed (then ranking keys move it, and nothing is ranked nor skipped).
  */
-/** The suggested letter's pulse (Board.module.css, `verdict`), and a little slack. */
-export const PULSE_MS = 1000;
+/** The suggested letter's pulse (Board.module.css, `verdict`) with its delay, and a little slack. */
+export const PULSE_MS = 1500;
 
 export function GamePage() {
   usePageTitle("Partie");

@@ -4,7 +4,12 @@
     z-index: 35;
     inset: 0;
     background: var(--color-backdrop);
-    animation: rating-fade 0.2s var(--ease);
+    animation: rating-fade 0.3s var(--ease);
+  }
+
+  .veil[data-leaving] {
+    opacity: 0;
+    transition: opacity 0.17s var(--ease);
   }
 
   .sheet {
@@ -15,12 +20,6 @@
     bottom: var(--float-inset-mobile);
     max-width: 30rem;
     margin-inline: auto;
-    max-height: calc(100dvh - 2 * var(--float-inset-mobile));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0.9rem;
-    display: grid;
-    gap: 0.9rem;
     background: var(--color-card);
     color: var(--color-ink);
     border: 1px solid var(--color-hairline);
@@ -28,7 +27,31 @@
     box-shadow: var(--shadow-float);
     user-select: none;
     touch-action: manipulation;
-    animation: rating-rise 0.25s var(--ease);
+    -webkit-tap-highlight-color: transparent;
+    isolation: isolate;
+    animation: sheet-in 0.42s var(--ease);
+  }
+
+  /* Its plate: alone, it stays in place while the sheet glides down to a smaller height (RatingSheet). */
+  .sheet::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    border: 1px solid var(--color-hairline);
+    border-top-color: transparent;
+    border-radius: inherit;
+    background: var(--color-card) padding-box;
+  }
+
+  .scroll {
+    max-height: calc(100dvh - 2 * var(--float-inset-mobile) - 2px);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: 0.9rem;
+    display: grid;
+    gap: 0.9rem;
+    border-radius: inherit;
   }
 
   .sheet:focus {
@@ -45,40 +68,86 @@
   /* Like the intro's dots, with a finger-sized press around each. */
   .dots {
     display: flex;
+    position: relative;
     margin-left: -0.4rem;
   }
 
-  .dot {
+  .dot,
+  .here {
     display: grid;
     place-items: center;
-    min-width: 1.75rem;
+    width: 1.75rem;
     height: 2.75rem;
   }
 
-  .dot::before {
+  .dot::before,
+  .here::before {
     content: "";
     width: 8px;
     height: 8px;
     border-radius: var(--radius-pill);
     background: var(--color-hairline);
-    transition:
-      background-color 0.2s,
-      width 0.2s var(--ease);
+    transition: background-color 0.25s var(--ease);
   }
 
   .dot[data-done]::before,
-  .dot[aria-current]::before {
+  .here::before {
     background: var(--color-ink);
   }
 
-  .dot[aria-current]::before {
+  /* The long dot glides over the others. */
+  .here {
+    position: absolute;
+    inset: 0 auto auto 0;
+    pointer-events: none;
+    transition:
+      transform 0.38s var(--spring),
+      opacity 0.2s var(--ease);
+  }
+
+  .here::before {
     width: 18px;
+  }
+
+  .here[data-off] {
+    opacity: 0;
+  }
+
+  /* Sideways moves are swipes (RatingSheet), up and down scrolls a sheet taller than the screen. */
+  .body {
+    position: relative;
+    touch-action: pan-y;
   }
 
   .question {
     display: grid;
     gap: 0.9rem;
-    animation: rating-fade 0.2s var(--ease);
+  }
+
+  /* Leaving for the other one: out of the flow, so that the sheet takes its new height at once. */
+  .question[data-away],
+  .end[data-away] {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+
+  /* The criteria slide across the whole sheet, cut at its edges. */
+  .stage {
+    display: grid;
+    overflow: clip;
+    margin-inline: -0.9rem;
+  }
+
+  .layer {
+    grid-area: 1 / 1;
+    min-width: 0;
+    display: grid;
+    gap: 0.9rem;
+    padding-inline: 0.9rem;
+  }
+
+  .media > * {
+    animation: rating-fade 0.3s var(--ease);
   }
 
   /* Twice the class: over the frame's own 16:9, whatever the order of the style sheets. */
@@ -97,21 +166,20 @@
   }
 
   .scale {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--space-tight);
+    --cell-height: 56px;
+    --gap: var(--space-tight);
+    --thumb: var(--color-ink);
+    --on-thumb: var(--color-paper);
+    font-size: 22px;
+    font-weight: 700;
   }
 
   .scale button {
-    height: 56px;
     border: 1px solid var(--color-hairline);
-    border-radius: var(--radius-control);
-    font-size: 22px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    transition:
-      background-color 0.15s var(--ease),
-      color 0.15s var(--ease);
+  }
+
+  .scale button[aria-checked="true"] {
+    border-color: transparent;
   }
 
   .nav button,
@@ -142,13 +210,24 @@
     gap: 0.5rem;
   }
 
+  .foot {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+  }
+
+  .actions,
+  .ask {
+    grid-area: 1 / 1;
+  }
+
   .actions {
     width: 100%;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     gap: var(--space-tight);
-    animation: rating-rise 0.5s 0.45s var(--ease) backwards;
+    animation: rating-rise 0.5s var(--reveal-rank) var(--ease) backwards;
   }
 
   .actions button {
@@ -172,10 +251,10 @@
     white-space: nowrap;
   }
 
-  .scale button[aria-checked="true"] {
-    background: var(--color-ink);
-    border-color: var(--color-ink);
-    color: var(--color-paper);
+  @keyframes sheet-in {
+    from {
+      transform: translateY(calc(100% + 1rem));
+    }
   }
 
   @keyframes rating-rise {
@@ -197,8 +276,7 @@
       animation: rating-fade 0.2s var(--ease);
     }
 
-    .dot::before,
-    .scale button {
+    .here {
       transition: none;
     }
   }

@@ -25,7 +25,9 @@
     color: var(--color-on-media);
     cursor: auto;
     user-select: none;
-    animation: rating-rise 0.2s var(--ease);
+    animation:
+      panel-in 0.4s var(--spring),
+      rating-fade 0.14s var(--ease);
   }
 
   .panel:focus {
@@ -54,18 +56,48 @@
     gap: 0.5rem;
   }
 
-  .result {
-    align-self: end;
-    justify-self: center;
-    max-width: 100%;
-    pointer-events: none;
-  }
-
+  /* One row after the other, out when the note comes (the last score first gets its time), back on « Modifier ». */
   .row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.65rem;
+    transition:
+      opacity 0.22s calc(var(--row) * 25ms) var(--ease),
+      transform 0.3s calc(var(--row) * 25ms) var(--ease);
+  }
+
+  .rows[data-away] .row {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition-delay: calc(0.16s + var(--row) * 25ms);
+  }
+
+  .rows > :nth-child(1) {
+    --row: 0;
+  }
+
+  .rows > :nth-child(2) {
+    --row: 1;
+  }
+
+  .rows > :nth-child(3) {
+    --row: 2;
+  }
+
+  .rows > :nth-child(4) {
+    --row: 3;
+  }
+
+  .rows > :nth-child(5) {
+    --row: 4;
+  }
+
+  .result {
+    align-self: end;
+    justify-self: center;
+    max-width: 100%;
+    pointer-events: none;
   }
 
   .name {
@@ -74,23 +106,39 @@
   }
 
   .scale {
-    display: flex;
-    gap: 3px;
+    --cell: 32px;
+    --cell-height: 32px;
+    --cell-hover: var(--color-glass-line);
+    --gap: 3px;
+    --thumb: var(--color-on-media);
+    --on-thumb: var(--color-screen);
+    flex: none;
+    font-size: 0.875rem;
+    font-weight: 700;
   }
 
   .scale button {
-    width: 32px;
-    height: 32px;
     border: 1px solid var(--color-on-media-dim);
-    border-radius: var(--radius-control);
-    font-size: 0.875rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    transition: background-color 0.15s var(--ease);
   }
 
-  .scale button:hover {
-    background: var(--color-glass-line);
+  .scale button[aria-checked="true"] {
+    border-color: transparent;
+  }
+
+  /* Both sets of buttons in the same place: one fades out under the other. */
+  .foot {
+    flex: none;
+    display: grid;
+  }
+
+  .actions,
+  .ask {
+    grid-area: 1 / 1;
+  }
+
+  .ask {
+    display: grid;
+    animation: rating-fade 0.2s var(--ease);
   }
 
   .actions {
@@ -98,10 +146,6 @@
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     gap: var(--space-tight);
-  }
-
-  .actions[data-rise] {
-    animation: rating-rise 0.5s 0.45s var(--ease) backwards;
   }
 
   .button,
@@ -123,15 +167,22 @@
     cursor: default;
   }
 
-  .scale button[aria-checked="true"],
+  .button:hover:not(:disabled) {
+    background: var(--color-on-media-dim);
+  }
+
   .actions .rank {
     background: var(--color-on-media);
     color: var(--color-screen);
     font-weight: 700;
   }
 
-  .button:hover:not(:disabled) {
-    background: var(--color-on-media-dim);
+  .actions [data-rise] {
+    animation: rating-rise 0.5s var(--reveal-rank) var(--ease) backwards;
+  }
+
+  .actions [data-rise] + [data-rise] {
+    animation-delay: calc(var(--reveal-rank) + 0.07s);
   }
 
   .panel button:focus-visible {
@@ -154,6 +205,12 @@
     }
   }
 
+  @keyframes panel-in {
+    from {
+      transform: translateX(28px) scale(0.98);
+    }
+  }
+
   @keyframes rating-rise {
     from {
       opacity: 0;
@@ -169,12 +226,15 @@
 
   @media (prefers-reduced-motion: reduce) {
     .panel,
-    .actions[data-rise] {
+    .actions [data-rise],
+    .actions [data-rise] + [data-rise] {
       animation: rating-fade 0.2s var(--ease);
     }
 
-    .scale button {
-      transition: none;
+    .row,
+    .rows[data-away] .row {
+      transform: none;
+      transition: opacity 0.2s var(--ease);
     }
   }
 }

@@ -85,7 +85,24 @@ export function PlayerCard({
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs again (and closes) for each of them
   useEffect(() => closeRating, [theme.id, full.active, closeRating]);
   const rating = ratingOpen;
-  const ratingProps = { id: ratingId, themeId: theme.id, tiers: tiers ?? [], onClose: closeRating };
+  // Closed, the notes stay the time to play their way out, on the opening they were about. Not from one layout to
+  // the other (fullscreen).
+  const [notes, setNotes] = useState<{ themeId: string; full: boolean } | null>(null);
+  if (rating && (notes?.themeId !== theme.id || notes.full !== full.active))
+    setNotes({ themeId: theme.id, full: full.active });
+  const ratingPanel = notes?.full === full.active && (
+    <RatingPanel
+      key={notes.themeId}
+      id={ratingId}
+      themeId={notes.themeId}
+      tiers={tiers ?? []}
+      onClose={closeRating}
+      opener={full.active ? fullRateRef : rateRef}
+      fullscreen={full.active}
+      leaving={!rating}
+      onGone={() => setNotes(null)}
+    />
+  );
 
   const { toggle, setMode, position, seekBy } = player;
   const taps = useScreenTaps({ playing, toggle, seekBy });
@@ -206,9 +223,7 @@ export function PlayerCard({
               rateRef={fullRateRef}
             />
           )}
-          {full.active && rating && (
-            <RatingPanel key={theme.id} {...ratingProps} opener={fullRateRef} fullscreen />
-          )}
+          {full.active && ratingPanel}
           {!floating && !full.active && full.available && (
             <button
               type="button"
@@ -291,7 +306,7 @@ export function PlayerCard({
           )}
         </div>
       </div>
-      {!full.active && rating && <RatingPanel key={theme.id} {...ratingProps} opener={rateRef} />}
+      {!full.active && ratingPanel}
     </article>
   );
 }

@@ -625,7 +625,7 @@ describe("GamePage: notes", () => {
           "data-pulse",
         ),
       {
-        timeout: 2000,
+        timeout: 3000,
       },
     );
     // the note points elsewhere while complete: it pulses again, on the new tier

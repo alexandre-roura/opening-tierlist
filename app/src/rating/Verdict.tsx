@@ -17,9 +17,8 @@ type Props = {
  * `--verdict-average`. Screen readers get the final value at once.
  */
 export function Verdict({ avg, tier, animate, className }: Props) {
-  const shown = useCountUp(avg, animate);
   const firstTier = useRef(tier?.id);
-  const pop = animate || tier?.id !== firstTier.current;
+  const changed = tier?.id !== firstTier.current;
   return (
     <div className={className ? `${styles.verdict} ${className}` : styles.verdict}>
       <span className={styles.srOnly}>
@@ -32,15 +31,21 @@ export function Verdict({ avg, tier, animate, className }: Props) {
           style={{ "--c": `var(--tier-${tier.color})` } as CSSProperties}
           data-suggested-tier={tier.id}
           data-long={graphemeCount(tier.label) > 2 || undefined}
-          data-pop={pop || undefined}
+          data-pop={(animate && !changed) || undefined}
+          data-changed={changed || undefined}
           aria-hidden="true"
         >
           <span>{tier.label}</span>
         </span>
       )}
       <span className={styles.average} data-rise={animate || undefined} aria-hidden="true">
-        {formatAverage(shown)}
+        <Average value={avg} fromZero={animate} />
       </span>
     </div>
   );
+}
+
+/** On its own: only this text renders while it counts. */
+function Average({ value, fromZero }: { value: number; fromZero: boolean }) {
+  return formatAverage(useCountUp(value, fromZero));
 }

@@ -282,11 +282,51 @@ test.describe("mobile", { tag: "@mobile" }, () => {
       await score(page, criterion, n).tap();
     }
     await expect(notes(page).getByRole("status")).toContainText("Moyenne 4,0, suggestion : A");
+    await settled(page);
     await inside();
     await expect(page.locator("[data-tier] [data-theme-id]")).toHaveCount(0);
     await notes(page).getByRole("button", { name: "Classer en A", exact: true }).tap();
     await expect(notes(page)).toHaveCount(0);
     await expect(tiles(page, "A")).toHaveCount(1);
+  });
+
+  test("a swipe goes to the next criterion and back, the scores stay", async ({ page }) => {
+    await setup(page);
+    await page.getByRole("button", { name: "Noter" }).tap();
+    await settled(page);
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = async (xDistance: number) => {
+      const box = await notes(page).getByRole("heading").boundingBox();
+      await cdp.send("Input.synthesizeScrollGesture", {
+        x: 200,
+        y: Math.round(box?.y ?? 0),
+        xDistance,
+        yDistance: 0,
+        speed: 1200,
+        gestureSourceType: "touch",
+      });
+    };
+    const asks = (name: string) => expect(notes(page).getByRole("heading")).toHaveText(name);
+    await score(page, "Musicalité", 4).tap();
+    await asks("Émotions");
+    await settled(page);
+    await swipe(150);
+    await asks("Musicalité");
+    await expect(score(page, "Musicalité", 4)).toHaveAttribute("aria-checked", "true");
+    await settled(page);
+    // nothing before the first one: it springs back
+    await swipe(150);
+    await settled(page);
+    await asks("Musicalité");
+    // two in a row: the second one does not wait for the first slide to end
+    await swipe(-150);
+    await swipe(-150);
+    await asks("Trigger");
+    await swipe(150);
+    await asks("Émotions");
+    await expect(notes(page).locator("[data-step]")).toHaveCount(1);
+    await score(page, "Émotions", 3).tap();
+    await asks("Trigger");
   });
 
   test("« Sans note » up to the end: the note shows when asked for; a tap outside closes", async ({

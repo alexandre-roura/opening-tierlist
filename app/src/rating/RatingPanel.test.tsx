@@ -56,6 +56,8 @@ async function setup({
         onClose={onClose}
         opener={opener}
         fullscreen={fullscreen}
+        leaving={false}
+        onGone={vi.fn()}
       />
     </>,
   );
@@ -101,7 +103,7 @@ describe("RatingPanel, desktop card", () => {
       ).toEqual(["1", "2", "3", "4", "5"]);
     expect(document.activeElement).toBe(radio("Musicalité", 1));
     expect(radar()).toHaveAccessibleName("Musicalité –, Émotions –, Trigger –, Visuel –, Cohérence –");
-    expect(radar().querySelector("[data-shape]")).toBeNull();
+    expect(radar().querySelector("[data-shape]")).toHaveAttribute("data-shape", "empty");
     expect(show()).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Effacer" })).toBeNull();
   });
@@ -120,7 +122,7 @@ describe("RatingPanel, desktop card", () => {
     // revealed: the outline draws itself, the pastille pops in, the average counts up to its value
     expect(radar().querySelector("[data-draw]")).not.toBeNull();
     expect(note().querySelector("[data-pop]")).not.toBeNull();
-    await waitFor(() => expect(within(note()).getByText("4,2")).toBeInTheDocument(), { timeout: 2000 });
+    await waitFor(() => expect(within(note()).getByText("4,2")).toBeInTheDocument(), { timeout: 3000 });
     await waitFor(async () =>
       expect(await db.ratings.get("t1")).toEqual({
         themeId: "t1",

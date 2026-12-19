@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Linger, useLeave } from "./motion";
 import { Radar } from "./Radar";
 import styles from "./RatingFullscreen.module.css";
 import type { LayoutProps } from "./RatingPanel";
@@ -11,7 +12,7 @@ import { Verdict } from "./Verdict";
  * revealed, it takes the place of the rows (« Modifier » brings them back). Presses on the video keep their meaning
  * (pause…): they do not close it.
  */
-export function RatingFullscreen({ id, rating, onClose, opener }: LayoutProps) {
+export function RatingFullscreen({ id, rating, onClose, opener, leaving, onGone }: LayoutProps) {
   const { avg, tier, revealed, reveals } = rating;
   const [editing, setEditing] = useState(false);
   // « Afficher la note » after « Modifier » plays the reveal again.
@@ -20,11 +21,13 @@ export function RatingFullscreen({ id, rating, onClose, opener }: LayoutProps) {
   const draw = reveals + again;
   const dialog = useNotesDialog({
     ready: rating.loaded,
+    leaving,
     onClose,
     opener,
     closeOutside: false,
     view: shown,
   });
+  useLeave(dialog.ref, leaving, onGone, { transform: "translateX(20px)" });
   const show = () => {
     if (editing) {
       setEditing(false);
@@ -45,7 +48,12 @@ export function RatingFullscreen({ id, rating, onClose, opener }: LayoutProps) {
     >
       <Radar scores={rating.scores} draw={shown ? draw : 0} className={styles.radar} />
       <div className={styles.middle}>
-        <div className={styles.rows} style={shown ? { visibility: "hidden" } : undefined} inert={shown}>
+        <div
+          className={styles.rows}
+          data-away={shown || undefined}
+          aria-hidden={shown || undefined}
+          inert={shown}
+        >
           <ScoreRows
             rating={rating}
             rowClass={styles.row}
@@ -54,25 +62,38 @@ export function RatingFullscreen({ id, rating, onClose, opener }: LayoutProps) {
           />
         </div>
         <output className={styles.result}>
-          {shown && <Verdict key={draw} avg={avg} tier={tier} animate={draw > 0} />}
+          <Linger show={shown}>
+            {avg !== null && <Verdict key={draw} avg={avg} tier={tier} animate={draw > 0} />}
+          </Linger>
         </output>
       </div>
-      {shown ? (
-        <div className={styles.actions} data-rise={draw > 0 || undefined}>
+      <div className={styles.foot}>
+        <Linger show={shown} className={styles.actions}>
           {tier && (
-            <button type="button" className={styles.rank} onClick={rating.rank}>
+            <button
+              type="button"
+              className={styles.rank}
+              data-rise={draw > 0 || undefined}
+              onClick={rating.rank}
+            >
               {`Classer en ${tier.label}`}
             </button>
           )}
-          <button type="button" className={styles.button} onClick={() => setEditing(true)}>
+          <button
+            type="button"
+            className={styles.button}
+            data-rise={draw > 0 || undefined}
+            onClick={() => setEditing(true)}
+          >
             Modifier
           </button>
-        </div>
-      ) : (
-        <button type="button" className={styles.button} disabled={avg === null} onClick={show}>
-          Afficher la note
-        </button>
-      )}
+        </Linger>
+        <Linger show={!shown} className={styles.ask}>
+          <button type="button" className={styles.button} disabled={avg === null} onClick={show}>
+            Afficher la note
+          </button>
+        </Linger>
+      </div>
     </div>
   );
 }
