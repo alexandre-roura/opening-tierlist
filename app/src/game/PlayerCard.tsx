@@ -19,6 +19,7 @@ import styles from "./PlayerCard.module.css";
 import { usePreloadNext } from "./preload";
 import { RatingPopover } from "./RatingPopover";
 import { SeekBar } from "./SeekBar";
+import { useMediaSession } from "./useMediaSession";
 import { usePlayer } from "./usePlayer";
 import { useScreenTaps } from "./useScreenTaps";
 
@@ -72,6 +73,7 @@ export function PlayerCard({
   const player = usePlayer(videoRef, theme, clipLen, startMode, youtubeRef);
   const full = useFullscreen(screenRef, videoRef, player.onYoutube);
   usePreloadNext(theme.id, startMode, clipLen);
+  useMediaSession(theme, player, onSkip);
   const mode = useUi((s) => s.mode);
   const playing = useUi((s) => s.playing);
   const videoError = useUi((s) => s.videoError);

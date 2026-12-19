@@ -86,6 +86,24 @@ describe("usePlayer", () => {
     expect(video.currentTime).toBe(30);
   });
 
+  it("setPlaying plays or pauses only when it changes something", async () => {
+    const { video, hook } = setup(() => Promise.resolve());
+    await flush();
+    let paused = false;
+    Object.defineProperty(video, "paused", { get: () => paused, configurable: true });
+    vi.mocked(video.play).mockClear();
+    vi.mocked(video.pause).mockClear();
+    act(() => hook.result.current.setPlaying(true));
+    expect(video.play).not.toHaveBeenCalled();
+    act(() => hook.result.current.setPlaying(false));
+    expect(video.pause).toHaveBeenCalledTimes(1);
+    paused = true;
+    act(() => hook.result.current.setPlaying(false));
+    expect(video.pause).toHaveBeenCalledTimes(1);
+    act(() => hook.result.current.setPlaying(true));
+    expect(video.play).toHaveBeenCalledTimes(1);
+  });
+
   it("intro loops at 10s", async () => {
     const { video, hook } = setup(() => Promise.resolve());
     await flush();
