@@ -202,6 +202,14 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await expect(notes(page).getByRole("status")).toContainText("Moyenne 4,0, suggestion : A");
     await expect(notes(page).getByRole("radio")).toHaveCount(0);
     expect(await radar(page).boundingBox()).toEqual(before);
+    // No empty room: the panel closes up on the note, right under the radar, the buttons right under the note.
+    await settled(page);
+    const closed = await notes(page).boundingBox();
+    const rank = await notes(page).getByRole("button", { name: "Classer en A", exact: true }).boundingBox();
+    if (!before || !closed || !rank) throw new Error("not visible");
+    expect(closed.y).toBe(panel.y);
+    expect(closed.height).toBeLessThan(panel.height - 100);
+    expect(rank.y - (before.y + before.height)).toBeLessThan(100);
 
     await notes(page).getByRole("button", { name: "Modifier" }).click();
     await score(page, "Musicalité", 1).click();

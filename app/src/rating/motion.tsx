@@ -12,6 +12,8 @@ export const still = () => {};
 
 type Options = {
   ms: number;
+  /** Holds its first frame this long. */
+  delay?: number;
   /** The curve's token: --ease by default. */
   ease?: string;
   /** On its way out: it stays there (the returned function brings it back). */
@@ -27,7 +29,7 @@ type Options = {
 export function play(
   el: Element | null | undefined,
   frames: Keyframe[],
-  { ms, ease = "--ease", gone = false, pseudo, onDone }: Options,
+  { ms, delay = 0, ease = "--ease", gone = false, pseudo, onDone }: Options,
 ): () => void {
   const reduced = reducedMotion();
   const kept = reduced ? frames.flatMap(({ opacity }) => (opacity == null ? [] : [{ opacity }])) : frames;
@@ -37,6 +39,7 @@ export function play(
   }
   const anim = el.animate(kept, {
     duration: reduced ? Math.min(ms, 200) : ms,
+    delay: reduced ? 0 : delay,
     easing: token(ease),
     fill: "both",
     ...(pseudo && { pseudoElement: pseudo }),

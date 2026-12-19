@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Linger, useLeave } from "./motion";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Linger, play, useLeave } from "./motion";
 import { Radar } from "./Radar";
 import styles from "./RatingFullscreen.module.css";
 import type { LayoutProps } from "./RatingPanel";
@@ -8,8 +8,9 @@ import { useNotesDialog } from "./useNotesDialog";
 import { Verdict } from "./Verdict";
 
 /**
- * Fullscreen: a frosted panel at the right of the video. The radar never moves nor resizes; once the note is
- * revealed, it takes the place of the rows (« Modifier » brings them back). Presses on the video keep their meaning
+ * Fullscreen: a frosted panel at the right of the video, as tall as its content. The radar never moves nor resizes;
+ * once the note is revealed, it takes the place of the rows and the panel closes up on it (« Modifier » brings them
+ * back). Presses on the video keep their meaning
  * (pause…): they do not close it.
  */
 export function RatingFullscreen({ id, rating, onClose, opener, leaving, onGone }: LayoutProps) {
@@ -28,6 +29,34 @@ export function RatingFullscreen({ id, rating, onClose, opener, leaving, onGone 
     view: shown,
   });
   useLeave(dialog.ref, leaving, onGone, { transform: "translateX(20px)" });
+  const height = useRef(0);
+  // From the rows to the note and back, the panel glides to its new height (this small panel alone is laid out).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: whenever the height may have changed
+  useLayoutEffect(() => {
+    const el = dialog.ref.current;
+    const to = el?.offsetHeight ?? 0;
+    const from = height.current;
+    height.current = to;
+    if (!el || !from || from === to) return;
+    let moving = true;
+    const rest = () => {
+      moving = false;
+      delete el.dataset.moving;
+    };
+    el.dataset.moving = "";
+    const stop = play(el, [{ height: `${from}px` }, { height: `${to}px` }], {
+      ms: 380,
+      // the last score shows first
+      delay: shown ? 200 : 0,
+      onDone: rest,
+    });
+    return () => {
+      // Turned back on the way: from the height it has now.
+      if (moving) height.current = el.offsetHeight;
+      rest();
+      stop();
+    };
+  }, [rating.loaded, shown]);
   const show = () => {
     if (editing) {
       setEditing(false);
@@ -47,7 +76,7 @@ export function RatingFullscreen({ id, rating, onClose, opener, leaving, onGone 
       onDoubleClick={(e) => e.stopPropagation()}
     >
       <Radar scores={rating.scores} draw={shown ? draw : 0} className={styles.radar} />
-      <div className={styles.middle}>
+      <div className={styles.middle} data-away={shown || undefined}>
         <div
           className={styles.rows}
           data-away={shown || undefined}
