@@ -13,11 +13,11 @@ export type Placement = {
   /** When it was put in this tier by a gesture; placements older than the journal have none. */
   placedAt?: number;
 };
-/** Undo of a rank, a move or a skip: one theme's placement, skip entry and the queue before it. */
+/** Undo of a rank, a move, a skip or a « play now »: one theme's placement, skip entry and the queue before it. */
 export type PlacementEntry = {
   id?: number;
   at: number;
-  kind: "rank" | "move" | "skip";
+  kind: "rank" | "move" | "skip" | "play";
   themeId: string;
   before: Placement | null;
   after: Placement | null;
@@ -25,6 +25,8 @@ export type PlacementEntry = {
   skippedBefore: SkipEntry | null;
   /** Its rows in the journal (`JournalRow.action`); entries older than the journal have none. */
   action?: string;
+  /** The « à revoir » mark this move (or « Garder », same place before and after) took off. */
+  flag?: FlagRow;
 };
 /** Undo of a tier deletion: the deleted tier and the placements it held, as they were before. */
 export type TierDeleteEntry = {
@@ -41,6 +43,9 @@ export type SettingRow = { key: string; value: unknown };
 export type HighlightOverride = { themeId: string; start: number };
 /** The criteria scores given to an opening (« Noter »), kept for its next listen. */
 export type RatingRow = { themeId: string; scores: Scores };
+
+/** « À revoir »: an opening marked to be replayed, and when. */
+export type FlagRow = { themeId: string; at: number };
 
 export const HISTORY_LIMIT = 30;
 
@@ -69,6 +74,7 @@ export class TierDB extends Dexie {
   ratings!: EntityTable<RatingRow, "themeId">;
   /** Every action ever made, append-only: written by `record` (journal.ts) alone. */
   journal!: EntityTable<JournalRow, "id">;
+  flags!: EntityTable<FlagRow, "themeId">;
 
   constructor(name = "opening-tierlist") {
     super(name);
@@ -80,6 +86,7 @@ export class TierDB extends Dexie {
     // A new table only: nothing to move, every other row stays as it is.
     this.version(3).stores({ ...V1, tiers: "id", ratings: "themeId" });
     this.version(4).stores({ journal: "id, at, themeId" });
+    this.version(6).stores({ flags: "themeId" });
     // Dexie runs `upgrade` only on an existing database; a new one (first visit, dev reset) is populated.
     this.on("populate", (tx) => seedTiers(tx.table("tiers")));
   }

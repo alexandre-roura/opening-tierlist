@@ -26,7 +26,7 @@ describe("TierDB", () => {
 
     const db = new TierDB(name);
     await db.open();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(6);
     expect(await db.placements.get("x")).toEqual({ themeId: "x", tier: "A", order: "a0", snapshot });
     const tiers = (await db.tiers.toArray()).sort((a, b) => (a.order < b.order ? -1 : 1));
     expect(tiers.map((t) => [t.id, t.label, t.color])).toEqual([
@@ -59,7 +59,7 @@ describe("TierDB", () => {
 
     const db = new TierDB(name);
     await db.open();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(6);
     // no reseeding: the user's tiers stay as they were
     expect(await db.tiers.toArray()).toEqual([tier]);
     expect(await db.placements.get("x")).toEqual({ themeId: "x", tier: "t9", order: "a0", snapshot });
@@ -71,7 +71,7 @@ describe("TierDB", () => {
     db.close();
   });
 
-  it("migration v3 → v4: every row survives, undated, and the journal starts empty", async () => {
+  it("migration v3 → v6: every row survives, undated, the journal and the flags start empty", async () => {
     const name = fresh();
     const v3 = new Dexie(name);
     v3.version(3).stores({ ...V1, tiers: "id", ratings: "themeId" });
@@ -88,10 +88,11 @@ describe("TierDB", () => {
 
     const db = new TierDB(name);
     await db.open();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(6);
     expect(await db.placements.toArray()).toEqual([placement]);
-    expect(await db.ratings.count()).toBe(1);
+    expect(await db.ratings.get("x")).toEqual({ themeId: "x", scores: { 1: 4 } });
     expect(await db.journal.count()).toBe(0);
+    expect(await db.flags.count()).toBe(0);
     db.close();
   });
 

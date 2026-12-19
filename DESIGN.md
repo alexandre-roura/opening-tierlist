@@ -458,6 +458,21 @@ Deux `<dialog>` sur la surface du pop-up d'import : même barre (titre, croix), 
 ### Cadre de média
 Le contenant des GIF et vidéos (Tenor, YouTube sans cookie, AnimeThemes, jamais copiés dans le dépôt) : un cadre 16:9 fond rangée, coins de 8px, média plein cadre et muet. Aucune légende visible : le libellé du média n'est que le nom accessible du cadre. Si le média échoue, il est retiré et le cadre vide reste ; un critère sans média montre le cadre vide. Seule la diapositive visible (et celle qui part) charge son média.
 
+### Ligne de la Liste
+Toute la ligne est un seul bouton : classée, elle ouvre la partie en réécoute ; sinon, l'opening devient celui en cours (toast « « Titre » en cours » avec « Annuler »).
+- **Repère :** en bas à droite de la vignette, une pastille de 1.35rem (coins de 4px, fond du voile des médias, icône blanche) : flèche de relecture si l'opening est classé, triangle de lecture sinon. Toujours visible, pour le doigt comme pour la souris ; l'action est dite aux lecteurs d'écran (« Réécouter », « Jouer »).
+- **États :** fond rangée au survol et à l'appui (0.15s) ; focus en anneau encre de 2px à l'intérieur de la ligne, qui suit les coins de la carte en haut et en bas de liste.
+- **Titre long :** coupé avant le numéro de l'opening, qui reste toujours lisible. L'opening en cours porte « En cours » à la place de son statut.
+- **Retour arrière :** filtres, défilement et ligne au focus sont retrouvés ; le menu ouvre une liste neuve.
+
+### À revoir
+Un doute à réécouter plus tard : une marque par opening, posée par `V` ou par le drapeau, jamais colorée.
+- **Drapeau :** à droite des icônes de la vidéo (même pastille que Signet), contour au repos, plein une fois marqué (`aria-pressed`) ; marqué, il reste visible quand les autres s'effacent. En plein écran, une icône de la rangée, sans cadre. Au doigt, une icône cachée laisse passer le toucher.
+- **Coin de case :** triangle encre en haut à droite (30 % de la case), bordé d'un filet papier pour se lire sur une vignette sombre comme claire ; il reste lisible sous l'anneau de réécoute.
+- **Liste :** puce « À revoir » avec son nombre, après les tiers ; drapeau en contour dans la colonne des signes. Filtrée, « Réécouter à la suite » (bouton d'outils) fait face au nombre d'openings.
+- **Enchaînement :** aussi lancé par « À revoir », à gauche de « Modifier les tiers », présent seulement s'il y a de quoi réécouter. Le bandeau dit « À revoir · classé en X ». « Garder en X » occupe la première rangée des boutons ; « Passer » et `→` gardent la marque. Aucun compteur, aucun titre à venir. En plein écran, la case du tier actuel porte un anneau clair de 2px.
+- **Fin de la marque :** garder ou déplacer pendant une réécoute. Classer ou passer l'opening en cours, ou déplacer une case sans la réécouter, la laisse.
+
 ### Ce qui reste à décider
 Ne pas inventer sans validation : les champs de saisie au-delà du champ minimal de l'édition des tiers et leurs états d'erreur, les cases à cocher et interrupteurs, les états vides avec texte, les états de chargement et d'erreur réseau, l'export en image.
 

@@ -109,8 +109,16 @@
     font-size: 0.9rem;
   }
 
-  .count {
+  .above {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
     margin: var(--space-base) 0 0.4rem;
+  }
+
+  .count {
+    margin: 0;
     font-size: 0.85rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -125,20 +133,70 @@
     border-radius: var(--radius-card);
   }
 
-  .row {
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem 5.5rem 2.75rem 12.5rem;
-    gap: var(--space-base);
-    align-items: center;
-    padding: 0.5rem var(--space-card-pad);
+  .item {
     border-bottom: 1px solid var(--color-hairline);
   }
 
-  .row:last-child {
+  .item:last-child {
     border-bottom: 0;
   }
 
+  /* The whole row is the button; its corners follow the card's at both ends of the list. */
+  .row {
+    width: 100%;
+    text-align: left;
+    transition: background-color 0.15s var(--ease);
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem 5.5rem 4rem 12.5rem;
+    gap: var(--space-base);
+    align-items: center;
+    padding: 0.5rem var(--space-card-pad);
+  }
+
+  .row:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .row:active {
+    background: var(--color-row);
+  }
+
+  @media (hover: hover) {
+    .row:hover {
+      background: var(--color-row);
+    }
+  }
+
+  .item:first-child .row {
+    border-start-start-radius: calc(var(--radius-card) - 1px);
+    border-start-end-radius: calc(var(--radius-card) - 1px);
+  }
+
+  .item:last-child .row {
+    border-end-start-radius: calc(var(--radius-card) - 1px);
+    border-end-end-radius: calc(var(--radius-card) - 1px);
+  }
+
+  .cover {
+    position: relative;
+    display: block;
+  }
+
+  .cover svg {
+    position: absolute;
+    right: 0.2rem;
+    bottom: 0.2rem;
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: 0.2rem;
+    border-radius: var(--radius-ghost-small);
+    background: var(--color-veil);
+    fill: var(--color-on-media);
+    stroke: none;
+  }
+
   .thumb {
+    display: block;
     width: 4.5rem;
     aspect-ratio: 16 / 9;
     object-fit: cover;
@@ -151,11 +209,19 @@
     min-width: 0;
   }
 
+  /* A long title is cut before the number: two openings of the same anime stay told apart. */
   .anime {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    min-width: 0;
     font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .name {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .seq {
@@ -182,6 +248,14 @@
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .row[data-ranked] .cover svg {
+    fill: none;
+    stroke: var(--color-on-media);
+    stroke-width: 2.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }

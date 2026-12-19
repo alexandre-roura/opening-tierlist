@@ -3,7 +3,7 @@ import type { Theme } from "../catalog/types";
 import { byOrder, keyAt } from "../domain/order";
 import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
 import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
-import { db, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
+import { db, type FlagRow, HISTORY_LIMIT, type HistoryEntry, type Placement, type Snapshot } from "./db";
 import { alignJournal, migrateJournal, type NewRow, record, spotOf, stamp } from "./journal";
 import { askPersistentStorage } from "./persist";
 import { type RedoEntry, readRedo, redoIds, writeRedo } from "./redo";
@@ -18,7 +18,16 @@ export function getCatalog(): ReturnType<typeof loadCatalog> {
   return catalog;
 }
 
-const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers, db.ratings, db.journal];
+const tables = () => [
+  db.placements,
+  db.history,
+  db.skipped,
+  db.meta,
+  db.tiers,
+  db.ratings,
+  db.journal,
+  db.flags,
+];
 
 export function snapshotOf(t: Theme): Snapshot {
   return { song: t.song.title, anime: t.anime.titleFr ?? t.anime.title, thumb: t.thumb };
@@ -104,6 +113,13 @@ export function ensureCurrent(): Promise<string | null> {
       if (!(await db.ratings.get(target))) await db.ratings.put({ ...r, themeId: target });
     }
     if (await migrateJournal(aliases)) await alignJournal(aliases);
+    // « À revoir » marks too.
+    for (const f of await db.flags.toArray()) {
+      const target = resolveId(f.themeId, aliases);
+      if (target === f.themeId) continue;
+      await db.flags.delete(f.themeId);
+      if (!(await db.flags.get(target))) await db.flags.put({ ...f, themeId: target });
+    }
     if (state.current) {
       const target = resolveId(state.current, aliases);
       if (target !== state.current) {
@@ -164,8 +180,19 @@ export function rank(themeId: string, tier: Tier, index?: number): Promise<void>
   });
 }
 
-/** Moves a ranked opening; resolves to false (nothing written) when it has no placement. */
-export function move(themeId: string, tier: Tier, index: number): Promise<boolean> {
+/** Takes the « à revoir » mark off, for the history entry that will put it back. */
+async function takeFlag(themeId: string): Promise<{ flag?: FlagRow }> {
+  const flag = await db.flags.get(themeId);
+  if (!flag) return {};
+  await db.flags.delete(themeId);
+  return { flag };
+}
+
+/**
+ * Moves a ranked opening; resolves to false (nothing written) when it has no placement. `unflag`: its « à revoir »
+ * mark goes with the move (undo puts it back).
+ */
+export function move(themeId: string, tier: Tier, index: number, unflag = false): Promise<boolean> {
   return db.transaction("rw", tables(), async () => {
     await assertTier(tier);
     const queueBefore = await readQueue();
@@ -183,10 +210,62 @@ export function move(themeId: string, tier: Tier, index: number): Promise<boolea
     // Reordering inside a tier is not ranking again: the date (or its absence) stays.
     if (tier !== before.tier) after.placedAt = at;
     await db.placements.put(after);
-    await pushHistory({ kind: "move", themeId, before, after, queueBefore, skippedBefore: null, action });
+    const flag = unflag ? await takeFlag(themeId) : {};
+    await pushHistory({
+      kind: "move",
+      themeId,
+      before,
+      after,
+      queueBefore,
+      skippedBefore: null,
+      action,
+      ...flag,
+    });
     await record({ action, at }, [{ kind: "move", themeId, from: spotOf(before), to: spotOf(after) }]);
     return true;
   });
+}
+
+/** « Garder »: a marked opening stays where it is and loses its mark. False when not ranked or not marked. */
+export function keep(themeId: string): Promise<boolean> {
+  return db.transaction("rw", tables(), async () => {
+    const queueBefore = await readQueue();
+    const before = await db.placements.get(themeId);
+    if (!before) return false;
+    const { flag } = await takeFlag(themeId);
+    if (!flag) return false;
+    await pushHistory({
+      kind: "move",
+      themeId,
+      before,
+      after: before,
+      queueBefore,
+      skippedBefore: null,
+      flag,
+    });
+    return true;
+  });
+}
+
+/** Marks an opening « à revoir », or takes the mark off; resolves to whether it is marked now. */
+export function toggleFlag(themeId: string): Promise<boolean> {
+  return db.transaction("rw", db.flags, async () => {
+    if (await db.flags.get(themeId)) {
+      await db.flags.delete(themeId);
+      return false;
+    }
+    await db.flags.put({ themeId, at: Date.now() });
+    return true;
+  });
+}
+
+/** Those of `ids` still to review: marked, ranked and in the catalogue (the others cannot be replayed). */
+export async function reviewable(ids: readonly string[]): Promise<string[]> {
+  const [flags, placed] = await Promise.all([
+    db.flags.toCollection().primaryKeys(),
+    db.placements.toCollection().primaryKeys(),
+  ]);
+  return ids.filter((id) => flags.includes(id) && placed.includes(id) && catalog.byId.has(id));
 }
 
 /** Skips the queue's current opening (throws for any other theme) and draws the next one. */
@@ -218,6 +297,35 @@ export function skip(themeId: string): Promise<void> {
   });
 }
 
+/**
+ * Makes an unranked opening the current one. The opening that was playing goes back to the queue, not skipped: no
+ * skip entry, no draw counted. A skipped opening loses its skip entry (undo restores it). Nothing is written when
+ * it is already the current one, nor when it is refused (ranked, or out of the catalogue).
+ */
+export function playNow(themeId: string): Promise<"started" | "current" | "refused"> {
+  return db.transaction("rw", tables(), async () => {
+    const queueBefore = await readQueue();
+    if (!catalog.byId.has(themeId) || (await db.placements.get(themeId))) return "refused";
+    if (queueBefore.current === themeId) return "current";
+    const skippedBefore = (await db.skipped.get(themeId)) ?? null;
+    await db.skipped.delete(themeId);
+    await db.meta.put({ key: "queue", value: { ...queueBefore, current: themeId } });
+    await pushHistory({ kind: "play", themeId, before: null, after: null, queueBefore, skippedBefore });
+    return "started";
+  });
+}
+
+/** « Garder » and « play now » change no place: the journal knows nothing of them, nor of their undo. */
+function isOffJournal(e: HistoryEntry): boolean {
+  return (
+    e.kind === "play" ||
+    (e.kind === "move" &&
+      e.flag !== undefined &&
+      e.before?.tier === e.after?.tier &&
+      e.before?.order === e.after?.order)
+  );
+}
+
 export function undo(): Promise<HistoryEntry | null> {
   return db.transaction("rw", tables(), async () => {
     const last = await db.history.orderBy("id").last();
@@ -229,7 +337,7 @@ export function undo(): Promise<HistoryEntry | null> {
       entry: last,
       placements: before.filter((p) => p !== undefined),
       skipped: last.kind === "tier-delete" ? null : ((await db.skipped.get(last.themeId)) ?? null),
-      queue: last.kind === "rank" || last.kind === "skip" ? await readQueue() : null,
+      queue: last.kind === "move" || last.kind === "tier-delete" ? null : await readQueue(),
     };
     const rows: NewRow[] = [];
     if (last.kind === "tier-delete") {
@@ -242,10 +350,11 @@ export function undo(): Promise<HistoryEntry | null> {
       rows.push({ ...undone, tier });
       await db.placements.bulkPut(last.moved);
     } else {
-      if (last.kind !== "skip") {
+      if (last.kind === "rank" || last.kind === "move") {
         if (last.before) await db.placements.put(last.before);
         else await db.placements.delete(last.themeId);
       }
+      if (last.flag) await db.flags.put(last.flag);
       if (last.kind !== "move") {
         if (last.skippedBefore) await db.skipped.put(last.skippedBefore);
         else await db.skipped.delete(last.themeId);
@@ -256,7 +365,7 @@ export function undo(): Promise<HistoryEntry | null> {
     ids.forEach((themeId, i) => {
       rows.push({ ...undone, themeId, from: spotOf(before[i]), to: spotOf(after[i]) });
     });
-    await record(await stamp(), rows);
+    if (!isOffJournal(last)) await record(await stamp(), rows);
     await db.history.delete(last.id as number);
     await writeRedo([...(await readRedo()), redoable]);
     return last;
@@ -278,9 +387,13 @@ async function canRedo({ entry, placements }: RedoEntry): Promise<boolean> {
   }
   if (entry.kind === "move") {
     const now = await db.placements.get(entry.themeId);
+    if (isOffJournal(entry) && !(await db.flags.get(entry.themeId))) return false;
     return now?.tier === entry.before?.tier && now?.order === entry.before?.order;
   }
-  return (await readQueue()).current === entry.themeId;
+  const { current } = await readQueue();
+  if (entry.kind !== "play") return current === entry.themeId;
+  const free = !(await db.placements.get(entry.themeId));
+  return current === entry.queueBefore.current && free && catalog.byId.has(entry.themeId);
 }
 
 /**
@@ -315,12 +428,18 @@ export function redo(): Promise<HistoryEntry | null> {
         const current = known ? queue.current : await draw(queue);
         await db.meta.put({ key: "queue", value: { ...queue, current } });
       }
-      const { action, at } = await stamp();
-      const { id: _, at: __, ...again } = entry;
-      await pushHistory({ ...again, queueBefore, action });
-      await record({ action, at }, [
-        { kind, themeId, from: kind === "skip" ? null : spotOf(before), to: spotOf(entry.after) },
-      ]);
+      const { id: _, at: __, flag: marked, ...again } = entry;
+      // The mark it had taken off goes again.
+      const flag = marked ? await takeFlag(themeId) : {};
+      if (kind === "play" || isOffJournal(entry)) {
+        await pushHistory({ ...again, ...flag, queueBefore });
+      } else {
+        const { action, at } = await stamp();
+        await pushHistory({ ...again, ...flag, queueBefore, action });
+        await record({ action, at }, [
+          { kind, themeId, from: kind === "skip" ? null : spotOf(before), to: spotOf(entry.after) },
+        ]);
+      }
     }
     await writeRedo(stack);
     return entry;

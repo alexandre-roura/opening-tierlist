@@ -24,6 +24,8 @@ type Props = {
   onReplay?: (themeId: string) => void;
   /** The opening being replayed: its tile gets an ink ring. */
   replayId?: string | null;
+  /** The openings marked « à revoir »: an ink corner on their tiles. */
+  flagged?: ReadonlySet<string>;
   /** The tier the notes of the opening on screen point to: its letter is marked. */
   suggestedId?: Tier | null;
   /** That tier's letter pulses once; a new `n` restarts it. */
@@ -45,6 +47,7 @@ export function Board({
   dnd = false,
   onReplay,
   replayId,
+  flagged,
   suggestedId = null,
   pulse = null,
 }: Props) {
@@ -77,6 +80,7 @@ export function Board({
           dnd={dnd}
           onReplay={onReplay}
           replayId={replayId}
+          flagged={flagged}
           suggested={tier.id === suggestedId}
           pulse={pulse?.tier === tier.id ? pulse.n : null}
         />

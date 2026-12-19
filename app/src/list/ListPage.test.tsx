@@ -8,6 +8,7 @@ import { ListPage } from "./ListPage";
 beforeEach(async () => {
   await db.delete();
   await db.open();
+  sessionStorage.clear();
 });
 
 function renderPage() {

@@ -3,6 +3,7 @@ import type { Theme } from "../catalog/types";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode, Range } from "../player/clip";
 import { volumeAdjustable } from "../player/media";
+import { FlagButton } from "./FlagButton";
 import styles from "./FullscreenControls.module.css";
 import { SeekBar } from "./SeekBar";
 
@@ -31,6 +32,10 @@ type Props = {
   onSkip: () => void;
   /** « Passer », ou « Retour » pendant une réécoute. */
   skipLabel?: string;
+  /** Pendant une revue : « Passer » enchaîne, et « Retour » a son propre bouton. */
+  onBack?: () => void;
+  /** Le tier où garder l'opening réécouté : sa case est cerclée. */
+  keepTier?: Tier;
   onExit: () => void;
   tiers?: readonly TierDef[];
   onRank?: (tier: Tier) => void;
@@ -82,6 +87,14 @@ export function FullscreenControls(p: Props) {
               )}
             </svg>
           </button>
+          {p.onBack && (
+            <button type="button" className={styles.icon} aria-label="Retour" onClick={p.onBack}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 12H6M11 6l-6 6 6 6" className={styles.stroke} />
+              </svg>
+            </button>
+          )}
+          <FlagButton themeId={p.theme.id} className={`${styles.icon} ${styles.flag}`} />
           {/* biome-ignore lint/a11y/useSemanticElements: a <fieldset> would bring its own box and legend */}
           <div className={styles.group} role="group" aria-label="Version">
             {VERSIONS.map(([m, label]) => (
@@ -113,7 +126,8 @@ export function FullscreenControls(p: Props) {
                   type="button"
                   className={styles.tier}
                   style={{ "--c": `var(--tier-${t.color})` } as CSSProperties}
-                  aria-label={`Classer en ${t.label}`}
+                  aria-label={`${t.id === p.keepTier ? "Garder" : "Classer"} en ${t.label}`}
+                  data-keep={t.id === p.keepTier || undefined}
                   onClick={() => p.onRank?.(t.id)}
                 >
                   {t.label}

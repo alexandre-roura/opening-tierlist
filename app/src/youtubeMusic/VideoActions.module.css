@@ -5,14 +5,6 @@
     right: 0.6rem;
     display: flex;
     gap: 0.45rem;
-    opacity: 0;
-    transition: opacity 0.15s var(--ease);
-  }
-
-  *:hover > .bar,
-  .bar:focus-within,
-  .bar[data-shown] {
-    opacity: 1;
   }
 
   .icon {
@@ -25,6 +17,20 @@
     border-radius: var(--radius-pill);
     background: var(--color-veil);
     color: var(--color-on-media);
+    opacity: 0;
+    transition: opacity 0.15s var(--ease);
+  }
+
+  .bar:has(:focus-visible) .icon,
+  .bar[data-shown] .icon,
+  .icon.flag[aria-pressed="true"] {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    *:hover > .bar .icon {
+      opacity: 1;
+    }
   }
 
   .icon svg {
@@ -37,13 +43,19 @@
     stroke-linejoin: round;
   }
 
-  .icon svg[data-on] {
+  .icon svg[data-on],
+  .flag[aria-pressed="true"] svg {
     fill: currentColor;
   }
 
   @media (hover: none) {
-    .bar {
+    .icon {
       transition: none;
+    }
+
+    /* Unseen, they let the touch through: it brings the controls up. */
+    .bar:not([data-shown]) .icon:not(.flag[aria-pressed="true"]) {
+      pointer-events: none;
     }
   }
 }

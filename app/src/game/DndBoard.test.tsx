@@ -345,7 +345,7 @@ describe("DndBoard", () => {
 });
 
 describe("DndBoard: replay", () => {
-  const replayed = { theme: theme("a"), info: { label: "B", color: "yellow" as const } };
+  const replayed = { theme: theme("a"), info: { id: "B", label: "B", color: "yellow" as const } };
   function replaySetup(onReplay = vi.fn()) {
     useUi.setState({
       replay: {

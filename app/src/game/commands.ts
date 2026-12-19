@@ -1,4 +1,17 @@
-import { deleteTier, getCatalog, move, rank, redo, skip, undo } from "../db/actions";
+import {
+  deleteTier,
+  ensureCurrent,
+  getCatalog,
+  keep,
+  move,
+  playNow,
+  rank,
+  redo,
+  reviewable,
+  skip,
+  toggleFlag,
+  undo,
+} from "../db/actions";
 import {
   type Backup,
   type Before,
@@ -12,6 +25,7 @@ import { mergeWithBackup } from "../db/merge";
 import type { MergeResult } from "../domain/merge";
 import type { Tier } from "../domain/tiers";
 import { LONG_TOAST_MS, useUi } from "../state/ui";
+import { markEvening } from "./useEvening";
 
 // One path for drag-and-drop, tier-letter clicks and keyboard shortcuts: same db action, same toast,
 // same undo. Commands run one after another so a burst of keys never ranks the same theme twice.
@@ -59,6 +73,7 @@ export function rankCurrent(tier: Tier, index?: number, expectedId?: string): Pr
 
 export function moveTile(themeId: string, tier: Tier, index: number): Promise<boolean> {
   return serial(async () => {
+    if (ui().replay?.themeId === themeId) return settleReplayed(themeId, tier, index);
     const song = await songOf(themeId);
     const label = await labelOf(tier);
     if (!(await move(themeId, tier, index))) return false;
@@ -69,7 +84,70 @@ export function moveTile(themeId: string, tier: Tier, index: number): Promise<bo
 }
 
 /**
- * Moves the opening being replayed (`index` omitted = end of the tier). A replay never ranks nor skips the current
+ * The decision on the opening being replayed: moved (`index` omitted = end of the tier), or kept where it is when
+ * it was marked « à revoir » and its own tier is chosen. Either way the mark goes, unless it was put during this
+ * very replay, and a review goes on to the next opening.
+ */
+async function settleReplayed(id: string, tier: Tier, index?: number): Promise<boolean> {
+  const placed = await db.placements.get(id);
+  if (!placed) return false;
+  const reviewing = ui().review !== null;
+  const marked = ui().markedHere !== id && (await db.flags.get(id)) !== undefined;
+  const song = await songOf(id);
+  const label = await labelOf(tier);
+  const inTier = await db.placements.where("tier").equals(tier).sortBy("order");
+  const own = inTier.findIndex((p) => p.themeId === id);
+  const end = inTier.length - (own === -1 ? 0 : 1);
+  // Its own place: the one it was dropped on, or the tier's end; chosen for a marked opening, its tier is enough.
+  const stays = own !== -1 && (own === (index ?? end) || (index === undefined && (marked || reviewing)));
+  if (stays) {
+    const kept = marked && (await keep(id));
+    if (kept) ui().showToast(`« ${song} » gardé en ${label}`);
+    if (reviewing) await nextReview(id);
+    return kept;
+  }
+  if (!(await move(id, tier, index ?? end, marked))) return false;
+  ui().markFresh(id);
+  ui().showToast(`« ${song} » déplacé en ${label}`);
+  if (reviewing) await nextReview(id);
+  return true;
+}
+
+/** Replays the next opening to review, or goes back to the game after the last; `id` is the one just done. */
+async function nextReview(id: string): Promise<void> {
+  const [next, ...rest] = await reviewable(ui().review ?? []);
+  const { replay, review } = ui();
+  // Left meanwhile (Échap, another tile).
+  if (!review || replay?.themeId !== id) return;
+  if (next === undefined) ui().endReplay();
+  else ui().startReplay(next, replay.resume, rest);
+}
+
+/** « Passer » during a review: on to the next opening, this one keeps its mark. */
+export function skipReviewed(expectedId: string): Promise<void> {
+  return serial(() => nextReview(expectedId));
+}
+
+/** « Garder »: confirms the replayed opening in its tier. */
+export function keepReplayed(expectedId: string): Promise<boolean> {
+  return serial(async () => {
+    const placed = await db.placements.get(expectedId);
+    if (!placed || ui().replay?.themeId !== expectedId) return false;
+    return settleReplayed(expectedId, placed.tier);
+  });
+}
+
+/** Marks the opening on screen « à revoir », or takes the mark off. */
+export function toggleReview(themeId: string): Promise<void> {
+  return serial(async () => {
+    const on = await toggleFlag(themeId);
+    useUi.setState({ markedHere: on && ui().replay?.themeId === themeId ? themeId : null });
+    ui().showToast(`« ${await songOf(themeId)} » ${on ? "à revoir" : "n'est plus à revoir"}`, false);
+  });
+}
+
+/**
+ * Moves the opening being replayed (see `settleReplayed`). A replay never ranks nor skips the current
  * opening. With `expectedId`, a no-op (no toast) unless that theme is still the one replayed; and once its
  * placement is gone (Annuler), nothing moves.
  */
@@ -77,18 +155,7 @@ export function moveReplayed(tier: Tier, index?: number, expectedId?: string): P
   return serial(async () => {
     const id = ui().replay?.themeId;
     if (!id || (expectedId !== undefined && id !== expectedId)) return false;
-    const placed = await db.placements.get(id);
-    if (!placed) return false;
-    const song = await songOf(id);
-    const label = await labelOf(tier);
-    const inTier = await db.placements.where("tier").equals(tier).sortBy("order");
-    // Its own tier, already last: nothing to move (no write, no undo entry, no toast).
-    if (index === undefined && inTier.at(-1)?.themeId === id) return false;
-    const end = inTier.length - (placed.tier === tier ? 1 : 0);
-    if (!(await move(id, tier, index ?? end))) return false;
-    ui().markFresh(id);
-    ui().showToast(`« ${song} » déplacé en ${label}`);
-    return true;
+    return settleReplayed(id, tier, index);
   });
 }
 
@@ -104,6 +171,22 @@ export function skipCurrent(expectedId?: string): Promise<boolean> {
   });
 }
 
+/**
+ * Plays an unranked opening now (from the Liste). Resolves to whether it is the current one: no toast when it
+ * already was, false when it cannot be (ranked meanwhile, out of the catalogue).
+ */
+export function startNow(themeId: string): Promise<boolean> {
+  return serial(async () => {
+    // The Liste may be the first page opened: the queue does not exist yet.
+    await ensureCurrent();
+    const result = await playNow(themeId);
+    // Chosen in the Liste: the game opens on it, not on the resume screen.
+    if (result !== "refused") markEvening();
+    if (result === "started") ui().showToast(`« ${await songOf(themeId)} » en cours`);
+    return result !== "refused";
+  });
+}
+
 /** Deletes a tier (its tiles go to a neighbour) with an undoable toast. */
 export function removeTier(tier: Tier): Promise<void> {
   return serial(async () => {
@@ -116,7 +199,14 @@ export function removeTier(tier: Tier): Promise<void> {
 export function undoLast(): Promise<void> {
   return serial(async () => {
     const undone = await undo();
-    if (undone) ui().showRedoToast("Annulé");
+    if (!undone) return;
+    ui().showRedoToast("Annulé");
+    // During a review, the opening whose mark came back is the one to decide again; the one on screen follows.
+    const { replay, review } = ui();
+    if (!replay || !review || undone.kind !== "move" || !undone.flag) return;
+    const back = undone.themeId;
+    if (back !== replay.themeId)
+      ui().startReplay(back, replay.resume, [replay.themeId, ...review.filter((id) => id !== back)]);
   });
 }
 
@@ -126,6 +216,8 @@ export function redoLast(): Promise<void> {
     if (!redone) return;
     if (redone.kind === "rank" || redone.kind === "move") ui().markFresh(redone.themeId);
     ui().showToast("Rétabli");
+    // During a review, the decision made again also moves on.
+    if (redone.kind === "move" && redone.flag) await nextReview(redone.themeId);
   });
 }
 

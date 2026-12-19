@@ -22,6 +22,8 @@ export type ShortcutHandlers = {
   onJump?(side: "left" | "right"): void;
   /** ↑ and ↓: one step of volume. False when the player leaves the arrows to the page (it then scrolls). */
   onVolume?(dir: 1 | -1): boolean;
+  /** V: marks the opening on screen « à revoir », or takes the mark off. */
+  onFlag?(): void;
 };
 
 // Widgets that own their keys: text fields, the seek bar, the tier colour picker (arrows, Space, Enter).
@@ -40,10 +42,10 @@ let keyboardFocus = false;
 
 /**
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
- * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, → skip, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or
- * Ctrl+Y redo, R on a focused tile replay it, Escape back from a replay, M mute, J / L ±5 s, ↑ / ↓ volume. While the
- * tiers are being edited, ranking, skipping and replay keys are off (Escape then leaves the edit mode), and ↑ / ↓ scroll
- * the page.
+ * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, V « à revoir », → skip, Ctrl/Cmd+Z undo,
+ * Ctrl/Cmd+Shift+Z or Ctrl+Y redo, R on a focused tile replay it, Escape back from a replay, M mute, J / L ±5 s, ↑ / ↓
+ * volume. While the tiers are being edited, ranking, skipping and replay keys are off (Escape then leaves the edit
+ * mode), and ↑ / ↓ scroll the page.
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
   const ref = useRef(handlers);
@@ -144,6 +146,10 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
       if (e.key === "n" || e.key === "N") {
         e.preventDefault();
         h.onRate?.();
+        return;
+      }
+      if (e.key === "v" || e.key === "V") {
+        h.onFlag?.();
         return;
       }
       if (editing) return;

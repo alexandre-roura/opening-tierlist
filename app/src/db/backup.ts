@@ -5,6 +5,7 @@ import { isTierColor, MAX_TIERS, type TierDef } from "../domain/tiers";
 import { getCatalog } from "./actions";
 import {
   db,
+  type FlagRow,
   type HighlightOverride,
   type HistoryEntry,
   type Placement,
@@ -31,12 +32,14 @@ export type Backup = {
   ratings?: RatingRow[];
   /** Optional, like the ratings. */
   journal?: JournalRow[];
+  /** « À revoir » marks. Optional, for the same reason. */
+  flags?: FlagRow[];
 };
 
 /** The state before a wipe or an import, for « Annuler ». What can be redone is in it, never in a file. */
 export type Before = Backup & { redo: RedoEntry[] };
 
-async function readBefore(): Promise<Before> {
+export async function readBefore(): Promise<Before> {
   return { ...(await exportBackup()), redo: await readRedo() };
 }
 
@@ -50,6 +53,7 @@ const ALL_TABLES = () => [
   db.highlightOverrides,
   db.ratings,
   db.journal,
+  db.flags,
 ];
 
 /** Every table, read in one transaction. */
@@ -67,6 +71,7 @@ export function exportBackup(now = new Date()): Promise<Backup> {
     highlightOverrides: await db.highlightOverrides.toArray(),
     ratings: await db.ratings.toArray(),
     journal: await db.journal.toArray(),
+    flags: await db.flags.toArray(),
   }));
 }
 
@@ -118,6 +123,7 @@ function isSkip(v: unknown): v is SkipEntry {
 const isSetting = (v: unknown): v is SettingRow => isObj(v) && isStr(v.key);
 const isOverride = (v: unknown): v is HighlightOverride => isObj(v) && isStr(v.themeId) && isNum(v.start);
 const isRating = (v: unknown): v is RatingRow => isObj(v) && isStr(v.themeId) && isScores(v.scores);
+const isFlag = (v: unknown): v is FlagRow => isObj(v) && isStr(v.themeId) && isNum(v.at);
 
 /** What `undo()` reads of an entry. */
 function isHistory(v: unknown): v is HistoryEntry {
@@ -128,12 +134,13 @@ function isHistory(v: unknown): v is HistoryEntry {
   }
   const placementOrNull = (p: unknown) => p === null || isPlacementShape(p);
   return (
-    (v.kind === "rank" || v.kind === "move" || v.kind === "skip") &&
+    (v.kind === "rank" || v.kind === "move" || v.kind === "skip" || v.kind === "play") &&
     isStr(v.themeId) &&
     placementOrNull(v.before) &&
     placementOrNull(v.after) &&
     isQueue(v.queueBefore) &&
-    (v.skippedBefore === null || isSkip(v.skippedBefore))
+    (v.skippedBefore === null || isSkip(v.skippedBefore)) &&
+    (v.flag === undefined || isFlag(v.flag))
   );
 }
 
@@ -183,21 +190,26 @@ export function parseBackup(text: string): Backup | null {
   if (!(skipped as unknown[]).every(isSkip)) return null;
   if (!(settings as unknown[]).every(isSetting)) return null;
   if (!(highlightOverrides as unknown[]).every(isOverride)) return null;
-  const { ratings, journal } = data;
+  const { ratings, journal, flags } = data;
   if (ratings !== undefined && !(Array.isArray(ratings) && ratings.every(isRating))) return null;
   if (journal !== undefined && !(Array.isArray(journal) && journal.every(isJournalRow))) return null;
+  if (flags !== undefined && !(Array.isArray(flags) && flags.every(isFlag))) return null;
   return data as Backup;
 }
 
 /**
- * Replaces every table with the backup's rows, in one transaction. A backup made before the notes existed (no
- * `ratings` field) leaves the current notes as they are; one made before the journal keeps the current rows, brought in
- * line with the placements it puts back. Nothing is left to redo, unless `redo` brings it back.
+ * Replaces every table with the backup's rows, in one transaction. A backup made before the notes or the « à revoir »
+ * marks existed (no `ratings`, no `flags` field) leaves the current ones as they are; one made before the journal keeps
+ * the current rows, brought in line with the placements it puts back. Nothing is left to redo, unless `redo` brings it
+ * back.
  */
 export function restoreBackup(b: Backup, redo: RedoEntry[] = []): Promise<void> {
   return db.transaction("rw", ALL_TABLES(), async () => {
     const replaced = ALL_TABLES().filter(
-      (t) => !(t === db.ratings && b.ratings === undefined) && !(t === db.journal && b.journal === undefined),
+      (t) =>
+        !(t === db.ratings && b.ratings === undefined) &&
+        !(t === db.journal && b.journal === undefined) &&
+        !(t === db.flags && b.flags === undefined),
     );
     await Promise.all(replaced.map((t) => t.clear()));
     await db.tiers.bulkPut(b.tiers);
@@ -208,6 +220,7 @@ export function restoreBackup(b: Backup, redo: RedoEntry[] = []): Promise<void> 
     await db.settings.bulkPut(b.settings);
     await db.highlightOverrides.bulkPut(b.highlightOverrides);
     if (b.ratings !== undefined) await db.ratings.bulkPut(b.ratings);
+    if (b.flags !== undefined) await db.flags.bulkPut(b.flags);
     if (b.journal !== undefined) await db.journal.bulkPut(b.journal);
     else {
       const { aliases } = getCatalog();
@@ -220,12 +233,14 @@ export function restoreBackup(b: Backup, redo: RedoEntry[] = []): Promise<void> 
 
 /** The journal tells the story of the tier list on screen: it goes, and comes back, with it. */
 async function clearProgress(): Promise<void> {
-  await Promise.all([db.placements, db.history, db.skipped, db.meta, db.journal].map((t) => t.clear()));
+  await Promise.all(
+    [db.placements, db.history, db.skipped, db.meta, db.journal, db.flags].map((t) => t.clear()),
+  );
 }
 
 /**
- * Puts back only the progress of `b` (placements, history, skipped openings, queue, journal): the « Annuler » of a
- * wipe, so settings, tiers and highlight overrides changed meanwhile stay. A tier its placements need, deleted
+ * Puts back only the progress of `b` (placements, history, skipped openings, marks, queue, journal): the « Annuler »
+ * of a wipe, so settings, tiers and highlight overrides changed meanwhile stay. A tier its placements need, deleted
  * meanwhile, comes back from `b`.
  */
 export function restoreProgress(b: Backup, redo: RedoEntry[] = []): Promise<void> {
@@ -237,6 +252,7 @@ export function restoreProgress(b: Backup, redo: RedoEntry[] = []): Promise<void
     await db.placements.bulkPut(b.placements);
     await db.history.bulkPut(b.history);
     await db.skipped.bulkPut(b.skipped);
+    await db.flags.bulkPut(b.flags ?? []);
     if (b.queue !== null) await db.meta.put({ key: "queue", value: b.queue });
     if (b.journal !== undefined) await db.journal.bulkPut(b.journal);
     await writeRedo(redo);
@@ -244,8 +260,9 @@ export function restoreProgress(b: Backup, redo: RedoEntry[] = []): Promise<void
 }
 
 /**
- * Clears the tier list and the progress: placements, history, skipped openings, queue, journal. Tiers, settings,
- * highlight overrides and ratings stay. Snapshot and clearing share one transaction; resolves to the state before, for « Annuler ».
+ * Clears the tier list and the progress: placements, history, skipped openings, « à revoir » marks, queue, journal.
+ * Tiers, settings, highlight overrides and ratings stay. Snapshot and clearing share one transaction; resolves to the
+ * state before, for « Annuler ».
  */
 export function wipeProgress(): Promise<Before> {
   return db.transaction("rw", ALL_TABLES(), async () => {

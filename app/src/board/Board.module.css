@@ -169,6 +169,25 @@
     cursor: pointer;
   }
 
+  /* « À revoir »: an ink corner, edged in paper so it reads on a dark cover too. */
+  .tile[data-flagged]::before,
+  .tile[data-flagged]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--s);
+    height: var(--s);
+    background: var(--color-paper);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    --s: calc(var(--tile) * 0.3);
+  }
+
+  .tile[data-flagged]::after {
+    background: var(--color-ink);
+    --s: calc(var(--tile) * 0.3 - 3.5px);
+  }
+
   /* Drawn inside: the board clips its overflow. */
   .tile[data-replaying] {
     outline: 2px solid var(--color-ink);

@@ -7,6 +7,8 @@ export type DragInfo = {
   themeId: string;
   overTier: Tier | null;
   index: number | null;
+  /** The card, holding a replayed opening: its tile leaves its place until the drop settles. */
+  replayed?: boolean;
 };
 
 /** Where the current opening was when a replay started: back to it on `endReplay`. */
@@ -44,6 +46,13 @@ type UiState = {
   editingTiers: boolean;
   /** An already ranked opening replayed in the main player; the current one waits in `resume`. */
   replay: { themeId: string; resume: Resume } | null;
+  /**
+   * « À revoir » one after the other: the openings still to replay after the one on screen. Null out of it (a single
+   * replay, or the game).
+   */
+  review: readonly string[] | null;
+  /** The opening marked « à revoir » during this very replay: moving it keeps that new mark. */
+  markedHere: string | null;
   /** Set by `endReplay`, consumed by the player when it loads the current opening back. */
   returning: Resume | null;
   /** « Noter »: the ratings popover of the opening on screen is open. */
@@ -59,8 +68,11 @@ type UiState = {
   setDrag(d: DragInfo | null): void;
   markFresh(themeId: string): void;
   setEditingTiers(on: boolean): void;
-  /** Replays a ranked opening, in clip. Switching to another one keeps the first resume point. */
-  startReplay(themeId: string, resume: Resume): void;
+  /**
+   * Replays a ranked opening, in clip. Switching to another one keeps the first resume point. `review`: the marked
+   * openings to replay next; without it, this is a single replay.
+   */
+  startReplay(themeId: string, resume: Resume, review?: readonly string[]): void;
   /**
    * Back to the game. With `restore: false` (the replayed opening is the current one again, after an Undo), the
    * replay just stops: the card keeps playing that opening as it is, nothing is resumed.
@@ -85,6 +97,8 @@ export const initialUiState = {
   freshId: null,
   editingTiers: false,
   replay: null,
+  review: null,
+  markedHere: null,
   returning: null,
   ratingOpen: false,
 } satisfies Partial<UiState>;
@@ -101,16 +115,25 @@ export const useUi = create<UiState>((set, get) => ({
   setDrag: (drag) => set({ drag }),
   setEditingTiers: (editingTiers) => set({ editingTiers }),
   setRatingOpen: (ratingOpen) => set({ ratingOpen }),
-  startReplay: (themeId, resume) => {
+  startReplay: (themeId, resume, review) => {
     const was = get().replay;
-    if (was?.themeId === themeId) return;
-    set({ replay: { themeId, resume: was?.resume ?? resume }, mode: "clip" });
+    if (was?.themeId === themeId) {
+      if (review) set({ review });
+      return;
+    }
+    set({
+      replay: { themeId, resume: was?.resume ?? resume },
+      review: review ?? null,
+      markedHere: null,
+      mode: "clip",
+    });
   },
   endReplay: ({ restore = true } = {}) => {
     const was = get().replay;
     if (!was) return;
-    if (!restore) set({ replay: null, returning: null });
-    else set({ replay: null, returning: was.resume, mode: was.resume.mode });
+    const over = { replay: null, review: null, markedHere: null };
+    if (!restore) set({ ...over, returning: null });
+    else set({ ...over, returning: was.resume, mode: was.resume.mode });
   },
   markFresh: (themeId) => {
     clearTimeout(freshTimer);

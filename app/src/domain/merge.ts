@@ -69,6 +69,7 @@ function normalize(b: Backup, aliases: Record<string, string>) {
     skipped: follow(b.skipped, aliases),
     highlightOverrides: follow(b.highlightOverrides, aliases),
     ratings: follow(b.ratings ?? [], aliases),
+    flags: follow(b.flags ?? [], aliases),
     journal: sorted(journal, (r) => r.id),
   };
 }
@@ -174,6 +175,7 @@ function union<T extends { themeId: string }>(mine: T[], theirs: T[], both: (a: 
  * - Tiers meet by id. One deleted on a side: its openings go where that side sent them. Past MAX_TIERS, the least
  *   filled of the tiers only one side has are deleted the same way, with a row in the journal.
  * - Labels and colours: the local ones, unless only the other side changed the default. Order of the tiers: local.
+ * - « À revoir » marks: those of both sides.
  * - Settings and game in progress: local. Undo history: dropped as soon as anything changes.
  */
 export function mergeBackup(
@@ -351,6 +353,7 @@ export function mergeBackup(
     skipped: union(skipsOf(l, mine), skipsOf(o, theirs), (a) => a),
     highlightOverrides: union(mine.highlightOverrides, theirs.highlightOverrides, (a) => a),
     ratings: union(mine.ratings, theirs.ratings, (a, b) => ({ ...a, scores: { ...b.scores, ...a.scores } })),
+    flags: union(mine.flags, theirs.flags, (a) => a),
     journal: sorted(journal, (r) => r.id),
   };
   const counts = {

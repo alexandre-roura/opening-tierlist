@@ -59,6 +59,17 @@ describe("filterThemes", () => {
   const ids = (f: Partial<typeof DEFAULT_FILTERS>) =>
     filterThemes(rows, { ...DEFAULT_FILTERS, ...f }).map((r) => r.theme.id);
 
+  it("à revoir: only the marked ones", () => {
+    const marked = filterThemes(
+      rows,
+      { ...DEFAULT_FILTERS, flagged: true },
+      [],
+      undefined,
+      new Set(["Frieren-OP1"]),
+    );
+    expect(marked.map((r) => r.theme.id)).toEqual(["Frieren-OP1"]);
+  });
+
   it("sorts by popularity by default", () => {
     expect(ids({})).toEqual(["Naruto-OP1", "Frieren-OP1", "Gintama-OP1"]);
   });
