@@ -121,14 +121,6 @@
     background: var(--color-row);
   }
 
-  /* The title gives way first: the opening's number always shows. */
-  .name {
-    display: flex;
-    align-items: baseline;
-    gap: 0.3rem;
-    min-width: 0;
-  }
-
   .none {
     padding: 0 var(--space-card-pad) var(--space-card-pad);
     font-size: 0.875rem;

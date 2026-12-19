@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { addTier, moveTier, recolorTier, renameTier } from "../db/actions";
 import { cleanLabel, graphemeCount, MAX_LABEL, MAX_TIERS, TIER_COLORS, type TierDef } from "../domain/tiers";
 import { useUi } from "../state/ui";
+import buttons from "../ui/buttons.module.css";
 import { TierColorPicker } from "./TierColorPicker";
 import styles from "./TierEditor.module.css";
 
@@ -207,7 +208,7 @@ export function EditTiersButton() {
   }, [editing, setEditing]);
 
   return (
-    <button ref={self} type="button" className={styles.tool} onClick={() => setEditing(!editing)}>
+    <button ref={self} type="button" className={buttons.tool} onClick={() => setEditing(!editing)}>
       {editing ? "Terminé" : "Modifier les tiers"}
     </button>
   );

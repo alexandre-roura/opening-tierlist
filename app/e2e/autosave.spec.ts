@@ -104,6 +104,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await page
       .locator('input[type="file"]')
       .setInputFiles({ name: FILE, mimeType: "application/json", buffer: Buffer.from(await readFile(page)) });
+    await button(page, "Remplacer").click();
     await expect(toast(page)).toContainText("Sauvegarde importée");
   });
 

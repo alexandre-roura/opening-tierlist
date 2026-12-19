@@ -226,8 +226,8 @@ export function QuickFind({ openings, onPick, onClose, opener }: Props) {
               >
                 <img className={list.thumb} src={t.thumb} alt="" loading="lazy" />
                 <span className={list.main}>
-                  <span className={styles.name}>
-                    <span className={list.anime}>{t.anime.titleFr ?? t.anime.title}</span>{" "}
+                  <span className={list.anime}>
+                    <span className={list.name}>{t.anime.titleFr ?? t.anime.title}</span>{" "}
                     <span className={list.seq}>{`${t.kind}${t.sequence}`}</span>
                   </span>
                   <span className={list.song}>

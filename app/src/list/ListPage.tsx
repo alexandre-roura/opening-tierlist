@@ -280,7 +280,7 @@ export function ListPage() {
                     <span className={styles.seq}>{`${t.kind}${t.sequence}`}</span>
                   </span>
                   <span className={styles.song}>
-                    {t.song.title} · {[...new Set(t.song.artists)].join(", ")}
+                    {[t.song.title, [...new Set(t.song.artists)].join(", ")].filter(Boolean).join(" · ")}
                   </span>
                 </span>
                 <span className={styles.year}>{t.year}</span>
