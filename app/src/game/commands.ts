@@ -1,6 +1,8 @@
 import { deleteTier, getCatalog, move, rank, skip, undo } from "../db/actions";
 import { type Backup, replaceWithBackup, restoreBackup, restoreProgress, wipeProgress } from "../db/backup";
 import { db } from "../db/db";
+import { mergeWithBackup } from "../db/merge";
+import type { MergeResult } from "../domain/merge";
 import type { Tier } from "../domain/tiers";
 import { LONG_TOAST_MS, useUi } from "../state/ui";
 
@@ -179,5 +181,40 @@ export function importBackup(backup: Backup): Promise<void> {
     const before = await replaceWithBackup(backup);
     forgetGameUi();
     heavyToast("Sauvegarde importée", live?.snapshot ?? before, true);
+  });
+}
+
+/** « 12 openings ajoutés, 3 déplacés »: what the merge did to the openings. */
+function mergeText({ added, moved, removed }: MergeResult): string {
+  const changes: [number, string][] = [
+    [added, "ajouté"],
+    [moved, "déplacé"],
+    [removed, "retiré"],
+  ];
+  const parts = changes
+    .filter(([n]) => n > 0)
+    .map(([n, word], i) => {
+      const s = n > 1 ? "s" : "";
+      // The noun once, after the first number.
+      return i === 0 ? `${n} opening${s} ${word}${s}` : `${n} ${word}${s}`;
+    });
+  return parts.length > 0 ? parts.join(", ") : "Sauvegarde fusionnée";
+}
+
+/** Merges `backup` into what is there, with an 8 s undoable toast; nothing new in it: nothing to undo. */
+export function mergeImported(backup: Backup): Promise<void> {
+  return serial(async () => {
+    const live = livePending();
+    const current = await currentId();
+    const { before, result } = await mergeWithBackup(backup);
+    if (!result.changed && !live) {
+      ui().showToast("Rien de nouveau", false);
+      return;
+    }
+    // A replay goes on, unless its opening or the one waiting behind it is no longer where it was.
+    const replayed = ui().replay?.themeId;
+    if ((replayed && !(await db.placements.get(replayed))) || (await currentId()) !== current) forgetGameUi();
+    const text = result.changed ? mergeText(result) : "Rien de nouveau";
+    heavyToast(text, live?.snapshot ?? before, true);
   });
 }

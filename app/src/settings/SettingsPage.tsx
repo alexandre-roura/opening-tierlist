@@ -1,13 +1,15 @@
-import { type ChangeEvent, type ReactNode, useRef } from "react";
+import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
 import { Link } from "react-router";
-import { backupFileName, exportBackup, parseBackup } from "../db/backup";
+import { type Backup, backupFileName, exportBackup, parseBackup } from "../db/backup";
+import { db } from "../db/db";
 import { useTiers } from "../db/hooks";
-import { importBackup, wipeTierList } from "../game/commands";
+import { importBackup, mergeImported, wipeTierList } from "../game/commands";
 import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
 import { CLIENT_ID } from "../youtubeMusic/auth";
+import { ImportDialog } from "./ImportDialog";
 import { Segmented } from "./Segmented";
 import styles from "./SettingsPage.module.css";
 import { CLIP_LENS, type ClipLen, saveSetting } from "./settings";
@@ -54,11 +56,9 @@ async function download(): Promise<void> {
 const UNRECOGNIZED = "Fichier non reconnu";
 
 /** A file that is not a backup, or one whose import fails (nothing written then): « Fichier non reconnu ». */
-async function importFile(file: File): Promise<void> {
+async function orUnrecognized(run: () => Promise<void>): Promise<void> {
   try {
-    const backup = parseBackup(await file.text());
-    if (!backup) useUi.getState().showToast(UNRECOGNIZED, false);
-    else await importBackup(backup);
+    await run();
   } catch (e) {
     console.error(e);
     useUi.getState().showToast(UNRECOGNIZED, false);
@@ -70,13 +70,27 @@ export function SettingsPage() {
   const settings = useSettings();
   const tiers = useTiers();
   const fileInput = useRef<HTMLInputElement>(null);
+  /** The backup waiting for « Fusionner » or « Remplacer ». */
+  const [chosen, setChosen] = useState<Backup | null>(null);
+
+  const open = async (file: File) => {
+    const backup = parseBackup(await file.text());
+    if (!backup) useUi.getState().showToast(UNRECOGNIZED, false);
+    // Nothing ranked here: nothing to merge with.
+    else if ((await db.placements.count()) === 0) await importBackup(backup);
+    else setChosen(backup);
+  };
+  const importWith = (run: (backup: Backup) => Promise<void>) => {
+    if (chosen) void orUnrecognized(() => run(chosen));
+    setChosen(null);
+  };
 
   const onFile = (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
     const file = input.files?.[0];
     // Emptied at once: choosing the same file again fires `change` again.
     input.value = "";
-    if (file) void importFile(file);
+    if (file) void orUnrecognized(() => open(file));
   };
 
   return (
@@ -143,6 +157,13 @@ export function SettingsPage() {
           </button>
         </Row>
       </Section>
+
+      <ImportDialog
+        backup={chosen}
+        onClose={() => setChosen(null)}
+        onMerge={() => importWith(mergeImported)}
+        onReplace={() => importWith(importBackup)}
+      />
     </main>
   );
 }

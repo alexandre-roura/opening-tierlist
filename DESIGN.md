@@ -424,6 +424,13 @@ Plein écran sur fond papier, sans en-tête.
 - **Groupe segmenté :** un contour filet de 6px autour de boutons collés (écart 2px), Label en encre, fond rangée au survol, choix en cours en fond encre et texte papier (`aria-pressed`). Sert à « Durée de l'extrait » (15, 20, 25, 30 s) et « Version au lancement » (Intro, Extrait, Complet).
 - **Actions :** boutons d'outils (« Revoir l'intro », « Modifier les tiers », « Exporter », « Importer », « Tout effacer », ce dernier en encre comme les autres). « Tout effacer » et l'import passent par le toast avec « Annuler », affiché 8 s ; un fichier refusé donne « Fichier non reconnu », sans « Annuler ».
 
+### Pop-up d'import
+Un `<dialog>` natif après le choix d'un fichier valide, seulement quand la tier list a déjà des openings (vide, l'import est direct).
+- **Surface :** celle du pop-up « Avez-vous déjà joué avant ? » (voile, ombre, entrée, façons de fermer), en 26rem de large.
+- **Barre :** « Sauvegarde du 12 décembre 2026 » en Title, la croix à droite, un filet dessous.
+- **Choix :** « Remplacer » (contour filet) et « Fusionner » (fond encre), deux colonnes égales, écart 0.75rem : même hauteur (3rem), même texte (700, 1rem), mêmes coins de 10px. Aucun texte d'explication.
+- **Toast :** 8 s avec « Annuler » : « 27 openings ajoutés, 9 déplacés, 1 retiré » (seulement ce qui a eu lieu). « Rien de nouveau », sans « Annuler », si le fichier n'apporte rien.
+
 ### Date de classement (Liste)
 - **Colonne :** le jour où l'opening est entré dans son tier, en encre (0.85rem, chiffres tabulaires), entre les signets et le tier, aligné à gauche de sa colonne : « 12 déc. », avec l'année quand ce n'est pas celle en cours. Pas d'intitulé visible ; « Classé le » pour les lecteurs d'écran. Un classement sans date laisse la place vide, sans tiret.
 - **Mobile (≤ 860px) :** sous le tier, alignée à droite, en 0.75rem ; la rangée garde sa hauteur.
