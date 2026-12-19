@@ -71,7 +71,7 @@ describe("TierDB", () => {
     db.close();
   });
 
-  it("migration v3 → v6: every row survives, undated, the journal and the flags start empty", async () => {
+  it("migration v3 → v6: every row survives, undated, the journal, the flags and the reports start empty", async () => {
     const name = fresh();
     const v3 = new Dexie(name);
     v3.version(3).stores({ ...V1, tiers: "id", ratings: "themeId" });
@@ -93,6 +93,7 @@ describe("TierDB", () => {
     expect(await db.ratings.get("x")).toEqual({ themeId: "x", scores: { 1: 4 } });
     expect(await db.journal.count()).toBe(0);
     expect(await db.flags.count()).toBe(0);
+    expect(await db.reports.count()).toBe(0);
     db.close();
   });
 

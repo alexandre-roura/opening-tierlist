@@ -271,6 +271,21 @@ describe("ensureCurrent", () => {
     expect(await db.flags.toArray()).toEqual([{ themeId: "T00-OP1", at: 1 }]);
   });
 
+  it("migrates reports; on a collision the latest one stays", async () => {
+    const r = { type: "video", auto: false } as const;
+    await db.reports.bulkPut([
+      { ...r, themeId: "old-id", at: 5 },
+      { ...r, themeId: "T00-OP1", at: 2 },
+      { ...r, themeId: "old-id", type: "clip", at: 1 },
+      { ...r, themeId: "T00-OP1", type: "clip", at: 3 },
+    ]);
+    await ensureCurrent();
+    expect((await db.reports.toArray()).map((x) => [x.themeId, x.type, x.at])).toEqual([
+      ["T00-OP1", "clip", 3],
+      ["T00-OP1", "video", 5],
+    ]);
+  });
+
   it("migrates an aliased current", async () => {
     await db.meta.put({ key: "queue", value: { seed: 1, draws: 0, current: "old-id", lastFranchise: null } });
     expect(await ensureCurrent()).toBe("T00-OP1");

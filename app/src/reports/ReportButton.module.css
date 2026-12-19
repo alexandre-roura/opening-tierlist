@@ -1,0 +1,108 @@
+@layer components {
+  .root {
+    display: flex;
+  }
+
+  /* Sur la vidéo, l'anneau de focus est clair. */
+  .root > button:focus-visible {
+    outline-color: var(--color-on-media);
+  }
+
+  /* Le point d'exclamation se lit en creux quand le triangle est plein. */
+  svg[data-on] .mark {
+    stroke: var(--color-screen);
+  }
+
+  .menu {
+    position: fixed;
+    inset: auto;
+    z-index: 15;
+    margin: 0;
+    padding: var(--space-tight);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-surface);
+    background: var(--color-card);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-float);
+    cursor: auto;
+    user-select: none;
+    animation: rise 0.15s var(--ease);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0 0.5rem 0 0.75rem;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .item:hover {
+    background: var(--color-row);
+  }
+
+  .item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .item svg {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Plein écran : l'icône nue des autres commandes, centrée sur la première ligne du titre, et un menu sombre dont
+     le filet se voit aussi sur les bandes noires. */
+  .root .plain {
+    --size: 2.25rem;
+    width: var(--size);
+    height: var(--size);
+    margin-block: calc((1.43rem - var(--size)) / 2);
+    border-radius: var(--radius-control);
+    background: transparent;
+    opacity: 0.9;
+  }
+
+  .root .plain:hover {
+    opacity: 1;
+  }
+
+  .menu[data-fullscreen] {
+    --color-row: var(--color-toast-action);
+    border-color: var(--color-on-media-dim);
+    background: var(--color-screen);
+    color: var(--color-on-media);
+  }
+
+  .menu[data-fullscreen] .item:focus-visible {
+    outline-color: var(--color-on-media);
+  }
+
+  @media (pointer: coarse) {
+    .item {
+      min-height: 2.75rem;
+    }
+
+    .root .plain {
+      --size: 2.75rem;
+    }
+  }
+}

@@ -2,11 +2,12 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { type CSSProperties, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { getCatalog } from "../db/actions";
-import { db } from "../db/db";
-import { useFlags, usePlacements, useQueueState, useTiers } from "../db/hooks";
+import { db, REPORT_TYPES, type ReportType } from "../db/db";
+import { useFlags, usePlacements, useQueueState, useReports, useTiers } from "../db/hooks";
 import { startNow } from "../game/commands";
 import { FLAG_ICON } from "../game/FlagButton";
 import { ReviewButton } from "../game/ReviewButton";
+import { REPORT_LABELS } from "../reports/labels";
 import { Segmented } from "../settings/Segmented";
 import { usePageTitle } from "../ui/usePageTitle";
 import { useYtData } from "../youtubeMusic/useYtData";
@@ -39,6 +40,10 @@ function RankedOn({ at }: { at: number }) {
 }
 const PLAY_ICON = "M8 5v14l11-7z";
 const REPLAY_ICON = "M4 4v6h6M4.6 10A8 8 0 1 1 4 13";
+const reportedText = (types: readonly ReportType[]) =>
+  `Signalé : ${REPORT_TYPES.filter((t) => types.includes(t))
+    .map((t) => REPORT_LABELS[t].short.toLowerCase())
+    .join(", ")}`;
 
 export function ListPage() {
   usePageTitle("Liste");
@@ -67,7 +72,18 @@ export function ListPage() {
     () => ({ bookmarked: new Set(Object.keys(yt?.bookmarks ?? {})), synced: new Set(yt?.synced ?? []) }),
     [yt],
   );
-  const shown = useMemo(() => filterThemes(rows, f, tierIds, music, flags), [rows, f, tierIds, music, flags]);
+  const reportRows = useReports();
+  const reports = useMemo(() => {
+    const m = new Map<string, ReportType[]>();
+    for (const r of reportRows ?? []) m.set(r.themeId, [...(m.get(r.themeId) ?? []), r.type]);
+    return m;
+  }, [reportRows]);
+  // Sans signalement, pas de filtre (et un filtre choisi avant ne vide pas la liste).
+  const anyReport = reports.size > 0;
+  const shown = useMemo(
+    () => filterThemes(rows, anyReport ? f : { ...f, report: "all" }, tierIds, music, flags, reports),
+    [rows, f, tierIds, music, flags, reports, anyReport],
+  );
   const counts = tierCounts(rows);
   const tierById = new Map((tiers ?? []).map((t) => [t.id, t]));
   const ranked = rows.filter((r) => r.status === "ranked").length;
@@ -201,6 +217,20 @@ export function ListPage() {
             <option value="synced">Dans la playlist</option>
           </select>
         </label>
+        {anyReport && (
+          <label className={styles.field}>
+            Signalement
+            <select value={f.report} onChange={(e) => set("report", e.target.value as Filters["report"])}>
+              <option value="all">Tous</option>
+              <option value="any">Signalés</option>
+              {REPORT_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {REPORT_LABELS[t].short}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className={styles.field}>
           Tri
           <select value={f.sort} onChange={(e) => set("sort", e.target.value as Filters["sort"])}>
@@ -263,6 +293,11 @@ export function ListPage() {
                   {music.synced.has(t.id) && (
                     <svg viewBox="0 0 24 24" role="img" aria-label="Dans la playlist">
                       <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z" />
+                    </svg>
+                  )}
+                  {reports.has(t.id) && (
+                    <svg viewBox="0 0 24 24" role="img" aria-label={reportedText(reports.get(t.id) ?? [])}>
+                      <path d="M12 3.5 22 20.5H2zM12 10v4.5M12 17.5v.01" />
                     </svg>
                   )}
                 </span>

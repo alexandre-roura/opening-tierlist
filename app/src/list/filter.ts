@@ -1,4 +1,5 @@
 import type { Theme } from "../catalog/types";
+import type { ReportType } from "../db/db";
 import type { Tier } from "../domain/tiers";
 
 export type Status = "ranked" | "todo" | "skipped";
@@ -15,9 +16,14 @@ export type Filters = {
   music: "all" | "bookmarked" | "synced";
   /** Marqués « à revoir » seulement. */
   flagged: boolean;
+  /** Openings signalés, tous types ou un seul. */
+  report: "all" | "any" | ReportType;
   sort: Sort;
 };
 export type MusicSets = { bookmarked: ReadonlySet<string>; synced: ReadonlySet<string> };
+/** Types signalés de chaque opening. */
+export type ReportMap = ReadonlyMap<string, readonly ReportType[]>;
+const NO_REPORTS: ReportMap = new Map();
 const NO_MUSIC: MusicSets = { bookmarked: new Set(), synced: new Set() };
 
 export const DEFAULT_FILTERS: Filters = {
@@ -29,6 +35,7 @@ export const DEFAULT_FILTERS: Filters = {
   decade: "all",
   music: "all",
   flagged: false,
+  report: "all",
   sort: "popularity",
 };
 
@@ -72,6 +79,7 @@ export function filterThemes(
   tierOrder: Tier[] = [],
   music = NO_MUSIC,
   flagged: ReadonlySet<string> = NO_MUSIC.bookmarked,
+  reports = NO_REPORTS,
 ): Row[] {
   const q = fold(f.query);
   const words = q ? q.split(" ") : [];
@@ -88,6 +96,8 @@ export function filterThemes(
     if (f.decade !== "all" && Math.floor(t.year / 10) * 10 !== f.decade) return false;
     if (f.flagged && !flagged.has(t.id)) return false;
     if (f.music !== "all" && !music[f.music].has(t.id)) return false;
+    if (f.report === "any" && !reports.has(t.id)) return false;
+    if (f.report !== "all" && f.report !== "any" && !reports.get(t.id)?.includes(f.report)) return false;
     return true;
   });
   const rank = (r: Row) =>

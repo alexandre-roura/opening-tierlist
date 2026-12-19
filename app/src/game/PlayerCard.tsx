@@ -15,6 +15,7 @@ import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
 import { volumeAdjustable } from "../player/media";
 import type { Sound } from "../player/sound";
+import { ReportButton } from "../reports/ReportButton";
 import { useUi } from "../state/ui";
 import { VideoActions } from "../youtubeMusic/VideoActions";
 import { keepReplayed, skipReviewed } from "./commands";
@@ -112,7 +113,9 @@ export function PlayerCard({
   const rating = ratingOpen;
 
   const { toggle, setMode, position, seekBy, stepVolume, toggleMute } = player;
-  const taps = useScreenTaps({ playing, toggle, seekBy });
+  // « Signaler » ouvert : les contrôles de la vidéo ne s'effacent pas.
+  const [reporting, setReporting] = useState(false);
+  const taps = useScreenTaps({ playing: playing && !reporting, toggle, seekBy });
   const { show: showControls, hide: hideControls, jump } = taps;
   const { stamp: volumeStamp, show: showVolume } = useVolumeHint();
   const [canVolume] = useState(volumeAdjustable);
@@ -180,6 +183,16 @@ export function PlayerCard({
     full.toggle();
   };
 
+  const report = (
+    <ReportButton
+      key={theme.id}
+      themeId={theme.id}
+      source={player.source}
+      onHold={setReporting}
+      fullscreen={full.active}
+    />
+  );
+
   // Children keep their positions in both modes (conditional slots, never a different wrapper): the same
   // <video> stays mounted, so nothing reloads or restarts.
   return (
@@ -223,7 +236,11 @@ export function PlayerCard({
             </span>
           )}
           {volumeStamp !== null && <VolumeHint key={volumeStamp} volume={player.volume} />}
-          {!floating && !full.active && <VideoActions theme={theme} shown={taps.shown} />}
+          {!floating && !full.active && (
+            <VideoActions theme={theme} shown={taps.shown || reporting}>
+              {report}
+            </VideoActions>
+          )}
           {full.active && (
             <FullscreenControls
               theme={theme}
@@ -245,6 +262,7 @@ export function PlayerCard({
               onExit={full.toggle}
               tiers={tiers}
               onRank={onRank}
+              actions={report}
             />
           )}
           {player.volume === 0 && <MutedButton floating={floating} onUnmute={switchSound} />}

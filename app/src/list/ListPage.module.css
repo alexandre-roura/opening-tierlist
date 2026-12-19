@@ -147,7 +147,7 @@
     text-align: left;
     transition: background-color 0.15s var(--ease);
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem 5.5rem 4rem 12.5rem;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 3rem 5.5rem 5.15rem 12.5rem;
     gap: var(--space-base);
     align-items: center;
     padding: 0.5rem var(--space-card-pad);

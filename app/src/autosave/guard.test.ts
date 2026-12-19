@@ -44,8 +44,10 @@ describe("lostRows", () => {
   });
 
   it("covers a table added later, without naming it", () => {
-    expect(lostRows(backup([], { flags: [{ themeId: "a" }] }), backup([], { flags: [] }))).toBe(1);
-    expect(lostRows(backup([], { journal: [{ id: 1 }, { id: 2 }] }), backup([]))).toBe(2);
+    expect(lostRows(backup([], { flags: [{ themeId: "a", at: 1 }] }), backup([], { flags: [] }))).toBe(1);
+    expect(lostRows(backup([], { journal: [{ id: "1" } as never, { id: "2" } as never] }), backup([]))).toBe(
+      2,
+    );
   });
 });
 

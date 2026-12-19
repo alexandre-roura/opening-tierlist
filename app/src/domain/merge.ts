@@ -1,7 +1,7 @@
 import { generateNKeysBetween } from "fractional-indexing";
 import { resolveId } from "../catalog/catalog";
 import type { Backup } from "../db/backup";
-import type { Placement } from "../db/db";
+import type { Placement, Report } from "../db/db";
 import {
   byDate,
   deletedTiers,
@@ -57,6 +57,18 @@ function follow<T extends { themeId: string }>(rows: readonly T[], aliases: Reco
   return sorted(out.values(), (r) => r.themeId);
 }
 
+/** Reports, one per opening and type: the latest one stays. */
+function followReports(rows: readonly Report[], aliases: Record<string, string>): Report[] {
+  const out = new Map<string, Report>();
+  for (const r of rows) {
+    const themeId = resolveId(r.themeId, aliases);
+    const key = JSON.stringify([themeId, r.type]);
+    const own = out.get(key);
+    if (!own || own.at < r.at) out.set(key, themeId === r.themeId ? r : { ...r, themeId });
+  }
+  return sorted(out.values(), (r) => `${r.themeId} ${r.type}`);
+}
+
 function normalize(b: Backup, aliases: Record<string, string>) {
   const journal = [...mapBy(b.journal ?? [], (r) => r.id).values()].map((r) => {
     if (!isThemeRow(r)) return r;
@@ -70,6 +82,7 @@ function normalize(b: Backup, aliases: Record<string, string>) {
     highlightOverrides: follow(b.highlightOverrides, aliases),
     ratings: follow(b.ratings ?? [], aliases),
     flags: follow(b.flags ?? [], aliases),
+    reports: followReports(b.reports ?? [], aliases),
     journal: sorted(journal, (r) => r.id),
   };
 }
@@ -175,7 +188,7 @@ function union<T extends { themeId: string }>(mine: T[], theirs: T[], both: (a: 
  * - Tiers meet by id. One deleted on a side: its openings go where that side sent them. Past MAX_TIERS, the least
  *   filled of the tiers only one side has are deleted the same way, with a row in the journal.
  * - Labels and colours: the local ones, unless only the other side changed the default. Order of the tiers: local.
- * - « À revoir » marks: those of both sides.
+ * - « À revoir » marks and reports: those of both sides.
  * - Settings and game in progress: local. Undo history: dropped as soon as anything changes.
  */
 export function mergeBackup(
@@ -354,6 +367,7 @@ export function mergeBackup(
     highlightOverrides: union(mine.highlightOverrides, theirs.highlightOverrides, (a) => a),
     ratings: union(mine.ratings, theirs.ratings, (a, b) => ({ ...a, scores: { ...b.scores, ...a.scores } })),
     flags: union(mine.flags, theirs.flags, (a) => a),
+    reports: followReports([...mine.reports, ...theirs.reports], aliases),
     journal: sorted(journal, (r) => r.id),
   };
   const counts = {

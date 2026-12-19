@@ -46,6 +46,18 @@ export type RatingRow = { themeId: string; scores: Scores };
 
 /** « À revoir »: an opening marked to be replayed, and when. */
 export type FlagRow = { themeId: string; at: number };
+/** Ce qui ne va pas : le fichier, la version (longue, doublée…) ou le moment choisi pour l'extrait. */
+export type ReportType = "video" | "version" | "clip";
+export const REPORT_TYPES: readonly ReportType[] = ["video", "version", "clip"];
+export type Report = {
+  themeId: string;
+  type: ReportType;
+  at: number;
+  /** Posé par le lecteur après une panne, pas à la main. */
+  auto: boolean;
+  /** Le fichier en cause : celui qui jouait, ou celui qui est tombé en panne. Absent s'il n'est pas connu. */
+  source?: string;
+};
 
 export const HISTORY_LIMIT = 30;
 
@@ -75,6 +87,7 @@ export class TierDB extends Dexie {
   /** Every action ever made, append-only: written by `record` (journal.ts) alone. */
   journal!: EntityTable<JournalRow, "id">;
   flags!: EntityTable<FlagRow, "themeId">;
+  reports!: Table<Report, [string, ReportType]>;
 
   constructor(name = "opening-tierlist") {
     super(name);
@@ -86,6 +99,7 @@ export class TierDB extends Dexie {
     // A new table only: nothing to move, every other row stays as it is.
     this.version(3).stores({ ...V1, tiers: "id", ratings: "themeId" });
     this.version(4).stores({ journal: "id, at, themeId" });
+    this.version(5).stores({ reports: "[themeId+type], themeId" });
     this.version(6).stores({ flags: "themeId" });
     // Dexie runs `upgrade` only on an existing database; a new one (first visit, dev reset) is populated.
     this.on("populate", (tx) => seedTiers(tx.table("tiers")));

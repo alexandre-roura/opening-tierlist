@@ -92,4 +92,27 @@ describe("ListPage", () => {
       undefined,
     ]);
   });
+
+  it("shows the report filter only when something is reported, and marks the rows", async () => {
+    const [first, second] = getCatalog().themes;
+    if (!first || !second) throw new Error("catalogue vide");
+    renderPage();
+    await waitFor(() => expect(rows().length).toBeGreaterThan(2));
+    expect(screen.queryByRole("combobox", { name: "Signalement" })).not.toBeInTheDocument();
+    await db.reports.bulkPut([
+      { themeId: first.id, type: "video", at: 1, auto: true },
+      { themeId: first.id, type: "clip", at: 1, auto: false },
+      { themeId: second.id, type: "version", at: 1, auto: false },
+    ]);
+    const select = await screen.findByRole("combobox", { name: "Signalement" });
+    fireEvent.change(select, { target: { value: "any" } });
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(screen.getByRole("img", { name: "Signalé : vidéo, extrait" })).toBeInTheDocument();
+    fireEvent.change(select, { target: { value: "version" } });
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    // the last report goes away: no filter left, and the whole list again
+    await db.reports.clear();
+    await waitFor(() => expect(rows().length).toBeGreaterThan(2));
+    expect(screen.queryByRole("combobox", { name: "Signalement" })).not.toBeInTheDocument();
+  });
 });

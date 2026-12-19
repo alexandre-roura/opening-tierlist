@@ -28,6 +28,9 @@
   }
 
   .top {
+    display: flex;
+    align-items: start;
+    gap: var(--space-base);
     background: linear-gradient(var(--color-veil), transparent);
   }
 
@@ -40,6 +43,11 @@
   .overlay[data-waking] .top,
   .overlay[data-waking] .bottom {
     pointer-events: none;
+  }
+
+  .names {
+    flex: 1;
+    min-width: 0;
   }
 
   .title {

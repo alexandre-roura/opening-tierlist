@@ -26,12 +26,12 @@ export type ShortcutHandlers = {
   onFlag?(): void;
 };
 
-// Widgets that own their keys: text fields, the seek bar, the tier colour picker (arrows, Space, Enter).
+// Widgets that own their keys: text fields, the seek bar, the tier colour picker, an open menu (arrows, Space, Enter).
 const TYPING =
-  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup]";
+  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup], [role=menu]";
 // The sound and ±5 s keys are narrower: a slider or a radio group has no use for letters, nor the seek bar for ↑ ↓.
 const OWNS_LETTERS =
-  "input:not([type=range]), textarea, select, [contenteditable=''], [contenteditable='true'], dialog";
+  "input:not([type=range]), textarea, select, [contenteditable=''], [contenteditable='true'], [role=menu], dialog";
 const OWNS_UP_DOWN = `${OWNS_LETTERS}, [role=radiogroup]`;
 // Space/Enter activate buttons and start dnd-kit keyboard drags ([aria-roledescription]) — but only when the
 // focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.

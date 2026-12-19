@@ -5,12 +5,14 @@ import { test } from "node:test";
 import {
   candidatesFor,
   corsFor,
+  describeReports,
   etagFor,
   inside,
   MEDIA_NAME,
   matchesEtag,
   parseRange,
   rangeStillValid,
+  readReports,
   restartDelay,
   safeVideoLink,
   sameDuration,
@@ -116,4 +118,35 @@ test("sameDuration est fausse si une durée manque", () => {
   assert.ok(!sameDuration(90, 100, 5));
   assert.ok(!sameDuration(null, 90, 5));
   assert.ok(!sameDuration(Number.NaN, 90, 5));
+});
+
+test("readReports lit l'export, accepte un export ancien, refuse un autre fichier", () => {
+  const app = "opening-tierlist";
+  const good = { themeId: "A-OP1", type: "clip", at: 1, auto: false };
+  const bad = [null, { ...good, type: "toString" }, { ...good, at: "1" }, { ...good, at: 1e300 }];
+  assert.deepEqual(readReports({ app, reports: [good, ...bad] }), [good]);
+  assert.deepEqual(readReports({ app }), []);
+  for (const other of [null, [], {}, { app: "autre", reports: [] }, { app, reports: {} }])
+    assert.throws(() => readReports(other));
+});
+
+test("describeReports suit le catalogue et les alias, et garde le texte sur sa ligne", () => {
+  const at = new Date(2026, 11, 19, 12).getTime();
+  const catalog = { aliases: { "Old-OP1": "B-OP1" }, themes: [{ id: "A-OP1" }, { id: "B-OP1" }] };
+  const { lines, notes } = describeReports(
+    [
+      { themeId: "X`\n# x", type: "video", at, auto: false },
+      { themeId: "Old-OP1", type: "version", at: at + 1, auto: false },
+      { themeId: "B-OP1", type: "video", at, auto: true, source: "https://v.animethemes.moe/B-OP1.webm" },
+      { themeId: "A-OP1", type: "clip", at, auto: false },
+    ],
+    catalog,
+  );
+  assert.deepEqual(lines, [
+    "- A-OP1 : extrait, manuel, 2026-12-19",
+    "- B-OP1 : vidéo, automatique, 2026-12-19, `https://v.animethemes.moe/B-OP1.webm`",
+    "- B-OP1 : version, manuel, 2026-12-19",
+    "- `X  # x` : vidéo, manuel, 2026-12-19, hors catalogue",
+  ]);
+  assert.deepEqual(notes.get("B-OP1"), ["vidéo", "version"]);
 });

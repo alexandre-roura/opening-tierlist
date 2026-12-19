@@ -27,6 +27,7 @@ const tables = () => [
   db.ratings,
   db.journal,
   db.flags,
+  db.reports,
 ];
 
 export function snapshotOf(t: Theme): Snapshot {
@@ -119,6 +120,14 @@ export function ensureCurrent(): Promise<string | null> {
       if (target === f.themeId) continue;
       await db.flags.delete(f.themeId);
       if (!(await db.flags.get(target))) await db.flags.put({ ...f, themeId: target });
+    }
+    // Reports too; on a collision the latest one stays.
+    for (const r of await db.reports.toArray()) {
+      const target = resolveId(r.themeId, aliases);
+      if (target === r.themeId) continue;
+      await db.reports.delete([r.themeId, r.type]);
+      const own = await db.reports.get([target, r.type]);
+      if (!own || own.at < r.at) await db.reports.put({ ...r, themeId: target });
     }
     if (state.current) {
       const target = resolveId(state.current, aliases);
