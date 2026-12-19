@@ -17,7 +17,11 @@ export const CRITERIA: readonly Criterion[] = [
   {
     n: 1,
     title: "La musicalité",
-    media: { kind: "youtube", videoId: "XM6aRpeXh-M", start: 20, end: 50, label: "Dandadan, le concert" },
+    media: {
+      kind: "image",
+      src: "https://media.tenor.com/Ldo8K8OS9T4AAAAd/k-on.gif",
+      label: "K-On!, le groupe qui joue",
+    },
   },
   {
     n: 2,

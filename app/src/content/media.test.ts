@@ -19,9 +19,9 @@ describe("media", () => {
     expect(CRITERIA.map((c) => c.n)).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it("kinds: youtube, image, none, video, none; popup media are images", () => {
-    expect(CRITERIA.map((c) => c.media?.kind ?? null)).toEqual(["youtube", "image", null, "video", null]);
-    expect(all.filter((m) => m.kind === "image")).toHaveLength(3);
+  it("kinds: image, image, none, video, none; popup media are images", () => {
+    expect(CRITERIA.map((c) => c.media?.kind ?? null)).toEqual(["image", "image", null, "video", null]);
+    expect(all.filter((m) => m.kind === "image")).toHaveLength(4);
   });
 
   it("every url is https and remote", () => {
@@ -39,7 +39,7 @@ describe("media", () => {
     expect(POPUP_MEDIA.already).toMatchObject({
       src: "https://media.tenor.com/RjDeK3TpvXIAAAAd/squid-game-i%27ve-played-these-games-before.gif",
     });
-    expect(CRITERIA[0]?.media).toMatchObject({ kind: "youtube", videoId: "XM6aRpeXh-M", start: 20, end: 50 });
+    expect(CRITERIA[0]?.media).toMatchObject({ src: "https://media.tenor.com/Ldo8K8OS9T4AAAAd/k-on.gif" });
     expect(CRITERIA[1]?.media).toMatchObject({
       src: "https://media.tenor.com/cdkTE6EwKFAAAAAd/zidane-c%27est-les-%C3%A9motions.gif",
     });

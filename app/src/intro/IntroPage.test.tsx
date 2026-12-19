@@ -156,11 +156,9 @@ describe("IntroPage", () => {
       key("ArrowRight");
       key("ArrowRight");
     });
-    // Slide 2 (Musicalité) is leaving: its iframe stays under the falling slide 3.
-    expect(document.querySelectorAll("iframe")).toHaveLength(1);
-    expect(document.querySelectorAll("img")).toHaveLength(1);
+    // Slide 2 (Musicalité) is leaving: its image stays under the falling slide 3.
+    expect(document.querySelectorAll("img")).toHaveLength(2);
     act(() => vi.advanceTimersByTime(700));
-    expect(document.querySelectorAll("iframe")).toHaveLength(0);
     expect(document.querySelectorAll("img")).toHaveLength(1);
   });
 

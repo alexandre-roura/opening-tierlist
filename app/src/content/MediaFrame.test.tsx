@@ -6,7 +6,7 @@ import { loadYouTubeApi, YOUTUBE_API_TIMEOUT_MS, type YTPlayerEvent, type YTPlay
 
 const zidane = CRITERIA[1]?.media as Media;
 const visuel = CRITERIA[3]?.media as Media;
-const musicalite = CRITERIA[0]?.media as Media;
+const clip: Media = { kind: "youtube", videoId: "XM6aRpeXh-M", start: 20, end: 50, label: "Un clip" };
 
 let play: ReturnType<typeof vi.spyOn>;
 let pause: ReturnType<typeof vi.spyOn>;
@@ -57,7 +57,7 @@ describe("MediaFrame", () => {
   });
 
   it("inactive renders no media", () => {
-    for (const m of [zidane, visuel, musicalite]) {
+    for (const m of [zidane, visuel, clip]) {
       const { container, unmount } = render(<MediaFrame media={m} active={false} />);
       expect(container.querySelector("img, video, iframe")).toBeNull();
       expect(screen.getByRole("img", { name: m.label })).toBeInTheDocument();
@@ -116,9 +116,9 @@ describe("MediaFrame", () => {
         return p;
       }) as unknown as NonNullable<Window["YT"]>["Player"],
     };
-    const { container } = render(<MediaFrame media={musicalite} active />);
+    const { container } = render(<MediaFrame media={clip} active />);
     const iframe = container.querySelector("iframe") as HTMLIFrameElement;
-    expect(iframe).toHaveAttribute("title", musicalite.label);
+    expect(iframe).toHaveAttribute("title", clip.label);
     expect(iframe).toHaveAttribute("tabindex", "-1");
     expect(iframe.getAttribute("src")).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/XM6aRpeXh-M\?/);
 
@@ -142,14 +142,14 @@ describe("MediaFrame", () => {
 describe("MediaFrame youtube failures", () => {
   it("the API script fails to load: the iframe goes, the frame stays", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const { container } = render(<MediaFrame media={musicalite} active />);
+    const { container } = render(<MediaFrame media={clip} active />);
     expect(container.querySelector("iframe")).not.toBeNull();
     const script = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
     await act(async () => {
       script?.dispatchEvent(new Event("error"));
     });
     expect(container.querySelector("iframe")).toBeNull();
-    expect(screen.getByRole("img", { name: musicalite.label })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: clip.label })).toBeInTheDocument();
   });
 
   it("the player reports an error: the iframe goes, the frame stays", async () => {
@@ -161,12 +161,12 @@ describe("MediaFrame youtube failures", () => {
         return { mute: vi.fn(), playVideo: vi.fn(), seekTo: vi.fn(), destroy: vi.fn() };
       }) as unknown as NonNullable<Window["YT"]>["Player"],
     };
-    const { container } = render(<MediaFrame media={musicalite} active />);
+    const { container } = render(<MediaFrame media={clip} active />);
     await act(async () => {});
     expect(opts?.events?.onError).toBeTypeOf("function");
     act(() => opts?.events?.onError?.({ target: {} as YTPlayerEvent["target"], data: 150 }));
     expect(container.querySelector("iframe")).toBeNull();
-    expect(screen.getByRole("img", { name: musicalite.label })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: clip.label })).toBeInTheDocument();
   });
 });
 

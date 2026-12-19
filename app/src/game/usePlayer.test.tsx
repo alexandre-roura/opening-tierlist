@@ -1001,6 +1001,15 @@ describe("automatic reports", () => {
     expect(useUi.getState().toast).toBeNull();
   });
 
+  it("AnimeThemes refusing for a while (503): the next opening that loads blames no file", async () => {
+    const { video } = await ready();
+    fire(video, "error");
+    const later = Date.now() + 10_000;
+    vi.spyOn(Date, "now").mockReturnValue(later);
+    fire(video, "loadedmetadata");
+    expect(await reports()).toEqual([]);
+  });
+
   it("offline, or with the download cut: nothing", async () => {
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     const first = await ready();
