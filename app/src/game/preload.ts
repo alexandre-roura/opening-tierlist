@@ -45,6 +45,12 @@ export function preloadVideo(urls: readonly string[], startFor: (duration: numbe
   return release;
 }
 
+/**
+ * Never preloaded from there: past some 6 requests in a row, then 8 a minute (measured 2026-12-20), AnimeThemes
+ * answers 503. An opening takes 3, so one fetched ahead would leave none for the one to play. The mirror has no limit.
+ */
+const ANIMETHEMES = "https://v.animethemes.moe/";
+
 /** Wait before preloading, so the opening on screen gets the bandwidth first. */
 const PRELOAD_AFTER_MS = 1500;
 /** Then how often the opening on screen is checked, until it has HEADROOM_S seconds ahead. */
@@ -110,8 +116,9 @@ export function usePreloadNext(
         const theme = byId.get(id);
         if (!theme) continue;
         const sources = sourcesFor(theme);
-        const youtube = sources.findIndex((s) => s.startsWith("youtube:"));
-        const files = youtube === -1 ? sources : sources.slice(0, youtube);
+        const stop = sources.findIndex((s) => s.startsWith("youtube:") || s.startsWith(ANIMETHEMES));
+        const files = stop === -1 ? sources : sources.slice(0, stop);
+        if (files.length === 0) continue;
         disposers.push(
           preloadVideo(files, (d) => clipRange(startMode, theme.highlight.start, clipLen, d)[0]),
         );

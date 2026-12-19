@@ -9,10 +9,18 @@ const PIXEL = Buffer.from(
   "base64",
 );
 
-/** Opens the game; resolves to the files requested so far, in order (kept up to date). */
-async function setup(page: Page): Promise<string[]> {
+const MIRROR = "https://mirror.test/media/";
+
+/** Opens the game; resolves to the files requested so far, in order (kept up to date). `mirror`: as once deployed. */
+async function setup(page: Page, mirror = true): Promise<string[]> {
   const files: string[] = [];
-  await page.route("https://v.animethemes.moe/**", (route) => {
+  if (mirror)
+    await page.route("**/src/game/usePlayer.ts*", async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()).replace("import.meta.env.VITE_MEDIA_BASE", () => `"${MIRROR}"`);
+      return route.fulfill({ response: res, body });
+    });
+  await page.route(/^https:\/\/(v\.animethemes\.moe|mirror\.test)\//, (route) => {
     const url = route.request().url();
     if (!files.includes(url)) files.push(url);
     const range = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? "");
@@ -48,7 +56,7 @@ async function setup(page: Page): Promise<string[]> {
 const shown = (page: Page) =>
   page.locator("[data-drag-handle] video").evaluate((v: HTMLVideoElement) => v.currentSrc);
 const themeOf = (url: string) => {
-  const theme = catalog.themes.find((t) => t.video.url === url);
+  const theme = catalog.themes.find((t) => `${MIRROR}${encodeURIComponent(t.id)}.webm` === url);
   if (!theme) throw new Error(`not in the catalog: ${url}`);
   return theme;
 };
@@ -71,6 +79,13 @@ test.describe("desktop", { tag: "@desktop" }, () => {
       await expect.poll(() => shown(page)).not.toBe(now);
       expect(files.slice(0, files.indexOf(next) + 1)).toContain(await shown(page));
     }
+  });
+
+  test("without the mirror, nothing is asked of AnimeThemes ahead", async ({ page }) => {
+    const files = await setup(page, false);
+    await expect.poll(() => files.length).toBeGreaterThan(0);
+    await page.waitForTimeout(4000);
+    expect(files).toEqual([await shown(page)]);
   });
 
   test("a replay fetches nothing ahead", async ({ page }) => {

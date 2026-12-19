@@ -224,6 +224,26 @@ describe("usePreloadNext", () => {
     expect(v.hasAttribute("src")).toBe(false);
   });
 
+  it("asks AnimeThemes for nothing ahead: it refuses too many requests", async () => {
+    const remote = (id: string): Theme => ({
+      ...theme(id),
+      video: { url: `https://v.animethemes.moe/${id}.webm` },
+    });
+    setCatalog(
+      loadCatalog({
+        schemaVersion: 1,
+        generatedAt: "",
+        waves: [1],
+        aliases: {},
+        themes: ["a", "b", "c"].map(remote),
+      }),
+    );
+    await db.meta.clear();
+    run((await ensureCurrent()) as string);
+    await later(5000);
+    expect(made).toHaveLength(0);
+  });
+
   it.each([
     ["intro", 0],
     ["clip", 45],
