@@ -1,11 +1,17 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MediaFrame, RETRY_MS, videoSources } from "./MediaFrame";
+import { MediaFrame } from "./MediaFrame";
 import { CRITERIA, type Media } from "./media";
 import { loadYouTubeApi, YOUTUBE_API_TIMEOUT_MS, type YTPlayerEvent, type YTPlayerOptions } from "./youtube";
 
 const zidane = CRITERIA[1]?.media as Media;
-const visuel = CRITERIA[3]?.media as Media;
+const visuel: Media = {
+  kind: "video",
+  src: "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm",
+  start: 58,
+  end: 72.5,
+  label: "Un extrait",
+};
 const clip: Media = { kind: "youtube", videoId: "XM6aRpeXh-M", start: 20, end: 50, label: "Un clip" };
 
 let play: ReturnType<typeof vi.spyOn>;
@@ -49,29 +55,11 @@ describe("MediaFrame", () => {
     expect(screen.getByRole("img", { name: zidane.label })).toBeInTheDocument();
   });
 
-  it("the PC's copy comes first, where there is one", () => {
-    const at = { src: "https://v.animethemes.moe/A.webm", mirror: "A-OP1" };
-    expect(videoSources(at, "https://pc.example/media")[0]).toBe("https://pc.example/media/A-OP1.webm");
-    expect(videoSources(at, "https://pc.example/media")[1]).toBe(at.src);
-    expect(videoSources(at, "")[0]).toBe(at.src);
-    expect(videoSources({ src: at.src }, "https://pc.example/media")[0]).toBe(at.src);
-  });
-
-  it("video error: asked for again a few times, then removed, frame stays", () => {
-    vi.useFakeTimers();
+  it("video error removes the media, frame stays", () => {
     const { container } = render(<MediaFrame media={visuel} active />);
-    const video = () => container.querySelector("video");
-    for (let i = 0; i < 4; i++) {
-      const failed = video() as HTMLVideoElement;
-      fireEvent.error(failed);
-      act(() => vi.advanceTimersByTime(RETRY_MS));
-      expect(video()).not.toBeNull();
-      expect(video()).not.toBe(failed);
-    }
-    fireEvent.error(video() as HTMLVideoElement);
-    expect(video()).toBeNull();
+    fireEvent.error(container.querySelector("video") as HTMLVideoElement);
+    expect(container.querySelector("video")).toBeNull();
     expect(screen.getByRole("img", { name: visuel.label })).toBeInTheDocument();
-    vi.useRealTimers();
   });
 
   it("inactive renders no media", () => {

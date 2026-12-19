@@ -1,10 +1,15 @@
-/** Remote media only (Tenor, YouTube nocookie, AnimeThemes): nothing is downloaded into the repo. */
+import emotions from "./assets/emotions.webp";
+import musicalite from "./assets/musicalite.webp";
+import trigger from "./assets/trigger.webp";
+import visuel from "./assets/visuel.webm";
+
+/** The criteria's media are in the repo (agreed on 2026-12-20); the others stay remote (Tenor). */
 export type Media =
   | { kind: "image"; src: string; label: string }
   /** Muted YouTube clip looped from `start` to `end` (seconds) through the IFrame API. */
   | { kind: "youtube"; videoId: string; start: number; end: number; label: string }
   /** Muted video looped from `start` to `end` (seconds); no `#t=` fragment in `src`. */
-  | { kind: "video"; src: string; mirror?: string; start: number; end: number; label: string };
+  | { kind: "video"; src: string; start: number; end: number; label: string };
 
 export type Criterion = { n: 1 | 2 | 3 | 4 | 5; title: string; media: Media | null; description?: string };
 
@@ -19,7 +24,7 @@ export const CRITERIA: readonly Criterion[] = [
     title: "La musicalité",
     media: {
       kind: "image",
-      src: "https://media.tenor.com/Ldo8K8OS9T4AAAAd/k-on.gif",
+      src: musicalite,
       label: "K-On!, le groupe qui joue",
     },
   },
@@ -28,7 +33,7 @@ export const CRITERIA: readonly Criterion[] = [
     title: "Les émotions",
     media: {
       kind: "image",
-      src: "https://media.tenor.com/cdkTE6EwKFAAAAAd/zidane-c%27est-les-%C3%A9motions.gif",
+      src: emotions,
       label: "Zidane, « c'est les émotions »",
     },
   },
@@ -37,7 +42,7 @@ export const CRITERIA: readonly Criterion[] = [
     title: "Le trigger, l'intro",
     media: {
       kind: "image",
-      src: "https://media.tenor.com/XztwMF83LlIAAAAd/mai-headpats.gif",
+      src: trigger,
       label: "Bunny Girl Senpai, Mai et Sakuta",
     },
   },
@@ -46,10 +51,9 @@ export const CRITERIA: readonly Criterion[] = [
     title: "Le visuel",
     media: {
       kind: "video",
-      src: "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm",
-      mirror: "KusuriyaNoHitorigoto-OP1",
-      start: 58,
-      end: 72.5,
+      src: visuel,
+      start: 0,
+      end: 14.5,
       label: "Les Carnets de l'apothicaire, opening",
     },
   },

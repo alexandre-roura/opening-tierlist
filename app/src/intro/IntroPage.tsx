@@ -27,7 +27,7 @@ function reduce(s: State, a: Action): State {
 /**
  * The intro slideshow (mockup L): seven slides stacked in one grid cell. The active one falls
  * and bounces in over the leaving one, which stays visible during the hold. Every slide renders its media
- * from the start, hidden: the Tenor and AnimeThemes files are heavy, and are ready when their slide comes. The end of the deck, « Passer l'intro » and Escape go to the game.
+ * from the start, hidden: they are ready when their slide comes. The end of the deck, « Passer l'intro » and Escape go to the game.
  */
 export function IntroPage() {
   usePageTitle("Intro");

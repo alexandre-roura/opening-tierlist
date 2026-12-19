@@ -24,11 +24,12 @@ describe("media", () => {
     expect(all.filter((m) => m.kind === "image")).toHaveLength(5);
   });
 
-  it("every url is https and remote", () => {
-    for (const m of all) {
-      const url = m.kind === "youtube" ? youtubeEmbedUrl(m) : m.src;
-      expect(url.startsWith("https://")).toBe(true);
-      expect(url).not.toContain("#");
+  it("the criteria's media come with the app, the popup's from Tenor", () => {
+    for (const m of CRITERIA.flatMap((c) => (c.media ? [c.media] : []))) {
+      expect("src" in m && m.src).toMatch(/^\/.*\.(webp|webm)$/);
+    }
+    for (const m of [POPUP_MEDIA.never, POPUP_MEDIA.already]) {
+      expect("src" in m && m.src).toMatch(/^https:\/\/media\.tenor\.com\//);
     }
   });
 
@@ -39,19 +40,7 @@ describe("media", () => {
     expect(POPUP_MEDIA.already).toMatchObject({
       src: "https://media.tenor.com/RjDeK3TpvXIAAAAd/squid-game-i%27ve-played-these-games-before.gif",
     });
-    expect(CRITERIA[0]?.media).toMatchObject({ src: "https://media.tenor.com/Ldo8K8OS9T4AAAAd/k-on.gif" });
-    expect(CRITERIA[1]?.media).toMatchObject({
-      src: "https://media.tenor.com/cdkTE6EwKFAAAAAd/zidane-c%27est-les-%C3%A9motions.gif",
-    });
-    expect(CRITERIA[2]?.media).toMatchObject({
-      src: "https://media.tenor.com/XztwMF83LlIAAAAd/mai-headpats.gif",
-    });
-    expect(CRITERIA[3]?.media).toMatchObject({
-      kind: "video",
-      src: "https://v.animethemes.moe/KusuriyaNoHitorigoto-OP1-NCBD1080.webm",
-      start: 58,
-      end: 72.5,
-    });
+    expect(CRITERIA[3]?.media).toMatchObject({ kind: "video", start: 0, end: 14.5 });
   });
 
   it("youtubeEmbedUrl: nocookie host, muted, 20 to 50, JS API, no playlist loop", () => {
