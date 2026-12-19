@@ -1,6 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { type CSSProperties, useMemo } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { getCatalog } from "../db/actions";
 import { db, REPORT_TYPES, type ReportType } from "../db/db";
 import { useFlags, usePlacements, useQueueState, useReports, useTiers } from "../db/hooks";
@@ -9,6 +9,7 @@ import { FLAG_ICON } from "../game/FlagButton";
 import { ReviewButton } from "../game/ReviewButton";
 import { REPORT_LABELS } from "../reports/labels";
 import { Segmented } from "../settings/Segmented";
+import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
 import { useYtData } from "../youtubeMusic/useYtData";
 import { type Filters, filterThemes, rowsFor, type Status, tierCounts } from "./filter";
@@ -116,7 +117,12 @@ export function ListPage() {
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>Liste</h1>
+      <div className={styles.head}>
+        <h1 className={styles.title}>Liste</h1>
+        <Link to="/stats" className={buttons.tool}>
+          Stats
+        </Link>
+      </div>
 
       <fieldset className={styles.progress}>
         <legend className={styles.sr}>Progression</legend>

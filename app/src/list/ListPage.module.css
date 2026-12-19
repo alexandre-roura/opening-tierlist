@@ -4,8 +4,16 @@
     margin-inline: auto;
   }
 
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-base);
+    margin: calc(var(--space-section) - 0.3rem) 0 calc(var(--space-base) - 0.3rem);
+  }
+
   .title {
-    margin: var(--space-section) 0 var(--space-base);
+    margin: 0;
     font-size: 1.75rem;
     font-weight: 700;
     letter-spacing: -0.02em;

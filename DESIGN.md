@@ -426,6 +426,13 @@ Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les cr
 
 **Critères.** Titre de page (700, 1.75rem), puis une rangée par critère séparée par un filet : numéro et nom (700, 1.35rem, numéro en encre et chiffres tabulaires) à gauche, cadre de média de 15rem à droite ; sur mobile, le cadre passe dessous (22rem au plus). Ni phrase d'introduction, ni note.
 
+**Stats.** `/stats`, ouverte par le bouton d'outils « Stats » à droite du titre de la Liste (pas d'entrée de menu). Même colonne que la Liste (64rem), posée sur le papier : ni carte, ni tuile de chiffre, ni graphique en couleur ; des rangées séparées par un filet. Titres de section en 700, 1.35rem.
+- **Pastille de tier :** 1.75rem de haut, coins de 6px, fond pastel du tier ; la seule couleur de la page. Toutes ont la même largeur, 2.5rem, ou 6rem (5rem sous 860px) dès qu'un libellé dépasse 3 caractères.
+- **Répartition :** pastille, barre de 4px (piste et remplissage de la barre de lecture), nombre. La barre la plus longue est celle du tier le plus fourni.
+- **À contre-courant :** deux listes côte à côte (empilées quand la place manque), « Classés plus haut » et « Classés plus bas » : vignette, anime et chanson, rang de popularité parmi les openings classés, pastille.
+- **Tier moyen :** une échelle par rangée (trait de 1px, une graduation par tier, le premier à gauche) ; la pastille du tier le plus proche est posée à la moyenne exacte. Sous 560px, l'échelle passe sous le nom.
+- **Peu de données :** une section sans matière n'est pas montrée. Sans aucun classement : « Aucun opening classé » et « Lancer la partie » en bouton d'outils.
+
 ### Bouton principal
 L'inversion encre du toast, désormais établie comme bouton. Réservé aux trois commandes qui lancent la partie, jamais deux sur le même écran : « Commencer la Tier list » (accueil), « Lancer la partie » (dernière diapositive) et « Reprendre » (écran de reprise).
 - **Style :** fond encre, texte papier, 700 à 1rem, coins de 10px, hauteur minimale 3rem, marge interne 0.7rem 1.4rem.
