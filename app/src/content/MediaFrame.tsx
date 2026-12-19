@@ -27,14 +27,26 @@ export function MediaFrame({ media, active, className }: Props) {
   );
 }
 
+/** AnimeThemes refuses requests for a while when they come too fast (503): the video is asked for again. */
+export const RETRY_MS = 8000;
+const RETRIES = 4;
+
 function LoopVideo({ media, onError }: { media: Extract<Media, { kind: "video" }>; onError: () => void }) {
   const { start, end } = media;
+  const [attempt, setAttempt] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const retry = () => {
+    if (attempt === RETRIES) onError();
+    else timer.current = setTimeout(() => setAttempt(attempt + 1), RETRY_MS);
+  };
   const restart = (v: HTMLVideoElement) => {
     v.currentTime = start;
     v.play().catch(() => {});
   };
   return (
     <video
+      key={attempt}
       className={styles.media}
       src={media.src}
       muted
@@ -46,7 +58,7 @@ function LoopVideo({ media, onError }: { media: Extract<Media, { kind: "video" }
         if (t >= end || t < start - 1) restart(e.currentTarget);
       }}
       onEnded={(e) => restart(e.currentTarget)}
-      onError={onError}
+      onError={retry}
     />
   );
 }

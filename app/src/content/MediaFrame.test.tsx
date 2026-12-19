@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MediaFrame } from "./MediaFrame";
+import { MediaFrame, RETRY_MS } from "./MediaFrame";
 import { CRITERIA, type Media } from "./media";
 import { loadYouTubeApi, YOUTUBE_API_TIMEOUT_MS, type YTPlayerEvent, type YTPlayerOptions } from "./youtube";
 
@@ -49,11 +49,21 @@ describe("MediaFrame", () => {
     expect(screen.getByRole("img", { name: zidane.label })).toBeInTheDocument();
   });
 
-  it("video error removes the media, frame stays", () => {
+  it("video error: asked for again a few times, then removed, frame stays", () => {
+    vi.useFakeTimers();
     const { container } = render(<MediaFrame media={visuel} active />);
-    fireEvent.error(container.querySelector("video") as HTMLVideoElement);
-    expect(container.querySelector("video")).toBeNull();
+    const video = () => container.querySelector("video");
+    for (let i = 0; i < 4; i++) {
+      const failed = video() as HTMLVideoElement;
+      fireEvent.error(failed);
+      act(() => vi.advanceTimersByTime(RETRY_MS));
+      expect(video()).not.toBeNull();
+      expect(video()).not.toBe(failed);
+    }
+    fireEvent.error(video() as HTMLVideoElement);
+    expect(video()).toBeNull();
     expect(screen.getByRole("img", { name: visuel.label })).toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   it("inactive renders no media", () => {
