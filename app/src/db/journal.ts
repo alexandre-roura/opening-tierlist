@@ -11,16 +11,21 @@ export type NewRow = Distribute<ThemeRow | TierRow>;
 /** A clock set back by less than this does not reorder the rows; beyond, the clock is trusted again. */
 const DRIFT_MS = 60_000;
 
-/** 96 random bits: no two devices draw the same. */
-function newActionId(): string {
-  return [...crypto.getRandomValues(new Uint32Array(3))].map((n) => n.toString(36).padStart(7, "0")).join("");
+/**
+ * The date and 2 random characters: two devices would have to act within the same millisecond to draw the same. Short
+ * on purpose: the date being sent anyway, an id adds 11 bits to a QR code (share/code.ts).
+ */
+function newActionId(at: number): string {
+  const random = (crypto.getRandomValues(new Uint32Array(1))[0] as number) % 36 ** 2;
+  return at.toString(36).padStart(8, "0") + random.toString(36).padStart(2, "0");
 }
 
 /** Dates a new gesture, after every row already there. Inside a transaction that covers `db.journal`. */
 export async function stamp(): Promise<Stamp> {
   const now = Date.now();
   const last = (await db.journal.orderBy("at").last())?.at ?? 0;
-  return { action: newActionId(), at: last >= now && last - now < DRIFT_MS ? last + 1 : now };
+  const at = last >= now && last - now < DRIFT_MS ? last + 1 : now;
+  return { action: newActionId(at), at };
 }
 
 /** The only way to write to the journal: appends the rows of one gesture, in the transaction of the action itself. */

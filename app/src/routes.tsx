@@ -7,6 +7,7 @@ import { IntroPage } from "./intro/IntroPage";
 import { ListPage } from "./list/ListPage";
 import { Root } from "./Root";
 import { SettingsPage } from "./settings/SettingsPage";
+import { ReceivePage } from "./share/ReceivePage";
 import { RouteError } from "./ui/RouteError";
 import { YouTubeMusicPage } from "./youtubeMusic/YouTubeMusicPage";
 
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <HomePage /> },
       { path: "/intro", element: <IntroPage /> },
+      { path: "/recevoir", element: <ReceivePage /> },
       {
         element: <App />,
         children: [

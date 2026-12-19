@@ -77,7 +77,7 @@ function normalize(b: Backup, aliases: Record<string, string>) {
  * The last standing row on where each opening is. Skips say nothing of it; nor does an « align » to nowhere (an old
  * backup put back): no one took the opening out, so it stays on the side that has it.
  */
-function lastPlaces(standing: readonly JournalRow[]): Map<string, ThemeRow> {
+export function lastPlaces(standing: readonly JournalRow[]): Map<string, ThemeRow> {
   return mapBy(
     standing.filter(isThemeRow).filter((r) => r.to !== null || (r.from !== null && r.kind !== "align")),
     (r) => r.themeId,

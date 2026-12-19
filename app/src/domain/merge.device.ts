@@ -3,6 +3,7 @@ import type { Backup } from "../db/backup";
 import type { HistoryEntry, Placement } from "../db/db";
 import type { JournalRow, Spot, ThemeRow } from "./journal";
 import { byOrder, keyAt } from "./order";
+import { mulberry32 } from "./queue";
 import { DEFAULT_TIERS, MAX_TIERS, type TierDef } from "./tiers";
 
 type NewRow = Record<string, unknown>;
@@ -176,4 +177,35 @@ export class Device {
     if (rows.length > 0) this.record(at, rows);
     return this;
   }
+}
+
+function play(d: Device, rand: () => number, from: number, steps: number, old: Backup): void {
+  const pick = <T>(xs: T[]): T => xs[Math.floor(rand() * xs.length)] as T;
+  for (let i = 0; i < steps; i++) {
+    const at = from + i * 10 + Math.floor(rand() * 10);
+    const id = `T${Math.floor(rand() * 24)}`;
+    const r = rand();
+    if (r < 0.55) d.put(at, id, pick(d.tiers).id, Math.floor(rand() * 5));
+    else if (r < 0.62) {
+      if (!d.of(id)) d.skip(at, id);
+    } else if (r < 0.78) d.undo(at);
+    else if (r < 0.88) {
+      if (d.tiers.length < MAX_TIERS) d.addTier(`${d.name}t${at}`, Math.floor(rand() * 8));
+    } else if (r < 0.95) {
+      if (d.tiers.length > 1) d.deleteTier(at, pick(d.tiers).id);
+    } else if (r < 0.97) d.restore(at, old);
+  }
+}
+
+/** Two devices with a common past (journal or not) that then live their own lives. */
+export function pair(seed: number): { a: Backup; b: Backup } {
+  const rand = mulberry32(seed);
+  const base = new Device("o");
+  play(base, rand, 0, 12, base.b);
+  if (rand() < 0.5) base.b = { ...legacy(base.b), journal: [] };
+  const past = structuredClone(base.b);
+  const [a, b] = [base.fork("a"), base.fork("b")];
+  play(a, rand, 200, Math.floor(rand() * 40), past);
+  play(b, rand, 200, Math.floor(rand() * 40), past);
+  return { a: a.b, b: b.b };
 }

@@ -5,6 +5,8 @@ import { db } from "../db/db";
 import { useTiers } from "../db/hooks";
 import { importBackup, mergeImported, wipeTierList } from "../game/commands";
 import type { Mode } from "../player/clip";
+import { addressesOf, type Sending } from "../share/address";
+import { SendDialog } from "../share/SendDialog";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
@@ -72,6 +74,7 @@ export function SettingsPage() {
   const fileInput = useRef<HTMLInputElement>(null);
   /** The backup waiting for « Fusionner » or « Remplacer ». */
   const [chosen, setChosen] = useState<Backup | null>(null);
+  const [sending, setSending] = useState<Sending | null>(null);
 
   const open = async (file: File) => {
     const backup = parseBackup(await file.text());
@@ -151,6 +154,19 @@ export function SettingsPage() {
             <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={onFile} />
           </div>
         </Row>
+        <Row label="Autre appareil">
+          <button
+            type="button"
+            className={buttons.tool}
+            onClick={() =>
+              exportBackup()
+                .then((b) => setSending(addressesOf(b)))
+                .catch(console.error)
+            }
+          >
+            Envoyer
+          </button>
+        </Row>
         <Row label="Tout recommencer">
           <button type="button" className={buttons.tool} onClick={() => wipeTierList().catch(console.error)}>
             Tout effacer
@@ -164,6 +180,7 @@ export function SettingsPage() {
         onMerge={() => importWith(mergeImported)}
         onReplace={() => importWith(importBackup)}
       />
+      <SendDialog sending={sending} onClose={() => setSending(null)} />
     </main>
   );
 }

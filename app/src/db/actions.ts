@@ -19,7 +19,7 @@ export function getCatalog(): ReturnType<typeof loadCatalog> {
 
 const tables = () => [db.placements, db.history, db.skipped, db.meta, db.tiers, db.ratings, db.journal];
 
-function snapshotOf(t: Theme): Snapshot {
+export function snapshotOf(t: Theme): Snapshot {
   return { song: t.song.title, anime: t.anime.titleFr ?? t.anime.title, thumb: t.thumb };
 }
 

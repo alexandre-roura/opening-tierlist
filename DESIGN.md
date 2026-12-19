@@ -431,6 +431,11 @@ Un `<dialog>` natif après le choix d'un fichier valide, seulement quand la tier
 - **Choix :** « Remplacer » (contour filet) et « Fusionner » (fond encre), deux colonnes égales, écart 0.75rem : même hauteur (3rem), même texte (700, 1rem), mêmes coins de 10px. Aucun texte d'explication.
 - **Toast :** 8 s avec « Annuler » : « 27 openings ajoutés, 9 déplacés, 1 retiré » (seulement ce qui a eu lieu). « Rien de nouveau », sans « Annuler », si le fichier n'apporte rien.
 
+### Envoyer et recevoir (QR code)
+Deux `<dialog>` sur la surface du pop-up d'import : même barre (titre, croix), même voile, mêmes façons de fermer.
+- **Envoyer :** depuis Paramètres, « Autre appareil ». 31rem de large, le code seul au centre, noir pur (`screen`) sur blanc pur (`on-media`), avec ses 4 modules de marge et un nombre entier de pixels par module. Ni logo, ni cadre, ni consigne. 105 modules de côté au plus : au-delà, plusieurs codes, « Précédent », « 1 sur 4 », « Suivant » dessous. Puis « Copier le lien » (« Lien copié » pendant 2 s) et « Partager » quand le navigateur sait le faire, en colonnes égales.
+- **Recevoir (`/recevoir`) :** au-dessus de l'accueil, « Tier list du 19 décembre 2026, 2 sur 4 » et un seul bouton principal, « Fusionner ». Toast de l'import, puis la partie (l'accueil tant qu'il reste des codes). « Code illisible » : « Fermer » ; « Code d'une autre version de l'app » : « Recharger ».
+
 ### Date de classement (Liste)
 - **Colonne :** le jour où l'opening est entré dans son tier, en encre (0.85rem, chiffres tabulaires), entre les signets et le tier, aligné à gauche de sa colonne : « 12 déc. », avec l'année quand ce n'est pas celle en cours. Pas d'intitulé visible ; « Classé le » pour les lecteurs d'écran. Un classement sans date laisse la place vide, sans tiret.
 - **Mobile (≤ 860px) :** sous le tier, alignée à droite, en 0.75rem ; la rangée garde sa hauteur.
