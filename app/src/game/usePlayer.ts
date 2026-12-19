@@ -441,6 +441,15 @@ export function usePlayer(
     else m.pause();
   }, []);
 
+  /** Play or pause, said outright (media keys): nothing happens when it is already so. */
+  const setPlaying = useCallback(
+    (on: boolean) => {
+      const now = fadingOut.current ? fadingOut.current.play : media.current?.paused === false;
+      if (now !== on) toggle();
+    },
+    [toggle],
+  );
+
   const setVolume = useCallback(
     (vol: number) => {
       autoplayMuted.current = false;
@@ -528,6 +537,7 @@ export function usePlayer(
     time,
     range: rangeFor(mode, duration),
     toggle,
+    setPlaying,
     seekFrac,
     seekBy,
     setMode,

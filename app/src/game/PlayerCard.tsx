@@ -24,6 +24,7 @@ import { usePreloadNext } from "./preload";
 import { RatingPopover } from "./RatingPopover";
 import { SeekBar } from "./SeekBar";
 import { MutedButton, useVolumeHint, VolumeHint } from "./SoundFeedback";
+import { useMediaSession } from "./useMediaSession";
 import { usePlayer } from "./usePlayer";
 import { type Side, useScreenTaps } from "./useScreenTaps";
 
@@ -100,6 +101,7 @@ export function PlayerCard({
   const flagged = useFlags()?.has(theme.id) ?? false;
   const keepable = replay !== null && (reviewing || (flagged && !justMarked));
   const pass = reviewing ? () => void skipReviewed(theme.id).catch(console.error) : onSkip;
+  useMediaSession(theme, player, pass);
   const rateRef = useRef<HTMLButtonElement>(null);
   const ratingId = useId();
   const closeRating = useCallback(() => useUi.getState().setRatingOpen(false), []);
