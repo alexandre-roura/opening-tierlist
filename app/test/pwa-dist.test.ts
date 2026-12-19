@@ -53,10 +53,11 @@ describe("build PWA", () => {
     expect(readFileSync(join(out, "404.html"), "utf8")).toBe(readFileSync(join(out, "index.html"), "utf8"));
   });
 
-  it("ne précache aucune vidéo", () => {
+  it("ne précache aucune vidéo, et n'en livre qu'une : l'extrait du critère Visuel", () => {
     const sw = readFileSync(join(out, "sw.js"), "utf8");
     expect(sw).not.toMatch(/\.(webm|mp4)\b/);
     const files = readdirSync(out, { recursive: true }).map(String);
-    expect(files.filter((f) => /\.(webm|mp4)$/.test(f))).toEqual([]);
+    const videos = files.filter((f) => /\.(webm|mp4)$/.test(f));
+    expect(videos).toEqual([expect.stringMatching(/^assets[\\/]visuel-[\w-]+\.webm$/)]);
   });
 });

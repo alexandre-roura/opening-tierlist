@@ -63,6 +63,12 @@ async function setup(page: Page, { media = "ok" }: { media?: "ok" | "fail" } = {
   await page.route(/^https:\/\/[^/]*tenor\.com\//, (route) =>
     fail ? route.fulfill({ status: 404, body: "" }) : png(route),
   );
+  // The criteria's media, served by the app itself.
+  if (fail) {
+    await page.route(/\/content\/assets\/[^?]+\.(webp|webm)$/, (route) =>
+      route.fulfill({ status: 404, body: "" }),
+    );
+  }
   await page.route("https://www.youtube-nocookie.com/**", (route) =>
     fail
       ? route.fulfill({ status: 404, body: "" })
