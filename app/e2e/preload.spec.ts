@@ -93,6 +93,8 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await page.keyboard.press("1");
     const tile = page.locator('[data-tier="S"] [data-theme-id]');
     await expect(tile).toHaveCount(1);
+    // at its size: before, the board cuts its edges and Playwright scrolls to it
+    await expect(tile).not.toHaveClass(/fresh/);
     await tile.click();
     await expect(page.getByText("Réécoute · classé en")).toBeVisible();
     const before = files.length;

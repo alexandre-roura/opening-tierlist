@@ -30,6 +30,14 @@ const tileOf = (id: string) =>
 const cardOf = () => document.querySelector<HTMLElement>("[data-drag-handle]")?.parentElement ?? null;
 const close = () => useUi.setState({ tileMenu: null });
 
+/** One key per opening of the menu: asked for again at the same place while its notes leave, it is a new one. */
+const opened = new WeakMap<object, number>();
+let count = 0;
+const keyOf = (at: object) => {
+  if (!opened.has(at)) opened.set(at, ++count);
+  return opened.get(at);
+};
+
 type HostProps = {
   tiers: readonly TierDef[];
   placements: readonly Placement[];
@@ -92,7 +100,7 @@ export function TileMenuHost({
   const song = theme?.song.title ?? placement?.snapshot.song ?? at.themeId;
   return createPortal(
     <TileMenu
-      key={`${at.themeId} ${at.x} ${at.y}`}
+      key={keyOf(at)}
       x={at.x}
       y={at.y}
       id={at.themeId}

@@ -83,6 +83,32 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("TileMenu", () => {
+  it("opens again at the same place while the notes play their way out", async () => {
+    const played: { onfinish: (() => void) | null; cancel: () => void }[] = [];
+    const had = Element.prototype.animate;
+    Element.prototype.animate = () => {
+      const a = { onfinish: null, cancel() {} };
+      played.push(a);
+      return a as unknown as Animation;
+    };
+    try {
+      await openOn(1);
+      fireEvent.click(item("Noter"));
+      const notes = await screen.findByRole("dialog", { name: /^Notes de/ });
+      const score = (await within(notes).findAllByRole("radio"))[0] as HTMLElement;
+      fireEvent.keyDown(score, { key: "Escape" });
+      expect(tile(ids[1] as string)).toHaveAttribute("data-menu");
+      fireEvent.contextMenu(tile(ids[1] as string));
+      expect(await screen.findByRole("menu")).toBeVisible();
+      act(() => {
+        for (const a of played) a.onfinish?.();
+      });
+      expect(screen.getByRole("menu")).toBeVisible();
+    } finally {
+      Element.prototype.animate = had;
+    }
+  });
+
   it("replaces the browser's menu, names the opening, focuses its tier; Escape gives the focus back", async () => {
     const menu = await openOn(1);
     expect(menu).toHaveAccessibleName(`« Song ${ids[1]} »`);

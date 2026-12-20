@@ -19,7 +19,7 @@
   /* The resume screen: centred between the header and the bottom of the window (the shell's own bottom room,
      6rem, is kept for the toast over the game only). */
   .resume {
-    --header: 4.5rem;
+    --header: calc(var(--control) + 2rem);
     --bottom: 1.5rem;
     display: grid;
     place-items: center;
@@ -29,7 +29,7 @@
 
   @media (max-width: 560px) {
     .resume {
-      --header: 7.65rem;
+      --header: calc(2 * var(--control) + 2.65rem);
     }
   }
 

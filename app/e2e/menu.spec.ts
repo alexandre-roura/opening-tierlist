@@ -17,10 +17,13 @@ async function setup(page: Page) {
     await expect(tiles(page, "A")).toHaveCount(n);
     await expect(title(page)).not.toHaveText(song);
   }
+  await landed(page);
 }
 
 const title = (page: Page) => page.locator("[data-drag-handle] h1");
 const tiles = (page: Page, tier: string) => page.locator(`[data-tier="${tier}"] [data-theme-id]`);
+/** The tile that just landed is at its size: before, the board cuts its edges and Playwright scrolls to it. */
+const landed = (page: Page) => expect(page.locator('[data-theme-id][class*="fresh"]')).toHaveCount(0);
 const idOf = (tile: Locator) => tile.getAttribute("data-theme-id");
 const inside = (el: Locator) =>
   el.evaluate((e) => {
@@ -54,6 +57,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     expect(await inside(notes)).toBe(true);
     await page.keyboard.press("Escape");
     await expect(notes).toBeHidden();
+    await landed(page);
 
     await tiles(page, "S").first().click({ button: "right" });
     await menu.getByRole("menuitem", { name: "Retirer du classement" }).click();
@@ -135,6 +139,11 @@ test.describe("mobile", { tag: "@mobile" }, () => {
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
 
+    await landed(page);
+    // Away from the edges of the screen, where a drag scrolls the page.
+    await page
+      .getByRole("heading", { name: "Tier list" })
+      .evaluate((h) => h.scrollIntoView({ block: "start" }));
     const tile = await centre(tiles(page, "A").first());
     const row = await centre(page.locator('[data-tier="B"] [data-tiles]'));
     await touch("touchStart", tile.x, tile.y);
