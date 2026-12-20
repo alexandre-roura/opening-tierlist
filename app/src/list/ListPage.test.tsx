@@ -1,13 +1,18 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getCatalog } from "../db/actions";
 import { db } from "../db/db";
+import { getBookmarks } from "../youtubeMusic/store";
 import { ListPage } from "./ListPage";
+
+// The whole catalogue is rendered: slow when every test file runs at once.
+vi.setConfig({ testTimeout: 20_000 });
 
 beforeEach(async () => {
   await db.delete();
   await db.open();
+  sessionStorage.clear();
 });
 
 function renderPage() {
@@ -75,5 +80,82 @@ describe("ListPage", () => {
     fireEvent.click(within(status).getByRole("button", { name: "Classés" }));
     await waitFor(() => expect(rows()).toHaveLength(1));
     expect(within(status).getByRole("button", { name: "Classés" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("dates the ranked openings that have one, with the year when it is not this one", async () => {
+    const [a, b, c] = getCatalog().themes;
+    if (!a || !b || !c) throw new Error("catalogue vide");
+    const year = new Date().getFullYear();
+    const snapshot = { song: "s", anime: "a", thumb: "t" };
+    await db.placements.bulkPut([
+      { themeId: a.id, tier: "S", order: "a0", snapshot, placedAt: new Date(year, 0, 5, 12).getTime() },
+      { themeId: b.id, tier: "S", order: "a1", snapshot, placedAt: new Date(2021, 11, 12, 12).getTime() },
+      { themeId: c.id, tier: "S", order: "a2", snapshot },
+    ]);
+    const { container } = renderPage();
+    await waitFor(() => expect(container.querySelectorAll("time")).toHaveLength(2));
+    fireEvent.change(screen.getByRole("combobox", { name: "Tri" }), { target: { value: "recent" } });
+    const first = [...rows()].slice(0, 3);
+    expect(first.map((li) => li.getAttribute("data-theme-id"))).toEqual([a.id, b.id, c.id]);
+    expect(first.map((li) => li.querySelector("time")?.textContent)).toEqual([
+      "Classé le 5 janv.",
+      "Classé le 12 déc. 2021",
+      undefined,
+    ]);
+  });
+
+  it("shows the report filter only when something is reported, and marks the rows", async () => {
+    const [first, second] = getCatalog().themes;
+    if (!first || !second) throw new Error("catalogue vide");
+    renderPage();
+    await waitFor(() => expect(rows().length).toBeGreaterThan(2));
+    expect(screen.queryByRole("combobox", { name: "Signalement" })).not.toBeInTheDocument();
+    await db.reports.bulkPut([
+      { themeId: first.id, type: "video", at: 1, auto: true },
+      { themeId: first.id, type: "clip", at: 1, auto: false },
+      { themeId: second.id, type: "version", at: 1, auto: false },
+    ]);
+    fireEvent.click(screen.getByText("Filtres"));
+    const select = await screen.findByRole("combobox", { name: "Signalement" });
+    fireEvent.change(select, { target: { value: "any" } });
+    // closed, the button still says that a filter is set
+    fireEvent.click(screen.getByText("Filtres"));
+    expect(screen.getByText("Filtres")).toHaveTextContent("Filtres 1");
+    expect(select).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Filtres"));
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(screen.getByRole("img", { name: "Signalé : vidéo, extrait" })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: "Signalement" }), { target: { value: "version" } });
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    // the last report goes away: no filter left, and the whole list again
+    await db.reports.clear();
+    await waitFor(() => expect(rows().length).toBeGreaterThan(2));
+    expect(screen.queryByRole("combobox", { name: "Signalement" })).not.toBeInTheDocument();
+    expect(screen.getByText("Filtres").textContent?.trim()).toBe("Filtres");
+  });
+
+  it("a finger slides a row: right marks « à revoir », left bookmarks, and neither opens it", async () => {
+    renderPage();
+    await waitFor(() => expect(rows().length).toBeGreaterThan(2));
+    const id = rows()[0]?.getAttribute("data-theme-id") ?? "";
+    const button = within(rows()[0] as HTMLElement).getByRole("button");
+    const finger = { pointerType: "touch", pointerId: 1, isPrimary: true, clientY: 100 };
+    const slide = (to: number, clientY = 100) => {
+      fireEvent.pointerDown(button, { ...finger, clientX: 200 });
+      fireEvent.pointerMove(button, { ...finger, clientX: 200 + to / 2, clientY });
+      fireEvent.pointerMove(button, { ...finger, clientX: 200 + to, clientY });
+      fireEvent.pointerUp(button, { ...finger, clientX: 200 + to, clientY });
+      fireEvent.click(button);
+    };
+    slide(90);
+    await waitFor(async () => expect(await db.flags.get(id)).toBeDefined());
+    slide(-90);
+    await waitFor(async () => expect(Object.keys(await getBookmarks())).toEqual([id]));
+    // not far enough: nothing
+    slide(40);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(await db.flags.get(id)).toBeDefined();
+    expect(Object.keys(await getBookmarks())).toEqual([id]);
+    expect(document.querySelector("article")).toBeNull();
   });
 });

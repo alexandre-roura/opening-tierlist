@@ -5,7 +5,6 @@
     display: grid;
     grid-template-rows: auto 1fr auto;
     padding: 0.75rem clamp(0.75rem, 3vw, 2rem) calc(0.75rem + env(safe-area-inset-bottom));
-    background: var(--color-paper);
     overflow-y: auto;
     animation: fadein 0.35s var(--ease);
   }
@@ -14,11 +13,11 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: var(--control);
   }
 
   .skip {
-    min-height: 2.5rem;
+    min-height: var(--control);
     padding: 0.5rem;
     border-radius: var(--radius-control);
     color: var(--color-ink);
@@ -167,7 +166,7 @@
     display: grid;
     place-items: center;
     width: 1.5rem;
-    height: 2.5rem;
+    height: var(--control);
   }
 
   .dot::before {

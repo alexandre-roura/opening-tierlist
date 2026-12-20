@@ -6,6 +6,7 @@
   }
 
   .header {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -16,7 +17,7 @@
   .brand {
     display: inline-flex;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: var(--control);
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.45;
@@ -37,9 +38,10 @@
   }
 
   .menuLink {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: var(--control);
     padding: 0.4rem 0.75rem;
     border: 1px solid transparent;
     border-radius: var(--radius-control);

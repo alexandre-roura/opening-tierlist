@@ -55,6 +55,14 @@ describe("tierFromKey", () => {
     expect(tierFromKey("z", tiers)).toBeNull();
   });
 
+  it.each(["M", "J", "L"])("a tier labelled %s keeps its digit, the letter is the player's", (label) => {
+    const tiers = [def("t1", "S", "a0"), def("t2", label, "a1")];
+    expect(tierFromKey(label, tiers)).toBeNull();
+    expect(tierFromKey(label.toLowerCase(), tiers)).toBeNull();
+    expect(tierFromKey("2", tiers)).toBe("t2");
+    expect(tierShortcuts(tiers, 1)).toBe("2");
+  });
+
   it("F, I, N and R are player keys: never a tier letter", () => {
     const tiers = [
       def("t1", "F", "a0"),

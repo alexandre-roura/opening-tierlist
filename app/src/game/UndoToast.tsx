@@ -1,7 +1,7 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useUi } from "../state/ui";
-import { undoLast, undoWithFeedback } from "./commands";
+import { redoWithFeedback, undoLast, undoWithFeedback } from "./commands";
 import styles from "./UndoToast.module.css";
 
 export { LONG_TOAST_MS } from "../state/ui";
@@ -10,6 +10,8 @@ export { UNDO_FAILED } from "./commands";
 export const TOAST_MS = 3500;
 /** Glisser le toast sur le côté au-delà de cette distance (px) le ferme ; en deçà, il revient. */
 export const SWIPE_CLOSE_PX = 60;
+/** « Annuler » et « Rétablir » se remplacent au même endroit : un double appui ne compte qu'une fois (ms). */
+export const DOUBLE_PRESS_MS = 400;
 
 /** The element shown in fullscreen, if any: only its subtree is visible then. */
 function useFullscreenElement(): Element | null {
@@ -22,7 +24,7 @@ function useFullscreenElement(): Element | null {
   return el;
 }
 
-/** Inverted toast after each rank, move or skip (or a heavier action with its own undo), with « Annuler ». The live region stays mounted. */
+/** Inverted toast after each rank, move or skip (or a heavier action with its own undo), with « Annuler » ; after an undo, « Rétablir ». The live region stays mounted. */
 export function UndoToast() {
   const toast = useUi((s) => s.toast);
   const clearToast = useUi((s) => s.clearToast);
@@ -34,6 +36,7 @@ export function UndoToast() {
   // Swiped sideways (finger or mouse): follows the pointer, closes past SWIPE_CLOSE_PX, else comes back.
   const [dx, setDx] = useState(0);
   const swipe = useRef<{ id: number; x: number; y: number; on: boolean } | null>(null);
+  const pressedAt = useRef(Number.NEGATIVE_INFINITY);
   const held = hovered || focused || dx !== 0;
   const fullscreen = useFullscreenElement();
 
@@ -96,15 +99,18 @@ export function UndoToast() {
           }}
         >
           <span>{toast.text}</span>
-          {toast.undoable && (
+          {(toast.undoable || toast.redoable) && (
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                if (e.timeStamp - pressedAt.current < DOUBLE_PRESS_MS) return;
+                pressedAt.current = e.timeStamp;
                 clearToast();
-                undoWithFeedback(toast.onUndo ?? undoLast);
+                if (toast.redoable) redoWithFeedback();
+                else undoWithFeedback(toast.onUndo ?? undoLast);
               }}
             >
-              Annuler
+              {toast.redoable ? "Rétablir" : "Annuler"}
             </button>
           )}
         </div>

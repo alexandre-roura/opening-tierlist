@@ -1,0 +1,117 @@
+@layer components {
+  .button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    touch-action: manipulation;
+    transition: border-color 0.15s var(--ease);
+  }
+
+  .button:hover {
+    border-color: var(--color-hairline);
+  }
+
+  .button svg {
+    width: 1.45rem;
+    height: 1.45rem;
+    overflow: visible;
+    transition: scale 0.45s var(--spring-pop);
+  }
+
+  .button:active svg {
+    scale: 0.8;
+    transition: scale 0.08s ease-out;
+  }
+
+  .shade,
+  .body,
+  .disc,
+  .ray {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+  }
+
+  /* Day: a small disc, its shade out of the way, the rays out. */
+  .disc {
+    fill: currentColor;
+    scale: 0.56;
+    transition: scale 0.5s var(--spring-pop);
+  }
+
+  .shade {
+    translate: 11px -11px;
+    transition: translate 0.5s var(--ease);
+  }
+
+  .body {
+    transition: rotate 0.6s var(--spring-pop);
+  }
+
+  .ray {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition:
+      scale 0.4s var(--spring-pop),
+      opacity 0.2s;
+    transition-delay: calc(0.12s + var(--i) * 0.025s);
+  }
+
+  /* Night: the rays go in, the disc grows and the shade bites a crescent out of it. */
+  :global([data-theme="dark"]) .disc {
+    scale: 1;
+  }
+
+  :global([data-theme="dark"]) .shade {
+    translate: 0 0;
+  }
+
+  :global([data-theme="dark"]) .body {
+    rotate: -14deg;
+  }
+
+  :global([data-theme="dark"]) .ray {
+    scale: 0.45;
+    opacity: 0;
+    transition:
+      scale 0.22s ease-in,
+      opacity 0.18s ease-in;
+    transition-delay: calc(var(--i) * 0.012s);
+  }
+
+  @media (pointer: coarse) {
+    .button {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  /* On a phone the menu has its own row: the button stays beside the name. */
+  @media (max-width: 560px) {
+    .button {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button svg,
+    .button:active svg,
+    .shade,
+    .body,
+    .disc,
+    .button .ray {
+      transition: none;
+    }
+
+    .button:active svg {
+      scale: 1;
+    }
+  }
+}

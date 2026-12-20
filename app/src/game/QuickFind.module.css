@@ -1,0 +1,147 @@
+@layer components {
+  .opener {
+    flex: none;
+    width: var(--control);
+    padding: 0;
+  }
+
+  .opener svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Over the player card's right side, on its inner edges (the video's top, the buttons' right); scrolled down, it
+     sticks to the top of the window. It takes no height: the page does not move. Above the floating player, under
+     the toast. */
+  .anchor {
+    position: sticky;
+    top: calc(var(--space-base) - var(--space-card-pad));
+    z-index: 25;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    height: 0;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    width: 30rem;
+    margin: calc(var(--space-card-pad) + 1px);
+    max-height: min(25rem, calc(100dvh - 6rem));
+    background: var(--color-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+    animation: rise 0.2s var(--ease);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .head {
+    display: flex;
+    flex: none;
+    gap: var(--space-tight);
+    padding: var(--space-card-pad);
+  }
+
+  .field {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--control);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    /* 16px: iOS zooms into smaller fields on focus. */
+    font-size: max(1rem, 16px);
+  }
+
+  .field::placeholder {
+    color: var(--color-ink);
+    opacity: 0.8;
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--control);
+    height: var(--control);
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+  }
+
+  .close:hover {
+    background: var(--color-row);
+  }
+
+  .results {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  /* A row of the Liste: thumbnail, anime over song, tier. */
+  .option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-card-pad);
+    padding: 0.5rem var(--space-card-pad);
+    border-bottom: 1px solid var(--color-hairline);
+    cursor: pointer;
+  }
+
+  .option:last-child {
+    border-bottom: 0;
+  }
+
+  .option[aria-selected="true"] {
+    background: var(--color-row);
+  }
+
+  .none {
+    padding: 0 var(--space-card-pad) var(--space-card-pad);
+    font-size: 0.875rem;
+  }
+
+  /* Phones: across the top of what the virtual keyboard leaves in view (QuickFind follows the visual viewport). */
+  @media (max-width: 860px) {
+    .panel {
+      position: fixed;
+      top: calc(var(--seen-top, 0px) + var(--float-inset-mobile));
+      left: var(--float-inset-mobile);
+      right: var(--float-inset-mobile);
+      width: auto;
+      margin: 0;
+      max-height: calc(var(--seen-h, 100dvh) - 2 * var(--float-inset-mobile));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel {
+      animation: fade 0.2s var(--ease);
+    }
+  }
+}

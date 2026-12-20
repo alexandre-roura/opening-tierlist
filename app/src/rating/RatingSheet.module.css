@@ -1,0 +1,290 @@
+@layer components {
+  .veil {
+    position: fixed;
+    z-index: 35;
+    inset: 0;
+    background: var(--color-backdrop);
+    animation: rating-fade 0.3s var(--ease);
+  }
+
+  .veil[data-leaving] {
+    opacity: 0;
+    transition: opacity 0.17s var(--ease);
+  }
+
+  .sheet {
+    position: fixed;
+    z-index: 36;
+    left: var(--float-inset-mobile);
+    right: var(--float-inset-mobile);
+    bottom: var(--float-inset-mobile);
+    max-width: 30rem;
+    margin-inline: auto;
+    background: var(--color-card);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-float);
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    isolation: isolate;
+    animation: sheet-in 0.42s var(--ease);
+  }
+
+  /* Its plate: alone, it stays in place while the sheet glides down to a smaller height (RatingSheet). */
+  .sheet::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    border: 1px solid var(--color-hairline);
+    border-top-color: transparent;
+    border-radius: inherit;
+    background: var(--color-card) padding-box;
+  }
+
+  .scroll {
+    max-height: calc(100dvh - 2 * var(--float-inset-mobile) - 2px);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: 0.9rem;
+    display: grid;
+    gap: 0.9rem;
+    border-radius: inherit;
+  }
+
+  .sheet:focus {
+    outline: none;
+  }
+
+  /* The opening, when no player shows it. */
+  .title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .head,
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Like the intro's dots, with a finger-sized press around each. */
+  .dots {
+    display: flex;
+    position: relative;
+    margin-left: -0.4rem;
+  }
+
+  .dot,
+  .here {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: var(--touch);
+  }
+
+  .dot::before,
+  .here::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-hairline);
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .dot[data-done]::before,
+  .here::before {
+    background: var(--color-ink);
+  }
+
+  /* The long dot glides over the others. */
+  .here {
+    position: absolute;
+    inset: 0 auto auto 0;
+    pointer-events: none;
+    transition:
+      transform 0.38s var(--spring),
+      opacity 0.2s var(--ease);
+  }
+
+  .here::before {
+    width: 18px;
+  }
+
+  .here[data-off] {
+    opacity: 0;
+  }
+
+  /* Sideways moves are swipes (RatingSheet), up and down scrolls a sheet taller than the screen. */
+  .body {
+    position: relative;
+    touch-action: pan-y;
+  }
+
+  .question {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  /* Leaving for the other one: out of the flow, so that the sheet takes its new height at once. */
+  .question[data-away],
+  .end[data-away] {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+
+  /* The criteria slide across the whole sheet, cut at its edges. */
+  .stage {
+    display: grid;
+    overflow: clip;
+    margin-inline: -0.9rem;
+  }
+
+  .layer {
+    grid-area: 1 / 1;
+    min-width: 0;
+    display: grid;
+    gap: 0.9rem;
+    padding-inline: 0.9rem;
+  }
+
+  .media > * {
+    animation: rating-fade 0.3s var(--ease);
+  }
+
+  /* Twice the class: over the frame's own 16:9, whatever the order of the style sheets. */
+  .media.media {
+    aspect-ratio: auto;
+    height: 150px;
+    grid-template: 100% / 100%;
+  }
+
+  .name {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .scale {
+    --cell-height: 56px;
+    --gap: var(--space-tight);
+    --thumb: var(--color-ink);
+    --on-thumb: var(--color-paper);
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .scale button {
+    border: 1px solid var(--color-hairline);
+  }
+
+  .scale button[aria-checked="true"] {
+    border-color: transparent;
+  }
+
+  .nav button,
+  .head > button,
+  .ask button {
+    min-height: var(--touch);
+  }
+
+  .end {
+    --verdict-pastille: 64px;
+    --verdict-average: 28px;
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+
+  .radar {
+    width: 330px;
+  }
+
+  /* Empty, it stays (a live region) but takes no gap. */
+  .result:empty {
+    margin-top: -0.75rem;
+  }
+
+  .verdict {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .foot {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+  }
+
+  .actions,
+  .ask {
+    grid-area: 1 / 1;
+  }
+
+  .actions {
+    width: 100%;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-tight);
+    animation: rating-rise 0.5s var(--reveal-rank) var(--ease) backwards;
+  }
+
+  .actions button {
+    min-height: 50px;
+  }
+
+  .ask {
+    display: flex;
+    gap: var(--space-tight);
+  }
+
+  .rank {
+    padding: 0 0.75rem;
+    border-radius: var(--radius-control);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 1rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @keyframes sheet-in {
+    from {
+      transform: translateY(calc(100% + 1rem));
+    }
+  }
+
+  @keyframes rating-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes rating-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet,
+    .actions {
+      animation: rating-fade 0.2s var(--ease);
+    }
+
+    .here {
+      transition: none;
+    }
+  }
+}

@@ -149,3 +149,50 @@ export function manualPlan(theme) {
   const { youtube, duration } = theme.video;
   return { id: theme.id, file: `${theme.id}.webm`, youtube, ...(duration ? { duration } : {}) };
 }
+
+const REPORT_NAMES = { video: "vidéo", version: "version", clip: "extrait" };
+
+/** Signalements d'un export JSON de l'app ; lève une erreur si ce n'en est pas un. Une ligne abîmée est ignorée. */
+export function readReports(backup) {
+  if (backup?.app !== "opening-tierlist") throw new Error("ce fichier n'est pas un export de l'app");
+  const rows = backup.reports ?? []; // export d'avant les signalements
+  if (!Array.isArray(rows)) throw new Error("signalements illisibles dans cet export");
+  return rows.filter(
+    (r) =>
+      typeof r?.themeId === "string" &&
+      Object.hasOwn(REPORT_NAMES, r.type) &&
+      Number.isFinite(r.at) &&
+      Math.abs(r.at) <= 8.64e15,
+  );
+}
+
+/** Texte venu de l'export, sur une ligne et sans quitter son bloc de code Markdown. */
+const code = (s) => `\`${String(s).replace(/[`\r\n|]/g, " ")}\``;
+
+/**
+ * Signalements pour le rapport : `lines` (Markdown, dans l'ordre du catalogue, du plus ancien au plus récent pour un
+ * même opening) et `notes` (id → types, pour le tableau de détail). Les anciens ids suivent les alias.
+ */
+export function describeReports(reports, catalog) {
+  const rank = new Map(catalog.themes.map((t, i) => [t.id, i]));
+  const rows = reports
+    .map((r) => {
+      const aliases = catalog.aliases ?? {};
+      return { ...r, id: Object.hasOwn(aliases, r.themeId) ? aliases[r.themeId] : r.themeId };
+    })
+    .sort((a, b) => (rank.get(a.id) ?? rank.size) - (rank.get(b.id) ?? rank.size) || a.at - b.at);
+  const notes = new Map();
+  const lines = rows.map((r) => {
+    const name = REPORT_NAMES[r.type];
+    notes.set(r.id, [...(notes.get(r.id) ?? []), name]);
+    const known = rank.has(r.id);
+    return [
+      `- ${known ? r.id : code(r.id)} : ${name}`,
+      r.auto ? "automatique" : "manuel",
+      new Date(r.at).toLocaleDateString("sv-SE"),
+      ...(typeof r.source === "string" ? [code(r.source)] : []),
+      ...(known ? [] : ["hors catalogue"]),
+    ].join(", ");
+  });
+  return { lines, notes };
+}

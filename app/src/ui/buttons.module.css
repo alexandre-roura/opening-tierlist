@@ -1,11 +1,12 @@
 @layer components {
   /* Tool button: transparent, hairline, for <button> and <a>. */
   .tool {
+    -webkit-tap-highlight-color: transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    min-height: 2.5rem;
+    min-height: var(--control);
     padding: 0.5rem 0.8rem;
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-control);
@@ -14,11 +15,24 @@
     font-size: 0.8rem;
     font-weight: 600;
     text-decoration: none;
-    transition: border-color 0.15s var(--ease);
+    transition:
+      border-color 0.15s var(--ease),
+      transform 0.15s var(--ease);
   }
 
   .tool:hover {
     border-color: var(--color-mute);
+  }
+
+  .tool:disabled {
+    color: var(--color-mute);
+    border-color: var(--color-hairline);
+    cursor: default;
+  }
+
+  /* In place of the browser's blue tap flash. */
+  .tool:active:not(:disabled) {
+    transform: scale(0.98);
   }
 
   /* Primary: the ink inversion of the toast. */

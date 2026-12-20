@@ -11,8 +11,6 @@
     border-radius: var(--radius-card);
     padding: var(--space-card-pad);
     cursor: grab;
-    /* the notes popover hangs from the card */
-    position: relative;
     /* a quick swipe scrolls the page; a 250ms press starts the drag */
     touch-action: manipulation;
     -webkit-touch-callout: none;
@@ -150,8 +148,8 @@
     bottom: 0.5rem;
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: var(--control);
+    height: var(--control);
     padding: 0;
     border: 0;
     border-radius: var(--radius-control);
@@ -186,19 +184,6 @@
   @media (hover: none) {
     .fullscreen {
       opacity: 1;
-    }
-  }
-
-  /* Au doigt : des cibles d'au moins 2.75rem (44px). */
-  @media (pointer: coarse) {
-    .fullscreen {
-      width: 2.75rem;
-      height: 2.75rem;
-    }
-
-    .tools button,
-    .banner button {
-      min-height: 2.75rem;
     }
   }
 
@@ -277,6 +262,10 @@
     grid-column: span 2;
   }
 
+  .tools .keep {
+    grid-column: 1 / -1;
+  }
+
   /* « Noter » open: ink, like a pressed segment. */
   .tools .rate[aria-expanded="true"] {
     background: var(--color-ink);
@@ -291,7 +280,7 @@
     border-radius: var(--radius-control);
     font-size: 0.8rem;
     font-weight: 600;
-    min-height: 2.5rem;
+    min-height: var(--control);
     color: var(--color-ink);
     cursor: pointer;
   }
@@ -313,41 +302,59 @@
     outline-offset: 2px;
   }
 
-  /* Version: three buttons in one segmented control, on its own row. */
+  /* In the Liste: the tiers to rank it in, its own ringed in ink. */
+  .tiers {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-tight);
+  }
+
+  .tools .tiers button {
+    flex: 1 1 2.5rem;
+    background: var(--c);
+    border-color: var(--c);
+    color: var(--color-tier-ink);
+    font-weight: 700;
+  }
+
+  .tools .tiers button[aria-pressed="true"] {
+    outline: 2px solid var(--color-tier-ink);
+    outline-offset: -5px;
+  }
+
+  /* Version: three tabs on a grey track, on its own row; the pill slides under the chosen one, fast then slow. */
   .versions {
     grid-column: 1 / -1;
-    grid-row: 2;
+    position: relative;
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    border-radius: var(--radius-control);
+    background: var(--color-row);
+  }
+
+  .versions::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% / 3);
+    border: 3px solid transparent;
+    border-radius: var(--radius-control);
+    background: var(--color-card) padding-box;
+    filter: var(--shadow-pill);
+    translate: calc(var(--at) * 100%);
+    transition: translate 0.4s var(--ease);
   }
 
   .tools .versions button {
-    border-radius: 0;
-  }
-
-  .tools .versions button + button {
-    margin-left: -1px;
-  }
-
-  .tools .versions button:first-child {
-    border-radius: var(--radius-control) 0 0 var(--radius-control);
-  }
-
-  .tools .versions button:last-child {
-    border-radius: 0 var(--radius-control) var(--radius-control) 0;
-  }
-
-  .tools .versions button[aria-pressed="true"] {
-    background: var(--color-ink);
-    color: var(--color-paper);
-    border-color: var(--color-ink);
     position: relative;
+    border-color: transparent;
   }
 
-  .tools .versions button:hover,
-  .tools .versions button:focus-visible {
-    position: relative;
-    z-index: 1;
+  @media (prefers-reduced-motion: reduce) {
+    .versions::before {
+      transition: none;
+    }
   }
 
   /* Floating (the frame around it is fixed by DndBoard): video, title, Lecture and Passer. */
@@ -368,8 +375,69 @@
     margin-top: 0.4rem;
   }
 
+  .floating .tools[data-reviewing] {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  /* In the Liste: the row opened, the video on one half and the panel on the other, inside the list's own card. */
+  .card.listed {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    border: 0;
+    border-radius: inherit;
+    cursor: auto;
+    user-select: auto;
+  }
+
+  .listed > :nth-child(2) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .listed .tools {
+    margin-top: auto;
+    padding-top: var(--space-base);
+  }
+
+  .listedHead {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-base);
+  }
+
+  .listed .title {
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--control);
+    height: var(--control);
+    margin: -0.5rem -0.5rem 0 0;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+  }
+
+  .close:hover {
+    background: var(--color-row);
+  }
+
+  .close svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
   @media (max-width: 860px) {
-    .card {
+    .card,
+    .card.listed {
       grid-template-columns: 1fr;
       gap: 0.75rem;
     }

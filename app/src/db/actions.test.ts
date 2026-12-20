@@ -6,14 +6,18 @@ import {
   addTier,
   deleteTier,
   ensureCurrent,
+  getCatalog,
   move,
   moveTier,
   rank,
   recolorTier,
+  redo,
   renameTier,
   setCatalog,
   skip,
+  toggleFlag,
   undo,
+  unrank,
 } from "./actions";
 import { db, HISTORY_LIMIT, type PlacementEntry } from "./db";
 
@@ -83,6 +87,67 @@ describe("rank", () => {
       x.order < y.order ? -1 : 1,
     );
     expect(rows.map((r) => r.themeId)).toEqual([a, c, b]);
+  });
+});
+
+describe("rank from the Liste", () => {
+  it("another opening than the current one: ranked, the queue stays; undo and redo", async () => {
+    const current = await ensureCurrent();
+    const id = getCatalog().themes.find((t) => t.id !== current)?.id as string;
+    await db.skipped.put({ themeId: id, atRanked: 0, seq: 0 });
+    const queue = (await db.meta.get("queue"))?.value;
+    await expect(rank(id, "A")).rejects.toThrow("not the current theme");
+    await rank(id, "A", undefined, true);
+    expect((await db.placements.get(id))?.tier).toBe("A");
+    expect(await db.skipped.count()).toBe(0);
+    expect((await db.meta.get("queue"))?.value).toEqual(queue);
+    await undo();
+    expect(await db.placements.get(id)).toBeUndefined();
+    expect(await db.skipped.get(id)).toBeDefined();
+    expect((await redo())?.kind).toBe("rank");
+    expect((await db.placements.get(id))?.tier).toBe("A");
+    expect((await db.meta.get("queue"))?.value).toEqual(queue);
+  });
+
+  it("the current opening: the next one is drawn, as in the game; never a ranked one", async () => {
+    const current = (await ensureCurrent()) as string;
+    await rank(current, "A", undefined, true);
+    expect((await db.meta.get("queue"))?.value.current).not.toBe(current);
+    await expect(rank(current, "B", undefined, true)).rejects.toThrow("not the current theme");
+  });
+});
+
+describe("unrank", () => {
+  it("back among the openings to rank, with its mark; undo and redo", async () => {
+    const id = (await ensureCurrent()) as string;
+    await rank(id, "A");
+    await toggleFlag(id);
+    const before = await db.placements.get(id);
+    expect(await unrank(id)).toBe(true);
+    expect(await db.placements.get(id)).toBeUndefined();
+    expect(await db.flags.count()).toBe(0);
+    await undo();
+    expect(await db.placements.get(id)).toEqual(before);
+    expect(await db.flags.get(id)).toBeDefined();
+    expect((await redo())?.kind).toBe("move");
+    expect(await db.placements.get(id)).toBeUndefined();
+    expect(await db.flags.count()).toBe(0);
+    expect(await unrank(id)).toBe(false);
+  });
+
+  it("everything was ranked: it is the one to rank now, and undo and redo agree", async () => {
+    let last = "";
+    for (let id = await ensureCurrent(); id; id = await ensureCurrent()) {
+      await rank(id, "A");
+      last = id;
+    }
+    const current = async () => (await db.meta.get("queue"))?.value.current;
+    await unrank(last);
+    expect(await current()).toBe(last);
+    await undo();
+    expect(await current()).toBeNull();
+    await redo();
+    expect(await current()).toBe(last);
   });
 });
 
@@ -260,6 +325,30 @@ describe("ensureCurrent", () => {
     await ensureCurrent();
     expect(await db.ratings.get("old-id")).toBeUndefined();
     expect((await db.ratings.get("T00-OP1"))?.scores).toEqual({ 1: 4, 2: 3 });
+  });
+
+  it("a « à revoir » mark follows its opening; an existing one wins", async () => {
+    await db.flags.put({ themeId: "old-id", at: 1 });
+    await ensureCurrent();
+    expect(await db.flags.toArray()).toEqual([{ themeId: "T00-OP1", at: 1 }]);
+    await db.flags.put({ themeId: "old-id", at: 2 });
+    await ensureCurrent();
+    expect(await db.flags.toArray()).toEqual([{ themeId: "T00-OP1", at: 1 }]);
+  });
+
+  it("migrates reports; on a collision the latest one stays", async () => {
+    const r = { type: "video", auto: false } as const;
+    await db.reports.bulkPut([
+      { ...r, themeId: "old-id", at: 5 },
+      { ...r, themeId: "T00-OP1", at: 2 },
+      { ...r, themeId: "old-id", type: "clip", at: 1 },
+      { ...r, themeId: "T00-OP1", type: "clip", at: 3 },
+    ]);
+    await ensureCurrent();
+    expect((await db.reports.toArray()).map((x) => [x.themeId, x.type, x.at])).toEqual([
+      ["T00-OP1", "clip", 3],
+      ["T00-OP1", "video", 5],
+    ]);
   });
 
   it("migrates an aliased current", async () => {

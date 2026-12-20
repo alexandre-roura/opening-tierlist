@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
+import { connect, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -119,4 +119,22 @@ test("un client qui coupe ne fait pas tomber le serveur", async () => {
   await r.body?.cancel().catch(() => {});
   const health = await fetch(`${base}/health`);
   assert.equal(await health.text(), "ok");
+});
+
+for (const queued of [1, 4]) test(`un client qui coupe avant la réponse rend sa place (${queued} en file)`, async () => {
+  const { port } = new URL(base);
+  const leave = () =>
+    new Promise((ok) => {
+      const s = connect(Number(port), "127.0.0.1", () => {
+        // Demandes en file puis coupure sèche : la connexion est morte quand le serveur va répondre.
+        s.write("GET /media/Abc-OP1.webm HTTP/1.1\r\nHost: x\r\n\r\n".repeat(queued), () => s.resetAndDestroy());
+      });
+      s.on("error", () => {});
+      s.on("close", ok);
+    });
+  for (let i = 0; i < 15; i++) await Promise.all(Array.from({ length: 20 }, leave));
+  await new Promise((ok) => setTimeout(ok, 300));
+  const r = await fetch(`${base}/media/Abc-OP1.webm`);
+  assert.equal(r.status, 200);
+  await r.arrayBuffer();
 });

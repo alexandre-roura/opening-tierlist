@@ -1,8 +1,9 @@
 import { useDroppable } from "@dnd-kit/core";
-import { memo, type ReactNode } from "react";
+import { memo, type ReactNode, useRef } from "react";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import { graphemeCount, type Tier, type TierDef } from "../domain/tiers";
+import { useGlide } from "../ui/useGlide";
 import styles from "./Board.module.css";
 import { Tile } from "./Tile";
 
@@ -23,10 +24,14 @@ type Props = {
   freshId?: string | null;
   dnd?: boolean;
   onReplay?: (themeId: string) => void;
+  /** The menu of a tile. */
+  onMenu?: (themeId: string, x: number, y: number) => void;
   replayId?: string | null;
+  /** The openings marked « à revoir ». */
+  flagged?: ReadonlySet<string>;
   /** The notes point to this tier: its letter gets a tier-ink ring. */
   suggested?: boolean;
-  /** The letter pulses (a complete note points here); the parity of `n` restarts the animation. */
+  /** The letter pulses (a note just revealed points here); the parity of `n` restarts the animation. */
   pulse?: number | null;
 };
 
@@ -44,7 +49,9 @@ export const TierRow = memo(function TierRow({
   freshId,
   dnd,
   onReplay,
+  onMenu,
   replayId,
+  flagged,
   suggested = false,
   pulse = null,
 }: Props) {
@@ -58,7 +65,9 @@ export const TierRow = memo(function TierRow({
       draggable={dnd}
       hidden={p.themeId === hiddenId}
       onReplay={onReplay}
+      onMenu={onMenu}
       replaying={p.themeId === replayId}
+      flagged={flagged?.has(p.themeId)}
     />
   );
   // The dragged tile stays mounted (hidden) so dnd-kit keeps its node; the hole is indexed among the others.
@@ -73,6 +82,9 @@ export const TierRow = memo(function TierRow({
   const hidden = placements.find((p) => p.themeId === hiddenId);
   if (hidden) children.push(tile(hidden));
   const editing = editor !== undefined;
+  // The others make room for the hole, and close up behind a tile that goes.
+  const tiles = useRef<HTMLDivElement>(null);
+  useGlide(tiles, [placements, holeIndex, hiddenId, editing], { by: "data-theme-id", fold: "left" });
   // Up to two characters keep the big tier letter; longer labels drop to 1rem and wrap in the column.
   const pulsing = pulse == null ? undefined : pulse % 2 === 1 ? "odd" : "even";
   const labelClass = graphemeCount(tier.label) > 2 ? `${styles.label} ${styles.long}` : styles.label;
@@ -103,7 +115,7 @@ export const TierRow = memo(function TierRow({
           {tier.label}
         </div>
       )}
-      <div className={styles.tiles} data-tiles>
+      <div ref={tiles} className={styles.tiles} data-tiles>
         {children}
       </div>
     </div>

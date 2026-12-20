@@ -6,6 +6,7 @@ import type { TierDef } from "../domain/tiers";
 import { Segmented } from "../settings/Segmented";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
+import { Check } from "../ui/Check";
 import { usePageTitle } from "../ui/usePageTitle";
 import type { YouTubeClient } from "./api";
 import { preloadGis } from "./auth";
@@ -96,7 +97,7 @@ export function SongRow({
   off?: boolean;
 }) {
   return (
-    <div className={styles.item} data-off={off || undefined}>
+    <div className={styles.item} data-song={theme?.id} data-off={off || undefined}>
       {lead}
       <img className={styles.thumb} src={theme?.thumb} alt="" loading="lazy" />
       <div className={styles.song}>
@@ -234,7 +235,11 @@ export function YouTubeMusicPage() {
                 key={op.kind === "add" ? `a${op.videoId}` : `${op.kind}${op.item.itemId}`}
                 theme={op.themeId ? byId.get(op.themeId) : undefined}
                 note={op.kind === "add" ? "ajout" : op.kind === "remove" ? "retrait" : "déplacement"}
-                lead={<span aria-hidden="true">{i < done ? "✓" : "…"}</span>}
+                lead={
+                  <span className={styles.step} aria-hidden="true">
+                    {i < done ? <Check /> : "…"}
+                  </span>
+                }
               />
             ))}
           </div>

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 5180;
+// E2E_PORT : un port par worktree, pour lancer plusieurs suites en parallèle.
+const PORT = Number(process.env.E2E_PORT ?? 5180);
 
 export default defineConfig({
   testDir: "e2e",

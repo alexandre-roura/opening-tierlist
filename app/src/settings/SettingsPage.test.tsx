@@ -111,6 +111,7 @@ describe("SettingsPage", () => {
     const file = { ...(await exportBackup()), placements: [placement("y", "S")] };
     const { container } = renderPage();
     importFile(container, JSON.stringify(file));
+    fireEvent.click(await screen.findByRole("button", { name: "Remplacer" }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Sauvegarde importée"));
     expect((await db.placements.toArray()).map((p) => [p.themeId, p.tier])).toEqual([["y", "S"]]);
     const input = container.querySelector<HTMLInputElement>('input[type="file"]');
@@ -118,6 +119,48 @@ describe("SettingsPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     await waitFor(async () => expect(await tierOf("x")).toBe("A"));
     expect(await db.placements.count()).toBe(1);
+  });
+
+  it("merge then Annuler restores", async () => {
+    await db.placements.put(placement("x", "A"));
+    const before = await exportBackup(new Date(0));
+    const { container } = renderPage();
+    importFile(container, JSON.stringify({ ...before, placements: [placement("y", "S")] }));
+    expect(await screen.findByRole("dialog", { name: "Sauvegarde du 1 janvier 1970" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fusionner" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("1 opening ajouté"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect((await db.placements.toArray()).map((p) => [p.themeId, p.tier])).toEqual([
+      ["x", "A"],
+      ["y", "S"],
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    await waitFor(async () => expect(await exportBackup(new Date(0))).toEqual(before));
+  });
+
+  it("nothing new in the file: no Annuler", async () => {
+    await db.placements.put(placement("x", "A"));
+    const { container } = renderPage();
+    importFile(container, JSON.stringify(await exportBackup()));
+    fireEvent.click(await screen.findByRole("button", { name: "Fusionner" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Rien de nouveau"));
+    expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
+  });
+
+  it("Fermer imports nothing", async () => {
+    await db.placements.put(placement("x", "A"));
+    const { container } = renderPage();
+    importFile(container, JSON.stringify({ ...(await exportBackup()), placements: [placement("y", "S")] }));
+    fireEvent.click(await screen.findByRole("button", { name: "Fermer" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect((await db.placements.toArray()).map((p) => p.themeId)).toEqual(["x"]);
+  });
+
+  it("empty tier list: imported at once", async () => {
+    const { container } = renderPage();
+    importFile(container, JSON.stringify({ ...(await exportBackup()), placements: [placement("y", "S")] }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Sauvegarde importée"));
+    expect(await tierOf("y")).toBe("S");
   });
 
   it("bad file changes nothing", async () => {
@@ -134,9 +177,11 @@ describe("SettingsPage", () => {
     await db.placements.put(placement("x", "A"));
     const file = { ...(await exportBackup()), placements: [placement("y", "S")] };
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.spyOn(db, "transaction").mockRejectedValueOnce(new Error("quota"));
     const { container } = renderPage();
     importFile(container, JSON.stringify(file));
+    const replace = await screen.findByRole("button", { name: "Remplacer" });
+    vi.spyOn(db, "transaction").mockRejectedValueOnce(new Error("quota"));
+    fireEvent.click(replace);
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Fichier non reconnu"));
     expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
     expect((await db.placements.toArray()).map((p) => [p.themeId, p.tier])).toEqual([["x", "A"]]);

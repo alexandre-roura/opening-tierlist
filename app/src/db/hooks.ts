@@ -3,7 +3,7 @@ import { byOrder } from "../domain/order";
 import type { QueueState } from "../domain/queue";
 import type { Scores } from "../domain/rating";
 import type { TierDef } from "../domain/tiers";
-import { db, type Placement } from "./db";
+import { db, type Placement, type Report } from "./db";
 
 /** Placements sorted by tier position, then by order within the tier. */
 export function usePlacements(): Placement[] | undefined {
@@ -22,6 +22,16 @@ export function useTiers(): TierDef[] | undefined {
 
 export function useQueueState(): QueueState | undefined {
   return useLiveQuery(async () => (await db.meta.get("queue"))?.value);
+}
+
+/** The openings marked « à revoir », oldest mark first. */
+export function useFlags(): ReadonlySet<string> | undefined {
+  return useLiveQuery(
+    async () =>
+      new Set(
+        (await db.flags.toArray()).sort((a, b) => a.at - b.at).map((f) => f.themeId),
+      ) as ReadonlySet<string>,
+  );
 }
 
 const NO_SCORES: Scores = {};
@@ -44,4 +54,13 @@ export function useScoresOf(themeId: string | null): { themeId: string; scores: 
       themeId ? { themeId, scores: (await db.ratings.get(themeId))?.scores ?? NO_SCORES } : undefined,
     [themeId],
   );
+}
+
+/** Les signalements d'un opening ; undefined pendant le chargement. */
+export function useReportsOf(themeId: string): Report[] | undefined {
+  return useLiveQuery(() => db.reports.where("themeId").equals(themeId).toArray(), [themeId]);
+}
+
+export function useReports(): Report[] | undefined {
+  return useLiveQuery(() => db.reports.toArray());
 }

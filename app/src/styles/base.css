@@ -26,6 +26,8 @@
 @layer base {
   html {
     font-size: 15px;
+    /* The scrollbar keeps its place on short pages: nothing shifts from one page to the next. */
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -44,6 +46,55 @@
   ::selection {
     background: var(--color-ink);
     color: var(--color-paper);
+  }
+
+  /* The play icon turns into the pause one (ui/PlayPause). */
+  [data-morph] {
+    transition: d 0.3s var(--ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-morph] {
+      transition: none;
+    }
+  }
+
+  /* Changing theme (theme.ts): the new page spreads over the old one like ink. The theme button and the video are
+     lifted out of the two pictures, so the one keeps moving and the other keeps playing. Clicks still go through. */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-new(theme-button),
+  ::view-transition-new(video-screen) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(theme-button),
+  ::view-transition-old(video-screen) {
+    display: none;
+  }
+
+  ::view-transition-group(theme-button),
+  ::view-transition-group(video-screen) {
+    animation: none;
+    z-index: 1;
+  }
+
+  /* The whole page changes under the ink at once: no colour catching up on its own. */
+  [data-switching] :not([data-theme-button], [data-theme-button] *) {
+    transition: none !important;
+  }
+
+  [data-switching] [data-theme-button] {
+    view-transition-name: theme-button;
+  }
+
+  [data-switching] [data-live-screen] {
+    view-transition-name: video-screen;
   }
 
   /* Elements marked `data-own-motion` (the start dialog, the slideshow) and their content keep

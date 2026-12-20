@@ -59,7 +59,7 @@ describe("PlaylistDialog", () => {
     const onClose = vi.fn();
     render(<PlaylistDialog theme={theme} open onClose={onClose} />);
     const chill = await screen.findByRole("checkbox", { name: /Chill/ });
-    expect(chill).toBeDisabled();
+    await waitFor(() => expect(chill).toBeDisabled());
     expect(screen.getByText("Déjà dedans")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Complète" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Openings S\/A/ }));
@@ -77,9 +77,31 @@ describe("PlaylistDialog", () => {
     expect(yt.removeItem).toHaveBeenCalledTimes(2);
   });
 
+  it("shows the playlists it knows at once, and unchecks the one that turns out to have it", async () => {
+    let answer = () => {};
+    const wait = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const yt = fake.client as ReturnType<typeof client>;
+    yt.itemsOf.mockImplementation(async (id) => {
+      await wait;
+      return id === "P3" ? [{ itemId: "x", videoId: "full", position: 0 }] : [];
+    });
+    useYtSession.setState({ playlists: [{ id: "P3", title: "Chill", count: 3, privacy: "private" }] });
+    render(<PlaylistDialog theme={theme} open onClose={() => {}} />);
+    const chill = screen.getByRole("checkbox", { name: /Chill/ });
+    fireEvent.click(chill);
+    expect(chill).toBeChecked();
+    expect(screen.getByRole("button", { name: "Ajouter" })).toBeDisabled();
+    answer();
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: /Chill/ })).toBeDisabled());
+    expect(screen.getByRole("button", { name: "Ajouter" })).toBeDisabled();
+  });
+
   it("a parent re-render (the player's clock) neither reloads nor unchecks", async () => {
     const { rerender } = render(<PlaylistDialog theme={theme} open onClose={() => {}} />);
     fireEvent.click(await screen.findByRole("checkbox", { name: /Voiture/ }));
+    await screen.findByText("Déjà dedans");
     const yt = fake.client as ReturnType<typeof client>;
     const reads = yt.itemsOf.mock.calls.length;
     for (let i = 0; i < 3; i++) rerender(<PlaylistDialog theme={theme} open onClose={() => {}} />);
@@ -89,7 +111,7 @@ describe("PlaylistDialog", () => {
 });
 
 describe("VideoActions", () => {
-  it("bookmark by button and by M", async () => {
+  it("bookmark by button and by Shift+M (M alone is the sound)", async () => {
     render(
       <div>
         <VideoActions theme={theme} shown />
@@ -101,6 +123,9 @@ describe("VideoActions", () => {
       "true",
     );
     fireEvent.keyDown(window, { key: "m" });
+    await Promise.resolve();
+    expect(Object.keys(await getBookmarks())).toEqual([theme.id]);
+    fireEvent.keyDown(window, { key: "M", shiftKey: true });
     expect(await screen.findByRole("button", { name: "Mettre en signet" })).toBeInTheDocument();
     expect(await getBookmarks()).toEqual({});
   });

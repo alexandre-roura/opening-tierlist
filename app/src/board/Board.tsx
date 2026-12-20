@@ -1,7 +1,8 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo, useRef } from "react";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import { type Tier, type TierDef, tierShortcuts } from "../domain/tiers";
+import { useGlide } from "../ui/useGlide";
 import styles from "./Board.module.css";
 import { type LabelVerb, TierRow } from "./TierRow";
 
@@ -22,8 +23,12 @@ type Props = {
   dnd?: boolean;
   /** A tile click replays that opening (tiles still in the catalogue only). */
   onReplay?: (themeId: string) => void;
+  /** The menu of a tile. */
+  onMenu?: (themeId: string, x: number, y: number) => void;
   /** The opening being replayed: its tile gets an ink ring. */
   replayId?: string | null;
+  /** The openings marked « à revoir »: an ink corner on their tiles. */
+  flagged?: ReadonlySet<string>;
   /** The tier the notes of the opening on screen point to: its letter is marked. */
   suggestedId?: Tier | null;
   /** That tier's letter pulses once; a new `n` restarts it. */
@@ -44,7 +49,9 @@ export function Board({
   freshId,
   dnd = false,
   onReplay,
+  onMenu,
   replayId,
+  flagged,
   suggestedId = null,
   pulse = null,
 }: Props) {
@@ -59,8 +66,12 @@ export function Board({
     return m;
   }, [placements]);
   const hiddenTier = hiddenId == null ? null : placements.find((p) => p.themeId === hiddenId)?.tier;
+  // A deleted tier folds away, a moved one glides.
+  const board = useRef<HTMLDivElement>(null);
+  const when = tiers.map((t) => t.id).join(",");
+  useGlide(board, [when, placements, hole, editor], { by: "data-tier", fold: "top", when });
   return (
-    <div className={styles.board}>
+    <div ref={board} className={styles.board} data-board>
       {tiers.map((tier, i) => (
         <TierRow
           key={tier.id}
@@ -76,7 +87,9 @@ export function Board({
           freshId={freshId}
           dnd={dnd}
           onReplay={onReplay}
+          onMenu={onMenu}
           replayId={replayId}
+          flagged={flagged}
           suggested={tier.id === suggestedId}
           pulse={pulse?.tier === tier.id ? pulse.n : null}
         />

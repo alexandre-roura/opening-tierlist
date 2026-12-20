@@ -4,10 +4,8 @@ Mis à jour le 2026-12-20.
 
 ## État
 
-- **Branche `catalogue-500`** (2026-12-20, poussée, ni fusionnée ni déployée ; l'app en ligne a toujours les 350 openings) : 500 openings construits d'un coup, plus aucune vague dans l'app, liste MAL de l'ami, retouches d'Alexandre. Rapport `catalog/reports/wave-1.md`. Personne n'avait rien classé, le gel de l'ancienne vague 1 est levé.
-- **Classiques ajoutés à `catalogue-500`** (2026-12-20) : 85 openings entrés, 85 sortis, 34 échanges de l'audit tranchés par Alexandre. Détail pour lui dans `opening-tierlist-changements-500.md` et `opening-tierlist-liste-500.md` (à côté du dépôt).
-- **511 openings sur `catalogue-500`** (2026-12-20) : Alexandre a relu les sorties, validé la sélection et fait remettre 11 openings (`force` dans `curation.yaml`), rien ne sort en échange. Pas en ligne : son accord pour fusionner dans `main` reste à demander.
-- 39 ids de l'app en ligne sont retirés (`retire` dans `curation.yaml`). Leurs vidéos restent dans `D:/OpeningTierlist/media` tant que l'app en ligne les sert (`verify.mjs` les dit « en trop », c'est voulu). Les autres vidéos sorties sont dans `D:/OpeningTierlist/hors-catalogue/`.
+- **511 openings** (2026-12-20, `catalogue-500` fusionnée dans `main` avec l'accord d'Alexandre) : un seul catalogue, plus aucune vague dans l'app, liste MAL de l'ami, classiques ajoutés, 11 openings remis par Alexandre. Rapport `catalog/reports/wave-1.md`. Détail pour lui dans `opening-tierlist-changements-500.md` et `opening-tierlist-liste-500.md` (à côté du dépôt).
+- 39 ids de l'ancienne app sont retirés (`retire` dans `curation.yaml`). Les vidéos sorties du catalogue vont dans `D:/OpeningTierlist/hors-catalogue/`, jamais supprimées.
 - `video.url` est devenu facultatif dans le catalogue : `Pokemon-OP1-FR` n'a qu'une vidéo YouTube (`manual` dans `curation.yaml`).
 - App en ligne sur GitHub Pages (dépôt public `alexandre-roura/opening-tierlist`) et sur le PC Windows d'Alexandre via Tailscale Funnel (`https://desktop-knv16qc.tailb4162d.ts.net/opening-tierlist/`). Les vidéos viennent d'abord du miroir du PC (`/media/<id>.webm`), puis d'AnimeThemes, puis de YouTube.
 - **Vague 1 refaite** le 2026-12-13 : toutes les saisons d'une franchise comparées, places données aux OP les plus vus, vu par franchise, 5 Gintama forcés. 200 OP, rapport `catalog/reports/wave-1.md`. Pas encore jouée.
@@ -15,20 +13,21 @@ Mis à jour le 2026-12-20.
 - Miroir : 200/200 fichiers dans `D:/OpeningTierlist/media`, 1080p quand AnimeThemes l'a ; pour les récents sans 1080p, version YouTube 1080p de même durée (`server/youtube.mjs`, choix relus à la main, `--skip=` pour refuser un choix).
 - Vignettes : tirées des vidéos du miroir (image la plus représentative des 8 s du moment fort), `catalog/thumbs/`, par le pipeline (`--thumbs-from D:/OpeningTierlist/media`).
 - **Vague 2** le 2026-12-14 : 150 OP (350 au total), vague 1 figée (`frozenWaves: [1]`, octets inchangés, vignettes et vidéos comprises). Plafonds de franchise cumulés sur les vagues, une même chanson jamais reprise dans sa franchise. 75 % de franchises vues. Rapport `catalog/reports/wave-2.md`. Miroir 350/350. Pas encore jouée.
-- Ajouté ce jour : écran Liste, pop-up de notation par critères (touche N, moyenne, tier suggéré qui pulse, bouton « Classer en … »), fondu entre openings, préchargement du suivant, menu partout, corrections des audits (`docs/audits/`).
+- Ajouté ce jour : écran Liste, notation par critères (touche N), fondu entre openings, préchargement du suivant, menu partout, corrections des audits (`docs/audits/`).
 - 2026-12-14 : gestes tactiles du lecteur (`app/src/game/useScreenTaps.ts`), en ligne. À essayer sur un vrai téléphone (iPhone : le plein écran natif de la vidéo garde les gestes d'iOS).
+
+- 2026-12-20 : mis en ligne avec l'accord d'Alexandre, depuis la branche `idees/tout` : les 16 idées validées par Alexandre, la lecture dans la Liste, le menu au clic droit (cases et carte du lecteur). À essayer sur un vrai téléphone.
+- 2026-12-20 : mis en ligne avec l'accord d'Alexandre, depuis la branche `idees/ui-audit` : propositions 1 à 12 de l'audit UI (la 8 en pastille blanche qui glisse), composant Select, battement du signet, barre de lecture refaite, correction du serveur vidéo (503 à tort). La 13 (thème sombre) est faite à part. À essayer sur un vrai téléphone et avec un vrai compte Google.
+- 2026-12-20 : mis en ligne avec l'accord d'Alexandre, depuis la branche `idees/animations` : thème sombre, animations (glisser, duel, fin de la tier list avec feux d'artifice, personnages et voix, stats, lecture), accueil en constellation avec « Reprendre », ciel étoilé, tris de A à Z dans la Liste. À essayer sur un vrai téléphone.
 
 ## Prochaines étapes
 
-Pour la branche `catalogue-500` :
-1. Alexandre écoute les génériques français de Pokémon (`9TYUqgwelPU`) et de Yu-Gi-Oh! (`v6xGaFY52Sw`), jamais vérifiés à l'oreille.
-2. Après son accord : fusionner dans `main` (cela déploie Pages), `node server/release.mjs`, puis déplacer les vidéos retirées vers `D:/OpeningTierlist/hors-catalogue/`. Les branches `idees/*` gardent un filtre « Vague » dans `ListPage.tsx` et `filter.ts` : l'enlever à leur fusion.
+- Alexandre écoute les génériques français de Pokémon (`9TYUqgwelPU`) et de Yu-Gi-Oh! (`v6xGaFY52Sw`), jamais vérifiés à l'oreille.
 
-Avant cela :
 0. YouTube Music v2 (2026-12-14, maquettes 1, 2, 3, 6A, 7, 8 validées par Alexandre ; 4 et 5 sans avis, faites) : page Musique, aperçu, signets, popup playlists depuis le lecteur, versions 1 min 30 / complète (183 openings sur 350 ont leur chanson complète, les autres gardent 1 min 30). À tester par Alexandre ; maquettes : https://claude.ai/artifact/E4KyDaXQsQCRM9ebeQ9kt9.
 
-1. Faire confirmer par Alexandre les choix de la notation : notes de 1 à 5, égalité vers le meilleur tier, « Tout effacer » garde les notes.
-3. Idées de `docs/audits/2026-12-13-idees.md` : **aucune validée** par Alexandre, ne rien implémenter sans son accord.
+1. Notation « radar » : validée par Alexandre et mise en ligne le 2026-12-20 (remplace la pop-up de notes). À essayer sur un vrai téléphone (balayage, fluidité). Réglages qu'il n'a pas commentés : « Tout effacer » garde les notes ; « Sans note » retire une note déjà donnée ; les notes se ferment en entrant ou en sortant du plein écran. Dans le dossier principal, `main` local est en retard et `passation.md` y a une modification non commitée (ancienne étape 1, remplacée par cette ligne) : `node server/release.mjs origin/main` évite d'y toucher.
+3. Idées de `docs/audits/2026-12-13-idees.md` : 16 validées par Alexandre le 2026-12-19 et faites (3, 4, 5, 8, 9, 10, 11, 12, 14, 18, 19, 20, 25, 26, 27, 28, branche `idees/tout`) ; ne rien implémenter des autres sans son accord.
 
 ## À faire plus tard
 

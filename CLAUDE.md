@@ -61,11 +61,11 @@ Pipeline (depuis `pipeline/`) :
 
 ## Conventions
 
-- YouTube Music (page Musique, signets, popup playlists) : `app/src/youtubeMusic/`, tout est décrit dans `docs/youtube-music.md`. Touches du lecteur réservées : F, I, M, N, P, R (jamais un tier).
+- YouTube Music (page Musique, signets, popup playlists) : `app/src/youtubeMusic/`, tout est décrit dans `docs/youtube-music.md`. Touches réservées (jamais un tier) : F, I, J, L, M, N, P, R, V. Aussi : Maj+M (signet), ↑ ↓ (volume), / (recherche), Ctrl+Z, Ctrl+Maj+Z ou Ctrl+Y (rétablir).
 
 - Racine CSS à 15 px (`1rem` = 15 px, calculs JS compris). Couleurs et mesures : seulement les tokens de `DESIGN.md` / `app/src/styles/tokens.css`. La couleur est réservée aux tiers.
 - Aucun prochain opening n'apparaît dans le DOM.
-- Aucune vidéo ni image d'anime n'est téléchargée dans le dépôt. Seule exception : les vignettes produites par le pipeline (`catalog/thumbs/`, webp 200 px).
+- Aucune vidéo ni image d'anime n'est téléchargée dans le dépôt. Exceptions : les vignettes produites par le pipeline (`catalog/thumbs/`, webp 200 px) et les médias des critères (`app/src/content/assets/`, accord d'Alexandre du 2026-12-20). Les voix de `app/src/board/voices/` sont de la synthèse VOICEVOX, conditions dans `docs/voix.md`.
 - Les identifiants d'opening (`id`, ex. `TokyoGhoul-OP1`) sont stables. Une vague jouée est figée. Un id publié ne disparaît jamais sans alias ou retrait explicite dans `pipeline/curation.yaml`.
 - Les tests e2e ne jouent jamais de son. **Aucun test ou aperçu lancé par un agent ne doit sortir du son sur les machines d'Alexandre** : navigateur en mode muet ou headless, URL avec `?mute`, onglet fermé dès la vérification finie.
 - TDD pour la logique pure (sélection, score, fusion du catalogue, file, lecteur).

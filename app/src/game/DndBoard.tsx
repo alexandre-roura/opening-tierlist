@@ -33,28 +33,30 @@ import { createPortal } from "react-dom";
 import { Board } from "../board/Board";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
+import { useFlags } from "../db/hooks";
 import { insertionIndex, type Point, tilePx } from "../domain/insertion";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
+import type { Sound } from "../player/sound";
 import { type DragInfo, useUi } from "../state/ui";
+import { menuPoint } from "../ui/inScreen";
+import { reducedMotion } from "../ui/media";
+import { ease } from "../ui/motion";
 import { moveReplayed, moveTile, rankCurrent } from "./commands";
 import styles from "./DndBoard.module.css";
 import { captureFrame, DragGhost, GHOST_MAX_W } from "./DragGhost";
 import { PlayerCard, type PlayerControls, type ReplayInfo } from "./PlayerCard";
+import { TileMenuHost } from "./TileMenu";
 import { useFloating } from "./useFloating";
 
 export const CARD_ID = "current";
 export const DROP_MS = 200;
 /** After the command, the landing ghost waits for the tile to be in `placements`, at most this long. */
 export const SETTLE_MS = 600;
+/** A tile, or the card, held under the finger and let go within this distance (px): not a drag, its menu. */
+export const HOLD_PX = 10;
 const SCROLL_EDGE = 60;
 const SCROLL_STEP = 12;
-const EASE_FALLBACK = "cubic-bezier(0.2, 0.8, 0.2, 1)";
-
-/** The landing glide's curve: the --ease token (tokens.css), the DESIGN.md curve if it is not set. */
-export function dropEase(): string {
-  return getComputedStyle(document.documentElement).getPropertyValue("--ease").trim() || EASE_FALLBACK;
-}
 
 // --- Sensors: the seek bar (and anything marked data-no-drag) never starts a drag ---------------------------
 
@@ -93,15 +95,16 @@ export class GuardedKeyboardSensor extends KeyboardSensor {
         event: ReactKeyboardEvent,
         options: KeyboardSensorOptions,
         context: { active: DraggableNode },
-      ) => !busy() && (KeyboardSensor.activators[0]?.handler(event, options, context) ?? false),
+        // Enter or Space on a button inside the card presses it, it does not lift the card.
+      ) =>
+        !busy() &&
+        event.target === event.currentTarget &&
+        (KeyboardSensor.activators[0]?.handler(event, options, context) ?? false),
     },
   ];
 }
 
 // --- Helpers ------------------------------------------------------------------------------------------------
-
-const reducedMotion = () =>
-  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Ghost = {
   kind: DragInfo["kind"];
@@ -114,7 +117,7 @@ type Ghost = {
   anchor: Point;
 };
 
-type Landing = { ghost: Ghost; from: DOMRect; to: DOMRect };
+type Landing = { ghost: Ghost; from: DOMRect; to: DOMRect; tilt: number };
 
 // The ghost shrinks around its centre: measure the overlay as a point at that centre, so the collision rect
 // (used for keyboard drags, which have no pointer) follows what the user sees.
@@ -147,7 +150,7 @@ const measuring: MeasuringConfiguration = {
 const instructions: ScreenReaderInstructions = {
   draggable:
     "Pour saisir, appuyez sur Entrée. Déplacez avec les flèches, puis Entrée pour déposer, Échap pour annuler. " +
-    "Sur une case, R pour réécouter.",
+    "Sur une case, R pour réécouter, Maj+F10 pour son menu.",
 };
 
 // --- The card, as a draggable -------------------------------------------------------------------------------
@@ -157,6 +160,7 @@ function DraggableCard({
   floating,
   replaying,
   disabled,
+  onMenu,
   children,
 }: {
   theme: Theme;
@@ -164,6 +168,8 @@ function DraggableCard({
   replaying: boolean;
   /** Edit mode: not draggable (aria-disabled, which also drops the grab cursor). */
   disabled: boolean;
+  /** Right click, or Shift+F10. */
+  onMenu?: (themeId: string, x: number, y: number, card: true) => void;
   children: ReactNode;
 }) {
   const lifted = useUi((s) => s.drag?.kind === "current");
@@ -182,7 +188,18 @@ function DraggableCard({
       role="group"
       aria-label={`${replaying ? "Réécoute" : "Opening en cours"} : ${theme.song.title}`}
       className={floating ? styles.floating : undefined}
+      data-player-card=""
       style={{ opacity: lifted ? 0.35 : undefined }}
+      aria-keyshortcuts={onMenu ? "Shift+F10" : undefined}
+      onContextMenu={(e) => {
+        // The notes, the playlists and the reports, opened from the card, are not the card: nor what they portal.
+        const on = e.target as Element;
+        if (!onMenu || !e.currentTarget.contains(on) || on.closest("dialog, [role=dialog], [role=menu]"))
+          return;
+        e.preventDefault();
+        const { x, y } = menuPoint(e);
+        onMenu(theme.id, x, y, true);
+      }}
     >
       {children}
     </div>
@@ -206,6 +223,7 @@ type Props = {
   /** Passed on to the card. */
   clipLen?: number;
   startMode?: Mode;
+  sound?: Sound;
   /** Edit mode (useUi.editingTiers): each tier cell's editor. */
   tierEditor?: (tier: TierDef, index: number) => ReactNode;
   /** A ranked opening replayed in the card instead of `current`; dropping the card moves it. */
@@ -216,7 +234,7 @@ type Props = {
   onBack?: () => void;
   /** The tier the notes of the opening on screen point to: its letter is marked. */
   suggestedId?: Tier | null;
-  /** The suggested letter pulses once (a complete note); `n` restarts it. Never ranks. */
+  /** The suggested letter pulses once (the note is revealed); `n` restarts it. Never ranks. */
   pulse?: { tier: Tier; n: number } | null;
 };
 
@@ -232,6 +250,7 @@ export function DndBoard({
   controls,
   clipLen,
   startMode,
+  sound,
   tierEditor,
   replay = null,
   onReplay,
@@ -243,6 +262,7 @@ export function DndBoard({
   const editing = useUi((s) => s.editingTiers);
   const freshId = useUi((s) => s.freshId);
   const setDrag = useUi((s) => s.setDrag);
+  const flagged = useFlags();
 
   const [ghost, setGhost] = useState<Ghost | null>(null);
   const [landing, setLanding] = useState<Landing | null>(null);
@@ -252,6 +272,7 @@ export function DndBoard({
   const shown = replay?.theme ?? current;
   const floating = useFloating(cardRef, drag !== null, shown !== null);
   const ghostRef = useRef<HTMLDivElement>(null);
+  const tilt = useRef(0);
   const point = useRef<Point | null>(null);
   const fromPointer = useRef(false);
   const tile = useRef(82.5);
@@ -364,13 +385,17 @@ export function DndBoard({
       const vw = video?.getBoundingClientRect().width || GHOST_MAX_W;
       const width = Math.min(vw, GHOST_MAX_W);
       const height = (width * 9) / 16;
-      setGhost({ kind, frame: captureFrame(video, width, height), width, height, anchor });
+      // Nothing to capture yet, or a YouTube clip: the cover.
+      const ready = video !== null && !video.hidden && video.readyState >= 2 && video.videoWidth > 0;
+      const thumb = ready ? undefined : shown?.thumb;
+      setGhost({ kind, frame: captureFrame(video, width, height), thumb, width, height, anchor });
     } else {
       const thumb = (active.data.current as { thumb?: string } | undefined)?.thumb;
       setGhost({ kind, frame: null, thumb, width: tile.current, height: tile.current, anchor });
     }
     setLanding(null);
-    setDrag({ kind, themeId, overTier: null, index: null });
+    const replayed = kind === "current" && replay !== null;
+    setDrag({ kind, themeId, overTier: null, index: null, ...(replayed && { replayed }) });
     document.body.dataset.dragging = "";
     startScroll();
   };
@@ -389,8 +414,15 @@ export function DndBoard({
     if (tier !== d.overTier || index !== d.index) setDrag({ ...d, overTier: tier, index });
   };
 
-  const onDragEnd = (_: DragEndEvent) => {
+  const onDragEnd = ({ activatorEvent, delta }: DragEndEvent) => {
     const d = useUi.getState().drag;
+    if (d && activatorEvent.type === "touchstart" && Math.hypot(delta.x, delta.y) < HOLD_PX) {
+      const at = getEventCoordinates(activatorEvent);
+      endDrag();
+      setDrag(null);
+      if (at) useUi.setState({ tileMenu: { themeId: d.themeId, ...at, card: d.kind === "current" } });
+      return;
+    }
     const holeRect = boardRef.current?.querySelector("[data-hole]")?.getBoundingClientRect();
     const ghostRect = ghostRef.current?.getBoundingClientRect();
     const g = ghost;
@@ -410,11 +442,9 @@ export function DndBoard({
       const same = placementsRef.current.filter((p) => p.tier === tier && p.themeId !== d.themeId);
       const was = placementsRef.current.find((p) => p.themeId === d.themeId);
       const unchanged = was?.tier === tier && same.filter((p) => p.order < was.order).length === index;
-      commit = unchanged
-        ? null
-        : replayed
-          ? () => moveReplayed(tier, index, d.themeId)
-          : () => moveTile(d.themeId, tier, index);
+      // Dropped back on its place, the card still confirms an opening marked « à revoir » (moveReplayed decides).
+      if (replayed) commit = () => moveReplayed(tier, index, d.themeId);
+      else commit = unchanged ? null : () => moveTile(d.themeId, tier, index);
     }
     let cleared = false;
     const finish = () => {
@@ -440,7 +470,7 @@ export function DndBoard({
         });
     };
     if (g && holeRect && ghostRect && !reducedMotion()) {
-      setLanding({ ghost: g, from: ghostRect, to: holeRect });
+      setLanding({ ghost: g, from: ghostRect, to: holeRect, tilt: tilt.current });
       // Not cancelled on unmount: a drop the user made still lands.
       setTimeout(run, DROP_MS);
     } else {
@@ -474,6 +504,13 @@ export function DndBoard({
     onScreen.current.onReplay?.(themeId);
   }, []);
 
+  const openMenu = useCallback((themeId: string, x: number, y: number, card = false) => {
+    if (!busy()) useUi.setState({ tileMenu: { themeId, x, y, card } });
+  }, []);
+
+  /** The file on screen, for a report. */
+  const source = () => (controls && "current" in controls ? controls.current?.source() : undefined);
+
   const name = (id: string | number) =>
     id === CARD_ID ? (shown?.song.title ?? "") : (byId.get(String(id))?.song.title ?? String(id));
   const label = (id: string | number) => tiers.find((t) => t.id === id)?.label ?? String(id);
@@ -502,7 +539,13 @@ export function DndBoard({
     >
       <div ref={cardRef} className={styles.slot}>
         {shown ? (
-          <DraggableCard theme={shown} floating={floating} replaying={replay !== null} disabled={editing}>
+          <DraggableCard
+            theme={shown}
+            floating={floating}
+            replaying={replay !== null}
+            disabled={editing}
+            onMenu={editing ? undefined : openMenu}
+          >
             <PlayerCard
               theme={shown}
               onSkip={onSkip}
@@ -510,6 +553,7 @@ export function DndBoard({
               controls={controls}
               clipLen={clipLen}
               startMode={startMode}
+              sound={sound}
               replay={replay?.info ?? null}
               onBack={onBack}
               tiers={tiers}
@@ -534,14 +578,28 @@ export function DndBoard({
             drag?.overTier != null && drag.index != null ? { tier: drag.overTier, index: drag.index } : null
           }
           // A dragged tile leaves its place, and so does a replayed one dragged by the card.
-          hiddenId={drag && (drag.kind === "tile" || drag.themeId === replay?.theme.id) ? drag.themeId : null}
+          hiddenId={drag && (drag.kind === "tile" || drag.replayed) ? drag.themeId : null}
           freshId={freshId}
           onReplay={editing || !onReplay ? undefined : replayTile}
+          onMenu={editing ? undefined : openMenu}
           replayId={replay?.theme.id ?? null}
+          flagged={flagged}
           suggestedId={editing ? null : suggestedId}
           pulse={editing ? null : pulse}
         />
       </div>
+      {!editing && (
+        <TileMenuHost
+          tiers={tiers}
+          placements={placements}
+          byId={byId}
+          onReplay={onReplay}
+          shownId={shown?.id ?? null}
+          replayId={replay?.theme.id ?? null}
+          onRank={rankOnScreen}
+          source={source}
+        />
+      )}
       {createPortal(
         <DragOverlay dropAnimation={null} style={{ pointerEvents: "none" }}>
           {ghost && (
@@ -552,6 +610,7 @@ export function DndBoard({
               width={small ? tile.current : ghost.width}
               height={small ? tile.current : ghost.height}
               small={small}
+              tilt={tilt}
               style={{ left: ghost.anchor.x, top: ghost.anchor.y, translate: "-50% -50%" }}
             />
           )}
@@ -566,7 +625,7 @@ export function DndBoard({
 /** After the drop, the ghost glides into the hole (0.2s) before the tile appears. */
 function LandingGhost({ landing }: { landing: Landing }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { from, to, ghost } = landing;
+  const { from, to, ghost, tilt } = landing;
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof el.animate !== "function") return;
@@ -580,9 +639,14 @@ function LandingGhost({ landing }: { landing: Landing }) {
         },
         { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` },
       ],
-      { duration: DROP_MS, easing: dropEase(), fill: "forwards" },
+      { duration: DROP_MS, easing: ease(), fill: "forwards" },
     );
-  }, [from, to]);
+    // It straightens up as it lands.
+    el.querySelector("[data-body]")?.animate([{ rotate: `${tilt}deg` }, { rotate: "0deg" }], {
+      duration: DROP_MS,
+      easing: ease(),
+    });
+  }, [from, to, tilt]);
   return (
     <DragGhost
       ref={ref}
@@ -591,7 +655,14 @@ function LandingGhost({ landing }: { landing: Landing }) {
       width={from.width}
       height={from.height}
       small
-      style={{ position: "fixed", left: from.left, top: from.top, zIndex: 1000, transition: "none" }}
+      style={{
+        position: "fixed",
+        left: from.left,
+        top: from.top,
+        zIndex: 1000,
+        transition: "none",
+        animation: "none",
+      }}
     />
   );
 }

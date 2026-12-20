@@ -1,0 +1,75 @@
+@layer components {
+  /* Wider than the import dialog, whose surface it shares. */
+  dialog.dialog {
+    width: min(31rem, calc(100% - 1.5rem));
+  }
+
+  .body {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-card-pad);
+    padding-bottom: 1rem;
+  }
+
+  /* As wide as the dialog allows, in whole pixels per module so that every edge is sharp. Its own white margin is the
+     only one it has. On a low window, what remains once the bar and the buttons are there. */
+  .code {
+    --room: min(100%, max(15rem, 100dvh - 14.25rem));
+    --step: 1px;
+    display: block;
+    width: var(--room);
+    max-width: 30rem;
+    height: auto;
+  }
+
+  @supports (width: round(down, 100%, 1px)) {
+    .code {
+      width: round(down, var(--room), var(--modules) * var(--step));
+    }
+  }
+
+  @media (min-resolution: 2dppx) {
+    .code {
+      --step: 0.5px;
+    }
+  }
+
+  .light {
+    fill: var(--color-on-media);
+  }
+
+  .dark {
+    fill: var(--color-screen);
+  }
+
+  .pager,
+  .actions {
+    display: grid;
+    gap: var(--space-tight);
+    align-items: center;
+    width: 100%;
+    padding-inline: 1rem;
+  }
+
+  .pager {
+    grid-template-columns: 1fr 1fr 1fr;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .pager > button:disabled {
+    color: var(--color-mute);
+    cursor: default;
+  }
+
+  .pager > button:disabled:hover {
+    border-color: var(--color-hairline);
+  }
+
+  .actions {
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+}

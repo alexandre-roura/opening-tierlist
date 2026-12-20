@@ -1,9 +1,19 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
+import { db } from "../db/db";
 import type { Mode } from "../player/clip";
+import { DEFAULT_SOUND, type Sound } from "../player/sound";
+import { saveSetting, saveSettingNow } from "../settings/settings";
 import { useUi } from "../state/ui";
 import { audioFallback, isMirror, LOAD_TIMEOUT_MS, sourcesFor, usePlayer } from "./usePlayer";
+import { SAVE_DELAY_MS } from "./useSound";
+
+// The writes are only watched here (settings.test.ts does them for real): fake timers would freeze IndexedDB.
+vi.mock("../settings/settings", () => ({
+  saveSetting: vi.fn(() => Promise.resolve()),
+  saveSettingNow: vi.fn(),
+}));
 
 const mk = (id: string): Theme => ({
   id,
@@ -19,14 +29,14 @@ const mk = (id: string): Theme => ({
   wave: 1,
 });
 
-type Opts = { clipLen?: number; startMode?: Mode };
+type Opts = { clipLen?: number; startMode?: Mode; sound?: Sound };
 function setup(play: () => Promise<void>, theme = mk("a"), opts: Opts = {}) {
   const video = document.createElement("video");
   vi.spyOn(video, "play").mockImplementation(play);
   vi.spyOn(video, "pause").mockImplementation(() => {});
   Object.defineProperty(video, "duration", { value: 100, configurable: true });
   const ref = { current: video };
-  const hook = renderHook(({ t }) => usePlayer(ref, t, opts.clipLen, opts.startMode), {
+  const hook = renderHook(({ t }) => usePlayer(ref, t, opts.clipLen, opts.startMode, undefined, opts.sound), {
     initialProps: { t: theme },
   });
   return { video, hook };
@@ -84,6 +94,24 @@ describe("usePlayer", () => {
       video.dispatchEvent(new Event("timeupdate"));
     });
     expect(video.currentTime).toBe(30);
+  });
+
+  it("setPlaying plays or pauses only when it changes something", async () => {
+    const { video, hook } = setup(() => Promise.resolve());
+    await flush();
+    let paused = false;
+    Object.defineProperty(video, "paused", { get: () => paused, configurable: true });
+    vi.mocked(video.play).mockClear();
+    vi.mocked(video.pause).mockClear();
+    act(() => hook.result.current.setPlaying(true));
+    expect(video.play).not.toHaveBeenCalled();
+    act(() => hook.result.current.setPlaying(false));
+    expect(video.pause).toHaveBeenCalledTimes(1);
+    paused = true;
+    act(() => hook.result.current.setPlaying(false));
+    expect(video.pause).toHaveBeenCalledTimes(1);
+    act(() => hook.result.current.setPlaying(true));
+    expect(video.play).toHaveBeenCalledTimes(1);
   });
 
   it("intro loops at 10s", async () => {
@@ -533,7 +561,7 @@ function fakeYoutube() {
   return { made, fake, restore: () => delete (window as unknown as { YT?: unknown }).YT };
 }
 
-function setupYoutube(play: () => Promise<void>, clipLen = 25) {
+function setupYoutube(play: () => Promise<void>, clipLen = 25, sound = DEFAULT_SOUND) {
   const theme = {
     ...mk("a"),
     video: { url: "https://v.animethemes.moe/Ajin-OP1.webm", youtube: "abcdefghijk" },
@@ -544,7 +572,7 @@ function setupYoutube(play: () => Promise<void>, clipLen = 25) {
   const host = document.createElement("div");
   const videoRef = { current: video };
   const hostRef = { current: host };
-  const hook = renderHook(({ len }) => usePlayer(videoRef, theme, len, "clip", hostRef), {
+  const hook = renderHook(({ len }) => usePlayer(videoRef, theme, len, "clip", hostRef, sound), {
     initialProps: { len: clipLen },
   });
   return { video, hook, host };
@@ -729,5 +757,312 @@ describe("player fixes", () => {
     });
     expect(video.getAttribute("poster")).toBe("https://s4.anilist.co/x/cover/large/b.png");
     expect(video.dataset.audio).toBe("");
+  });
+});
+
+describe("remembered sound", () => {
+  const put = vi.mocked(saveSetting);
+  const still = () => vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }));
+  const play = () => Promise.resolve();
+
+  beforeEach(() => {
+    put.mockClear();
+    vi.mocked(saveSettingNow).mockClear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    history.replaceState(null, "", "/");
+  });
+
+  it("plays the first opening and the next ones at the stored volume", async () => {
+    still();
+    const { video, hook } = setup(play, mk("a"), { sound: { volume: 0.4, muted: false } });
+    await flush();
+    expect(video.volume).toBe(0.4);
+    expect(hook.result.current.volume).toBe(0.4);
+    hook.rerender({ t: mk("b") });
+    await flush();
+    expect(video.volume).toBe(0.4);
+  });
+
+  it("fades in up to the stored volume, never above", async () => {
+    vi.useFakeTimers();
+    const { video } = setup(play, mk("a"), { sound: { volume: 0.4, muted: false } });
+    const levels: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      levels.push(video.volume);
+      act(() => vi.advanceTimersByTime(20));
+    }
+    expect(levels[0]).toBe(0);
+    expect(Math.max(...levels)).toBeLessThanOrEqual(0.4);
+    expect(video.volume).toBeCloseTo(0.4);
+  });
+
+  it("a stored mute holds across openings, and lifting it gives the volume back", async () => {
+    still();
+    const { video, hook } = setup(play, mk("a"), { sound: { volume: 0.4, muted: true } });
+    await flush();
+    expect(video.muted).toBe(true);
+    expect(hook.result.current.volume).toBe(0);
+    hook.rerender({ t: mk("b") });
+    await flush();
+    expect(video.muted).toBe(true);
+    act(() => hook.result.current.toggleMute());
+    expect(video.muted).toBe(false);
+    expect(video.volume).toBe(0.4);
+    expect(hook.result.current.volume).toBe(0.4);
+  });
+
+  it("a slider dragged to zero mutes; unmuting gives the volume from before the drag", async () => {
+    still();
+    const { video, hook } = setup(play, mk("a"), { sound: { volume: 0.8, muted: false } });
+    await flush();
+    for (const v of [0.6, 0.4, 0.2, 0]) act(() => hook.result.current.setVolume(v));
+    expect(video.muted).toBe(true);
+    expect(hook.result.current.volume).toBe(0);
+    act(() => hook.result.current.toggleMute());
+    expect(video.muted).toBe(false);
+    expect(video.volume).toBe(0.8);
+  });
+
+  it("steps by 10 % on round values; a muted player starts again from 10 %", async () => {
+    still();
+    const { video, hook } = setup(play, mk("a"), { sound: { volume: 0.85, muted: false } });
+    await flush();
+    act(() => hook.result.current.stepVolume(1));
+    expect(video.volume).toBe(0.9);
+    // A held key: several steps may land before a render.
+    act(() => {
+      hook.result.current.stepVolume(-1);
+      hook.result.current.stepVolume(-1);
+    });
+    expect(video.volume).toBe(0.7);
+    act(() => hook.result.current.toggleMute());
+    act(() => hook.result.current.stepVolume(-1));
+    expect(hook.result.current.volume).toBe(0);
+    act(() => hook.result.current.stepVolume(1));
+    expect(video.muted).toBe(false);
+    expect(video.volume).toBe(0.1);
+  });
+
+  it("a volume change between two openings never brings the leaving one back up", async () => {
+    vi.useFakeTimers();
+    const { video, hook } = setup(play, mk("a"), { sound: { volume: 0.5, muted: false } });
+    act(() => vi.advanceTimersByTime(2000));
+    Object.defineProperty(video, "readyState", { value: 2, configurable: true });
+    hook.rerender({ t: mk("b") });
+    act(() => vi.advanceTimersByTime(200));
+    const low = video.volume;
+    expect(low).toBeLessThan(0.5);
+    act(() => hook.result.current.stepVolume(1));
+    expect(video.volume).toBe(low);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(video.src).toMatch(/b\.webm$/);
+    expect(video.volume).toBeCloseTo(0.6);
+  });
+
+  it("a jump between two openings moves the next one, inside its own extract", async () => {
+    vi.useFakeTimers();
+    const { video, hook } = setup(play);
+    act(() => vi.advanceTimersByTime(2000));
+    // The leaving opening is much shorter than the next one's highlight.
+    Object.defineProperty(video, "duration", { value: 20, configurable: true });
+    Object.defineProperty(video, "readyState", { value: 2, configurable: true });
+    hook.rerender({ t: { ...mk("b"), video: { url: "/b.webm", duration: 90 } } });
+    act(() => hook.result.current.seekBy(5));
+    expect(hook.result.current.position()).toBe(35);
+    act(() => vi.advanceTimersByTime(2000));
+  });
+
+  it("a seek between two openings holds when the catalog has no duration for the next one", async () => {
+    vi.useFakeTimers();
+    const { video, hook } = setup(play);
+    act(() => vi.advanceTimersByTime(2000));
+    Object.defineProperty(video, "readyState", { value: 2, configurable: true });
+    hook.rerender({ t: mk("b") });
+    act(() => hook.result.current.setMode("full"));
+    act(() => hook.result.current.seekFrac(0.5));
+    expect(hook.result.current.position()).toBe(50);
+    act(() => vi.advanceTimersByTime(2000));
+  });
+
+  it("writes once, after the last change", async () => {
+    vi.useFakeTimers();
+    const { hook } = setup(play);
+    await flush();
+    for (const v of [0.9, 0.7, 0.5]) act(() => hook.result.current.setVolume(v));
+    expect(put).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(SAVE_DELAY_MS));
+    expect(put).toHaveBeenCalledExactlyOnceWith("sound", { volume: 0.5, muted: false });
+  });
+
+  it("writes at once when the page is left or the player goes away", async () => {
+    const { hook } = setup(play);
+    await flush();
+    act(() => hook.result.current.setVolume(0.3));
+    window.dispatchEvent(new Event("pagehide"));
+    expect(put).toHaveBeenLastCalledWith("sound", { volume: 0.3, muted: false });
+    expect(saveSettingNow).toHaveBeenCalledExactlyOnceWith("sound", { volume: 0.3, muted: false });
+    act(() => hook.result.current.toggleMute());
+    hook.unmount();
+    expect(put).toHaveBeenLastCalledWith("sound", { volume: 0.3, muted: true });
+    expect(put).toHaveBeenCalledTimes(2);
+  });
+
+  it("fades and a refused autoplay write nothing", async () => {
+    vi.useFakeTimers();
+    const { video, hook } = setup(reject("NotAllowedError"));
+    await flush();
+    expect(video.muted).toBe(true);
+    Object.defineProperty(video, "readyState", { value: 2, configurable: true });
+    act(() => vi.advanceTimersByTime(1000));
+    hook.rerender({ t: mk("b") });
+    act(() => vi.advanceTimersByTime(2000));
+    act(() => {
+      window.dispatchEvent(new Event("pointerdown"));
+    });
+    hook.unmount();
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("the first gesture does not lift a chosen mute", async () => {
+    const { video } = setup(reject("NotAllowedError"), mk("a"), { sound: { volume: 0.4, muted: true } });
+    await flush();
+    act(() => {
+      window.dispatchEvent(new Event("pointerdown"));
+    });
+    expect(video.muted).toBe(true);
+  });
+
+  it("muting a video the browser silenced gives its sound back", async () => {
+    const { video, hook } = setup(reject("NotAllowedError"));
+    await flush();
+    act(() => hook.result.current.toggleMute());
+    expect(video.muted).toBe(false);
+    act(() => hook.result.current.toggleMute());
+    expect(video.muted).toBe(true);
+  });
+
+  it("?mute holds whatever the volume, and is not stored as a mute", async () => {
+    history.replaceState(null, "", "/?mute");
+    const { video, hook } = setup(play, mk("a"), { sound: { volume: 0.4, muted: false } });
+    await flush();
+    expect(video.muted).toBe(true);
+    expect(hook.result.current.volume).toBe(0.4);
+    act(() => hook.result.current.setVolume(0.6));
+    act(() => {
+      window.dispatchEvent(new Event("pointerdown"));
+    });
+    expect(video.muted).toBe(true);
+    hook.unmount();
+    expect(put).toHaveBeenCalledExactlyOnceWith("sound", { volume: 0.6, muted: false });
+  });
+
+  it("does not restore a mute where no slider could lift it (iOS)", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "volume", "get").mockReturnValue(1);
+    const { video } = setup(play, mk("a"), { sound: { volume: 0.4, muted: true } });
+    await flush();
+    expect(video.muted).toBe(false);
+  });
+
+  it("the YouTube clip gets the sound, and hands it on to the audio track", async () => {
+    still();
+    const yt = fakeYoutube();
+    const { video, hook } = setupYoutube(play, 25, { volume: 0.4, muted: true });
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("error"));
+    });
+    await flush();
+    act(() => yt.made[0]?.events.onReady?.({}));
+    expect(yt.fake.mute).toHaveBeenCalled();
+    expect(yt.fake.setVolume).toHaveBeenLastCalledWith(40);
+    act(() => hook.result.current.setVolume(0.7));
+    expect(yt.fake.setVolume).toHaveBeenLastCalledWith(70);
+    expect(yt.fake.unMute).toHaveBeenCalled();
+    act(() => yt.made[0]?.events.onError?.({ data: 150 }));
+    expect(video.src).toMatch(/Ajin-OP1\.ogg$/);
+    expect(video.volume).toBe(0.7);
+    expect(video.muted).toBe(false);
+    yt.restore();
+  });
+});
+
+describe("automatic reports", () => {
+  const V = "https://v.animethemes.moe";
+  const withAlternate = { ...mk("a"), video: { url: `${V}/A.webm`, alternates: [`${V}/A-NC.webm`] } };
+  const fire = (video: HTMLVideoElement, type: string) =>
+    act(() => {
+      video.dispatchEvent(new Event(type));
+    });
+  /** Laisse une écriture éventuelle aboutir avant de lire. */
+  const reports = async () => {
+    await new Promise((r) => setTimeout(r, 20));
+    return db.reports.toArray();
+  };
+  beforeEach(async () => {
+    await db.reports.clear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  /** A player whose first source loaded: the failures of earlier tests are settled. */
+  async function ready() {
+    const s = setup(() => Promise.resolve(), withAlternate);
+    await flush();
+    fire(s.video, "loadedmetadata");
+    return s;
+  }
+
+  it("a broken file is reported once the fallback plays, without a toast", async () => {
+    useUi.setState({ toast: null });
+    const { video, hook } = await ready();
+    expect(hook.result.current.source()).toBe(`${V}/A.webm`);
+    fire(video, "error");
+    expect(await reports()).toEqual([]);
+    fire(video, "loadedmetadata");
+    expect(await reports()).toMatchObject([
+      { themeId: "a", type: "video", auto: true, source: `${V}/A.webm` },
+    ]);
+    expect(hook.result.current.source()).toBe(`${V}/A-NC.webm`);
+    expect(useUi.getState().toast).toBeNull();
+  });
+
+  it("AnimeThemes refusing for a while (503): the next opening that loads blames no file", async () => {
+    const { video } = await ready();
+    fire(video, "error");
+    const later = Date.now() + 10_000;
+    vi.spyOn(Date, "now").mockReturnValue(later);
+    fire(video, "loadedmetadata");
+    expect(await reports()).toEqual([]);
+  });
+
+  it("offline, or with the download cut: nothing", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const first = await ready();
+    fire(first.video, "error");
+    fire(first.video, "loadedmetadata");
+    expect(await reports()).toEqual([]);
+    online.mockReturnValue(true);
+    const { video } = await ready();
+    Object.defineProperty(video, "error", { value: { code: 2 }, configurable: true });
+    fire(video, "error");
+    fire(video, "loadedmetadata");
+    expect(await reports()).toEqual([]);
+  });
+
+  it("a source that only took too long: nothing", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { video } = await ready();
+    fire(video, "error");
+    act(() => vi.advanceTimersByTime(LOAD_TIMEOUT_MS + 1));
+    vi.useRealTimers();
+    const next = await ready();
+    fire(next.video, "loadedmetadata");
+    expect(await reports()).toEqual([]);
   });
 });

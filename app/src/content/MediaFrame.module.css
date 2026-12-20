@@ -1,5 +1,6 @@
 @layer components {
   .frame {
+    position: relative;
     display: grid;
     place-items: center;
     aspect-ratio: 16 / 9;
@@ -16,5 +17,17 @@
     display: block;
     border: 0;
     pointer-events: none;
+  }
+
+  /* Out of the grid: a portrait media would give its own height to the row. */
+  .whole {
+    position: absolute;
+    inset: 0;
+    object-fit: contain;
+  }
+
+  .clip {
+    position: relative;
+    aspect-ratio: 16 / 9;
   }
 }

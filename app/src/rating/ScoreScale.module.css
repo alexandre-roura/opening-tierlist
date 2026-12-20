@@ -1,0 +1,97 @@
+@layer components {
+  /* Each layout gives the sizes and colours: --cell, --cell-height, --gap, --pad, --thumb, --on-thumb. */
+  .scale {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(5, var(--cell, minmax(0, 1fr)));
+    gap: var(--gap);
+    padding: var(--pad, 0px);
+  }
+
+  /* The chosen score's background, shared by the five buttons: it glides from one to the other. */
+  .thumb {
+    position: absolute;
+    z-index: -1;
+    top: var(--pad, 0px);
+    bottom: var(--pad, 0px);
+    left: var(--pad, 0px);
+    width: calc((100% - 2 * var(--pad, 0px) - 4 * var(--gap)) / 5);
+    transform: translateX(calc(var(--at) * (100% + var(--gap))));
+    transition: transform 0.38s var(--spring);
+  }
+
+  .thumb::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--thumb-radius, var(--radius-control));
+    background: var(--thumb);
+    transition:
+      opacity 0.15s var(--ease),
+      transform 0.15s var(--ease);
+  }
+
+  .thumb[data-new]::before {
+    animation: thumb-in 0.38s var(--spring);
+  }
+
+  .thumb[data-off]::before {
+    opacity: 0;
+    transform: scale(0.7);
+    animation: none;
+  }
+
+  @keyframes thumb-in {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+
+  .scale button {
+    height: var(--cell-height);
+    border-radius: var(--thumb-radius, var(--radius-control));
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.18s var(--ease),
+      background-color 0.15s var(--ease),
+      border-color 0.18s var(--ease),
+      transform 0.15s var(--ease);
+  }
+
+  .scale button:active {
+    transform: scale(0.96);
+  }
+
+  .scale button[aria-checked="true"] {
+    color: var(--on-thumb);
+    border-color: transparent;
+  }
+
+  @media (hover: hover) {
+    .scale button:not([aria-checked="true"]):hover {
+      background: var(--cell-hover, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thumb,
+    .scale button {
+      transition: none;
+    }
+
+    .scale button:active {
+      transform: none;
+    }
+
+    .thumb[data-new]::before {
+      animation: none;
+    }
+
+    .thumb[data-off]::before {
+      transform: none;
+    }
+  }
+}

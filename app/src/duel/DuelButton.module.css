@@ -1,0 +1,52 @@
+@layer components {
+  .root {
+    position: relative;
+  }
+
+  /* Like the colour palette of the tier editor: a card surface, no shadow. */
+  .menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 25;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: max-content;
+    max-width: min(22rem, 70vw);
+    gap: var(--space-tight);
+    padding: var(--space-tight);
+    background: var(--color-card);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-surface);
+  }
+
+  .tier {
+    display: grid;
+    place-items: center;
+    min-width: var(--control);
+    min-height: var(--control);
+    padding: 0 0.6rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-control);
+    background: var(--c);
+    color: var(--color-tier-ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tier:hover {
+    filter: brightness(1.04);
+  }
+
+  /* On a phone, from the right edge of the board (the buttons' row): ten long labels still fit. */
+  @media (max-width: 860px) {
+    .root {
+      position: static;
+    }
+
+    .menu {
+      max-width: calc(100vw - 2rem);
+    }
+  }
+}

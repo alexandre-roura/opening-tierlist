@@ -38,6 +38,14 @@ export function suggestTier(scores: Scores, tiers: readonly TierDef[]): TierDef 
   return i === null ? null : (tiers[i] ?? null);
 }
 
+/**
+ * The note (average and suggested tier) is hidden until the five criteria are rated, or until the player asks for it
+ * (`asked`, « Afficher la note ») with at least one score.
+ */
+export function isRevealed(scores: Scores, asked: boolean): boolean {
+  return isComplete(scores) || (asked && average(scores) !== null);
+}
+
 /** Every criterion (1 to 5) has a score. */
 export function isComplete(scores: Scores): boolean {
   return ([1, 2, 3, 4, 5] as const).every((n) => typeof scores[n] === "number");
@@ -47,8 +55,8 @@ export function isComplete(scores: Scores): boolean {
 export type Verdict = { themeId: string; tier: Tier | null };
 
 /**
- * The tier whose letter pulses when the verdict goes from `prev` to `next`: the note just became complete, or a
- * complete note now points elsewhere. Never for another opening (one that arrives or is replayed already rated).
+ * The tier whose letter pulses when the verdict goes from `prev` to `next`: the note was just revealed, or a
+ * revealed note now points elsewhere. Never for another opening (one that arrives or is replayed already rated).
  */
 export function verdictPulse(prev: Verdict | null, next: Verdict): Tier | null {
   if (next.tier === null || prev === null || prev.themeId !== next.themeId) return null;

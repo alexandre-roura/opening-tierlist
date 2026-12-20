@@ -10,26 +10,45 @@ import {
   useState,
 } from "react";
 import type { Theme } from "../catalog/types";
+import { useFlags } from "../db/hooks";
 import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
+import { volumeAdjustable } from "../player/media";
+import type { Sound } from "../player/sound";
+import { RatingPanel } from "../rating/RatingPanel";
+import { ReportButton } from "../reports/ReportButton";
 import { useUi } from "../state/ui";
+import { pulse } from "../ui/motion";
+import { PlayPause } from "../ui/PlayPause";
 import { VideoActions } from "../youtubeMusic/VideoActions";
+import { keepReplayed, skipReviewed } from "./commands";
 import { FullscreenControls } from "./FullscreenControls";
 import styles from "./PlayerCard.module.css";
 import { usePreloadNext } from "./preload";
-import { RatingPopover } from "./RatingPopover";
 import { SeekBar } from "./SeekBar";
+import { MutedButton, useVolumeHint, VolumeHint } from "./SoundFeedback";
+import { useMediaSession } from "./useMediaSession";
 import { usePlayer } from "./usePlayer";
-import { useScreenTaps } from "./useScreenTaps";
+import { type Side, useScreenTaps } from "./useScreenTaps";
 
-/** What the page drives from the keyboard (Space, F and I), and where playback is (to come back to it). */
-export type PlayerControls = { toggle(): void; switchMode(): void; selectIntro(): void; position(): number };
+/** What the page drives from the keyboard, where playback is (to come back to it), and its volume. */
+export type PlayerControls = {
+  toggle(): void;
+  switchMode(): void;
+  selectIntro(): void;
+  position(): number;
+  /** The file playing. */
+  source(): string | undefined;
+  toggleMute(): void;
+  jump(side: Side): void;
+  /** False when ↑ and ↓ stay the page's: the card floats over the board being scrolled, or iOS (fixed volume). */
+  stepVolume(dir: 1 | -1): boolean;
+  /** The volume chosen here, 0 when muted: the duels start at it. */
+  volume(): number;
+};
 
 /** Replaying an already ranked opening: the tier it sits in, read live (rename, recolour, move). */
-export type ReplayInfo = { label: string; color: TierColor };
-
-/** How long a click on the screen waits for a second one (double-click: fullscreen). */
-export const DOUBLE_CLICK_MS = 250;
+export type ReplayInfo = { id: Tier; label: string; color: TierColor };
 
 const VERSIONS = [
   ["intro", "Intro"],
@@ -43,6 +62,8 @@ type Props = {
   clipLen?: number;
   /** The version a new opening starts in. */
   startMode?: Mode;
+  /** The stored volume and mute, read once: the player then owns them. */
+  sound?: Sound;
   /** Floating mode: only the video, the title, Lecture and Passer. The <video> element stays the same. */
   floating?: boolean;
   controls?: Ref<PlayerControls>;
@@ -52,6 +73,8 @@ type Props = {
   /** Plein écran : classer sans en sortir. */
   tiers?: readonly TierDef[];
   onRank?: (tier: Tier) => void;
+  /** In the Liste: the tiers to rank it in (`tier`, its own) take the place of « Passer ». */
+  listed?: { tier: Tier | null; onClose: () => void; onGame: () => void };
 };
 
 export function PlayerCard({
@@ -59,35 +82,74 @@ export function PlayerCard({
   onSkip,
   clipLen = 25,
   startMode = "clip",
+  sound,
   floating = false,
   controls,
   replay = null,
   onBack,
   tiers,
   onRank,
+  listed,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const youtubeRef = useRef<HTMLDivElement>(null);
-  const player = usePlayer(videoRef, theme, clipLen, startMode, youtubeRef);
+  const player = usePlayer(videoRef, theme, clipLen, startMode, youtubeRef, sound);
   const full = useFullscreen(screenRef, videoRef, player.onYoutube);
-  usePreloadNext(theme.id, startMode, clipLen);
+  usePreloadNext(videoRef, theme.id, startMode, clipLen, !replay && !listed);
   const mode = useUi((s) => s.mode);
   const playing = useUi((s) => s.playing);
   const videoError = useUi((s) => s.videoError);
   const ratingOpen = useUi((s) => s.ratingOpen);
+  // A review (the marked openings one after the other): Passer goes on to the next one. A marked opening can be kept
+  // in its tier with one button, unless its mark was just put.
+  const reviewing = useUi((s) => s.review !== null) && replay !== null;
+  const justMarked = useUi((s) => s.markedHere === theme.id);
+  const flagged = useFlags()?.has(theme.id) ?? false;
+  const keepable = replay !== null && (reviewing || (flagged && !justMarked));
+  const pass = reviewing ? () => void skipReviewed(theme.id).catch(console.error) : onSkip;
+  useMediaSession(theme, player, listed ? null : pass);
   const rateRef = useRef<HTMLButtonElement>(null);
+  const fullRateRef = useRef<HTMLButtonElement>(null);
   const ratingId = useId();
   const closeRating = useCallback(() => useUi.getState().setRatingOpen(false), []);
   // The notes belong to the opening on screen: another one (ranked, skipped, replayed) closes them, and so does
-  // leaving the page. They follow the card when it floats (above it then).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again (and closes) for each new opening
-  useEffect(() => closeRating, [theme.id, closeRating]);
+  // leaving the page, entering or leaving fullscreen (there, Escape does both at once).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again (and closes) for each of them
+  useEffect(() => closeRating, [theme.id, full.active, closeRating]);
   const rating = ratingOpen;
+  // Closed, the notes stay the time to play their way out, on the opening they were about. Not from one layout to
+  // the other (fullscreen).
+  const [notes, setNotes] = useState<{ themeId: string; full: boolean } | null>(null);
+  if (rating && (notes?.themeId !== theme.id || notes.full !== full.active))
+    setNotes({ themeId: theme.id, full: full.active });
+  const ratingPanel = notes?.full === full.active && (
+    <RatingPanel
+      key={notes.themeId}
+      id={ratingId}
+      themeId={notes.themeId}
+      tiers={tiers ?? []}
+      onClose={closeRating}
+      onRank={listed && onRank}
+      opener={full.active ? fullRateRef : rateRef}
+      fullscreen={full.active}
+      leaving={!rating}
+      onGone={() => setNotes(null)}
+    />
+  );
 
-  const { toggle, setMode, position, seekBy } = player;
-  const taps = useScreenTaps({ playing, toggle, seekBy });
-  const { show: showControls, hide: hideControls } = taps;
+  const { toggle, setMode, position, seekBy, stepVolume, toggleMute, volume } = player;
+  // « Signaler » ouvert : les contrôles de la vidéo ne s'effacent pas.
+  const [reporting, setReporting] = useState(false);
+  const taps = useScreenTaps({ playing: playing && !reporting, toggle, seekBy });
+  const { show: showControls, hide: hideControls, jump } = taps;
+  const { stamp: volumeStamp, show: showVolume } = useVolumeHint();
+  const [canVolume] = useState(volumeAdjustable);
+  const ownsArrows = canVolume && (!floating || full.active);
+  const switchSound = useCallback(() => {
+    toggleMute();
+    showVolume();
+  }, [toggleMute, showVolume]);
   // Fullscreen: the controls come up on entering it and at each mouse move or key; leaving it puts them away.
   useEffect(() => {
     if (!full.active) {
@@ -115,37 +177,58 @@ export function PlayerCard({
       switchMode: () => setMode(useUi.getState().mode === "clip" ? "full" : "clip"),
       selectIntro: () => setMode("intro"),
       position,
+      source: player.source,
+      toggleMute: switchSound,
+      jump: (side) => {
+        if (!useUi.getState().videoError) jump(side);
+      },
+      stepVolume: (dir) => {
+        if (!ownsArrows) return false;
+        stepVolume(dir);
+        showVolume();
+        return true;
+      },
+      volume: () => volume,
     }),
-    [toggle, setMode, position],
+    [toggle, setMode, position, switchSound, jump, stepVolume, showVolume, ownsArrows, volume, player.source],
   );
 
-  // A click on the screen waits for a possible second one: a double-click goes fullscreen without a pause blip.
+  // A click on the screen plays or pauses at once; the second one of a double-click takes it back, for fullscreen.
   // At the finger, the gestures of useScreenTaps replace the click and the double-click.
-  const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(clickTimer.current), []);
   const lastPointer = useRef("");
   const onScreenClick = (e: MouseEvent) => {
     if (lastPointer.current === "touch") return;
-    clearTimeout(clickTimer.current);
-    if (e.detail > 1) return;
-    if (e.detail === 0) toggle();
-    else clickTimer.current = setTimeout(toggle, DOUBLE_CLICK_MS);
+    if (e.detail <= 2) toggle();
   };
   const onScreenDoubleClick = () => {
     if (lastPointer.current === "touch") return;
-    clearTimeout(clickTimer.current);
     full.toggle();
   };
+
+  const report = (
+    <ReportButton
+      key={theme.id}
+      themeId={theme.id}
+      source={player.source}
+      onHold={setReporting}
+      fullscreen={full.active}
+    />
+  );
 
   // Children keep their positions in both modes (conditional slots, never a different wrapper): the same
   // <video> stays mounted, so nothing reloads or restarts.
   return (
-    <article className={floating ? `${styles.card} ${styles.floating}` : styles.card} data-drag-handle>
+    <article
+      className={`${styles.card} ${floating ? styles.floating : ""} ${listed ? styles.listed : ""}`}
+      data-drag-handle={listed ? undefined : true}
+      tabIndex={listed ? -1 : undefined}
+    >
       <div>
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users have the Lecture/Pause button */}
         {/* biome-ignore lint/a11y/noStaticElementInteractions: same */}
         <div
           className={styles.screen}
+          data-frame
           ref={screenRef}
           onClick={onScreenClick}
           onDoubleClick={onScreenDoubleClick}
@@ -168,9 +251,7 @@ export function PlayerCard({
           {videoError && <p className={styles.unavailable}>Vidéo indisponible</p>}
           {taps.shown && (
             <span className={styles.center}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {playing ? <path d="M8 5h3v14H8zM13 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
-              </svg>
+              <PlayPause icon={playing ? "pause" : "play"} />
             </span>
           )}
           {taps.seek && (
@@ -179,7 +260,12 @@ export function PlayerCard({
               {taps.seek.total} s
             </span>
           )}
-          {!floating && !full.active && <VideoActions theme={theme} shown={taps.shown} />}
+          {volumeStamp !== null && <VolumeHint key={volumeStamp} volume={player.volume} />}
+          {!floating && !full.active && (
+            <VideoActions theme={theme} shown={taps.shown || reporting}>
+              {report}
+            </VideoActions>
+          )}
           {full.active && (
             <FullscreenControls
               theme={theme}
@@ -189,18 +275,26 @@ export function PlayerCard({
               mode={mode}
               range={player.range}
               time={player.time}
-              volume={player.volume()}
+              volume={player.volume}
               onVolume={player.setVolume}
               onSeek={player.seekFrac}
               onToggle={toggle}
               onMode={setMode}
-              onSkip={replay ? (onBack ?? onSkip) : onSkip}
-              skipLabel={replay ? "Retour" : "Passer"}
+              onSkip={replay && !reviewing ? (onBack ?? onSkip) : pass}
+              skipLabel={listed || (replay && !reviewing) ? "Retour" : "Passer"}
+              onBack={reviewing ? onBack : undefined}
+              keepTier={keepable ? replay?.id : undefined}
               onExit={full.toggle}
               tiers={tiers}
               onRank={onRank}
+              actions={report}
+              rating={rating}
+              onRate={() => useUi.getState().setRatingOpen(!rating)}
+              rateRef={fullRateRef}
             />
           )}
+          {full.active && ratingPanel}
+          {player.volume === 0 && <MutedButton floating={floating} onUnmute={switchSound} />}
           {!floating && !full.active && full.available && (
             <button
               type="button"
@@ -228,7 +322,7 @@ export function PlayerCard({
         {replay && !floating && (
           <p className={styles.banner}>
             <span className={styles.bannerText}>
-              Réécoute · classé en{" "}
+              {reviewing ? "À revoir" : "Réécoute"} · classé en{" "}
               <span
                 className={styles.pastille}
                 style={{ "--c": `var(--tier-${replay.color})` } as CSSProperties}
@@ -241,22 +335,57 @@ export function PlayerCard({
             </button>
           </p>
         )}
-        <h1 className={styles.title}>{theme.song.title}</h1>
-        {!floating && <p className={styles.anime}>{theme.anime.titleFr ?? theme.anime.title}</p>}
-        <div className={styles.tools}>
-          <button type="button" onClick={toggle} className={replay && !floating ? styles.wide : undefined}>
+        {listed ? (
+          <div className={styles.listedHead}>
+            <h2 className={styles.title}>{theme.song.title}</h2>
+            <button type="button" className={styles.close} aria-label="Fermer" onClick={listed.onClose}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+        ) : (
+          <h1 className={styles.title}>{theme.song.title}</h1>
+        )}
+        {!floating && (
+          <p className={styles.anime}>
+            {theme.anime.titleFr ?? theme.anime.title}
+            {listed && ` ${theme.kind}${theme.sequence}`}
+          </p>
+        )}
+        {listed && (
+          <p className={styles.anime}>
+            {[[...new Set(theme.song.artists)].join(", "), theme.year].filter(Boolean).join(" · ")}
+          </p>
+        )}
+        <div className={styles.tools} data-reviewing={reviewing || undefined}>
+          {keepable && !floating && (
+            <button
+              type="button"
+              className={styles.keep}
+              onClick={() => void keepReplayed(theme.id).catch(console.error)}
+            >
+              Garder en {replay?.label}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={toggle}
+            className={listed || (replay && !reviewing && !floating) ? styles.wide : undefined}
+          >
             {playing ? "Pause" : "Lecture"}
           </button>
           {/* Replaying: Retour sits in the banner, or here in the floating card (which has no banner). */}
-          {!replay ? (
-            <button type="button" onClick={onSkip}>
+          {!listed && (!replay || reviewing) && (
+            <button type="button" onClick={pass}>
               Passer
             </button>
-          ) : floating ? (
+          )}
+          {replay && floating && (
             <button type="button" onClick={onBack}>
               Retour
             </button>
-          ) : null}
+          )}
           {!floating && (
             <button
               ref={rateRef}
@@ -273,7 +402,12 @@ export function PlayerCard({
           )}
           {!floating && (
             // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would bring its own box and legend
-            <div className={styles.versions} role="group" aria-label="Version">
+            <div
+              className={styles.versions}
+              role="group"
+              aria-label="Version"
+              style={{ "--at": VERSIONS.findIndex(([m]) => m === mode) } as CSSProperties}
+            >
               {VERSIONS.map(([m, label]) => (
                 <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
                   {label}
@@ -281,18 +415,34 @@ export function PlayerCard({
               ))}
             </div>
           )}
+          {listed && (
+            // biome-ignore lint/a11y/useSemanticElements: same as Version
+            <div className={styles.tiers} role="group" aria-label="Classer">
+              {tiers?.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  style={{ "--c": `var(--tier-${t.color})` } as CSSProperties}
+                  aria-label={`Classer en ${t.label}`}
+                  aria-pressed={t.id === listed.tier}
+                  onClick={(e) => {
+                    if (t.id !== listed.tier) pulse(e.currentTarget);
+                    onRank?.(t.id);
+                  }}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {listed && (
+            <button type="button" className={styles.keep} onClick={listed.onGame}>
+              Ouvrir dans la partie
+            </button>
+          )}
         </div>
       </div>
-      {rating && (
-        <RatingPopover
-          id={ratingId}
-          themeId={theme.id}
-          tiers={tiers ?? []}
-          onClose={closeRating}
-          opener={rateRef}
-          above={floating}
-        />
-      )}
+      {!full.active && ratingPanel}
     </article>
   );
 }

@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --color-paper: oklch(0.965 0.003 90);
   --color-card: oklch(0.995 0.002 90);
   --color-row: oklch(0.93 0.004 90);
@@ -19,11 +20,26 @@
   --tier-teal: oklch(0.84 0.09 190);
   --tier-lime: oklch(0.88 0.12 120);
   --tier-grey: oklch(0.86 0.01 90);
+  /* The fireworks (board/party): bright on the light paper as on the dark one. */
+  --spark-red: oklch(0.66 0.22 22);
+  --spark-orange: oklch(0.73 0.19 55);
+  --spark-yellow: oklch(0.8 0.17 88);
+  --spark-green: oklch(0.72 0.2 145);
+  --spark-blue: oklch(0.66 0.17 245);
+  --spark-violet: oklch(0.64 0.2 300);
+  --spark-pink: oklch(0.7 0.21 350);
+  --petal: oklch(0.85 0.08 355);
+  --color-night: oklch(0.14 0.04 275 / 0.82);
   --color-screen: #000000;
   --color-tile-fallback: oklch(0.85 0.004 90);
   --color-veil: oklch(0 0 0 / 0.78);
   --color-on-media: oklch(1 0 0);
   --color-on-media-dim: oklch(1 0 0 / 0.3);
+  /* Frosted panel over the video (the notes in fullscreen): its fill, its border and quiet buttons. */
+  --color-glass: oklch(0 0 0 / 0.55);
+  --color-glass-line: oklch(1 0 0 / 0.14);
+  /* The light that crosses the tier's pastille when the note is revealed. */
+  --color-glint: oklch(1 0 0 / 0.65);
   --color-hole-fill: oklch(0.2 0 0 / 0.08);
   --color-hole-line: oklch(0.2 0 0 / 0.35);
   --color-toast-action: oklch(1 0 0 / 0.14);
@@ -44,10 +60,28 @@
   --space-card-gap: 1.5rem;
   --space-section: 2.25rem;
 
+  /* What a finger presses: 44px, whatever the root size. --control: the height of buttons and fields, 2.5rem with a
+     mouse, --touch at the finger. */
+  --touch: 44px;
+  --control: 2.5rem;
+
   --shadow-float: 0 20px 40px -18px oklch(0.2 0 0 / 0.4);
   --shadow-lift: 0 24px 48px -16px oklch(0.2 0 0 / 0.45);
+  --shadow-pill: drop-shadow(0 1px 1.5px oklch(0.2 0 0 / 0.22));
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The notes' moves: a light spring (4 % past the mark), a livelier one for the tier's pastille (19 %: 0.4 → 1.12
+     → 1), and a steady stroke for the radar's outline. The springs are real ones where linear() exists (below). */
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-through: cubic-bezier(0.45, 0.05, 0.25, 1);
+
+  /* The reveal of the note, one beat after the other: the outline draws itself (from 0), the pastille lands, the
+     average counts (COUNT_DELAY_MS, the same), then « Classer en X ». The board's ring beats as the pastille lands. */
+  --reveal-draw: 0.8s;
+  --reveal-pastille: 0.35s;
+  --reveal-average: 0.55s;
+  --reveal-rank: 0.95s;
   --tile: 5.5rem;
   --tier-col: 5.5rem;
 
@@ -59,9 +93,113 @@
   --float-h-mobile: calc(var(--float-video-mobile) * 9 / 16 + 2 * var(--float-pad) + 2px);
 }
 
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(
+      0,
+      0.04,
+      0.139,
+      0.268,
+      0.408,
+      0.543,
+      0.666,
+      0.771,
+      0.857,
+      0.924,
+      0.973,
+      1.007,
+      1.029,
+      1.041,
+      1.046,
+      1.045,
+      1.042,
+      1.036,
+      1.03,
+      1.023,
+      1.017,
+      1.012,
+      1.008,
+      1.005,
+      1.002,
+      1,
+      0.999,
+      0.998,
+      1
+    );
+    --spring-pop: linear(
+      0,
+      0.093,
+      0.31,
+      0.571,
+      0.815,
+      1.006,
+      1.13,
+      1.188,
+      1.193,
+      1.163,
+      1.116,
+      1.064,
+      1.02,
+      0.988,
+      0.969,
+      0.962,
+      0.964,
+      0.971,
+      0.981,
+      0.991,
+      0.999,
+      1.004,
+      1.007,
+      1.008,
+      1.007,
+      1.005,
+      1.003,
+      1.001,
+      1
+    );
+  }
+}
+
 @media (max-width: 860px) {
   :root {
     --tile: 4rem;
     --tier-col: 3.5rem;
   }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: var(--touch);
+  }
+}
+
+/* Night: the page takes the tone of ink, the writing that of paper. Same hue (90), same roles; the video stays the
+   blackest surface. The tiers keep their hues, about 10 % darker, under the same tier ink. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(0.19 0.005 90);
+  --color-card: oklch(0.23 0.005 90);
+  --color-row: oklch(0.27 0.006 90);
+  --color-row-over: oklch(0.32 0.007 90);
+  --color-hairline: oklch(0.35 0.006 90);
+  --color-ink: oklch(0.93 0.006 90);
+  --color-ink-hover: oklch(0.84 0.006 90);
+  --color-mute: oklch(0.62 0.008 90);
+  --tier-red: oklch(0.666 0.129 22);
+  --tier-orange: oklch(0.729 0.12 60);
+  --tier-yellow: oklch(0.801 0.12 94);
+  --tier-green: oklch(0.765 0.12 145);
+  --tier-blue: oklch(0.72 0.083 235);
+  --tier-violet: oklch(0.702 0.092 300);
+  --tier-pink: oklch(0.738 0.092 350);
+  --tier-teal: oklch(0.756 0.083 190);
+  --tier-lime: oklch(0.792 0.11 122);
+  --tier-grey: oklch(0.774 0.009 90);
+  --color-tile-fallback: oklch(0.34 0.005 90);
+  --color-hole-fill: oklch(0.95 0 0 / 0.08);
+  --color-hole-line: oklch(0.95 0 0 / 0.42);
+  --color-toast-action: oklch(0.2 0 0 / 0.1);
+  --color-backdrop: oklch(0.08 0.004 90 / 0.62);
+  --shadow-float: 0 20px 40px -14px oklch(0 0 0 / 0.7);
+  --shadow-lift: 0 24px 48px -12px oklch(0 0 0 / 0.75);
 }

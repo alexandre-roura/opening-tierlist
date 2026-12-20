@@ -1,8 +1,11 @@
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useState } from "react";
 import type { Theme } from "../catalog/types";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode, Range } from "../player/clip";
 import { volumeAdjustable } from "../player/media";
+import { pulse } from "../ui/motion";
+import { PlayPause } from "../ui/PlayPause";
+import { FlagButton } from "./FlagButton";
 import styles from "./FullscreenControls.module.css";
 import { SeekBar } from "./SeekBar";
 
@@ -18,7 +21,7 @@ type Props = {
   idle: boolean;
   /** Ils viennent d'apparaître au doigt : visibles mais pas encore actifs. */
   waking?: boolean;
-  /** Volume de départ, de 0 à 1. */
+  /** Volume choisi, de 0 à 1 (0 en sourdine). */
   volume: number;
   onVolume: (v: number) => void;
   playing: boolean;
@@ -31,9 +34,19 @@ type Props = {
   onSkip: () => void;
   /** « Passer », ou « Retour » pendant une réécoute. */
   skipLabel?: string;
+  /** Pendant une revue : « Passer » enchaîne, et « Retour » a son propre bouton. */
+  onBack?: () => void;
+  /** Le tier où garder l'opening réécouté : sa case est cerclée. */
+  keepTier?: Tier;
   onExit: () => void;
   tiers?: readonly TierDef[];
   onRank?: (tier: Tier) => void;
+  /** Commandes rares, en haut à droite. */
+  actions?: ReactNode;
+  /** « Noter » : ouvre ou ferme les notes, à côté de la vidéo. */
+  rating?: boolean;
+  onRate?: () => void;
+  rateRef?: Ref<HTMLButtonElement>;
 };
 
 /**
@@ -41,16 +54,10 @@ type Props = {
  * passer et classer dans un tier. Ils s'effacent après un moment sans geste et reviennent au moindre geste.
  */
 export function FullscreenControls(p: Props) {
-  const [volume, setVolume] = useState(p.volume);
   // iOS: the volume is read-only (hardware buttons), a slider would do nothing.
   const [canVolume] = useState(volumeAdjustable);
 
   const skipLabel = p.skipLabel ?? "Passer";
-
-  const changeVolume = (v: number) => {
-    setVolume(v);
-    p.onVolume(v);
-  };
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: stops clicks on the controls from toggling playback
@@ -63,8 +70,11 @@ export function FullscreenControls(p: Props) {
       onDoubleClick={(e) => e.stopPropagation()}
     >
       <div className={styles.top} data-controls>
-        <p className={styles.title}>{p.theme.song.title}</p>
-        <p className={styles.anime}>{p.theme.anime.titleFr ?? p.theme.anime.title}</p>
+        <div className={styles.names}>
+          <p className={styles.title}>{p.theme.song.title}</p>
+          <p className={styles.anime}>{p.theme.anime.titleFr ?? p.theme.anime.title}</p>
+        </div>
+        {p.actions}
       </div>
       <div className={styles.bottom} data-controls data-no-drag>
         <SeekBar range={p.range} time={p.time} onSeek={p.onSeek} />
@@ -75,9 +85,7 @@ export function FullscreenControls(p: Props) {
             aria-label={p.playing ? "Pause" : "Lecture"}
             onClick={p.onToggle}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {p.playing ? <path d="M8 5h3v14H8zM13 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
-            </svg>
+            <PlayPause icon={p.playing ? "pause" : "play"} />
           </button>
           <button type="button" className={styles.icon} aria-label={skipLabel} onClick={p.onSkip}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -88,6 +96,14 @@ export function FullscreenControls(p: Props) {
               )}
             </svg>
           </button>
+          {p.onBack && (
+            <button type="button" className={styles.icon} aria-label="Retour" onClick={p.onBack}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19 12H6M11 6l-6 6 6 6" className={styles.stroke} />
+              </svg>
+            </button>
+          )}
+          <FlagButton themeId={p.theme.id} className={`${styles.icon} ${styles.flag}`} />
           {/* biome-ignore lint/a11y/useSemanticElements: a <fieldset> would bring its own box and legend */}
           <div className={styles.group} role="group" aria-label="Version">
             {VERSIONS.map(([m, label]) => (
@@ -96,6 +112,19 @@ export function FullscreenControls(p: Props) {
               </button>
             ))}
           </div>
+          {p.onRate && (
+            <button
+              ref={p.rateRef}
+              type="button"
+              className={styles.rate}
+              aria-expanded={p.rating ?? false}
+              aria-haspopup="dialog"
+              aria-keyshortcuts="N"
+              onClick={p.onRate}
+            >
+              Noter
+            </button>
+          )}
           {canVolume && (
             <input
               className={styles.volume}
@@ -103,9 +132,11 @@ export function FullscreenControls(p: Props) {
               min={0}
               max={1}
               step={0.05}
-              value={volume}
+              value={p.volume}
               aria-label="Volume"
-              onChange={(e) => changeVolume(Number(e.currentTarget.value))}
+              aria-keyshortcuts="ArrowUp ArrowDown"
+              title="Volume (↑ ↓)"
+              onChange={(e) => p.onVolume(Number(e.currentTarget.value))}
             />
           )}
           {p.tiers && p.onRank && (
@@ -117,8 +148,12 @@ export function FullscreenControls(p: Props) {
                   type="button"
                   className={styles.tier}
                   style={{ "--c": `var(--tier-${t.color})` } as CSSProperties}
-                  aria-label={`Classer en ${t.label}`}
-                  onClick={() => p.onRank?.(t.id)}
+                  aria-label={`${t.id === p.keepTier ? "Garder" : "Classer"} en ${t.label}`}
+                  data-keep={t.id === p.keepTier || undefined}
+                  onClick={(e) => {
+                    pulse(e.currentTarget);
+                    p.onRank?.(t.id);
+                  }}
                 >
                   {t.label}
                 </button>

@@ -64,8 +64,8 @@
   .close {
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--control);
+    height: var(--control);
     border-radius: var(--radius-control);
     color: var(--color-ink);
   }
@@ -75,7 +75,7 @@
   }
 
   .search {
-    min-height: 2.25rem;
+    min-height: var(--control);
     width: 10rem;
     padding: 0 0.6rem;
     border: 1px solid var(--color-hairline);
@@ -97,6 +97,7 @@
     padding: 0.7rem 1rem;
     border-bottom: 1px solid var(--color-hairline);
     cursor: pointer;
+    transition: color 0.15s var(--ease);
   }
 
   .row:last-child {

@@ -31,18 +31,23 @@
     translate: 0 -50%;
     border-radius: var(--radius-pill);
     background: var(--color-hairline);
+    transition: height 0.15s var(--ease);
   }
 
-  /* Au doigt : la zone de toucher dépasse la barre (2.75rem de haut, 44px). */
+  /* La zone à viser dépasse la barre, plus encore au doigt (--touch, 44px). */
+  .track::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2rem;
+    translate: 0 -50%;
+  }
+
   @media (pointer: coarse) {
     .track::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 2.75rem;
-      translate: 0 -50%;
+      height: var(--touch);
     }
   }
 
@@ -55,32 +60,50 @@
     border-radius: var(--radius-pill);
     background: var(--color-ink);
     width: calc(var(--p, 0) * 100%);
+    transition: height 0.15s var(--ease);
   }
 
   .knob {
     position: absolute;
     top: 50%;
     left: calc(var(--p, 0) * 100%);
-    width: 12px;
-    height: 12px;
+    width: 4px;
+    height: 18px;
+    /* jamais `transform` à côté de `translate` : la compression du CSS jette alors `translate` */
     translate: -50% -50%;
-    border-radius: 50%;
+    scale: 1 0;
+    border-radius: var(--radius-pill);
     background: var(--color-ink);
-    transform: scale(0);
-    transition: transform 0.15s var(--ease);
+    transition: scale 0.15s var(--ease);
+  }
+
+  /* Le temps visé, au-dessus du pointeur, tenu dans la barre. */
+  .aim {
+    position: absolute;
+    bottom: calc(100% + 0.1rem);
+    left: clamp(1.4rem, var(--aim, 0) * 100%, 100% - 1.4rem);
+    translate: -50% 0;
+    padding: 0.15rem 0.4rem;
+    border-radius: var(--radius-ghost-small);
+    background: var(--color-veil);
+    color: var(--color-on-media);
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
   }
 
   .track:hover .knob,
   .track[data-active] .knob,
   .track:focus-visible .knob {
-    transform: scale(1);
+    scale: 1;
   }
 
   .track:hover::before,
   .track[data-active]::before,
   .track:hover .fill,
   .track[data-active] .fill {
-    height: 6px;
+    height: 8px;
   }
 
   .track:focus-visible {
@@ -90,6 +113,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .track::before,
+    .fill,
     .knob {
       transition: none;
     }

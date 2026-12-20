@@ -1,0 +1,86 @@
+@layer components {
+  .dialog {
+    margin: auto;
+    padding: 0;
+    width: min(26rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    background: var(--color-card);
+    color: var(--color-ink);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-float);
+  }
+
+  .dialog::backdrop {
+    background: var(--color-backdrop);
+  }
+
+  .dialog[open] {
+    animation: enter 0.3s var(--ease);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 0.35rem 0.35rem 1rem;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--control);
+    height: var(--control);
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+  }
+
+  .close:hover {
+    background: var(--color-row);
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  /* Two answers to one question: same size, same corners; only the fill tells the primary one. */
+  .choices > button {
+    min-height: 3rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-surface);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dialog[open] {
+      animation: fade 0.2s linear;
+    }
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.98);
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

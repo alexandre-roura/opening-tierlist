@@ -1,0 +1,6 @@
+@layer components {
+  .action {
+    display: grid;
+    padding: 1rem;
+  }
+}

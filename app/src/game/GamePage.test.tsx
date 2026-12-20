@@ -7,6 +7,7 @@ import type { Catalog, Theme } from "../catalog/types";
 import { CRITERIA } from "../content/media";
 import { setCatalog } from "../db/actions";
 import { db } from "../db/db";
+import { EVENING_GAP_MS } from "../domain/evening";
 import { saveSetting } from "../settings/settings";
 import { useUi } from "../state/ui";
 import { RouteError } from "../ui/RouteError";
@@ -77,6 +78,7 @@ const tilesOf = (container: HTMLElement, tier: string) =>
   container.querySelectorAll(`[data-tier="${tier}"] [data-theme-id]`);
 
 beforeEach(async () => {
+  localStorage.clear();
   await db.delete();
   await db.open();
   setCatalog(loadCatalog(fixture));
@@ -89,8 +91,11 @@ beforeEach(async () => {
     drag: null,
     editingTiers: false,
     replay: null,
+    review: null,
+    markedHere: null,
     returning: null,
     ratingOpen: false,
+    noteShownFor: null,
   });
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
@@ -157,6 +162,71 @@ describe("GamePage", () => {
     fireEvent.keyDown(document.body, { key: "6" });
     expect(await screen.findByText(`« ${title} » en Pépites`)).toBeInTheDocument();
     await waitFor(() => expect(tilesOf(container, "t-new")).toHaveLength(1));
+  });
+
+  it("Ctrl+Shift+Z ranks again and brings the same next opening", async () => {
+    const { container } = renderGame();
+    const { current } = await rankWith(container, "2", "A");
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(0));
+    await screen.findByText("Annulé");
+    fireEvent.keyDown(document.body, { key: "Z", ctrlKey: true, shiftKey: true });
+    await screen.findByText("Rétabli");
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(1));
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+  });
+
+  it("a redo that fails shows « Rétablissement impossible »", async () => {
+    renderGame();
+    await currentTitle();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const tx = vi.spyOn(db, "transaction").mockRejectedValueOnce(new Error("bloquée"));
+    fireEvent.keyDown(document.body, { key: "y", ctrlKey: true });
+    expect(await screen.findByText("Rétablissement impossible")).toBeInTheDocument();
+    tx.mockRestore();
+    error.mockRestore();
+  });
+
+  it("redo while another opening is replayed: the replay goes on, the way back is the next opening", async () => {
+    const { container } = renderGame();
+    const { ranked: replayed } = await rankWith(container, "1", "S");
+    const { ranked, current } = await rankWith(container, "2", "A");
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    await waitFor(async () => expect(await currentTitle()).toBe(ranked));
+    await clickTile(container, "S", replayed);
+    fireEvent.keyDown(document.body, { key: "y", ctrlKey: true });
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(1));
+    expect(await currentTitle()).toBe(replayed);
+    expect(useUi.getState().replay).not.toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+  });
+
+  it("undo then redo of the rank of the opening replayed: back to the game, on the next opening", async () => {
+    const { container } = renderGame();
+    const { ranked, current } = await rankWith(container, "2", "A");
+    await clickTile(container, "A", ranked);
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(useUi.getState().replay).toBeNull());
+    await waitFor(async () => expect(await currentTitle()).toBe(ranked));
+    fireEvent.keyDown(document.body, { key: "y", ctrlKey: true });
+    await waitFor(async () => expect(await currentTitle()).toBe(current));
+    expect(useUi.getState().replay).toBeNull();
+    expect(tilesOf(container, "A")).toHaveLength(1);
+  });
+
+  it("redo of a move follows the replayed opening", async () => {
+    const { container } = renderGame();
+    const { ranked } = await rankWith(container, "2", "A");
+    await clickTile(container, "A", ranked);
+    fireEvent.keyDown(document.body, { key: "3" });
+    await waitFor(() => expect(tilesOf(container, "B")).toHaveLength(1));
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(tilesOf(container, "A")).toHaveLength(1));
+    fireEvent.keyDown(document.body, { key: "y", ctrlKey: true });
+    await waitFor(() => expect(tilesOf(container, "B")).toHaveLength(1));
+    await waitFor(() => expect(screen.getByText(/^Réécoute/).parentElement).toHaveTextContent("B"));
+    expect(await currentTitle()).toBe(ranked);
   });
 
   it("a Ctrl+Z that fails shows « Annulation impossible », as the toast's button", async () => {
@@ -490,6 +560,29 @@ describe("GamePage: replay a ranked opening", () => {
     expect(tilesOf(container, "A")[0]).not.toHaveAttribute("data-replaying");
   });
 
+  it("asked by the Liste: opens on the replay, then forgets the request; Retour plays the current one", async () => {
+    const placed = { tier: "B", order: "a0", snapshot: { song: "x", anime: "x", thumb: "x" } };
+    await db.placements.put({ themeId: "T2-OP1", ...placed });
+    const { router } = renderGame({ replay: "T2-OP1" }, true);
+    expect(await currentTitle()).toBe("Song T2-OP1");
+    expect(banner()).toHaveTextContent("Réécoute · classé en B");
+    expect(router.state.location.state).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retour à la partie" }));
+    await waitFor(async () => expect(await currentTitle()).not.toBe("Song T2-OP1"));
+    expect(screen.getByRole("button", { name: "Passer" })).toBeInTheDocument();
+    expect(await db.placements.count()).toBe(1);
+  });
+
+  it("asked by the Liste for an opening not ranked any more, or unknown: the game, no replay", async () => {
+    for (const replay of ["T2-OP1", "retiré-OP1"]) {
+      const { unmount } = renderGame({ replay });
+      expect(titles).toContain(await currentTitle());
+      await waitFor(() => expect(useUi.getState().replay).toBeNull());
+      expect(screen.queryByText(/^Réécoute/)).toBeNull();
+      unmount();
+    }
+  });
+
   it("ArrowRight ends replay without skipping", async () => {
     const { container } = renderGame();
     const { current } = await replayAfterRank(container, "2", "A");
@@ -573,7 +666,9 @@ describe("GamePage: notes", () => {
   const radio = (criterion: string, score: string) =>
     within(screen.getByRole("radiogroup", { name: criterion })).getByRole("radio", { name: score });
 
-  it("Noter opens the notes; the suggestion marks its tier letter and stays once closed", async () => {
+  const showNote = () => fireEvent.click(screen.getByRole("button", { name: "Afficher la note" }));
+
+  it("Noter opens the notes; the revealed suggestion marks its tier letter and stays once closed", async () => {
     renderGame();
     await currentTitle();
     const noter = screen.getByRole("button", { name: "Noter" });
@@ -582,8 +677,11 @@ describe("GamePage: notes", () => {
     expect(noter).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("dialog", { name: "Notes" })).toBeInTheDocument();
 
-    fireEvent.click(radio("La musicalité", "4"));
-    fireEvent.click(radio("Le visuel", "4"));
+    fireEvent.click(radio("Musicalité", "4"));
+    fireEvent.click(radio("Visuel", "4"));
+    await waitFor(async () => expect((await db.ratings.toArray())[0]?.scores).toEqual({ 1: 4, 4: 4 }));
+    expect(screen.queryByRole("button", { name: /suggéré/ })).toBeNull();
+    showNote();
     expect(await screen.findByRole("button", { name: "Classer en A (suggéré)" })).toHaveAttribute(
       "data-suggested",
     );
@@ -601,14 +699,13 @@ describe("GamePage: notes", () => {
     await currentTitle();
     fireEvent.click(screen.getByRole("button", { name: "Noter" }));
     const [last, ...first] = [...CRITERIA].reverse();
-    for (const c of first) fireEvent.click(radio(c.title, "4"));
-    // four of five: the letter is suggested, it does not pulse yet
-    const a = await screen.findByRole("button", { name: "Classer en A (suggéré)" });
+    for (const c of first) fireEvent.click(radio(c.short, "4"));
+    // four of five: nothing on the board hints at the note yet
     await waitFor(async () =>
       expect(Object.keys((await db.ratings.toArray())[0]?.scores ?? {})).toHaveLength(4),
     );
-    expect(a).not.toHaveAttribute("data-pulse");
-    fireEvent.click(radio(last?.title ?? "", "4"));
+    expect(screen.queryByRole("button", { name: /suggéré/ })).toBeNull();
+    fireEvent.click(radio(last?.short ?? "", "4"));
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Classer en A (suggéré)" })).toHaveAttribute("data-pulse"),
     );
@@ -620,11 +717,11 @@ describe("GamePage: notes", () => {
           "data-pulse",
         ),
       {
-        timeout: 2000,
+        timeout: 3000,
       },
     );
     // the note points elsewhere while complete: it pulses again, on the new tier
-    fireEvent.click(radio(last?.title ?? "", "1"));
+    fireEvent.click(radio(last?.short ?? "", "1"));
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Classer en B (suggéré)" })).toHaveAttribute("data-pulse"),
     );
@@ -640,8 +737,8 @@ describe("GamePage: notes", () => {
     const pause = vi.mocked(HTMLMediaElement.prototype.pause);
     const before = pause.mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "Noter" }));
-    fireEvent.click(radio("Les émotions", "5"));
-    await waitFor(() => expect(radio("Les émotions", "5")).toHaveAttribute("aria-checked", "true"));
+    fireEvent.click(radio("Émotions", "5"));
+    await waitFor(() => expect(radio("Émotions", "5")).toHaveAttribute("aria-checked", "true"));
     expect(pause.mock.calls.length).toBe(before);
     expect(useUi.getState().playing).toBe(true);
   });
@@ -652,9 +749,9 @@ describe("GamePage: notes", () => {
     fireEvent.keyDown(document.body, { key: "n" });
     const dialog = screen.getByRole("dialog", { name: "Notes" });
     // the focus goes to the first criterion: « 2 » rates it
-    await waitFor(() => expect(document.activeElement).toBe(radio("La musicalité", "1")));
+    await waitFor(() => expect(document.activeElement).toBe(radio("Musicalité", "1")));
     fireEvent.keyDown(document.activeElement as Element, { key: "2", code: "Digit2" });
-    await waitFor(() => expect(radio("La musicalité", "2")).toHaveAttribute("aria-checked", "true"));
+    await waitFor(() => expect(radio("Musicalité", "2")).toHaveAttribute("aria-checked", "true"));
     expect(tilesOf(container, "A")).toHaveLength(0);
     fireEvent.keyDown(document.activeElement as Element, { key: "n" });
     expect(dialog).not.toBeInTheDocument();
@@ -666,7 +763,8 @@ describe("GamePage: notes", () => {
     const { container } = renderGame();
     const title = await currentTitle();
     fireEvent.click(screen.getByRole("button", { name: "Noter" }));
-    fireEvent.click(radio("La musicalité", "1"));
+    fireEvent.click(radio("Musicalité", "1"));
+    showNote();
     await screen.findByRole("button", { name: "Classer en D (suggéré)" });
 
     fireEvent.click(screen.getByRole("button", { name: "Classer en B" }));
@@ -679,7 +777,7 @@ describe("GamePage: notes", () => {
     await clickTile(container, "B", title);
     expect(await screen.findByRole("button", { name: "Déplacer en D (suggéré)" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Noter" }));
-    await waitFor(() => expect(radio("La musicalité", "1")).toHaveAttribute("aria-checked", "true"));
+    await waitFor(() => expect(radio("Musicalité", "1")).toHaveAttribute("aria-checked", "true"));
   });
 
   it("Escape closes the notes before it ends a replay", async () => {
@@ -692,5 +790,207 @@ describe("GamePage: notes", () => {
     expect(useUi.getState().replay).not.toBeNull();
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(useUi.getState().replay).toBeNull();
+  });
+});
+
+describe("GamePage, a new evening", () => {
+  const placed = (themeId: string, placedAt?: number) => ({
+    themeId,
+    tier: "S",
+    order: `a${themeId[1]}`,
+    snapshot: { song: `Song ${themeId}`, anime: "x", thumb: "" },
+    ...(placedAt === undefined ? {} : { placedAt }),
+  });
+  /** T1 then T2 ranked, the last one `ago` milliseconds ago. */
+  async function ranked(ago: number) {
+    const at = Date.now() - ago;
+    const rows = [placed("T1-OP1", at - 1000), placed("T2-OP1", at)];
+    await db.placements.bulkPut(rows);
+    await db.journal.bulkAdd(
+      rows.map(({ themeId, tier, order, placedAt = 0 }) => ({
+        id: themeId,
+        action: themeId,
+        at: placedAt,
+        kind: "rank" as const,
+        themeId,
+        from: null,
+        to: { tier, order, placedAt },
+      })),
+    );
+  }
+  const resume = () => screen.findByRole("button", { name: "Reprendre" });
+  const inGame = () => screen.findByRole("button", { name: "Passer" });
+  const noScreen = () => expect(screen.queryByRole("button", { name: "Reprendre" })).toBeNull();
+
+  it("shows the last ranked openings, no video, and nothing of the one that waits", async () => {
+    await ranked(EVENING_GAP_MS);
+    const { container } = renderGame(null, true);
+    await resume();
+    expect(
+      [...container.querySelectorAll("[data-theme-id]")].map((t) => t.getAttribute("data-theme-id")),
+    ).toEqual(["T2-OP1", "T1-OP1"]);
+    expect(container.querySelector("video")).toBeNull();
+    expect(container.innerHTML).not.toMatch(/T[34]-OP1/);
+  });
+
+  it("ignores the game's keys, then resumes with Enter or Space", async () => {
+    for (const key of ["Enter", " "]) {
+      localStorage.clear();
+      await db.placements.clear();
+      await db.journal.clear();
+      await ranked(EVENING_GAP_MS);
+      const before = await db.meta.get("queue");
+      const { unmount } = renderGame();
+      await resume();
+      for (const k of ["s", "1", "ArrowRight", "n", "f", "i", "Escape"])
+        fireEvent.keyDown(document.body, { key: k });
+      fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+      await act(async () => {});
+      await resume();
+      expect(await db.journal.count()).toBe(2);
+      if (before) expect(await db.meta.get("queue")).toEqual(before);
+      fireEvent.keyDown(document.body, { key });
+      await inGame();
+      noScreen();
+      unmount();
+    }
+  });
+
+  it("does not come back in the same evening, even when nothing was ranked since", async () => {
+    await ranked(EVENING_GAP_MS * 5);
+    const first = renderGame();
+    fireEvent.click(await resume());
+    await inGame();
+    first.unmount();
+    renderGame();
+    await inGame();
+    noScreen();
+  });
+
+  it("comes back when it was left without resuming", async () => {
+    await ranked(EVENING_GAP_MS);
+    const first = renderGame(null, true);
+    await resume();
+    first.unmount();
+    renderGame(null, true);
+    await resume();
+  });
+
+  it("stays away: first visit, recent action, edit request, nothing left to play", async () => {
+    const first = renderGame();
+    await inGame();
+    noScreen();
+    first.unmount();
+
+    localStorage.clear();
+    await ranked(EVENING_GAP_MS - 60_000);
+    const second = renderGame();
+    await inGame();
+    noScreen();
+    second.unmount();
+
+    localStorage.clear();
+    await db.journal.clear();
+    await ranked(EVENING_GAP_MS);
+    const third = renderGame({ editTiers: true });
+    await screen.findByRole("button", { name: "Terminé" });
+    noScreen();
+    third.unmount();
+
+    localStorage.clear();
+    await db.placements.bulkPut([placed("T3-OP1", 1), placed("T4-OP1", 1)]);
+    renderGame();
+    await screen.findByText("Tout est classé pour l'instant");
+    noScreen();
+  });
+
+  it("without any date, goes straight to the game", async () => {
+    await db.placements.bulkPut([placed("T1-OP1"), placed("T2-OP1")]);
+    renderGame();
+    await inGame();
+    noScreen();
+  });
+
+  it("keeps an opening removed from the catalogue", async () => {
+    await ranked(EVENING_GAP_MS);
+    await db.placements.put({ ...placed("T9-OP1", Date.now() - EVENING_GAP_MS), tier: "A" });
+    renderGame();
+    await resume();
+    expect(screen.getByRole("img", { name: /Song T9-OP1.*retiré du catalogue/ })).toBeInTheDocument();
+  });
+
+  it("comes back on a tab left open, unless an opening is playing", async () => {
+    await ranked(60_000);
+    renderGame();
+    await inGame();
+    const later = Date.now() + EVENING_GAP_MS;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(later);
+    try {
+      act(() => useUi.setState({ playing: true }));
+      fireEvent.focus(window);
+      noScreen();
+      act(() => useUi.setState({ playing: false }));
+      fireEvent.focus(window);
+      await resume();
+    } finally {
+      clock.mockRestore();
+    }
+  });
+});
+
+describe("GamePage: à revoir", () => {
+  const card = () => screen.getByRole("heading", { level: 1 });
+  const reviewButton = () => screen.findByRole("button", { name: "Réécouter les openings à revoir" });
+
+  it("V marks the opening on screen, which keeps its mark once ranked", async () => {
+    const { container } = renderGame();
+    const title = await currentTitle();
+    fireEvent.keyDown(document.body, { key: "v" });
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "À revoir" })).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(screen.getByText(`« ${title} » à revoir`)).toBeInTheDocument();
+    // Not ranked yet: nothing to replay.
+    expect(screen.queryByRole("button", { name: "Réécouter les openings à revoir" })).toBeNull();
+    fireEvent.keyDown(document.body, { key: "3" });
+    await waitFor(() => expect(tilesOf(container, "B")[0]).toHaveAttribute("data-flagged"));
+    expect(await reviewButton()).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "À revoir" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("reviews one after the other: → keeps the mark, Garder takes it off, then back to the game", async () => {
+    const { container } = renderGame();
+    const marked: string[] = [];
+    for (const n of [1, 2]) {
+      marked.push(await currentTitle());
+      fireEvent.keyDown(document.body, { key: "v" });
+      fireEvent.keyDown(document.body, { key: "3" });
+      await waitFor(() => expect(tilesOf(container, "B")).toHaveLength(n));
+      await waitFor(() => expect(card()).not.toHaveTextContent(marked[n - 1] as string));
+    }
+    const current = await currentTitle();
+    fireEvent.click(await reviewButton());
+    await waitFor(() => expect(card()).toHaveTextContent(marked[0] as string));
+    expect(screen.getByText(/^À revoir · classé en/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Réécouter les openings à revoir" })).toBeNull();
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    await waitFor(() => expect(card()).toHaveTextContent(marked[1] as string));
+    fireEvent.click(await screen.findByRole("button", { name: "Garder en B" }));
+    await waitFor(() => expect(card()).toHaveTextContent(current));
+    await waitFor(() => expect(container.querySelectorAll("[data-flagged]")).toHaveLength(1));
+    expect(tilesOf(container, "B")).toHaveLength(2);
+    expect(await db.skipped.count()).toBe(0);
+  });
+
+  it("a replay of an opening marked on the spot offers no Garder; one marked before does", async () => {
+    const { container } = renderGame();
+    await replayAfterRank(container, "2", "A");
+    fireEvent.keyDown(document.body, { key: "v" });
+    await waitFor(() => expect(tilesOf(container, "A")[0]).toHaveAttribute("data-flagged"));
+    expect(screen.queryByRole("button", { name: /^Garder/ })).toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => expect(useUi.getState().replay).toBeNull());
+    fireEvent.click(tilesOf(container, "A")[0] as HTMLElement);
+    expect(await screen.findByRole("button", { name: "Garder en A" })).toBeInTheDocument();
   });
 });

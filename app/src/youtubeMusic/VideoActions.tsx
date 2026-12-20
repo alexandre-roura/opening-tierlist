@@ -1,6 +1,8 @@
-import { type MouseEvent, type PointerEvent, useEffect, useState } from "react";
+import { type MouseEvent, type PointerEvent, type ReactNode, useEffect, useState } from "react";
 import type { Theme } from "../catalog/types";
+import { FlagButton } from "../game/FlagButton";
 import { useUi } from "../state/ui";
+import { usePulse } from "../ui/motion";
 import { CLIENT_ID, preloadGis } from "./auth";
 import { PlaylistDialog } from "./PlaylistDialog";
 import { toggleBookmark, useBookmarked } from "./store";
@@ -9,9 +11,9 @@ import styles from "./VideoActions.module.css";
 const TOAST_MS = 4000;
 // Champs qui gardent leurs touches (même liste que les raccourcis de la partie).
 const TYPING =
-  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup]";
+  "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup], [role=menu]";
 
-async function bookmark(themeId: string): Promise<void> {
+export async function bookmark(themeId: string): Promise<void> {
   const on = await toggleBookmark(themeId);
   useUi
     .getState()
@@ -22,13 +24,17 @@ async function bookmark(themeId: string): Promise<void> {
     );
 }
 
+type Props = { theme: Theme; shown: boolean; children?: ReactNode };
+
 /**
- * En haut à droite de la vidéo, comme sur YouTube : Signet et Ajouter à une playlist. Visibles au survol, au
- * clavier et quand les contrôles tactiles sont levés (`shown`). Touches M (signet) et P (playlist).
+ * En haut à droite de la vidéo, comme sur YouTube : Signet, Ajouter à une playlist et À revoir. Visibles au survol, au
+ * clavier et quand les contrôles tactiles sont levés (`shown`). Touches Maj+M (signet) et P (playlist). `children` :
+ * les commandes plus rares, à gauche.
  */
-export function VideoActions({ theme, shown }: { theme: Theme; shown: boolean }) {
+export function VideoActions({ theme, shown, children }: Props) {
   const [open, setOpen] = useState(false);
   const marked = useBookmarked(theme.id);
+  const bookmarkRef = usePulse<HTMLButtonElement>(theme.id, marked);
 
   useEffect(() => preloadGis(), []);
   useEffect(() => {
@@ -37,7 +43,7 @@ export function VideoActions({ theme, shown }: { theme: Theme; shown: boolean })
       const target = e.target instanceof Element ? e.target : null;
       if (target?.closest(TYPING) || target?.closest("dialog")) return;
       const key = e.key.toLowerCase();
-      if (key === "m") {
+      if (key === "m" && e.shiftKey) {
         e.preventDefault();
         void bookmark(theme.id);
       } else if (key === "p" && CLIENT_ID) {
@@ -58,12 +64,15 @@ export function VideoActions({ theme, shown }: { theme: Theme; shown: boolean })
   return (
     <>
       <div className={styles.bar} data-shown={shown || undefined}>
+        {children}
         <button
+          ref={bookmarkRef}
           type="button"
           className={styles.icon}
           aria-label={marked ? "Retirer le signet" : "Mettre en signet"}
           aria-pressed={!!marked}
-          aria-keyshortcuts="M"
+          aria-keyshortcuts="Shift+M"
+          title={marked ? "Retirer le signet (Maj+M)" : "Mettre en signet (Maj+M)"}
           {...stop}
           onClick={(e) => {
             e.stopPropagation();
@@ -92,6 +101,8 @@ export function VideoActions({ theme, shown }: { theme: Theme; shown: boolean })
             </svg>
           </button>
         )}
+        {/* In the corner: once marked it stays in sight, alone, like the tile's corner. */}
+        <FlagButton themeId={theme.id} className={`${styles.icon} ${styles.flag}`} />
       </div>
       {CLIENT_ID && <PlaylistDialog theme={theme} open={open} onClose={() => setOpen(false)} />}
     </>

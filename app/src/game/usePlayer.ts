@@ -3,8 +3,11 @@ import type { Theme } from "../catalog/types";
 import { clipRange, fromFrac, type Mode, type Range, resumeAt, shouldLoop } from "../player/clip";
 import { fadeMs, ramp } from "../player/fade";
 import { largeCover } from "../player/media";
+import { DEFAULT_SOUND, type Sound, stepLevel } from "../player/sound";
 import { YoutubeMedia } from "../player/youtube";
+import { sourceFailed, sourceLoaded } from "../reports/autoReport";
 import { useUi } from "../state/ui";
+import { useSound } from "./useSound";
 
 /** Ce que le lecteur pilote : le <video>, ou le clip YouTube de secours qui l'imite. */
 type Media = EventTarget & {
@@ -18,7 +21,7 @@ type Media = EventTarget & {
 };
 
 const finiteOrUndefined = (d: number) => (Number.isFinite(d) ? d : undefined);
-const isMuteForced = () => new URLSearchParams(location.search).has("mute");
+export const isMuteForced = () => new URLSearchParams(location.search).has("mute");
 const reducedMotion = () =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -40,6 +43,11 @@ export const isMirror = (url: string, mediaBase = MEDIA_BASE): boolean =>
 
 // The mirror failed or hung once: for the rest of the session it comes after the AnimeThemes files.
 let mirrorDown = false;
+
+/** A source answered or failed in another player (the duels): the mirror's state is shared. */
+export function noteSource(url: string, ok: boolean): void {
+  if (isMirror(url)) mirrorDown = !ok;
+}
 
 /**
  * Filets de secours d'un opening, dans l'ordre : le miroir local (`<base>/<id>.webm`), la vidéo AnimeThemes,
@@ -75,6 +83,7 @@ export function usePlayer(
   clipLen = 25,
   startMode: Mode = "clip",
   youtubeHost?: RefObject<HTMLDivElement | null>,
+  initialSound: Sound = DEFAULT_SOUND,
 ) {
   const mode = useUi((s) => s.mode);
   const [time, setTime] = useState(0);
@@ -98,8 +107,14 @@ export function usePlayer(
   }, [video]);
   const startModeRef = useRef(startMode);
   startModeRef.current = startMode;
-  // The volume the user chose: fades move the element's volume, never this.
-  const userVolume = useRef(1);
+  // What the user chose: fades and forced mutes move the element's volume and `muted`, never this.
+  const { sound, chosen, setVolume: chooseVolume, toggleMute: chooseMute } = useSound(initialSound);
+  // Autoplay with sound was refused: silent until the first gesture.
+  const autoplayMuted = useRef(false);
+  const isMuted = useCallback(
+    () => chosen.current.muted || autoplayMuted.current || isMuteForced(),
+    [chosen],
+  );
   // Fading the previous opening out: the new one loads when it ends. `play` is what the new one will do (Space
   // during the fade changes it); `end` lets a quick second change finish the same fade instead of a new one.
   const fadingOut = useRef<{ play: boolean; end: number } | null>(null);
@@ -144,7 +159,9 @@ export function usePlayer(
     (m: Mode): Range =>
       rangeForNow.current(
         m,
-        media.current ? finiteOrUndefined(media.current.duration) : undefined,
+        // Fading out, the media is still the previous opening: the catalog's duration first, when it has one.
+        (fadingOut.current && themeRef.current?.video.duration) ||
+          (media.current ? finiteOrUndefined(media.current.duration) : undefined),
         clipLenRef.current,
       ),
     [],
@@ -183,7 +200,11 @@ export function usePlayer(
       const onMeta = () => {
         stopWatch();
         if (fadingOut.current) return;
-        if (m.duration > 0 && isMirror(sources.current[attempt.current] ?? "")) mirrorDown = false;
+        const loaded = sources.current[attempt.current];
+        if (m.duration > 0 && loaded) {
+          if (isMirror(loaded)) mirrorDown = false;
+          sourceLoaded(loaded);
+        }
         setDuration(finiteOrUndefined(m.duration));
         if (startAt.current !== null) {
           m.currentTime = startAt.current;
@@ -222,12 +243,21 @@ export function usePlayer(
         ["play", onPlay],
         ["pause", onPause],
         ["ended", onEnded],
-        ["error", onError],
+        ["error", () => onFailure(true)],
       ];
       for (const [e, f] of events) m.addEventListener(e, f);
       return () => {
         for (const [e, f] of events) m.removeEventListener(e, f);
       };
+    };
+    // Une vraie panne (`real`) peut finir en signalement ; le miroir éteint n'en est pas une : c'est tout le PC.
+    const onFailure = (real: boolean) => {
+      const th = themeRef.current;
+      const failed = sources.current[attempt.current];
+      if (!fadingOut.current && th && failed && !isMirror(failed)) {
+        sourceFailed(th.id, failed, real, media.current === v ? v.error : null);
+      }
+      onError();
     };
     // Fichier introuvable, serveur en panne ou intégration refusée : on passe au filet de secours suivant, au
     // même moment de l'opening. La piste audio s'affiche avec la couverture de l'anime.
@@ -238,8 +268,14 @@ export function usePlayer(
       const failed = sources.current[attempt.current];
       if (failed && isMirror(failed)) mirrorDown = true;
       const next = th ? sources.current[attempt.current + 1] : undefined;
-      const muted = media.current?.muted ?? v.muted;
-      const volume = userVolume.current;
+      const muted = isMuted();
+      const { volume } = chosen.current;
+      if (youtube.current) {
+        // The sound may have changed on the clip: the <video> takes over with it.
+        stopRamp();
+        v.volume = volume;
+        v.muted = muted;
+      }
       leaveYoutube();
       if (!th || !next) {
         useUi.setState({ videoError: true, playing: false });
@@ -273,7 +309,7 @@ export function usePlayer(
       watchLoad();
       v.play().catch(() => {});
     };
-    fail.current = onError;
+    fail.current = () => onFailure(false);
     const unbind = bind(v);
     return () => {
       unbind();
@@ -281,7 +317,7 @@ export function usePlayer(
       stopRamp();
       stopWatch();
     };
-  }, [video, rangeNow, leaveYoutube, youtubeHost, stopRamp, stopWatch, watchLoad]);
+  }, [video, rangeNow, leaveYoutube, youtubeHost, stopRamp, stopWatch, watchLoad, chosen, isMuted]);
 
   // Load a new theme into the same element: the previous opening fades to black and silence, then the new one
   // fades in on its first frame (its thumbnail as poster meanwhile, never a black wait). The page state (version,
@@ -312,21 +348,21 @@ export function usePlayer(
     let cancelled = false;
     let reveal = () => {};
     const unmute = () => {
-      if (!isMuteForced()) {
-        v.muted = false;
-        // The YouTube clip took over meanwhile: it started muted too.
-        if (media.current) media.current.muted = false;
-      }
+      autoplayMuted.current = false;
+      v.muted = isMuted();
+      // The YouTube clip took over meanwhile: it started muted too.
+      if (media.current) media.current.muted = isMuted();
       removeEventListener("pointerdown", unmute);
       removeEventListener("keydown", unmute);
     };
     const load = (playNow: boolean) => {
       fadingOut.current = null;
-      v.muted = isMuteForced();
+      autoplayMuted.current = false;
+      v.muted = isMuted();
       v.poster = th.thumb;
       attempt.current = 0;
       stopRamp();
-      v.volume = ms > 0 ? 0 : userVolume.current;
+      v.volume = ms > 0 ? 0 : chosen.current.volume;
       delete v.dataset.audio;
       sources.current = sourcesFor(th);
       const first = sources.current[0] ?? "";
@@ -341,7 +377,7 @@ export function usePlayer(
           v.removeEventListener("playing", show);
           v.removeEventListener("seeked", show);
           delete v.dataset.fade;
-          rampVolume(v, userVolume.current, ms);
+          rampVolume(v, chosen.current.volume, ms);
         };
         const wait = setTimeout(show, FIRST_FRAME_WAIT_MS);
         v.addEventListener("playing", show);
@@ -371,6 +407,7 @@ export function usePlayer(
           return;
         }
         // Autoplay with sound refused: start muted, restore sound on first gesture.
+        autoplayMuted.current = true;
         v.muted = true;
         v.play().catch(stopped);
         addEventListener("pointerdown", unmute);
@@ -426,17 +463,50 @@ export function usePlayer(
     else m.pause();
   }, []);
 
+  /** Play or pause, said outright (media keys): nothing happens when it is already so. */
+  const setPlaying = useCallback(
+    (on: boolean) => {
+      const now = fadingOut.current ? fadingOut.current.play : media.current?.paused === false;
+      if (now !== on) toggle();
+    },
+    [toggle],
+  );
+
   const setVolume = useCallback(
     (vol: number) => {
-      userVolume.current = vol;
+      autoplayMuted.current = false;
+      const next = chooseVolume(vol);
       const m = media.current;
       if (!m) return;
+      // The opening fading out keeps fading: the next one comes in at the new volume.
+      if (fadingOut.current) {
+        if (next.muted) m.muted = true;
+        return;
+      }
       stopRamp();
-      m.volume = vol;
-      m.muted = vol === 0;
+      // Silent before the volume from before a mute comes back, never the other way round.
+      if (next.muted) m.muted = true;
+      m.volume = next.volume;
+      m.muted = isMuted();
     },
-    [stopRamp],
+    [stopRamp, chooseVolume, isMuted],
   );
+
+  /** One step of 10 % up or down, on round values. A muted player counts as 0. */
+  const stepVolume = useCallback(
+    (dir: 1 | -1) => {
+      const { volume, muted } = chosen.current;
+      setVolume(stepLevel(muted ? 0 : volume, dir));
+    },
+    [chosen, setVolume],
+  );
+
+  /** Mutes, or gives the volume from before back. Muted by the browser (autoplay), it only lifts that. */
+  const toggleMute = useCallback(() => {
+    if (autoplayMuted.current && !chosen.current.muted) autoplayMuted.current = false;
+    else chooseMute();
+    if (media.current) media.current.muted = isMuted();
+  }, [chosen, chooseMute, isMuted]);
 
   /** Where playback is: the position about to be applied (metadata not in yet, or a fade running), or the media's. */
   const position = useCallback(() => startAt.current ?? media.current?.currentTime ?? 0, []);
@@ -485,19 +555,30 @@ export function usePlayer(
     [rangeNow, position, seekTo],
   );
 
-  /** The volume the user chose (0 when muted), not the one a fade is passing through. */
-  const volume = useCallback(() => (media.current?.muted ? 0 : userVolume.current), []);
+  /** Le fichier qui joue ; undefined tant que rien n'est chargé. */
+  const source = useCallback(
+    () =>
+      !fadingOut.current && media.current && media.current.duration > 0
+        ? sources.current[attempt.current]
+        : undefined,
+    [],
+  );
 
   return {
     time,
     range: rangeFor(mode, duration),
     toggle,
+    setPlaying,
     seekFrac,
     seekBy,
     setMode,
     position,
     setVolume,
-    volume,
+    stepVolume,
+    toggleMute,
+    /** The volume the user chose (0 when muted), not the one a fade is passing through. */
+    volume: sound.muted ? 0 : sound.volume,
     onYoutube,
+    source,
   };
 }

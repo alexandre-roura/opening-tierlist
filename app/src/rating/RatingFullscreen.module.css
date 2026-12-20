@@ -1,0 +1,270 @@
+@layer components {
+  .panel {
+    --color-ink: var(--color-on-media);
+    --color-hairline: var(--color-on-media-dim);
+    --radar-fill: 0.22;
+    --radar-label: 15px;
+    --verdict-pastille: 64px;
+    --verdict-average: 30px;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    /* as tall as its content, at most down to the bottom controls (the seek bar and the row of buttons) */
+    max-height: calc(100% - 20px - 7.25rem);
+    width: min(330px, calc(100% - 40px));
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-glass);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--color-glass-line);
+    border-radius: var(--radius-card);
+    color: var(--color-on-media);
+    cursor: auto;
+    user-select: none;
+    animation:
+      panel-in 0.4s var(--spring),
+      rating-fade 0.14s var(--ease);
+  }
+
+  .panel:focus {
+    outline: none;
+  }
+
+  .radar {
+    width: 240px;
+    align-self: center;
+  }
+
+  /* The note takes the place of the rows, which leave the flow: the panel closes up on it. */
+  .middle {
+    position: relative;
+    flex: 1 0 auto;
+    display: grid;
+  }
+
+  /* The buttons stay along the bottom edge while the panel changes height. */
+  .panel[data-moving] .middle {
+    flex-shrink: 1;
+    min-height: 0;
+  }
+
+  .panel[data-moving] .middle,
+  .middle[data-away] {
+    overflow: clip;
+    overflow-clip-margin: 1rem;
+  }
+
+  .rows,
+  .result {
+    grid-area: 1 / 1;
+  }
+
+  .rows {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+  }
+
+  /* One row after the other: back from the top on « Modifier », out from the bottom when the note comes, as the panel
+     closes up (the last score first gets its time). */
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    transition:
+      opacity 0.22s calc(var(--row) * 25ms) var(--ease),
+      transform 0.3s calc(var(--row) * 25ms) var(--ease);
+  }
+
+  .rows[data-away] .row {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition-duration: 0.16s;
+    transition-delay: calc(0.22s - var(--row) * 15ms);
+  }
+
+  .rows > :nth-child(1) {
+    --row: 0;
+  }
+
+  .rows > :nth-child(2) {
+    --row: 1;
+  }
+
+  .rows > :nth-child(3) {
+    --row: 2;
+  }
+
+  .rows > :nth-child(4) {
+    --row: 3;
+  }
+
+  .rows > :nth-child(5) {
+    --row: 4;
+  }
+
+  .rows[data-away] {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+
+  .result {
+    align-self: start;
+    justify-self: center;
+    max-width: 100%;
+    pointer-events: none;
+  }
+
+  .name {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .scale {
+    --cell: 32px;
+    --cell-height: 32px;
+    --cell-hover: var(--color-glass-line);
+    --gap: 3px;
+    --thumb: var(--color-on-media);
+    --on-thumb: var(--color-screen);
+    flex: none;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .scale button {
+    border: 1px solid var(--color-on-media-dim);
+  }
+
+  .scale button[aria-checked="true"] {
+    border-color: transparent;
+  }
+
+  /* Both sets of buttons in the same place: one fades out under the other. */
+  .foot {
+    flex: none;
+    display: grid;
+  }
+
+  .actions,
+  .ask {
+    grid-area: 1 / 1;
+  }
+
+  .ask {
+    display: grid;
+    animation: rating-fade 0.2s var(--ease);
+  }
+
+  .actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-tight);
+  }
+
+  .button,
+  .rank {
+    flex: none;
+    min-height: var(--touch);
+    padding: 0 0.75rem;
+    border-radius: var(--radius-control);
+    background: var(--color-glass-line);
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .button:hover:not(:disabled) {
+    background: var(--color-on-media-dim);
+  }
+
+  .actions .rank {
+    background: var(--color-on-media);
+    color: var(--color-screen);
+    font-weight: 700;
+  }
+
+  .actions [data-rise] {
+    animation: rating-rise 0.5s var(--reveal-rank) var(--ease) backwards;
+  }
+
+  .actions [data-rise] + [data-rise] {
+    animation-delay: calc(var(--reveal-rank) + 0.07s);
+  }
+
+  .panel button:focus-visible {
+    outline: 2px solid var(--color-on-media);
+    outline-offset: 2px;
+  }
+
+  /* A phone on its side: the radar and the rows side by side, so that all of it shows. */
+  @media (max-height: 600px) and (min-width: 620px) {
+    .panel {
+      width: 570px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: 1fr auto;
+      column-gap: 1.75rem;
+    }
+
+    .radar {
+      grid-row: 1 / 3;
+      align-self: center;
+    }
+
+    /* Side by side, nothing to close up: the same height all along. */
+    .rows[data-away] {
+      position: static;
+    }
+
+    .result {
+      align-self: center;
+    }
+  }
+
+  @keyframes panel-in {
+    from {
+      transform: translateX(28px) scale(0.98);
+    }
+  }
+
+  @keyframes rating-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes rating-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .actions [data-rise],
+    .actions [data-rise] + [data-rise] {
+      animation: rating-fade 0.2s var(--ease);
+    }
+
+    .row,
+    .rows[data-away] .row {
+      transform: none;
+      transition: opacity 0.2s var(--ease);
+    }
+  }
+}

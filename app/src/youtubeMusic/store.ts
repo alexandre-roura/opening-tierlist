@@ -149,14 +149,14 @@ export async function toggleBookmark(themeId: string, now = Date.now()): Promise
   return on;
 }
 
-/** L'opening est-il en signet (relu à chaque changement de signet fait par l'app). */
-export function useBookmarked(themeId: string): boolean {
-  const [on, setOn] = useState(false);
+/** L'opening est-il en signet, `undefined` le temps de le lire (relu à chaque changement de signet fait par l'app). */
+export function useBookmarked(themeId: string): boolean | undefined {
+  const [read, setRead] = useState<{ themeId: string; on: boolean } | null>(null);
   useEffect(() => {
     let alive = true;
     const load = () =>
       void getBookmarks()
-        .then((all) => alive && setOn(themeId in all))
+        .then((all) => alive && setRead({ themeId, on: themeId in all }))
         .catch(() => {});
     load();
     bookmarkListeners.add(load);
@@ -165,7 +165,7 @@ export function useBookmarked(themeId: string): boolean {
       bookmarkListeners.delete(load);
     };
   }, [themeId]);
-  return on;
+  return read?.themeId === themeId ? read.on : undefined;
 }
 
 export async function pushHistory(item: HistoryItem): Promise<void> {

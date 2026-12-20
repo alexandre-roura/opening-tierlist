@@ -1,27 +1,47 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { playFinale } from "../board/finale";
 import { AddTierButton, EditTiersButton, type FocusRequest, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { db } from "../db/db";
-import { usePlacements, useQueueState, useScoresOf, useTiers } from "../db/hooks";
-import { isComplete, suggestTier, type Verdict, verdictPulse } from "../domain/rating";
+import { useFlags, usePlacements, useQueueState, useScoresOf, useTiers } from "../db/hooks";
+import { isRevealed, suggestTier, type Verdict, verdictPulse } from "../domain/rating";
 import type { Tier } from "../domain/tiers";
+import { DuelButton } from "../duel/DuelButton";
+import { DuelHost } from "../duel/DuelHost";
 import { useSettings } from "../settings/useSettings";
 import { useUi } from "../state/ui";
 import { usePageTitle } from "../ui/usePageTitle";
 import { AutoSync } from "../youtubeMusic/AutoSync";
-import { moveReplayed, rankCurrent, removeTier, skipCurrent, undoLast, undoWithFeedback } from "./commands";
+import {
+  moveReplayed,
+  rankCurrent,
+  redoWithFeedback,
+  removeTier,
+  skipCurrent,
+  skipReviewed,
+  toggleReview,
+  undoLast,
+  undoWithFeedback,
+} from "./commands";
 import { DndBoard } from "./DndBoard";
+import { searchable } from "./find";
 import styles from "./GamePage.module.css";
 import type { PlayerControls, ReplayInfo } from "./PlayerCard";
+import { QuickFind, QuickFindButton } from "./QuickFind";
+import { ResumeCard } from "./ResumeCard";
+import { ReviewButton } from "./ReviewButton";
+import { useEvening } from "./useEvening";
 import { useShortcuts } from "./useShortcuts";
 
 /**
  * The game screen: the opening being played, then the tier list. Every action targets the opening on screen: the
  * current one, or a ranked one being replayed (then ranking keys move it, and nothing is ranked nor skipped).
  */
-/** The suggested letter's pulse (Board.module.css, `verdict`), and a little slack. */
-export const PULSE_MS = 1000;
+/** The suggested letter's pulse (Board.module.css, `verdict`) with its delay, and a little slack. */
+export const PULSE_MS = 1500;
+/** The last tile lands first. */
+const FINALE_DELAY_MS = 450;
 
 export function GamePage() {
   usePageTitle("Partie");
@@ -35,6 +55,7 @@ export function GamePage() {
   const placements = usePlacements();
   const tiers = useTiers();
   const settings = useSettings();
+  const flags = useFlags();
   const controls = useRef<PlayerControls>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const navigate = useNavigate();
@@ -42,6 +63,12 @@ export function GamePage() {
   // at mount; the request is then dropped from the history entry, so a reload does not reopen the editor.
   const location = useLocation();
   const editRequest = useRef<boolean>((location.state as { editTiers?: unknown } | null)?.editTiers === true);
+  // A visit with a request (its navigation state) goes straight to the game, without the resume screen: so does
+  // « Reprendre » on the home page, which is that gesture already.
+  const asked = useRef(location.state != null);
+  // A ranked row of the Liste: the page opens on its replay. Read once and dropped, like the edit request.
+  // With `review`, the marked openings to go on with.
+  const replayRequest = useRef(location.state as { replay?: unknown; review?: string[] } | null);
   const editing = useUi((s) => s.editingTiers);
   const replayState = useUi((s) => s.replay);
   // Edit mode: whose label field takes the focus (a tier just added, selected; the heir of a deleted one).
@@ -76,7 +103,7 @@ export function GamePage() {
   const replayTier = replayPlacement && tiers?.find((t) => t.id === replayPlacement.tier);
   // Two live queries (tiers, placements) may land one render apart: keep the last tier seen meanwhile.
   const lastInfo = useRef<ReplayInfo | null>(null);
-  if (replayTier) lastInfo.current = { label: replayTier.label, color: replayTier.color };
+  if (replayTier) lastInfo.current = { id: replayTier.id, label: replayTier.label, color: replayTier.color };
   // Until the replay ends, the card keeps the replayed opening (even once its tile is gone): no other one loads.
   const info = replayId ? lastInfo.current : null;
   const replay = replayTheme && info ? { theme: replayTheme, info } : null;
@@ -84,14 +111,17 @@ export function GamePage() {
   const shownId = (replay?.theme ?? current)?.id ?? null;
   const tagged = useScoresOf(shownId);
   const scores = tagged?.themeId === shownId ? tagged.scores : undefined;
-  const suggestedId = scores && tiers ? (suggestTier(scores, tiers)?.id ?? null) : null;
+  // Only once the note is revealed: before, nothing on the board hints at it.
+  const noteAsked = useUi((s) => s.noteShownFor !== null && s.noteShownFor === shownId);
+  const suggestedId =
+    scores && tiers && isRevealed(scores, noteAsked) ? (suggestTier(scores, tiers)?.id ?? null) : null;
 
-  // Once all five criteria are rated, the suggested letter pulses once (« it would go there »): again only when the
-  // note becomes complete again or points elsewhere, never for an opening that arrives already rated. Nothing is ranked.
+  // When the note is revealed, the suggested letter pulses once (« it would go there »): again only when it is
+  // revealed again or points elsewhere, never for an opening that arrives already rated. Nothing is ranked.
   const [pulse, setPulse] = useState<{ tier: Tier; n: number } | null>(null);
   const lastVerdict = useRef<Verdict | null>(null);
   const verdictKnown = shownId !== null && scores !== undefined && tiers !== undefined;
-  const verdictTier = verdictKnown && isComplete(scores) ? suggestedId : null;
+  const verdictTier = verdictKnown ? suggestedId : null;
   useEffect(() => {
     if (!verdictKnown || shownId === null) return;
     const next = { themeId: shownId, tier: verdictTier };
@@ -141,7 +171,7 @@ export function GamePage() {
   useEffect(
     () => () => {
       useUi.getState().endReplay();
-      useUi.setState({ returning: null, editingTiers: false, ratingOpen: false });
+      useUi.setState({ returning: null, editingTiers: false, ratingOpen: false, noteShownFor: null });
     },
     [],
   );
@@ -152,29 +182,91 @@ export function GamePage() {
     navigate(".", { replace: true, state: null });
   }, [navigate]);
 
+  useEffect(() => {
+    // Dropped too: a later reload may open on the resume screen.
+    if ((location.state as { resume?: unknown } | null)?.resume === true)
+      navigate(".", { replace: true, state: null });
+  }, [location, navigate]);
+
+  // Started before the first card, so the current opening never loads first; it then starts as a new one on return.
+  // An opening that is not ranked any more, or out of the catalogue, ends its replay at once (`gone`).
+  useEffect(() => {
+    const { replay: id, review } = replayRequest.current ?? {};
+    if (typeof id !== "string") return;
+    const resume = { mode: "clip", time: 0, themeId: null, positions: {}, playing: true } as const;
+    useUi.getState().startReplay(id, resume, review);
+    navigate(".", { replace: true, state: null });
+  }, [navigate]);
+
   const skip = () => {
     if (current) skipCurrent(current.id).catch(console.error);
   };
   const back = () => useUi.getState().endReplay();
-  const startReplay = (themeId: string) => {
+  const startReplay = (themeId: string, review?: string[]) => {
     const ui = useUi.getState();
     if (ui.editingTiers || !byId.has(themeId) || !placements?.some((p) => p.themeId === themeId)) return;
-    ui.startReplay(themeId, {
-      mode: ui.mode,
-      time: controls.current?.position() ?? 0,
-      themeId: current?.id ?? null,
-      positions: ui.positions,
-      playing: ui.playing,
-    });
+    ui.startReplay(
+      themeId,
+      {
+        mode: ui.mode,
+        time: controls.current?.position() ?? 0,
+        themeId: current?.id ?? null,
+        positions: ui.positions,
+        playing: ui.playing,
+      },
+      review,
+    );
+  };
+  // The marked openings that can be replayed, oldest mark first.
+  const toReview = [...(flags ?? [])].filter(
+    (id) => byId.has(id) && placements?.some((p) => p.themeId === id),
+  );
+  const startReview = () => {
+    const [first, ...rest] = toReview;
+    if (first === undefined) return;
+    startReplay(first, rest);
+    // The player back in sight: « Garder » and « Passer » are there.
+    window.scrollTo?.(0, 0);
+  };
+
+  // « / »: the search among the ranked openings. None in edit mode (nothing is replayed there), nor with none ranked.
+  const [finding, setFinding] = useState(false);
+  const finder = useRef<HTMLButtonElement>(null);
+  const closeFind = useCallback(() => setFinding(false), []);
+  const ranked = useMemo(() => searchable(placements ?? [], byId, tiers ?? []), [placements, byId, tiers]);
+  const canFind = !editing && ranked.length > 0;
+  if (finding && !canFind) setFinding(false);
+  const openFind = () => {
+    // It would open out of sight: behind the fullscreen video, or under a modal dialog.
+    if (!canFind || document.fullscreenElement || document.querySelector("dialog[open]")) return;
+    useUi.getState().setRatingOpen(false);
+    setFinding(true);
   };
 
   // Until the page shows the live queue (and its tiers), shortcuts do nothing: no rank, skip or undo blind.
-  const live = synced && placements !== undefined && tiers !== undefined && settings !== undefined;
+  const ready = synced && placements !== undefined && tiers !== undefined && settings !== undefined;
+  const { phase, recent, resume, resumed } = useEvening({
+    ready,
+    asked: asked.current,
+    waiting: current !== null,
+    placements,
+  });
+  // Nor do they on the resume screen, where Space resumes.
+  const live = ready && phase === "game";
   const ifLive =
     <A extends unknown[]>(fn: (...args: A) => void) =>
     (...args: A) => {
-      if (live) fn(...args);
+      // The menu of a tile has its own keys.
+      if (live && !useUi.getState().tileMenu) fn(...args);
     };
+
+  // Escape closes the notes first; the replay ends on the next one.
+  const leave = ifLive(() => {
+    const ui = useUi.getState();
+    if (finding) closeFind();
+    else if (ui.ratingOpen) ui.setRatingOpen(false);
+    else back();
+  });
 
   useShortcuts(
     {
@@ -183,25 +275,54 @@ export function GamePage() {
         if (replaying) moveReplayed(tier, undefined, replaying).catch(console.error);
         else if (current) rankCurrent(tier, undefined, current.id).catch(console.error);
       }),
-      onToggle: ifLive(() => controls.current?.toggle()),
+      onToggle: phase === "resume" ? resume : ifLive(() => controls.current?.toggle()),
       onMode: ifLive(() => controls.current?.switchMode()),
       onIntro: ifLive(() => controls.current?.selectIntro()),
-      onSkip: ifLive(() => (useUi.getState().replay ? back() : skip())),
-      onUndo: ifLive(() => undoWithFeedback(undoLast)),
-      onReplay: ifLive(startReplay),
-      // Escape closes the notes first; the replay ends on the next one.
-      onBack: ifLive(() => {
-        const ui = useUi.getState();
-        if (ui.ratingOpen) ui.setRatingOpen(false);
-        else back();
+      onSkip: ifLive(() => {
+        const { replay: on, review } = useUi.getState();
+        if (on && review) skipReviewed(on.themeId).catch(console.error);
+        else if (on) back();
+        else skip();
       }),
+      onUndo: ifLive(() => undoWithFeedback(undoLast)),
+      onRedo: ifLive(redoWithFeedback),
+      onReplay: ifLive((id) => startReplay(id)),
+      onFind: ifLive(openFind),
+      onBack: () => {
+        // The notes opened from a tile's menu.
+        if (useUi.getState().tileMenu) useUi.setState({ tileMenu: null });
+        else leave();
+      },
       onRate: ifLive(() => {
         const ui = useUi.getState();
         ui.setRatingOpen(!ui.ratingOpen);
       }),
+      onMute: ifLive(() => controls.current?.toggleMute()),
+      onJump: ifLive((side) => controls.current?.jump(side)),
+      onVolume: (dir) => live && (controls.current?.stepVolume(dir) ?? false),
+      onFlag: ifLive(() => {
+        if (shownId) toggleReview(shownId).catch(console.error);
+      }),
     },
     tiers ?? [],
   );
+
+  // The last opening has just been ranked: the board builds itself again, once its tile has landed.
+  const hadCurrent = useRef(false);
+  const finished = live && currentId === null && !replayId && placements.length > 0;
+  useEffect(() => {
+    if (!finished) {
+      if (live && currentId !== null) hadCurrent.current = true;
+      return;
+    }
+    if (!hadCurrent.current) return;
+    hadCurrent.current = false;
+    const t = setTimeout(() => {
+      const board = document.querySelector("[data-board]");
+      if (board) playFinale(board);
+    }, FINALE_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [finished, live, currentId]);
 
   // Once the board is on screen, the requested edit mode brings its heading into view (once).
   useEffect(() => {
@@ -211,6 +332,13 @@ export function GamePage() {
   }, [live]);
 
   if (failed) throw failed.error;
+  if (ready && phase === "resume") {
+    return (
+      <main className={styles.resume}>
+        <ResumeCard recent={recent} tiers={tiers} byId={byId} onResume={resume} />
+      </main>
+    );
+  }
   if (!live) return null;
 
   // Its tiles go to the next tier (the previous one for the last): that tier's label field takes the focus.
@@ -224,8 +352,11 @@ export function GamePage() {
   };
 
   return (
-    <main>
+    <main className={resumed ? styles.arrive : undefined}>
       <AutoSync />
+      {finding && canFind && (
+        <QuickFind openings={ranked} onPick={(id) => startReplay(id)} onClose={closeFind} opener={finder} />
+      )}
       <DndBoard
         tiers={tiers}
         current={current}
@@ -235,6 +366,7 @@ export function GamePage() {
         controls={controls}
         clipLen={settings.clipLen}
         startMode={settings.startMode}
+        sound={settings.sound}
         replay={replay}
         onReplay={startReplay}
         onBack={back}
@@ -246,7 +378,14 @@ export function GamePage() {
             <h2 ref={heading} className={styles.heading}>
               Tier list
             </h2>
-            <EditTiersButton />
+            <div className={styles.headingTools}>
+              {canFind && (
+                <QuickFindButton ref={finder} open={finding} onToggle={finding ? closeFind : openFind} />
+              )}
+              <DuelButton tiers={tiers} placements={placements} />
+              {toReview.length > 0 && !replayId && !editing && <ReviewButton onClick={startReview} />}
+              <EditTiersButton />
+            </div>
           </div>
         }
         tierEditor={(tier, index) => (
@@ -258,6 +397,13 @@ export function GamePage() {
             focus={focusTier?.id === tier.id ? focusTier : null}
           />
         )}
+      />
+      <DuelHost
+        tiers={tiers}
+        placements={placements}
+        byId={byId}
+        clipLen={settings.clipLen}
+        controls={controls}
       />
       {editing && <AddTierButton tiers={tiers} onAdded={(id) => focusOn(id, true)} />}
     </main>

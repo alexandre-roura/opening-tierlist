@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getCatalog } from "../db/actions";
 import type { TierDef } from "../domain/tiers";
 import { Segmented } from "../settings/Segmented";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
+import { Select } from "../ui/Select";
+import { useGlide } from "../ui/useGlide";
 import type { YouTubeClient } from "./api";
 import { errorText, refreshPlaylists, useYtSession } from "./session";
 import { setTrack, type Version, videoFor, videosOf } from "./store";
@@ -71,8 +73,11 @@ export function Bookmarks({
     };
   }, [chosenTarget, account, idsKey]);
 
-  if (ids.length === 0) return null;
   const shown = onlyNew ? ids.filter((id) => !present.has(id)) : ids;
+  // Added, they leave « Pas encore dans la playlist ».
+  const card = useRef<HTMLDivElement>(null);
+  useGlide(card, [shown.join(",")], { by: "data-song", fold: "top" });
+  if (ids.length === 0) return null;
   const selectable = ids.filter((id) => !present.has(id));
   const selected = selectable.filter((id) => !off.has(id));
   const versionOf = (id: string): Version => data.tracks[id]?.version ?? data.options.version;
@@ -132,7 +137,7 @@ export function Bookmarks({
           onChange={(v) => setOnlyNew(v === "new")}
         />
       </div>
-      <div className={styles.card}>
+      <div ref={card} className={styles.card}>
         <div className={styles.bulk}>
           <input
             type="checkbox"
@@ -155,18 +160,14 @@ export function Bookmarks({
             />
           </div>
           {playlists ? (
-            <select
+            <Select
+              label="Playlist"
+              labelled="hidden"
               className={styles.select}
-              aria-label="Playlist"
+              options={playlists.map((p) => ({ value: p.id, label: p.title }))}
               value={chosenTarget}
-              onChange={(e) => setTarget(e.target.value)}
-            >
-              {playlists.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
-            </select>
+              onChange={setTarget}
+            />
           ) : (
             <button type="button" className={buttons.tool} onClick={() => void connect()}>
               Choisir la playlist

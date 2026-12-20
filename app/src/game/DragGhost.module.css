@@ -1,18 +1,34 @@
 @layer components {
   .ghost {
     position: absolute;
-    overflow: hidden;
     pointer-events: none;
+    transition:
+      width 0.28s var(--ease),
+      height 0.28s var(--ease);
+  }
+
+  /* Hangs from a point above its middle, where it is held (useSwing). */
+  .body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     background: var(--color-screen);
     border-radius: var(--radius-surface);
     box-shadow: var(--shadow-lift);
-    transition:
-      width 0.28s var(--ease),
-      height 0.28s var(--ease),
-      border-radius 0.28s var(--ease);
+    transform-origin: 50% 25%;
+    transition: border-radius 0.28s var(--ease);
+    animation: lift 0.2s var(--ease);
+    will-change: rotate;
   }
 
-  .small {
+  /* Lifted: the shadow grows under it. */
+  @keyframes lift {
+    from {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .small .body {
     border-radius: var(--radius-ghost-small);
   }
 
@@ -32,7 +48,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ghost {
+    .ghost,
+    .body {
       transition: none;
     }
   }
