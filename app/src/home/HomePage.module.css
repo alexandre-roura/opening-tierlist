@@ -13,8 +13,9 @@
     width: min(100%, 52rem);
     aspect-ratio: 16 / 9;
     padding: 2rem;
-    background: var(--color-card);
-    border: 1px solid var(--color-hairline);
+    /* The sky shows through. */
+    background: color-mix(in oklch, var(--color-card) 50%, transparent);
+    border: 1px solid color-mix(in oklch, var(--color-hairline) 70%, transparent);
     border-radius: var(--radius-card);
     text-align: center;
   }
@@ -79,7 +80,13 @@
     width: min(100%, 18rem);
   }
 
+  /* Whether a game is on is not known yet: the label would change under the eyes. */
+  .menu [data-unsure] {
+    color: transparent;
+  }
+
   .item {
+    background: color-mix(in oklch, var(--color-card) 70%, transparent);
     min-height: var(--touch);
     font-size: 0.9rem;
   }

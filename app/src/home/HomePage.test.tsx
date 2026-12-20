@@ -33,9 +33,24 @@ describe("HomePage", () => {
     await db.placements.put({ themeId: "t2", tier: "A", order: "a1", snapshot });
     renderHome();
 
-    // Let any live query settle before asserting the absence.
-    await new Promise((r) => setTimeout(r, 50));
+    await screen.findByRole("link", { name: "Reprendre" });
     expect(screen.queryByText(/classé/)).not.toBeInTheDocument();
-    expect(document.body.textContent).toBe("Tier list OpeningsCommencer la Tier listListeCritèresParamètres");
+    expect(document.body.textContent).toBe("Tier list OpeningsReprendreListeCritèresParamètres");
+  });
+
+  it("a game on: « Reprendre » leads straight to it, among the ranked animes", async () => {
+    await db.placements.put({ themeId: "t1", tier: "S", order: "a0", snapshot });
+    renderHome();
+
+    expect(await screen.findByRole("link", { name: "Reprendre" })).toHaveAttribute("href", "/partie");
+    expect(screen.queryByRole("button", { name: "Commencer la Tier list" })).toBeNull();
+    expect(document.querySelectorAll("[data-constellation] img")).toHaveLength(1);
+  });
+
+  it("nothing ranked: no constellation", async () => {
+    renderHome();
+
+    await new Promise((r) => setTimeout(r, 50));
+    expect(document.querySelector("[data-constellation]")).toBeNull();
   });
 });

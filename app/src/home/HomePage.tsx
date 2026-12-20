@@ -1,7 +1,9 @@
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { usePlacements } from "../db/hooks";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
+import { Constellation } from "./Constellation";
 import styles from "./HomePage.module.css";
 import { StartDialog } from "./StartDialog";
 
@@ -39,15 +41,30 @@ export function HomePage() {
   usePageTitle(null);
   // Opens on every click, even with a game in progress (decision 1).
   const [asking, setAsking] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  const placements = usePlacements();
+  const started = placements !== undefined && placements.length > 0;
 
   return (
     <main className={styles.home}>
-      <section className={styles.titleslide} aria-labelledby="home-title">
+      {started && <Constellation placements={placements} card={card} />}
+      <section ref={card} className={styles.titleslide} aria-labelledby="home-title">
         <Title className={styles.title} />
         <nav className={styles.menu} aria-label="Menu principal">
-          <button type="button" className={buttons.primary} onClick={() => setAsking(true)}>
-            Commencer la Tier list
-          </button>
+          {started ? (
+            <Link to="/partie" state={{ resume: true }} className={buttons.primary}>
+              Reprendre
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className={buttons.primary}
+              data-unsure={placements === undefined || undefined}
+              onClick={() => setAsking(true)}
+            >
+              Commencer la Tier list
+            </button>
+          )}
           <Link to="/liste" className={`${buttons.tool} ${styles.item}`}>
             Liste
           </Link>

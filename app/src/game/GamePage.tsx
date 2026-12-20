@@ -63,7 +63,8 @@ export function GamePage() {
   // at mount; the request is then dropped from the history entry, so a reload does not reopen the editor.
   const location = useLocation();
   const editRequest = useRef<boolean>((location.state as { editTiers?: unknown } | null)?.editTiers === true);
-  // A visit with a request (its navigation state) goes straight to the game, without the resume screen.
+  // A visit with a request (its navigation state) goes straight to the game, without the resume screen: so does
+  // « Reprendre » on the home page, which is that gesture already.
   const asked = useRef(location.state != null);
   // A ranked row of the Liste: the page opens on its replay. Read once and dropped, like the edit request.
   // With `review`, the marked openings to go on with.
@@ -180,6 +181,12 @@ export function GamePage() {
     useUi.getState().setEditingTiers(true);
     navigate(".", { replace: true, state: null });
   }, [navigate]);
+
+  useEffect(() => {
+    // Dropped too: a later reload may open on the resume screen.
+    if ((location.state as { resume?: unknown } | null)?.resume === true)
+      navigate(".", { replace: true, state: null });
+  }, [location, navigate]);
 
   // Started before the first card, so the current opening never loads first; it then starts as a new one on return.
   // An opening that is not ranked any more, or out of the catalogue, ends its replay at once (`gone`).
