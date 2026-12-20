@@ -113,6 +113,15 @@ describe("filterThemes", () => {
   });
 });
 
+it("sorts by the opening's title, from A to Z, whatever the case, the accents or the punctuation", () => {
+  const titled = ["Zero", "*~(b)eta", "Élan", "again"].map((title, i) => ({
+    ...mk(`T${i}-OP1`),
+    song: { title, artists: [] },
+  }));
+  const sorted = filterThemes(rowsFor(titled, [], []), { ...DEFAULT_FILTERS, sort: "title" });
+  expect(sorted.map((r) => r.theme.song.title)).toEqual(["again", "*~(b)eta", "Élan", "Zero"]);
+});
+
 describe("Récents", () => {
   it("last ranked first, then ranked without a date, then the rest", () => {
     const dated = rowsFor(

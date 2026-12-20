@@ -1,9 +1,10 @@
-import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { Theme } from "../catalog/types";
 import { getCatalog } from "../db/actions";
 import { usePlacements, useTiers } from "../db/hooks";
 import { graphemeCount, type TierDef } from "../domain/tiers";
+import { useCountUp } from "../rating/useCountUp";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
 import styles from "./StatsPage.module.css";
@@ -72,9 +73,21 @@ export function StatsPage() {
   );
 }
 
+/** Its bars and pills start moving once it is in sight. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const [seen, setSeen] = useState(() => typeof IntersectionObserver !== "function");
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const watch = new IntersectionObserver(([entry]) => entry?.isIntersecting && setSeen(true), {
+      rootMargin: "0px 0px -15% 0px",
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [seen]);
   return (
-    <section className={styles.section}>
+    <section ref={ref} className={styles.section} data-seen={seen || undefined}>
       <h2 className={styles.heading}>{title}</h2>
       {children}
     </section>
@@ -92,17 +105,33 @@ function Pill({ tier, className = "" }: { tier: TierDef; className?: string }) {
   );
 }
 
+/** --grow and its delay in StatsPage.module.css: the number counts as its bar grows. */
+const GROW_MS = 800;
+const ROW_MS = 60;
+
+function Count({ n, row }: { n: number; row: number }) {
+  const shown = Math.round(useCountUp(n, true, GROW_MS, row * ROW_MS));
+  return (
+    <>
+      <span aria-hidden="true">{shown}</span>
+      <span className={styles.sr}>{n}</span>
+    </>
+  );
+}
+
 function Distribution({ rows }: { rows: { tier: TierDef; count: number }[] }) {
   const max = Math.max(...rows.map((r) => r.count));
   return (
     <ul className={styles.distribution}>
-      {rows.map(({ tier, count }) => (
-        <li key={tier.id}>
+      {rows.map(({ tier, count }, i) => (
+        <li key={tier.id} style={{ "--row": i } as CSSProperties}>
           <Pill tier={tier} />
           <span className={styles.bar} aria-hidden="true">
             <span style={{ width: `${(count / max) * 100}%` }} />
           </span>
-          <span className={styles.number}>{count}</span>
+          <span className={styles.number}>
+            <Count n={count} row={i} />
+          </span>
         </li>
       ))}
     </ul>
@@ -146,8 +175,12 @@ function Gaps({ title, gaps, total }: { title: string; gaps: Gap[]; total: numbe
 function Means({ groups, stops, thumbs = false }: { groups: Group[]; stops: number; thumbs?: boolean }) {
   return (
     <ol className={styles.means} style={{ "--steps": stops - 1 } as CSSProperties}>
-      {groups.map((g) => (
-        <li key={g.key} className={thumbs ? `${styles.mean} ${styles.withThumb}` : styles.mean}>
+      {groups.map((g, i) => (
+        <li
+          key={g.key}
+          className={thumbs ? `${styles.mean} ${styles.withThumb}` : styles.mean}
+          style={{ "--row": i % ROWS } as CSSProperties}
+        >
           {thumbs && <img className={styles.thumb} src={g.best.thumb} alt="" loading="lazy" />}
           <div className={styles.text}>
             <span className={styles.name}>{g.name}</span>

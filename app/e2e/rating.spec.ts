@@ -102,12 +102,13 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await page.getByRole("button", { name: "Noter" }).click();
     await expect(notes(page)).toBeVisible();
     await settled(page);
-    // In the middle of the window: the tier letters (left of the board) stay clickable.
+    // In the middle of the page: the tier letters (left of the board) stay clickable.
     const vp = page.viewportSize();
     const pop = await notes(page).boundingBox();
     const letter = await page.getByRole("button", { name: "Classer en S" }).boundingBox();
     if (!vp || !pop || !letter) throw new Error("not visible");
-    expect(pop.x + pop.width / 2).toBeCloseTo(vp.width / 2, 0);
+    const width = await page.evaluate(() => document.documentElement.offsetWidth);
+    expect(pop.x + pop.width / 2).toBeCloseTo(width / 2, 0);
     expect(pop.y + pop.height / 2).toBeCloseTo(vp.height / 2, 0);
     expect(letter.x + letter.width).toBeLessThan(pop.x);
 

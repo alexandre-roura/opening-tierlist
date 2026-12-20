@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { playFinale } from "../board/finale";
 import { AddTierButton, EditTiersButton, type FocusRequest, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { db } from "../db/db";
@@ -39,6 +40,8 @@ import { useShortcuts } from "./useShortcuts";
  */
 /** The suggested letter's pulse (Board.module.css, `verdict`) with its delay, and a little slack. */
 export const PULSE_MS = 1500;
+/** The last tile lands first. */
+const FINALE_DELAY_MS = 450;
 
 export function GamePage() {
   usePageTitle("Partie");
@@ -60,7 +63,8 @@ export function GamePage() {
   // at mount; the request is then dropped from the history entry, so a reload does not reopen the editor.
   const location = useLocation();
   const editRequest = useRef<boolean>((location.state as { editTiers?: unknown } | null)?.editTiers === true);
-  // A visit with a request (its navigation state) goes straight to the game, without the resume screen.
+  // A visit with a request (its navigation state) goes straight to the game, without the resume screen: so does
+  // « Reprendre » on the home page, which is that gesture already.
   const asked = useRef(location.state != null);
   // A ranked row of the Liste: the page opens on its replay. Read once and dropped, like the edit request.
   // With `review`, the marked openings to go on with.
@@ -177,6 +181,12 @@ export function GamePage() {
     useUi.getState().setEditingTiers(true);
     navigate(".", { replace: true, state: null });
   }, [navigate]);
+
+  useEffect(() => {
+    // Dropped too: a later reload may open on the resume screen.
+    if ((location.state as { resume?: unknown } | null)?.resume === true)
+      navigate(".", { replace: true, state: null });
+  }, [location, navigate]);
 
   // Started before the first card, so the current opening never loads first; it then starts as a new one on return.
   // An opening that is not ranked any more, or out of the catalogue, ends its replay at once (`gone`).
@@ -296,6 +306,23 @@ export function GamePage() {
     },
     tiers ?? [],
   );
+
+  // The last opening has just been ranked: the board builds itself again, once its tile has landed.
+  const hadCurrent = useRef(false);
+  const finished = live && currentId === null && !replayId && placements.length > 0;
+  useEffect(() => {
+    if (!finished) {
+      if (live && currentId !== null) hadCurrent.current = true;
+      return;
+    }
+    if (!hadCurrent.current) return;
+    hadCurrent.current = false;
+    const t = setTimeout(() => {
+      const board = document.querySelector("[data-board]");
+      if (board) playFinale(board);
+    }, FINALE_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [finished, live, currentId]);
 
   // Once the board is on screen, the requested edit mode brings its heading into view (once).
   useEffect(() => {

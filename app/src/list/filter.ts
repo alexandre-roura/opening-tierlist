@@ -4,7 +4,7 @@ import type { Tier } from "../domain/tiers";
 
 export type Status = "ranked" | "todo" | "skipped";
 export type Row = { theme: Theme; status: Status; tier: Tier | null; placedAt: number | null };
-export type Sort = "popularity" | "anime" | "year" | "tier" | "recent";
+export type Sort = "popularity" | "title" | "anime" | "year" | "tier" | "recent";
 export type Filters = {
   query: string;
   status: Status | "all";
@@ -72,11 +72,14 @@ export const fold = (s: string) =>
 const haystack = (t: Theme) =>
   fold([t.anime.title, t.anime.titleFr ?? "", t.song.title, ...t.song.artists, t.anime.franchise].join(" "));
 
-const byAnime = (a: Row, b: Row) =>
-  (a.theme.anime.titleFr ?? a.theme.anime.title).localeCompare(
-    b.theme.anime.titleFr ?? b.theme.anime.title,
-    "fr",
-  ) || a.theme.sequence - b.theme.sequence;
+/** From A to Z, whatever the case, the accents or the punctuation: « [Oshi no Ko] » goes under O. */
+const collator = new Intl.Collator("fr", { numeric: true, ignorePunctuation: true });
+// « * » and « ~ » are symbols, not punctuation, to the collator.
+const bare = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, "");
+const compare = (a: string, b: string) => collator.compare(bare(a), bare(b));
+const animeOf = ({ theme: { anime } }: Row) => anime.titleFr ?? anime.title;
+const byAnime = (a: Row, b: Row) => compare(animeOf(a), animeOf(b)) || a.theme.sequence - b.theme.sequence;
+const byTitle = (a: Row, b: Row) => compare(a.theme.song.title, b.theme.song.title) || byAnime(a, b);
 
 /** `tierOrder` : ids des tiers dans l'ordre du tableau (S, A, B…), pour le tri par tier. */
 export function filterThemes(
@@ -110,6 +113,7 @@ export function filterThemes(
     r.tier ? tierOrder.indexOf(r.tier) + 1 || tierOrder.length + 1 : Number.POSITIVE_INFINITY;
   const sorters: Record<Sort, (a: Row, b: Row) => number> = {
     popularity: (a, b) => b.theme.popularity.score - a.theme.popularity.score,
+    title: byTitle,
     anime: byAnime,
     year: (a, b) => b.theme.year - a.theme.year || byAnime(a, b),
     tier: (a, b) => rank(a) - rank(b) || b.theme.popularity.score - a.theme.popularity.score,

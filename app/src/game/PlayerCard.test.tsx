@@ -4,7 +4,7 @@ import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
 import { useUi } from "../state/ui";
-import { DOUBLE_CLICK_MS, PlayerCard, type PlayerControls } from "./PlayerCard";
+import { PlayerCard, type PlayerControls } from "./PlayerCard";
 import { VOLUME_SHOW_MS } from "./SoundFeedback";
 import { TAP_WINDOW_MS } from "./useScreenTaps";
 
@@ -85,7 +85,7 @@ describe("PlayerCard", () => {
     expect(screen.queryByRole("button", { name: "Plein écran" })).toBeNull();
   });
 
-  it("a double-click on the screen goes fullscreen without toggling playback", () => {
+  it("a double-click on the screen goes fullscreen and leaves playback as it was", () => {
     vi.useFakeTimers();
     const request = vi.fn(() => Promise.resolve());
     HTMLElement.prototype.requestFullscreen = request;
@@ -93,19 +93,15 @@ describe("PlayerCard", () => {
     const screenEl = container.querySelector("video")?.parentElement as HTMLElement;
     const play = vi.mocked(HTMLMediaElement.prototype.play);
     const pause = vi.mocked(HTMLMediaElement.prototype.pause);
-    const before = play.mock.calls.length + pause.mock.calls.length;
+    const calls = () => play.mock.calls.length + pause.mock.calls.length;
+    const before = calls();
     fireEvent.click(screenEl, { detail: 1 });
-    // the icon answers at once, and goes when it turns out to be a double-click
-    expect(container.querySelector("[data-flash]")).not.toBeNull();
+    // playback answers at once, and is taken back when it turns out to be a double-click
+    expect(calls()).toBe(before + 1);
     fireEvent.click(screenEl, { detail: 2 });
-    expect(container.querySelector("[data-flash]")).toBeNull();
     fireEvent.doubleClick(screenEl, { detail: 2 });
-    vi.advanceTimersByTime(DOUBLE_CLICK_MS + 10);
     expect(request).toHaveBeenCalledTimes(1);
-    expect(play.mock.calls.length + pause.mock.calls.length).toBe(before);
-    fireEvent.click(screenEl, { detail: 1 });
-    vi.advanceTimersByTime(DOUBLE_CLICK_MS + 10);
-    expect(play.mock.calls.length + pause.mock.calls.length).toBe(before + 1);
+    expect(calls()).toBe(before + 2);
     vi.useRealTimers();
   });
 
@@ -148,7 +144,7 @@ describe("PlayerCard", () => {
       const button = screen.getByRole("button", { name: "Rétablir le son" });
       expect(button).toHaveAttribute("aria-keyshortcuts", "M");
       fireEvent.click(button, { detail: 1 });
-      act(() => vi.advanceTimersByTime(DOUBLE_CLICK_MS + 10));
+      act(() => vi.advanceTimersByTime(260));
       expect(pause.mock.calls.length + play.mock.calls.length).toBe(before);
       expect(screen.queryByRole("button", { name: "Rétablir le son" })).toBeNull();
       expect(level()).toBe("50 %");
@@ -217,12 +213,12 @@ describe("PlayerCard", () => {
       const icons = () => container.querySelectorAll("svg").length;
       const iconsBefore = icons();
       tapAt(150);
-      act(() => vi.advanceTimersByTime(DOUBLE_CLICK_MS + 50));
+      act(() => vi.advanceTimersByTime(300));
       expect(pause.mock.calls.length).toBe(before);
       expect(icons()).toBe(iconsBefore + 1);
       act(() => vi.advanceTimersByTime(500));
       tapAt(150);
-      act(() => vi.advanceTimersByTime(DOUBLE_CLICK_MS + 50));
+      act(() => vi.advanceTimersByTime(300));
       expect(pause.mock.calls.length).toBe(before + 1);
       vi.useRealTimers();
     });

@@ -313,7 +313,9 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     }
     const box = await card(page).boundingBox();
     if (!box) throw new Error("floating card not visible");
-    expect(1280 - (box.x + box.width)).toBeLessThanOrEqual(20);
+    // The page is the window less the place kept for the scrollbar.
+    const width = await page.evaluate(() => document.documentElement.offsetWidth);
+    expect(width - (box.x + box.width)).toBeLessThanOrEqual(20);
     expect(1000 - (box.y + box.height)).toBeLessThanOrEqual(20);
     expect(box.width).toBeLessThan(400);
 

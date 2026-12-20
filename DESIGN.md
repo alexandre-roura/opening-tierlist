@@ -268,6 +268,12 @@ Le système n'a pas d'accent de marque. Le rôle « primaire » est tenu par l'e
 - **Reflet** (`glint`) : le blanc qui traverse une fois la pastille du tier quand la note se révèle.
 - **Contour mème** (`meme-stroke`) : contour de 4px des libellés blancs posés sur les GIF des choix du pop-up. Réservé à ce style.
 
+### Nuit
+Le thème sombre échange l'encre et le papier : la page prend le ton de l'encre, l'écriture celui du papier. Mêmes rôles, même teinte 90, mêmes noms de tokens (`:root[data-theme="dark"]` dans `tokens.css`) : un composant n'a jamais à savoir quel thème est actif. Les surfaces montent en clarté avec leur niveau (papier 0.19, carte 0.23, rangée 0.27, rangée survolée 0.32) et la vidéo, en noir pur, reste la surface la plus sombre.
+- **Tiers :** les dix mêmes teintes, environ 10 % plus sombres, toujours sous l'encre de tier (contraste AA au moins, vérifié par un test comme celui des textes).
+- **Choix :** l'app suit le réglage de l'appareil ; le bouton de l'en-tête impose l'autre thème sur cet appareil, et y revenir rend la main au réglage. Ce choix n'est pas dans les sauvegardes.
+- **Ne change pas :** ce qui est posé sur la vidéo (voile, verre, blanc) et le QR code, noir sur blanc.
+
 ### Named Rules
 **La règle de la couleur aux tiers.** Les dix pastels n'apparaissent que sur les cases de tier (et, plus tard, partout où un rang est désigné : un badge de rang doit prendre la couleur de son tier). Aucun bouton, lien, état ou fond ne prend une couleur de tier pour décorer.
 
@@ -411,7 +417,7 @@ Comme dans un lecteur ordinaire.
 ### Menu d'un opening (case et carte du lecteur)
 Clic droit, `Maj+F10` ou appui long relâché sans bouger (un appui long suivi d'un mouvement reste un glisser). Pas en édition des tiers.
 - **Forme :** celle du menu « Signaler » (surface carte, filet, ombre flottante), à l'endroit du clic, toujours entier à l'écran ; la case garde un anneau d'encre tant qu'il est ouvert.
-- **Contenu :** la rangée des tiers en pastel (le sien cerclé d'encre), puis, entre filets : Réécouter, Noter, À revoir ; Monter, Descendre d'une place, Duels du tier ; Signet, Ajouter à une playlist, Signaler (ses trois choix à la place du menu) ; Retirer du classement. Une coche marque ce qui est déjà mis.
+- **Contenu :** la rangée des tiers en pastel (le sien cerclé d'encre de tier, à l'intérieur de sa case), puis, entre filets : Réécouter, Noter, À revoir ; Monter, Descendre d'une place, Duels du tier ; Signet, Ajouter à une playlist, Signaler (ses trois choix à la place du menu) ; Retirer du classement. Une coche marque ce qui est déjà mis.
 - **Comportement :** tout ferme le menu, sauf Monter et Descendre. « Noter » ouvre la pop-up de notes au même endroit, sous le nom de l'opening, sans le jouer. « Retirer » remet l'opening parmi ceux à classer, garde ses notes, et s'annule. Les touches de la partie attendent.
 - **Seulement l'utile :** rien qui ne ferait rien. Seul dans son tier, pas de Monter, Descendre ni Duels ; déjà en réécoute, pas de Réécouter.
 - **Sur la carte du lecteur** (extrait en cours ou réécouté) : ce qui a déjà son bouton visible (lecture, Passer, Noter, versions) n'y est pas. Restent les tiers (classer, ou déplacer en réécoute), À revoir, Signet, Ajouter à une playlist, Signaler, et Retirer du classement en réécoute.
@@ -442,18 +448,28 @@ Le bouton d'outils « Modifier les tiers », à droite du titre « Tier list »,
 - **Supprimer :** passe par le toast « Tier « X » supprimé » avec « Annuler », pas par une modale.
 
 ### Mouvement
-Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.35s (entrée d'une surface). Exceptions : la chute `rebond` du diaporama (0.85s, courbes propres à chaque rebond) et la notation : ressorts `--spring` (dépasse de 4 %) et `--spring-pop` (19 %), trait `--ease-through`, révélation jusqu'à 1.65s (voir Notation). Tout mouvement est coupé quand l'utilisateur demande moins d'animations ; le diaporama et le pop-up gardent alors un fondu (0.2s à l'apparition, 0.25s entre deux diapositives).
+Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.35s (entrée d'une surface). Exceptions : la chute `rebond` du diaporama (0.85s, courbes propres à chaque rebond) et la notation : ressorts `--spring` (dépasse de 4 %) et `--spring-pop` (19 %), trait `--ease-through`, révélation jusqu'à 1.65s (voir Notation), et le bouton de thème avec son encre (1.3s, voir Pages). Tout mouvement est coupé quand l'utilisateur demande moins d'animations ; le diaporama et le pop-up gardent alors un fondu (0.2s à l'apparition, 0.25s entre deux diapositives).
 
+- **Glisser :** l'opening tenu penche dans le sens du geste, d'autant plus qu'il va vite (15° au plus), se balance une ou deux fois quand la main s'arrête, et se redresse en se posant (`game/useSwing`). Sans image de la vidéo à montrer, il porte sa vignette.
+- **Duel :** la gagnante avance, cernée de vert avec une coche tamponnée dans son coin ; la perdante devient grise et recule (0.3s). Celle qui ne joue pas le duel suivant s'en va : la gagnante vers le haut, la perdante en tombant ; celle qui le joue reprend sa place. Duel suivant après 0.75s, le nouvel opening entre en glissant de son côté (0.56s), sa vignette tenant la place jusqu'à la première image.
+- **Tier list terminée :** au dernier opening classé, le top 1 se lance aussitôt dans le lecteur, en réécoute, et son clip remplit le fond de la page (60 %), à la place de la carte du lecteur, qui ne revient qu'avec le jour. Le tableau se vide, puis se remonte case par case, du dernier tier au premier, dont la lettre bat à la fin (jusqu'à 7s). La page suit la ligne posée ; le moindre geste termine le tableau, Échap s'arrête là. Puis la nuit tombe, le clip en transparence dans le ciel (45 %) : 15s de feux d'artifice (boules, anneaux, cœurs, étoiles, pluies d'or, bouquet final ; jetons `--spark-*`) et une pluie de pétales (`board/sky`). Un clic ailleurs ramène le jour. En bas, des autocollants d'anime (Tenor, 7, ou 3 sur téléphone ; `board/crowd`) : un clic les tape, avec un petit cri d'anime à chacun sa voix, au volume du lecteur (`board/voices`, un couinement de secours dans `board/squeak`) ; cinq de suite les envoient en l'air. Tenus, ils pendent et se balancent ; lâchés ou jetés, ils suivent l'élan, rebondissent sur les côtés et le sol, et se remettent debout (`board/tumble`). Sans y toucher, ils s'en vont après 30s ; Échap renvoie tout.
+- **Accueil :** les lettres du titre tombent en place avec le rebond du diaporama, une fois par visite.
+- **Stats :** les barres poussent et leurs nombres comptent (0.8s), les pastilles glissent depuis le premier tier jusqu'à leur moyenne (0.9s), chaque section quand elle arrive à l'écran.
+- **Lecture et pause :** le triangle et les deux barres se transforment l'un en l'autre (0.3s).
 - **Battement :** ce qu'on vient d'activer (Signet, À revoir, un tier dans le lecteur) bat une fois, 116 % puis 100 % (0.32s, courbe douce aux deux bouts : `--ease` sur tout le battement ferait un saut). C'est l'icône qui bat, pas son disque. Rien quand on retire, ni quand un opening arrive déjà marqué. Signet et drapeau se remplissent en fondu (0.2s).
-- **Clic sur la vidéo :** l'icône de ce qui va se passer (lecture ou pause) paraît aussitôt au centre puis s'efface (0.5s), sans attendre un éventuel double-clic, qui l'enlève.
+- **Clic sur la vidéo :** exactement comme Espace : lecture ou pause aussitôt, sans icône qui passe au centre. Le deuxième clic d'un double-clic l'annule avant de passer en plein écran.
 - **Coche :** elle se dessine en apparaissant (0.3s) : « Lien copié » et les ajouts à YouTube Music.
 
 ### Pages
 Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les critères (`/criteres`) et les paramètres (`/parametres`). Toute autre adresse ramène à l'accueil.
 
-**Accueil.** Une carte-titre centrée dans l'écran (fond carte, filet, coins de 12px, 16:9, jusqu'à 52rem ; sur mobile, hauteur libre d'au moins 26rem). Dedans, centrés : « Tier list Openings » (700, de 2.5 à 4.25rem, approche -0.03em) puis le menu en colonne de 18rem, écart 0.5rem : « Commencer la Tier list » en bouton principal, « Liste », « Critères » et « Paramètres » en boutons d'outils de 2.75rem. Pas d'en-tête, pas de compteur, aucun autre texte.
+**Accueil.** Une carte-titre centrée dans l'écran (fond carte à 50 %, filet à 70 %, coins de 12px, 16:9, jusqu'à 52rem ; sur mobile, hauteur libre d'au moins 26rem). Dedans, centrés : « Tier list Openings » (700, de 2.5 à 4.25rem, approche -0.03em) puis le menu en colonne de 18rem, écart 0.5rem : « Commencer la Tier list » en bouton principal (« Reprendre » dès qu'un opening est classé : droit à la partie, sans l'écran de reprise), « Liste », « Critères » et « Paramètres » en boutons d'outils de 2.75rem. Pas d'en-tête (seul le bouton de thème, en haut à droite), pas de compteur, aucun autre texte. Autour, la constellation (`home/Constellation`) : une bulle ronde par anime classé (toutes saisons réunies), à l'image de son opening le mieux classé, plus grande à chaque opening de plus, reliée à ses deux voisines ; 60 au plus (18 sur téléphone), les mieux classés, jamais sous la carte ; une lumière passe de l'une à l'autre le long des traits : celle qui la reçoit grandit (170 %, ressort), écarte ses voisines sans les recouvrir, la garde 2.6s, puis la renvoie. La bulle sous la souris prend la lumière, celles d'à côté se penchent vers elle (16px), et la carte s'incline (3.5° au plus, `home/useTilt`). Rien de classé : le ciel seul.
+
+**Ciel étoilé.** Derrière toutes les pages (`sky/StarSky`), de petites étoiles couleur d'encre scintillent sur le papier. Entières sur l'accueil, avec une étoile filante de temps en temps ; elles glissent selon leur distance, brillent autour de la souris, et les cinq plus proches s'y relient ; à 50 % et moins fluides ailleurs. Immobiles en mouvement réduit.
 
 **En-tête des pages.** La partie, la Liste, Critères et Paramètres ont le même en-tête avec, à droite, le menu « Partie · Liste · Critères · Paramètres » : libellés en encre (Label), filet au survol, contour encre de 1px sur la page en cours. L'accueil et l'intro n'en ont pas (décision d'Alexandre du 2026-12-13 : le même menu partout). « Openings », à gauche, ramène toujours à l'accueil. Sous 560px, le nom passe au-dessus du menu.
+
+**Bouton de thème.** Au même endroit sur l'accueil, seul en haut à droite. À droite du menu (à côté du nom sous 560px), carré de 2.5rem (44px au doigt), sans contour au repos, filet au survol. Un soleil le jour, une lune la nuit, en encre : le disque grossit, une ombre le creuse en croissant et les rayons rentrent, ou l'inverse (0.5s, `--spring-pop`). À l'appui, l'icône se tasse à 80 %. Le nouveau thème s'étale depuis le bouton comme une tache d'encre (1.3s), en coulées irrégulières précédées de quelques gouttes, de la même façon dans les deux sens et jamais deux fois pareille. La vidéo continue de jouer et la page reste cliquable. Mouvement réduit : fondu de 0.2s, icône sans animation.
 
 **Critères.** Titre de page (700, 1.75rem), puis une rangée par critère séparée par un filet : numéro et nom (700, 1.35rem, numéro en encre et chiffres tabulaires) à gauche, cadre de média de 15rem à droite ; sur mobile, le cadre passe dessous (22rem au plus). Ni phrase d'introduction, ni note.
 
@@ -465,7 +481,7 @@ Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les cr
 - **Peu de données :** une section sans matière n'est pas montrée. Sans aucun classement : « Aucun opening classé » et « Lancer la partie » en bouton d'outils.
 
 ### Bouton principal
-L'inversion encre du toast, désormais établie comme bouton. Réservé aux trois commandes qui lancent la partie, jamais deux sur le même écran : « Commencer la Tier list » (accueil), « Lancer la partie » (dernière diapositive) et « Reprendre » (écran de reprise).
+L'inversion encre du toast, désormais établie comme bouton. Réservé aux trois commandes qui lancent la partie, jamais deux sur le même écran : « Commencer la Tier list » ou « Reprendre » (accueil), « Lancer la partie » (dernière diapositive) et « Reprendre » (écran de reprise).
 - **Style :** fond encre, texte papier, 700 à 1rem, coins de 10px, hauteur minimale 3rem, marge interne 0.7rem 1.4rem.
 - **Hover :** fond encre survolée. **Appui :** échelle 0.98 (0.15s).
 - Partout ailleurs, le bouton d'outils reste le bouton par défaut.
@@ -486,7 +502,7 @@ Plein écran sur fond papier, sans en-tête.
 - **Commandes :** `→` ou un clic sur la scène avance, `←` recule, `Échap` et « Passer l'intro » vont à la partie, comme la fin du diaporama. « Diapositive N sur 7 » n'existe que pour les lecteurs d'écran.
 
 ### Liste de réglages et groupe segmenté
-- **Paramètres :** titre de page, puis trois sections (Partie, Tiers, Sauvegarde) titrées en Title, chacune dans une carte (fond carte, filet, coins de 12px). Une rangée par réglage, séparée par un filet : libellé en encre (600) à gauche, commande à droite ; sous 560px, la commande passe sous le libellé. Aucune description sous les libellés.
+- **Paramètres :** titre de page, puis trois sections (Partie, Tiers, Sauvegarde), et « Crédits » en dernier (les voix VOICEVOX, crédit obligatoire), titrées en Title, chacune dans une carte (fond carte, filet, coins de 12px). Une rangée par réglage, séparée par un filet : libellé en encre (600) à gauche, commande à droite ; sous 560px, la commande passe sous le libellé. Aucune description sous les libellés.
 - **Groupe segmenté :** un contour filet de 6px autour de boutons collés (écart 2px), Label en encre, fond rangée au survol, choix en cours en fond encre et texte papier (`aria-pressed`). Sert à « Durée de l'extrait » (15, 20, 25, 30 s) et « Version au lancement » (Intro, Extrait, Complet).
 - **Sauvegarde automatique (Chrome et Edge sur ordinateur ; ailleurs, rien ne s'affiche) :** sans fichier, une rangée « Nouveau fichier » et « Fichier existant ». Avec un fichier, une rangée « Arrêter », puis le nom du fichier et l'heure du dernier enregistrement (0.875rem, chiffres tabulaires), à la hauteur des autres rangées. En pause, le libellé devient « Sauvegarde automatique en pause », l'heure se lit « Dernière sauvegarde à … » et une rangée donne la cause et sa commande (« Reprendre », « Importer le fichier » / « Remplacer le fichier », « Réessayer »). Dans le menu, un point encre de 0.4rem en haut à droite de « Paramètres », hors du flux : rien d'autre hors de cette page.
 - **Actions :** boutons d'outils (« Revoir l'intro », « Modifier les tiers », « Exporter », « Importer », « Tout effacer », ce dernier en encre comme les autres). « Tout effacer » et l'import passent par le toast avec « Annuler », affiché 8 s ; un fichier refusé donne « Fichier non reconnu », sans « Annuler ».
@@ -506,6 +522,7 @@ Deux `<dialog>` sur la surface du pop-up d'import : même barre (titre, croix), 
 ### Date de classement (Liste)
 - **Colonne :** le jour où l'opening est entré dans son tier, en encre (0.85rem, chiffres tabulaires), entre les signets et le tier, aligné à gauche de sa colonne : « 12 déc. », avec l'année quand ce n'est pas celle en cours. Pas d'intitulé visible ; « Classé le » pour les lecteurs d'écran. Un classement sans date laisse la place vide, sans tiret.
 - **Mobile (≤ 860px) :** sous le tier, alignée à droite, en 0.75rem ; la rangée garde sa hauteur.
+- **Tris « Nom (A à Z) » et « Anime (A à Z) » :** par titre de l'opening ou par anime ; majuscules, accents et ponctuation ne comptent pas.
 - **Tri « Récents » :** les derniers classés d'abord, puis les classés sans date, puis le reste.
 
 ### Duel
@@ -520,7 +537,7 @@ Le contenant des GIF et vidéos (ceux des critères sont dans le projet, les aut
 ### Ligne de la Liste
 Toute la ligne est un seul bouton : elle s'ouvre sur place et joue l'opening, sans quitter la Liste.
 - **Lecteur :** il prend la place de la ligne, dans la même carte : vidéo sur une moitié, titre, anime, artiste et année sur l'autre, avec « Fermer » ; empilés sur un téléphone. C'est le lecteur de la partie (mêmes commandes sur la vidéo, mêmes touches), sauf ↑ et ↓, qui font défiler la page. Un seul ouvert à la fois ; `Échap` le ferme et rend le focus à la ligne.
-- **Options :** Lecture et « Noter », les versions, une rangée de tiers en pastel pour classer ou déplacer (le sien cerclé d'encre), puis « Ouvrir dans la partie » : réécoute si l'opening est classé, sinon il devient celui en cours. Classer d'ici ne change pas l'opening en cours de la partie.
+- **Options :** Lecture et « Noter », les versions, une rangée de tiers en pastel pour classer ou déplacer (le sien cerclé d'encre de tier, à l'intérieur de sa case), puis « Ouvrir dans la partie » : réécoute si l'opening est classé, sinon il devient celui en cours. Classer d'ici ne change pas l'opening en cours de la partie.
 - **Ouverture :** la vignette grandit jusqu'à la place de la vidéo, le reste de la ligne se découvre et les lignes du dessous glissent (0.25s) ; l'inverse à la fermeture.
 - **Au doigt :** glisser la ligne vers la droite pose ou retire « À revoir », vers la gauche le Signet. Dessous, l'icône dans l'état qu'elle aura, sur fond rangée, puis en papier sur encre dès que lâcher agit (72px) ; au-delà, la ligne résiste. Les boutons du lecteur restent. Le défilement garde le geste vertical.
 - **Choix dans une liste (`ui/Select`) :** le `<select>` du navigateur, dessiné comme un bouton d'outils avec un chevron ; sa liste est un menu flottant (coins de 10px, survol fond rangée, coche sur le choix). Le libellé est au-dessus, dans la boîte avant la valeur (« Tri »), ou réservé aux lecteurs d'écran. Là où la liste ne se dessine pas, c'est celle du système.
@@ -553,7 +570,7 @@ Ne pas inventer sans validation : les champs de saisie au-delà du champ minimal
 - **Do** rendre toute la carte de l'opening attrapable, avec un seuil de 6px avant le glisser.
 - **Do** montrer où l'opening va tomber (trou pointillé) et proposer « Annuler » après chaque action.
 - **Do** donner la hauteur `--control` à tout ce qui se touche (2.5rem à la souris, 44px au doigt) et passer aux tailles mobiles à 860px (cases 4rem, colonne de tier 3.5rem).
-- **Do** utiliser la courbe `cubic-bezier(.2, .8, .2, 1)` (les ressorts sont réservés à la notation) et couper les animations en mouvement réduit.
+- **Do** utiliser la courbe `cubic-bezier(.2, .8, .2, 1)` (les ressorts sont réservés à la notation et au bouton de thème) et couper les animations en mouvement réduit.
 
 ### Don't:
 - **Don't** colorer un bouton, un lien, un état ou un fond avec une couleur de tier ou un accent inventé.

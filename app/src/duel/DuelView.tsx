@@ -19,8 +19,8 @@ import { leave, open, save } from "./commands";
 import { DuelCard, type DuelCardControls, type Side } from "./DuelCard";
 import styles from "./DuelView.module.css";
 
-/** How long the choice stays on screen (the other opening fades) before the next duel. */
-export const PICK_MS = 260;
+/** How long the choice stays on screen (the cards that go have left by then) before the next duel. */
+export const PICK_MS = 750;
 
 type Props = {
   tier: TierDef;
@@ -48,6 +48,8 @@ export function DuelView({ tier, placements, byId, clipLen, startMode, volume, o
   const [state, setState] = useState<DuelState | null>(null);
   const [active, setActive] = useState<Side>("left");
   const [picked, setPicked] = useState<Side | null>(null);
+  /** The openings of the next duel, known as soon as the choice is made: the others leave the table. */
+  const [staying, setStaying] = useState<{ left: string; right: string } | null>(null);
   const session = useRef<DuelSession | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const left = useRef<DuelCardControls>(null);
@@ -103,8 +105,10 @@ export function DuelView({ tier, placements, byId, clipLen, startMode, volume, o
   const pick = (side: Side) => {
     if (!duel || picked) return;
     const next = choose(state, duel[side]);
-    const done = duelOf(next) === null;
+    const after = duelOf(next);
+    const done = after === null;
     store(next, done);
+    setStaying(after);
     setPicked(side);
     pending.current = setTimeout(() => show(done ? settle(next) : next), PICK_MS);
   };
@@ -148,6 +152,7 @@ export function DuelView({ tier, placements, byId, clipLen, startMode, volume, o
       snapshot={known.current.get(id)?.snapshot}
       active={active === side}
       picked={picked}
+      leaves={picked !== null && staying?.[side] !== id}
       clipLen={clipLen}
       startMode={startMode}
       volume={volume}

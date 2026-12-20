@@ -1,0 +1,58 @@
+@layer components {
+  .constellation {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--color-ink);
+    animation: appear 1.2s 0.3s var(--ease) both;
+  }
+
+  .bubble {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+    will-change: transform;
+  }
+
+  .bubble[hidden] {
+    display: none;
+  }
+
+  .bubble img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    background: var(--color-tile-fallback);
+    box-shadow:
+      0 0 0 2.5px color-mix(in oklch, var(--color-ink) 55%, transparent),
+      0 0 36px color-mix(in oklch, var(--color-ink) 22%, transparent);
+    animation: light 0.8s var(--wait) var(--spring-pop) backwards;
+  }
+
+  @keyframes light {
+    from {
+      opacity: 0;
+      scale: 0.2;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}

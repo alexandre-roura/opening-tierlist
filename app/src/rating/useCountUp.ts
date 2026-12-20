@@ -10,7 +10,12 @@ const CHANGE_MS = 400;
 export const easeOutCubic = (p: number): number => 1 - (1 - Math.min(1, Math.max(0, p))) ** 3;
 
 /** `target`, counted up from 0 at mount with `fromZero`, then followed from where it was. */
-export function useCountUp(target: number, fromZero: boolean): number {
+export function useCountUp(
+  target: number,
+  fromZero: boolean,
+  countMs = COUNT_MS,
+  delayMs = COUNT_DELAY_MS,
+): number {
   const [value, setValue] = useState(() => (fromZero && !reducedMotion() ? 0 : target));
   const now = useRef(value);
   useEffect(() => {
@@ -24,14 +29,14 @@ export function useCountUp(target: number, fromZero: boolean): number {
       show(target);
       return;
     }
-    const ms = from === 0 ? COUNT_MS : CHANGE_MS;
-    const start = performance.now() + (from === 0 ? COUNT_DELAY_MS : 0);
+    const ms = from === 0 ? countMs : CHANGE_MS;
+    const start = performance.now() + (from === 0 ? delayMs : 0);
     let raf = requestAnimationFrame(function step() {
       const p = Math.min(1, (performance.now() - start) / ms);
       show(p === 1 ? target : from + (target - from) * easeOutCubic(p));
       if (p < 1) raf = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(raf);
-  }, [target]);
+  }, [target, countMs, delayMs]);
   return value;
 }

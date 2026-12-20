@@ -1,0 +1,130 @@
+@layer components {
+  /* Over the page, under the undo toast; only the characters catch the pointer. */
+  .party {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .night {
+    position: fixed;
+    inset: 0;
+    z-index: 28;
+    pointer-events: none;
+    background: var(--color-night);
+    animation: fall 1s var(--ease);
+  }
+
+  /* The clip of the top 1: behind the board while it is rebuilt, then across the night sky. */
+  .behind,
+  .clip {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s var(--ease);
+  }
+
+  .behind {
+    z-index: -1;
+  }
+
+  .behind[data-on] {
+    opacity: 0.6;
+  }
+
+  .clip[data-on] {
+    opacity: 0.45;
+    transition: none;
+  }
+
+  /* It shows through the board, which keeps its tint but none of its lines. */
+  :global(html[data-finale] [data-board]) {
+    background: color-mix(in oklch, var(--color-row) 35%, transparent);
+    border-color: transparent;
+  }
+
+  :global(html[data-finale] [data-tier]) {
+    border-color: transparent;
+  }
+
+  /* The player's card is the same picture twice: away while the clip is the background, back with the day. */
+  :global([data-player-card]) {
+    transition: opacity 0.9s var(--ease);
+  }
+
+  :global(html[data-clip] [data-player-card]),
+  :global(html[data-finale] [data-player-card]) {
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: 0.25s;
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .night,
+  .sky {
+    transition: opacity 0.9s var(--ease);
+  }
+
+  .night[data-day],
+  .sky[data-day] {
+    opacity: 0;
+  }
+
+  @keyframes fall {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .character {
+    position: absolute;
+    bottom: 0;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transform-origin: 50% 40%;
+  }
+
+  .character[data-held] {
+    cursor: grabbing;
+  }
+
+  .character img {
+    display: block;
+    height: clamp(6.5rem, 18vh, 11rem);
+    width: auto;
+    max-width: none;
+    transform-origin: 50% 90%;
+    /* A sticker's white edge, so that they stand out from the tiles. */
+    filter: drop-shadow(2px 0 0 var(--color-on-media)) drop-shadow(-2px 0 0 var(--color-on-media))
+      drop-shadow(0 -2px 0 var(--color-on-media));
+  }
+
+  .impact {
+    position: absolute;
+    z-index: 1000;
+    width: 6rem;
+    height: 6rem;
+    margin: -3rem 0 0 -3rem;
+  }
+
+  .impact polygon {
+    fill: var(--spark-yellow);
+    stroke: var(--color-on-media);
+    stroke-width: 5;
+    stroke-linejoin: round;
+  }
+}

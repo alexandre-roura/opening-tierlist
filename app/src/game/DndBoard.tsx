@@ -117,7 +117,7 @@ type Ghost = {
   anchor: Point;
 };
 
-type Landing = { ghost: Ghost; from: DOMRect; to: DOMRect };
+type Landing = { ghost: Ghost; from: DOMRect; to: DOMRect; tilt: number };
 
 // The ghost shrinks around its centre: measure the overlay as a point at that centre, so the collision rect
 // (used for keyboard drags, which have no pointer) follows what the user sees.
@@ -188,6 +188,7 @@ function DraggableCard({
       role="group"
       aria-label={`${replaying ? "Réécoute" : "Opening en cours"} : ${theme.song.title}`}
       className={floating ? styles.floating : undefined}
+      data-player-card=""
       style={{ opacity: lifted ? 0.35 : undefined }}
       aria-keyshortcuts={onMenu ? "Shift+F10" : undefined}
       onContextMenu={(e) => {
@@ -271,6 +272,7 @@ export function DndBoard({
   const shown = replay?.theme ?? current;
   const floating = useFloating(cardRef, drag !== null, shown !== null);
   const ghostRef = useRef<HTMLDivElement>(null);
+  const tilt = useRef(0);
   const point = useRef<Point | null>(null);
   const fromPointer = useRef(false);
   const tile = useRef(82.5);
@@ -383,7 +385,10 @@ export function DndBoard({
       const vw = video?.getBoundingClientRect().width || GHOST_MAX_W;
       const width = Math.min(vw, GHOST_MAX_W);
       const height = (width * 9) / 16;
-      setGhost({ kind, frame: captureFrame(video, width, height), width, height, anchor });
+      // Nothing to capture yet, or a YouTube clip: the cover.
+      const ready = video !== null && !video.hidden && video.readyState >= 2 && video.videoWidth > 0;
+      const thumb = ready ? undefined : shown?.thumb;
+      setGhost({ kind, frame: captureFrame(video, width, height), thumb, width, height, anchor });
     } else {
       const thumb = (active.data.current as { thumb?: string } | undefined)?.thumb;
       setGhost({ kind, frame: null, thumb, width: tile.current, height: tile.current, anchor });
@@ -465,7 +470,7 @@ export function DndBoard({
         });
     };
     if (g && holeRect && ghostRect && !reducedMotion()) {
-      setLanding({ ghost: g, from: ghostRect, to: holeRect });
+      setLanding({ ghost: g, from: ghostRect, to: holeRect, tilt: tilt.current });
       // Not cancelled on unmount: a drop the user made still lands.
       setTimeout(run, DROP_MS);
     } else {
@@ -605,6 +610,7 @@ export function DndBoard({
               width={small ? tile.current : ghost.width}
               height={small ? tile.current : ghost.height}
               small={small}
+              tilt={tilt}
               style={{ left: ghost.anchor.x, top: ghost.anchor.y, translate: "-50% -50%" }}
             />
           )}
@@ -619,7 +625,7 @@ export function DndBoard({
 /** After the drop, the ghost glides into the hole (0.2s) before the tile appears. */
 function LandingGhost({ landing }: { landing: Landing }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { from, to, ghost } = landing;
+  const { from, to, ghost, tilt } = landing;
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof el.animate !== "function") return;
@@ -635,7 +641,12 @@ function LandingGhost({ landing }: { landing: Landing }) {
       ],
       { duration: DROP_MS, easing: ease(), fill: "forwards" },
     );
-  }, [from, to]);
+    // It straightens up as it lands.
+    el.querySelector("[data-body]")?.animate([{ rotate: `${tilt}deg` }, { rotate: "0deg" }], {
+      duration: DROP_MS,
+      easing: ease(),
+    });
+  }, [from, to, tilt]);
   return (
     <DragGhost
       ref={ref}

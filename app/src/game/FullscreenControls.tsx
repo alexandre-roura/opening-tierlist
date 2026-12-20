@@ -4,6 +4,7 @@ import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode, Range } from "../player/clip";
 import { volumeAdjustable } from "../player/media";
 import { pulse } from "../ui/motion";
+import { PlayPause } from "../ui/PlayPause";
 import { FlagButton } from "./FlagButton";
 import styles from "./FullscreenControls.module.css";
 import { SeekBar } from "./SeekBar";
@@ -84,9 +85,7 @@ export function FullscreenControls(p: Props) {
             aria-label={p.playing ? "Pause" : "Lecture"}
             onClick={p.onToggle}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {p.playing ? <path d="M8 5h3v14H8zM13 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
-            </svg>
+            <PlayPause icon={p.playing ? "pause" : "play"} />
           </button>
           <button type="button" className={styles.icon} aria-label={skipLabel} onClick={p.onSkip}>
             <svg viewBox="0 0 24 24" aria-hidden="true">

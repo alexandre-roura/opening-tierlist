@@ -34,8 +34,10 @@ const contrast = (x: string, y: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-function token(name: string): string {
-  const match = new RegExp(`--${name}:\\s*([^;]+);`).exec(tokens);
+const [day = "", night = ""] = tokens.split(':root[data-theme="dark"]');
+
+function token(name: string, css = day): string {
+  const match = new RegExp(`--${name}:\\s*([^;]+);`).exec(css);
   if (!match?.[1]) throw new Error(`missing token --${name}`);
   return match[1];
 }
@@ -50,7 +52,23 @@ describe("tier palette", () => {
     expect(contrast(token("color-tier-ink"), token(`tier-${color}`))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each([...TIER_COLORS])("tier ink on %s passes AA at night too", (color) => {
+    expect(contrast(token("color-tier-ink"), token(`tier-${color}`, night))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("sanity: black on white is 21:1", () => {
     expect(contrast("oklch(0 0 0)", "oklch(1 0 0)")).toBeCloseTo(21, 1);
+  });
+});
+
+describe("night", () => {
+  it.each(["paper", "card", "row", "row-over"])("ink on %s passes AAA (≥ 7:1)", (surface) => {
+    expect(contrast(token("color-ink", night), token(`color-${surface}`, night))).toBeGreaterThanOrEqual(7);
+  });
+
+  it.each(["paper", "card"])("muted text on %s passes AA (≥ 4.5:1)", (surface) => {
+    expect(contrast(token("color-mute", night), token(`color-${surface}`, night))).toBeGreaterThanOrEqual(
+      4.5,
+    );
   });
 });

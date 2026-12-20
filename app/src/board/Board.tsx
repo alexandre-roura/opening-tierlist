@@ -71,7 +71,7 @@ export function Board({
   const when = tiers.map((t) => t.id).join(",");
   useGlide(board, [when, placements, hole, editor], { by: "data-tier", fold: "top", when });
   return (
-    <div ref={board} className={styles.board}>
+    <div ref={board} className={styles.board} data-board>
       {tiers.map((tier, i) => (
         <TierRow
           key={tier.id}
