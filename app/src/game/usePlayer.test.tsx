@@ -201,6 +201,18 @@ describe("usePlayer", () => {
     expect(video.currentTime).toBe(0);
   });
 
+  it("a press on the bar before the length is known is applied once it is", async () => {
+    const { video, hook } = setup(() => Promise.resolve(), mk("a"), { startMode: "full" });
+    await flush();
+    Object.defineProperty(video, "duration", { configurable: true, value: Number.NaN });
+    act(() => hook.result.current.seekFrac(0.5));
+    Object.defineProperty(video, "duration", { configurable: true, value: 90 });
+    act(() => {
+      video.dispatchEvent(new Event("loadedmetadata"));
+    });
+    expect(video.currentTime).toBe(45);
+  });
+
   it("next opening resets to startMode", async () => {
     const { video, hook } = setup(() => Promise.resolve(), mk("a"), { startMode: "clip" });
     await flush();

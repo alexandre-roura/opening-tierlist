@@ -4,6 +4,7 @@ import type { Theme } from "../catalog/types";
 import { Segmented } from "../settings/Segmented";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
+import { Check } from "../ui/Check";
 import type { Playlist, YouTubeClient } from "./api";
 import styles from "./PlaylistDialog.module.css";
 import { PlaylistTitles } from "./PlaylistTitles";
@@ -16,6 +17,8 @@ const VERSIONS: { value: Version; label: string }[] = [
   { value: "full", label: "Complète" },
 ];
 const UNDO_MS = 6000;
+/** « Ajouté » stays on the button this long before the dialog closes. */
+const ADDED_MS = 900;
 
 export const titleCount = (n: number) => `${n} ${n > 1 ? "titres" : "titre"}`;
 
@@ -70,6 +73,11 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [naming, setNaming] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Just added: the button says so, then the dialog closes. */
+  const [added, setAdded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  /** One number per opening of the dialog: an addition that ends late never closes the next one. */
+  const visit = useRef(0);
   /** The playlist whose titles show in place of the list. */
   const [looked, setLooked] = useState<Playlist | null>(null);
   const [asking, setAsking] = useState(false);
@@ -89,6 +97,9 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
   useEffect(() => {
     if (!open) return;
     let alive = true;
+    visit.current += 1;
+    setAdded(false);
+    setError(null);
     setHas(null);
     setChecked(new Set());
     setNaming(null);
@@ -164,7 +175,9 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
 
   const add = async () => {
     if (!yt) return;
+    const now = visit.current;
     setAsking(false);
+    setError(null);
     setBusy(true);
     try {
       const done = await addToPlaylists(
@@ -174,8 +187,14 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
         [...checked],
         again.map((p) => p.id),
       );
+      if (!done.length) {
+        setError("Rien n'a été ajouté");
+        return;
+      }
       const names = done.map((d) => playlists?.find((p) => p.id === d.playlistId)?.title ?? "playlist");
-      onClose();
+      if (visit.current === now) setAdded(true);
+      await new Promise((resolve) => setTimeout(resolve, ADDED_MS));
+      if (visit.current === now) close.current();
       const text =
         names.length === 1
           ? `${theme.song.title} ajouté à « ${names[0]} »`
@@ -189,7 +208,9 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
       );
     } catch (e) {
       console.error(e);
-      useUi.getState().showToast(errorText(e), false);
+      // Closed meanwhile: the toast says it; over the open dialog, it would be hidden.
+      if (visit.current === now && ref.current?.open) setError(errorText(e));
+      else useUi.getState().showToast(errorText(e), false);
     } finally {
       setBusy(false);
     }
@@ -304,6 +325,11 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
                   })
                 )}
               </div>
+              {error && (
+                <p role="alert" className={styles.error}>
+                  {error}
+                </p>
+              )}
               <div className={styles.foot}>
                 {naming === null ? (
                   <button type="button" className={buttons.tool} disabled={!yt} onClick={() => setNaming("")}>
@@ -335,11 +361,24 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
                 <span className={styles.grow} />
                 <button
                   type="button"
-                  className={buttons.primary}
-                  disabled={busy || has === null || checked.size === 0}
+                  className={`${buttons.primary} ${styles.add}`}
+                  aria-live="polite"
+                  data-sent={busy || added || undefined}
+                  disabled={busy || added || has === null || checked.size === 0}
                   onClick={() => (again.length ? setAsking(true) : void add())}
                 >
-                  {checked.size > 1 ? `Ajouter à ${checked.size} playlists` : "Ajouter"}
+                  {added ? (
+                    <>
+                      <Check />
+                      Ajouté
+                    </>
+                  ) : busy && naming === null ? (
+                    "Ajout…"
+                  ) : checked.size > 1 ? (
+                    `Ajouter à ${checked.size} playlists`
+                  ) : (
+                    "Ajouter"
+                  )}
                 </button>
               </div>
             </>

@@ -166,6 +166,23 @@
     accent-color: var(--color-ink);
   }
 
+  .add {
+    gap: 0.45rem;
+    min-width: 7.5rem;
+  }
+
+  /* Nothing to add yet; while it is sent, and once added, the button keeps its ink. */
+  .add:disabled:not([data-sent]) {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .error {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--color-hairline);
+    font-weight: 600;
+  }
+
   .empty {
     padding: 1.5rem 1rem;
     text-align: center;

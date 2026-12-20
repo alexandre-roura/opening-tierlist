@@ -68,7 +68,7 @@ describe("PlaylistDialog", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: /Voiture/ }));
     fireEvent.click(screen.getByRole("button", { name: "Ajouter à 2 playlists" }));
     const yt = fake.client as ReturnType<typeof client>;
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 });
     expect(yt.addItem.mock.calls).toEqual([
       ["P1", "full"],
       ["P2", "full"],
@@ -102,6 +102,42 @@ describe("PlaylistDialog", () => {
     expect(screen.getByText("Idol est déjà dans « Chill ».")).toBeInTheDocument();
   });
 
+  it("says the addition is under way, then done, before it closes", async () => {
+    const yt = fake.client as ReturnType<typeof client>;
+    let sent = () => {};
+    yt.addItem.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          sent = () => resolve("item");
+        }),
+    );
+    const onClose = vi.fn();
+    render(<PlaylistDialog theme={theme} open onClose={onClose} />);
+    await screen.findByText("Déjà dedans");
+    fireEvent.click(screen.getByRole("checkbox", { name: /Voiture/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
+    expect(screen.getByRole("button", { name: "Ajout…" })).toBeDisabled();
+    await waitFor(() => expect(yt.addItem).toHaveBeenCalled());
+    sent();
+    expect(await screen.findByRole("button", { name: "Ajouté" })).toBeDisabled();
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 });
+    expect(useUi.getState().toast?.text).toBe("Idol ajouté à « Voiture »");
+  });
+
+  it("a failed addition is told in the dialog, which stays open", async () => {
+    const yt = fake.client as ReturnType<typeof client>;
+    yt.addItem.mockRejectedValue(new Error("offline"));
+    const onClose = vi.fn();
+    render(<PlaylistDialog theme={theme} open onClose={onClose} />);
+    await screen.findByText("Déjà dedans");
+    fireEvent.click(screen.getByRole("checkbox", { name: /Voiture/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Échec de YouTube Music");
+    expect(screen.getByRole("button", { name: "Ajouter" })).toBeEnabled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("adds it again only once confirmed; Annuler keeps the boxes", async () => {
     const onClose = vi.fn();
     const yt = fake.client as ReturnType<typeof client>;
@@ -115,7 +151,7 @@ describe("PlaylistDialog", () => {
     expect(yt.addItem).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
     fireEvent.click(screen.getByRole("button", { name: "Ajouter quand même" }));
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 });
     expect(yt.addItem.mock.calls).toEqual([["P3", "tv"]]);
   });
 

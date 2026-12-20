@@ -155,6 +155,8 @@ export function usePlayer(
   clipLenRef.current = clipLen;
   const rangeForNow = useRef(rangeFor);
   rangeForNow.current = rangeFor;
+  /** Where the bar was pressed, from 0 to 1, while the length of the opening is still unknown. */
+  const wanted = useRef<number | null>(null);
   const rangeNow = useCallback(
     (m: Mode): Range =>
       rangeForNow.current(
@@ -206,6 +208,10 @@ export function usePlayer(
           sourceLoaded(loaded);
         }
         setDuration(finiteOrUndefined(m.duration));
+        if (wanted.current !== null) {
+          startAt.current = fromFrac(wanted.current, rangeNow(useUi.getState().mode));
+          wanted.current = null;
+        }
         if (startAt.current !== null) {
           m.currentTime = startAt.current;
           prev.current = startAt.current;
@@ -339,6 +345,7 @@ export function usePlayer(
     if (!resume) useUi.setState({ mode: startModeRef.current });
     setDuration(undefined);
     setTime(0);
+    wanted.current = null;
     startAt.current = resume ? resume.time : useUi.getState().mode === "clip" ? th.highlight.start : 0;
     prev.current = startAt.current;
     // A paused opening comes back from a replay paused.
@@ -518,7 +525,10 @@ export function usePlayer(
   const seekFrac = useCallback(
     (f: number) => {
       if (!media.current) return;
-      seekTo(fromFrac(f, rangeNow(useUi.getState().mode)));
+      const range = rangeNow(useUi.getState().mode);
+      // Complet before the metadata, without a length in the catalog: applied once it is known.
+      if (range[1] <= range[0]) wanted.current = f;
+      else seekTo(fromFrac(f, range));
     },
     [rangeNow, seekTo],
   );
@@ -541,6 +551,7 @@ export function usePlayer(
         ui.setMode(m);
         return;
       }
+      wanted.current = null;
       const t = position();
       const positions = { ...ui.positions, [ui.mode]: t };
       useUi.setState({ positions });
