@@ -1,0 +1,61 @@
+@layer components {
+  /* Over everything, and never in the way of a click. */
+  .party {
+    position: fixed;
+    inset: 0;
+    z-index: 28;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 0.35s var(--ease);
+  }
+
+  .party[data-over] {
+    opacity: 0;
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* They pop up from the bottom edge one after the other, dance, then go back down. */
+  .crowd {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-evenly;
+    padding: 0 clamp(0.5rem, 5vw, 5rem);
+  }
+
+  .crowd img {
+    height: clamp(6rem, 17vh, 10rem);
+    width: auto;
+    /* A sticker's white edge, so that they stand out from the tiles. */
+    filter: drop-shadow(2px 0 0 var(--color-on-media)) drop-shadow(-2px 0 0 var(--color-on-media))
+      drop-shadow(0 -2px 0 var(--color-on-media));
+    animation:
+      pop 0.7s calc(var(--n) * 0.13s) cubic-bezier(0.3, 1.5, 0.5, 1) both,
+      leave 0.45s calc(var(--stay) + var(--n) * 0.07s) cubic-bezier(0.6, 0, 0.9, 0.4) forwards;
+  }
+
+  @keyframes pop {
+    from {
+      transform: translateY(105%) rotate(var(--lean));
+    }
+  }
+
+  @keyframes leave {
+    to {
+      translate: 0 110%;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .crowd img:nth-child(n + 4) {
+      display: none;
+    }
+  }
+}

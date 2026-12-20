@@ -1,75 +1,119 @@
 import { reducedMotion } from "../ui/media";
 import { pulse } from "../ui/motion";
+import { playParty, preloadParty } from "./party";
 
-/** A board in sight is back in about 2 s; a long one takes more, as the page climbs with it. */
+/** The board empties first, as the page goes down to its last line. */
+const EMPTY_MS = 450;
+/** A short board is back in about 2 s; a long one takes more, as the page climbs with it. */
 const SHORT_MS = 2200;
-const LONG_MS = 5200;
+const LONG_MS = 6000;
 const MAX_GAP_MS = 90;
-const LAND_MS = 420;
-const SPRING = "cubic-bezier(0.34, 1.4, 0.64, 1)";
+/** A breath before each tier, so that they come one by one. */
+const TIER_GAP_MS = 160;
+const LAND_MS = 520;
+/** Comes down fast, squashes a touch, settles. */
+const DROP = "cubic-bezier(0.3, 1.3, 0.5, 1)";
 const STOPS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 
+type Piece = { el: Element; y: number; x: number; tier: number; letter: boolean };
+
+/** The letters and tiles in the order they come back: from the last line up, left to right. */
+function piecesOf(rows: Element[]): Piece[] {
+  return rows
+    .flatMap((row, tier) => {
+      const at = (el: Element, letter: boolean): Piece => {
+        const r = el.getBoundingClientRect();
+        return { el, y: r.top + scrollY, x: letter ? -1 : r.left, tier, letter };
+      };
+      const tiles = [...row.querySelectorAll("[data-theme-id]")].map((el) => at(el, false));
+      const label = row.firstElementChild;
+      // A tier's letter lands with its first line to come back, the lowest.
+      return label ? [{ ...at(label, true), y: tiles.at(-1)?.y ?? at(label, true).y }, ...tiles] : tiles;
+    })
+    .sort((a, b) => b.tier - a.tier || b.y - a.y || a.x - b.x);
+}
+
 /**
- * Everything is ranked: the board builds itself again, line by line, from the last tier up to the first, whose letter
- * beats at the end. The page climbs along when the board is taller than it; any gesture ends it all at once.
+ * Everything is ranked: the board empties, then builds itself again line by line, from the last tier up to the first,
+ * whose letter beats before the fireworks. The page climbs along when the board is taller than it; any gesture
+ * completes the board at once.
  */
 export function playFinale(board: Element): void {
   if (reducedMotion() || typeof board.animate !== "function") return;
+  const stickers = preloadParty();
   const rows = [...board.querySelectorAll("[data-tier]")];
   const first = rows[0]?.firstElementChild;
-  const top = board.getBoundingClientRect().top + scrollY;
-  const pieces = rows
-    .flatMap((row) => {
-      const label = row.firstElementChild;
-      const tiles = [...row.querySelectorAll("[data-theme-id]")];
-      const last = tiles.at(-1) ?? row;
-      // A tier's letter lands with its first line to come back, the lowest.
-      const labels = label ? [{ el: label, y: last.getBoundingClientRect().top + scrollY, x: -1 }] : [];
-      return [
-        ...labels,
-        ...tiles.map((el) => {
-          const r = el.getBoundingClientRect();
-          return { el, y: r.top + scrollY, x: r.left };
-        }),
-      ];
-    })
-    .sort((a, b) => b.y - a.y || a.x - b.x);
-  const bottom = top + board.getBoundingClientRect().height;
-  const beyond = Math.max(0, bottom - innerHeight);
-  const total = Math.min(pieces.length * MAX_GAP_MS, LONG_MS, SHORT_MS + beyond * 1.5);
+  const pieces = piecesOf(rows);
+  const from = scrollY;
+  const bottom = Math.max(0, board.getBoundingClientRect().bottom + scrollY - innerHeight);
+  const total = Math.min(pieces.length * MAX_GAP_MS, LONG_MS, SHORT_MS + bottom * 1.6);
   const gap = total / Math.max(1, pieces.length);
-  const running = pieces.map(({ el }, i) =>
+
+  let delay = EMPTY_MS + 80;
+  const landing = pieces.map((p, i) => {
+    if (i > 0) delay += gap + (pieces[i - 1]?.tier === p.tier ? 0 : TIER_GAP_MS);
+    return delay;
+  });
+  const end = delay + LAND_MS;
+
+  const emptied = pieces.map(({ el }) =>
+    el.animate([{ opacity: 1 }, { opacity: 0, scale: 0.94 }], { duration: EMPTY_MS * 0.7, fill: "forwards" }),
+  );
+  const built = pieces.map(({ el, letter }, i) =>
     el.animate(
-      [
-        { opacity: 0, translate: "0 -1.1rem", scale: 1.12 },
-        { opacity: 1, offset: 0.45 },
-        { opacity: 1, translate: "0 0", scale: 1 },
-      ],
-      { duration: LAND_MS, delay: i * gap, easing: SPRING, fill: "backwards" },
+      letter
+        ? [
+            { opacity: 0, translate: "-100% 0", scale: 1 },
+            { opacity: 1, offset: 0.3 },
+            { opacity: 1, translate: "0 0", scale: 1 },
+          ]
+        : [
+            { opacity: 0, translate: "0 -1.8rem", rotate: i % 2 ? "7deg" : "-7deg", scale: 1.16 },
+            { opacity: 1, offset: 0.35 },
+            { opacity: 1, translate: "0 0", rotate: "0deg", scale: 1 },
+          ],
+      { duration: LAND_MS, delay: landing[i], easing: DROP, fill: "forwards" },
     ),
   );
 
   const start = performance.now();
   let raf = 0;
-  const end = () => {
+  let next = 0;
+  let y = bottom;
+  const finish = (complete: boolean) => {
     cancelAnimationFrame(raf);
     for (const type of STOPS) removeEventListener(type, stop);
+    // Back to the page's own styles, where every piece is in place.
+    for (const a of [...emptied, ...built]) a.cancel();
+    if (complete && bottom > 0 && board.isConnected) scrollTo({ top: 0, behavior: "smooth" });
+    // The page was left meanwhile: nothing to celebrate there.
+    if (!board.isConnected) return;
+    if (first) pulse(first);
+    // Not on the gesture that has just cut it short: it would end this too.
+    setTimeout(() => board.isConnected && playParty(stickers), 60);
   };
-  const stop = () => {
-    for (const a of running) a.finish();
-    end();
-  };
+  const stop = () => finish(false);
   for (const type of STOPS) addEventListener(type, stop, { passive: true });
-  if (beyond > 0) scrollTo(0, bottom);
   raf = requestAnimationFrame(function step(now) {
-    const p = Math.min(1, (now - start) / (total + LAND_MS));
-    // Eased at both ends, so that it neither jerks off nor stops dead.
-    if (beyond > 0) scrollTo(0, beyond * (1 - p * p * (3 - 2 * p)));
-    if (p < 1) {
-      raf = requestAnimationFrame(step);
+    const t = now - start;
+    if (!board.isConnected || t >= end) {
+      finish(true);
       return;
     }
-    end();
-    if (first) pulse(first);
+    if (bottom > 0) {
+      if (t < EMPTY_MS) {
+        const p = Math.max(0, t / EMPTY_MS);
+        scrollTo(0, from + (bottom - from) * p * p * (3 - 2 * p));
+      } else {
+        // The line being laid stays just under the middle, the page gliding after it.
+        while (next < pieces.length - 1 && (landing[next + 1] as number) <= t) next += 1;
+        const line = (pieces[next] as Piece).y - innerHeight * 0.55;
+        // Home in time, whatever is above the board.
+        const goal = t > end - LAND_MS - 300 ? 0 : Math.min(bottom, Math.max(0, line));
+        y += (goal - y) * 0.07;
+        scrollTo(0, y);
+      }
+    }
+    raf = requestAnimationFrame(step);
   });
 }

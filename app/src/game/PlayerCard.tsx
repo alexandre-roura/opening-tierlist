@@ -50,8 +50,6 @@ export type PlayerControls = {
 /** Replaying an already ranked opening: the tier it sits in, read live (rename, recolour, move). */
 export type ReplayInfo = { id: Tier; label: string; color: TierColor };
 
-/** How long a click on the screen waits for a second one (double-click: fullscreen). */
-export const DOUBLE_CLICK_MS = 250;
 /** How long the centre icon answers a click (`click-go` in PlayerCard.module.css). */
 const FLASH_MS = 500;
 
@@ -198,35 +196,25 @@ export function PlayerCard({
     [toggle, setMode, position, switchSound, jump, stepVolume, showVolume, ownsArrows, volume, player.source],
   );
 
-  // A click on the screen waits for a possible second one: a double-click goes fullscreen without a pause blip.
+  // A click on the screen plays or pauses at once; the second one of a double-click takes it back, for fullscreen.
   // At the finger, the gestures of useScreenTaps replace the click and the double-click.
-  // The icon answers at once, with what the click is about to do.
   const [flash, setFlash] = useState<{ key: number; icon: "play" | "pause" } | null>(null);
   useEffect(() => {
     if (!flash) return;
     const t = setTimeout(() => setFlash(null), FLASH_MS);
     return () => clearTimeout(t);
   }, [flash]);
-  const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(clickTimer.current), []);
   const lastPointer = useRef("");
   const onScreenClick = (e: MouseEvent) => {
     if (lastPointer.current === "touch") return;
-    clearTimeout(clickTimer.current);
-    if (e.detail > 1) {
-      setFlash(null);
-      return;
-    }
-    if (e.detail === 0) {
-      toggle();
-      return;
-    }
-    if (!videoError) setFlash((f) => ({ key: (f?.key ?? 0) + 1, icon: playing ? "pause" : "play" }));
-    clickTimer.current = setTimeout(toggle, DOUBLE_CLICK_MS);
+    if (e.detail > 2) return;
+    toggle();
+    if (e.detail === 2) setFlash(null);
+    else if (e.detail === 1 && !videoError)
+      setFlash((f) => ({ key: (f?.key ?? 0) + 1, icon: playing ? "pause" : "play" }));
   };
   const onScreenDoubleClick = () => {
     if (lastPointer.current === "touch") return;
-    clearTimeout(clickTimer.current);
     full.toggle();
   };
 

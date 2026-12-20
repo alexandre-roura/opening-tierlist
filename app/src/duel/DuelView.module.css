@@ -137,45 +137,41 @@
     background: var(--color-card);
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-card);
+    transition:
+      scale 0.35s var(--ease),
+      opacity 0.35s var(--ease);
   }
 
-  /* The choice: the winner steps forward with a snap, the other is tossed off the table, on its own side. */
+  /* The choice: the winner steps forward, the other steps back. One that also plays the next duel then returns to its
+     place; one that does not slips away on its own side (data-leaves). */
   .card[data-won] {
     z-index: 1;
-    animation: win 0.42s var(--spring-pop);
+    scale: 1.02;
   }
 
   .card[data-lost] {
-    --out: -1;
-    animation: toss 0.42s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
-    pointer-events: none;
+    scale: 0.96;
+    opacity: 0.45;
   }
 
-  .card[data-lost][data-side="right"] {
+  .card[data-leaves] {
+    --out: -1;
+    animation: away 0.4s 0.12s cubic-bezier(0.45, 0, 0.75, 0.4) forwards;
+  }
+
+  .card[data-leaves][data-side="right"] {
     --out: 1;
   }
 
-  /* Nothing to scroll to where it falls. */
-  .view:has([data-lost]) {
+  /* Nothing to scroll to where it goes. */
+  .view:has([data-leaves]) {
     overflow: hidden;
   }
 
-  @keyframes win {
-    35% {
-      scale: 1.035;
-    }
-  }
-
-  @keyframes toss {
-    25% {
-      translate: calc(var(--out) * -0.5rem) 0;
-      rotate: calc(var(--out) * -2deg);
-      opacity: 1;
-    }
-
-    100% {
-      translate: calc(var(--out) * 55%) 35%;
-      rotate: calc(var(--out) * 22deg);
+  @keyframes away {
+    to {
+      translate: calc(var(--out) * 22%) 5%;
+      rotate: calc(var(--out) * 7deg);
       opacity: 0;
     }
   }
@@ -186,7 +182,7 @@
     min-height: 5rem;
     aspect-ratio: 16 / 9;
     border-radius: var(--radius-screen);
-    background: var(--color-screen);
+    background: var(--color-screen) center / cover;
     overflow: hidden;
   }
 
@@ -432,13 +428,17 @@
       transition: none;
     }
 
-    .card[data-won] {
-      animation: none;
+    .card {
+      transition: none;
     }
 
+    .card[data-won],
     .card[data-lost] {
+      scale: none;
+    }
+
+    .card[data-leaves] {
       animation: none;
-      opacity: 0.35;
     }
   }
 }

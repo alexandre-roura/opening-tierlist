@@ -20,6 +20,14 @@
   --tier-teal: oklch(0.84 0.09 190);
   --tier-lime: oklch(0.88 0.12 120);
   --tier-grey: oklch(0.86 0.01 90);
+  /* The fireworks (board/party): bright on the light paper as on the dark one. */
+  --spark-red: oklch(0.66 0.22 22);
+  --spark-orange: oklch(0.73 0.19 55);
+  --spark-yellow: oklch(0.8 0.17 88);
+  --spark-green: oklch(0.72 0.2 145);
+  --spark-blue: oklch(0.66 0.17 245);
+  --spark-violet: oklch(0.64 0.2 300);
+  --spark-pink: oklch(0.7 0.21 350);
   --color-screen: #000000;
   --color-tile-fallback: oklch(0.85 0.004 90);
   --color-veil: oklch(0 0 0 / 0.78);

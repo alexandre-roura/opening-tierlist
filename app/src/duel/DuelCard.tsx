@@ -1,7 +1,7 @@
 import { type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { Theme } from "../catalog/types";
 import type { Snapshot } from "../db/db";
-import { reducedMotion } from "../ui/media";
+import { animate } from "../ui/motion";
 import styles from "./DuelView.module.css";
 import { useDuelPlayer } from "./useDuelPlayer";
 
@@ -16,6 +16,8 @@ type Props = {
   active: boolean;
   /** The choice just made, shown for a moment before the next duel. */
   picked: Side | null;
+  /** Not in the next duel: it goes away during that moment. */
+  leaves: boolean;
   clipLen: number;
   volume: number;
   controls: Ref<DuelCardControls>;
@@ -41,6 +43,7 @@ export function DuelCard({
   snapshot,
   active,
   picked,
+  leaves,
   clipLen,
   volume,
   controls,
@@ -56,23 +59,23 @@ export function DuelCard({
   });
   useImperativeHandle(controls, () => ({ toggle }), [toggle]);
 
-  // Another opening takes this place, or the one just tossed comes back to it: it is dealt onto the table.
+  // Another opening takes this place: it slides in from its side, as the one before went out.
   const card = useRef<HTMLElement>(null);
-  const lost = picked !== null && picked !== side;
-  const dealt = useRef({ id: theme?.id, lost });
+  const shown = useRef(theme?.id);
   useLayoutEffect(() => {
-    const was = dealt.current;
-    dealt.current = { id: theme?.id, lost };
-    if (lost || (was.id === theme?.id && !was.lost) || reducedMotion()) return;
-    card.current?.animate?.(
-      [
-        { opacity: 0, translate: "0 -3rem", rotate: side === "left" ? "-5deg" : "5deg", scale: 1.04 },
-        { opacity: 1, offset: 0.4 },
-        { opacity: 1, translate: "0 0", rotate: "0deg", scale: 1 },
-      ],
-      { duration: 380, easing: "cubic-bezier(0.3, 1.35, 0.5, 1)" },
-    );
-  }, [theme?.id, side, lost]);
+    if (shown.current === theme?.id) return;
+    shown.current = theme?.id;
+    const from = side === "left" ? -1 : 1;
+    if (card.current)
+      animate(
+        card.current,
+        [
+          { opacity: 0, translate: `${from * 2.5}rem 0.5rem`, rotate: `${from * 2}deg` },
+          { opacity: 1, translate: "0 0", rotate: "0deg" },
+        ],
+        560,
+      );
+  }, [theme?.id, side]);
 
   const song = theme?.song.title ?? snapshot?.song ?? "";
   const anime = theme ? (theme.anime.titleFr ?? theme.anime.title) : (snapshot?.anime ?? "");
@@ -81,10 +84,12 @@ export function DuelCard({
       ref={card}
       className={styles.card}
       data-side={side}
-      data-lost={lost || undefined}
+      data-lost={(picked && picked !== side) || undefined}
       data-won={picked === side || undefined}
+      data-leaves={leaves || undefined}
     >
-      <div className={styles.screen}>
+      {/* The cover holds the place until the first frame: no black screen on arrival. */}
+      <div className={styles.screen} style={theme && { backgroundImage: `url("${theme.thumb}")` }}>
         {/* biome-ignore lint/a11y/useMediaCaption: anime openings, no captions */}
         <video ref={video} className={styles.video} playsInline preload="auto" hidden={failed || onYoutube} />
         <div ref={youtube} className={styles.youtube} hidden={!onYoutube} />
