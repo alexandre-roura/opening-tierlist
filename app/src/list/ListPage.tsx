@@ -27,7 +27,8 @@ const ALL = { value: "all", label: "Tous" } as const;
 const ALL_F = { value: "all", label: "Toutes" } as const;
 const SORT_OPTIONS: Options<"sort"> = [
   { value: "popularity", label: "Popularité" },
-  { value: "anime", label: "Anime" },
+  { value: "title", label: "Nom (A à Z)" },
+  { value: "anime", label: "Anime (A à Z)" },
   { value: "year", label: "Année" },
   { value: "tier", label: "Tier" },
   { value: "recent", label: "Récents" },

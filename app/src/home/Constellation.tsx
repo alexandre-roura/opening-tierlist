@@ -31,6 +31,9 @@ const boxOf = (el: HTMLElement): Box => ({
   bottom: el.offsetTop + el.offsetHeight,
 });
 
+/** The scrollbar's place left out, like the canvas. */
+const pageWidth = () => document.documentElement.offsetWidth;
+
 type Props = {
   placements: readonly Placement[];
   card: RefObject<HTMLElement | null>;
@@ -53,7 +56,7 @@ export function Constellation({ placements, card, corner }: Props) {
       if (!card.current) return;
       const off = [card, corner].flatMap(({ current }) => (current ? [boxOf(current)] : []));
       const sizes = bubbles.map((b) => sizeOf(b, bubbles.length, phone));
-      setSpots(placeBubbles(sizes, innerWidth, innerHeight, off));
+      setSpots(placeBubbles(sizes, pageWidth(), innerHeight, off));
     };
     place();
     addEventListener("resize", place);
@@ -68,12 +71,12 @@ export function Constellation({ placements, card, corner }: Props) {
     const els = [...list.children] as HTMLElement[];
     const calm = reducedMotion();
     const ratio = Math.min(2, devicePixelRatio || 1);
-    sky.width = innerWidth * ratio;
+    sky.width = pageWidth() * ratio;
     sky.height = innerHeight * ratio;
-    const links = linksOf(spots, Math.max(innerWidth, innerHeight) * 0.3);
+    const links = linksOf(spots, Math.max(pageWidth(), innerHeight) * 0.3);
     const alive = spots.flatMap((spot, i) => (spot ? [i] : []));
     const room = {
-      width: innerWidth,
+      width: pageWidth(),
       height: innerHeight,
       card: card.current ? boxOf(card.current) : { left: 0, top: 0, right: 0, bottom: 0 },
     };
@@ -118,7 +121,7 @@ export function Constellation({ placements, card, corner }: Props) {
         el.style.zIndex = b.scale > 1.02 ? "1" : "";
       });
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.clearRect(0, 0, pageWidth(), innerHeight);
       const color = getComputedStyle(sky).color;
       ctx.strokeStyle = color;
       ctx.fillStyle = color;

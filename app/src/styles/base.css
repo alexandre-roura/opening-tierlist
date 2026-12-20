@@ -26,6 +26,8 @@
 @layer base {
   html {
     font-size: 15px;
+    /* The scrollbar keeps its place on short pages: nothing shifts from one page to the next. */
+    scrollbar-gutter: stable;
   }
 
   body {

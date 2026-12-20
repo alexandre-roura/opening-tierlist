@@ -121,7 +121,8 @@ export function playStars(canvas: HTMLCanvasElement, { calm, quiet }: Options): 
 
   const resize = () => {
     const ratio = Math.min(2, devicePixelRatio || 1);
-    width = innerWidth;
+    // Without the scrollbar, like the canvas.
+    width = document.documentElement.offsetWidth;
     height = innerHeight;
     canvas.width = width * ratio;
     canvas.height = height * ratio;

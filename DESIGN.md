@@ -521,6 +521,7 @@ Deux `<dialog>` sur la surface du pop-up d'import : même barre (titre, croix), 
 ### Date de classement (Liste)
 - **Colonne :** le jour où l'opening est entré dans son tier, en encre (0.85rem, chiffres tabulaires), entre les signets et le tier, aligné à gauche de sa colonne : « 12 déc. », avec l'année quand ce n'est pas celle en cours. Pas d'intitulé visible ; « Classé le » pour les lecteurs d'écran. Un classement sans date laisse la place vide, sans tiret.
 - **Mobile (≤ 860px) :** sous le tier, alignée à droite, en 0.75rem ; la rangée garde sa hauteur.
+- **Tris « Nom (A à Z) » et « Anime (A à Z) » :** par titre de l'opening ou par anime ; majuscules, accents et ponctuation ne comptent pas.
 - **Tri « Récents » :** les derniers classés d'abord, puis les classés sans date, puis le reste.
 
 ### Duel
