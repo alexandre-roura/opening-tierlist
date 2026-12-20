@@ -6,6 +6,19 @@
     <meta name="theme-color" content="#f4f3f1" />
     <link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon-180x180.png" />
+    <script>
+      // Avant le premier affichage, pour ne pas ouvrir en clair la nuit (la suite est dans src/theme/theme.ts).
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch {}
+        if (theme !== "light" && theme !== "dark")
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        if (theme === "dark") document.querySelector('meta[name="theme-color"]').content = "#151411";
+      })();
+    </script>
     <title>Openings</title>
   </head>
   <body>

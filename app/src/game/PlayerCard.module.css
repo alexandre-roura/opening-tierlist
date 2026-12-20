@@ -351,8 +351,8 @@
   }
 
   .tools .tiers button[aria-pressed="true"] {
-    border-color: var(--color-ink);
-    box-shadow: inset 0 0 0 1px var(--color-ink);
+    outline: 2px solid var(--color-tier-ink);
+    outline-offset: -5px;
   }
 
   /* Version: three tabs on a grey track, on its own row; the pill slides under the chosen one, fast then slow. */
