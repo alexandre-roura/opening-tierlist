@@ -125,6 +125,8 @@ test("manualPlan prend la vidéo YouTube d'une entrée hors AnimeThemes", () => 
     file: "Pokemon-OP1-FR.webm",
     youtube: "abcdefghijk",
   });
+  // Durée écrite à la main : la vidéo YouTube est coupée là (logo de l'éditeur à la fin).
+  assert.equal(manualPlan({ id: "Y-OP1-FR", video: { youtube: "abcdefghijk", duration: 60 } }).duration, 60);
   assert.equal(manualPlan({ id: "A-OP1", video: { url: "https://v.animethemes.moe/A-OP1.webm", youtube: "x" } }), null);
   assert.match(manualPlan({ id: "B-OP1", video: {} }).error, /sans vidéo/);
 });

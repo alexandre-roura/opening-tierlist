@@ -2,8 +2,9 @@
 
 # Poids des signaux de popularité (voir docs/superpowers/plans/2026-12-13-phase-2-pipeline.md).
 # yt : vues YouTube de l'opening ; al : popularité AniList ; mal : membres MAL ; at : rang et qualité AnimeThemes.
-# Vues YouTube renforcées le 2026-12-13 : Alexandre veut « vraiment les openings les plus populaires ».
-weights: { yt: 0.6, al: 0.15, mal: 0.15, at: 0.1 }
+# La popularité de l'opening prime sur celle de l'anime (Alexandre, 2026-12-20) : yt et at mesurent l'opening,
+# al et mal l'anime, où les vieux classiques (Berserk, City Hunter, GTO) sont peu suivis.
+weights: { yt: 0.7, al: 0.05, mal: 0, at: 0.25 }
 
 # Part visée d'openings d'animes vus par au moins un joueur.
 # Alexandre a vu la plupart des animes populaires (76 % des franchises du top 50 AniList) : 75/25 (2026-12-13).
@@ -16,12 +17,17 @@ seenByFranchise: true
 # Règle : au moins 40 sur 150 connus de l'ami, soit 133 sur 500 (2026-12-19).
 minSeenBy: { Ami: 133 }
 
+# Saison que ni Alex ni l'ami n'a vue, dans une franchise vue : son opening n'entre qu'à partir de ce nombre de vues
+# YouTube, environ deux fois la médiane des 500 (Alexandre, 2026-12-20). 0 : pas de règle.
+unseenSeasonMinViews: 20000000
+
 # Plafond d'openings par franchise, en TOTAL CUMULÉ sur toutes les vagues : les OP déjà publiés d'une franchise
 # comptent dedans. Par défaut : round(defaultCap(OP de la franchise, vagues précédentes comprises) × √(taille cumulée / 200)),
 # avec defaultCap(n) = max(1, round(1.2 × √n)) ; l'échelle ne descend jamais sous 1.
 # Naruto et One Piece : 15 OP chacun sur 500 (décision d'Alexandre, 2026-12-13).
+# Naruto à 17 : OP1 et OP3 ajoutés sans sortir aucun autre Naruto (Alexandre, 2026-12-20).
 caps:
-  naruto: 15
+  naruto: 17
   one-piece: 15
   # Les OP demandés à la main ne doivent pas chasser les plus vus de leur franchise (2026-12-20).
   jojo-s-bizarre-adventure-tv: 9
@@ -47,6 +53,76 @@ force:
   # Mushoku Tensei : seulement la saison 2.
   - MushokuTenseiS2-OP1
   - MushokuTenseiS2Part2-OP1
+  # Classiques voulus par Alexandre le 2026-12-20 (audit des 500) : la popularité de l'opening prime sur celle de
+  # l'anime. Écrits ici pour qu'une mesure de vues ratée sur YouTube ne les fasse jamais sortir.
+  - ShingekiNoKyojin-OP1
+  - KillLaKill-OP1
+  - KillLaKill-OP2
+  - GreatTeacherOnizuka-OP1
+  - GreatTeacherOnizuka-OP2
+  - SailorMoon-OP1
+  - DigimonAdventure-OP1
+  - SlamDunk-OP1
+  - SaintSeiya-OP1
+  - DragonBallGT-OP1
+  - CodeGeassR2-OP1
+  - Toradora-OP1
+  - Toradora-OP2
+  - Bakemonogatari-OP4
+  - SuzumiyaHaruhiNoYuuutsu-OP2
+  - LuckyStar-OP1
+  - Durarara-OP1
+  - GundamTheWitchFromMercury-OP1
+  - GundamSeed-OP1
+  - Gundam00-OP1
+  - GundamIBO-OP1
+  - ClannadAfterStory-OP1
+  - HokutoNoKen-OP1
+  - YuuYuuHakusho-OP1
+  - RurouniKenshin-OP1
+  - CardcaptorSakura-OP3
+  - GhostInTheShellSAC-OP1
+  - CityHunter-OP1
+  - DarlingInTheFranXX-OP1
+  - ElfenLied-OP1
+  - ShamanKing-OP1
+  - Bleach-OP5
+  - Naruto-OP1
+  - Naruto-OP3
+  - HighschoolOfTheDead-OP1
+  - Trigun-OP1
+  - DetectiveConan-OP1
+  - CaptainTsubasa-OP1
+  - ShoujoKakumeiUtena-OP1
+  - TenkuuNoEscaflowne-OP1
+  - MacrossF-OP3
+  - EurekaSeven-OP1
+  - Berserk-OP1
+  - Hellsing-OP1
+  - Claymore-OP1
+  - OuranKoukouHostClub-OP1
+  - AzumangaDaioh-OP1
+  - OokamiToKoushinryou-OP1
+  - Mushishi-OP1
+  - ErgoProxy-OP1
+  - Bokurano-OP1
+  - CatsEye-OP1
+  - UruseiYatsura-OP1
+  - Ranma-OP1
+  - ShakuganNoShana-OP1
+  - BokuNoHeroAcademiaS4-OP1
+  # Gardés à la demande d'Alexandre le 2026-12-20 (connus de lui ou de l'ami, ou échange refusé).
+  - AoNoExorcist-OP1
+  - ShokugekiNoSouma-OP1
+  - ShokugekiNoSouma-OP2
+  - Danganronpa3ZetsubouHen-OP1
+  - SeihantaiNaKimiToBokuS2-OP1
+  - MadeInAbyssS2-OP1
+  - NarutoShippuuden-OP10
+  - MagiKingdomOfMagic-OP2
+  - TrinitySeven-OP1
+  - GakuenToshiAsteriskS2-OP1
+  - AbsoluteDuo-OP1
 # GuiltyCrown-OP1 : « Euterpe » sur l'épisode 1 (236 s), pas une version TV d'opening (2026-12-14).
 # Demandes d'Alexandre du 2026-12-19 : pas d'OP japonais de Pokémon (la franchise entière : l'entrée `manual`
 # passe quand même), pas de Dragon Ball Super: Beerus, Mushoku Tensei réduit à la saison 2 (les deux OP forcés).
@@ -60,9 +136,41 @@ exclude:
   - DragonBallSuperBeerus-OP1
   - mushoku-tensei
   - AngelBeats-OP2
+  # Alexandre, 2026-12-20 : Radiant ne l'intéresse pas du tout.
+  - radiant
+  # Alexandre, 2026-12-20 : aucun OP vraiment très connu (saison 1 vue il y a longtemps, jamais vue par l'ami).
+  - bungou-stray-dogs
+  # Slime : seulement la saison 1, sauf OP très connu (Alexandre, 2026-12-20).
+  - TensuraS2-OP1
+  # Échanges acceptés par Alexandre le 2026-12-20 (audit) : sortis au profit d'un classique.
+  - AoNoExorcistS5-OP1
+  - ShokugekiNoSoumaShinNoSara-OP1
+  - ShieldHeroS2-OP1
+  - ShieldHeroS4-OP1
+  - BeastarsS3-OP1
+  - Sakurasou-OP1
+  - Sakurasou-OP3
+  - Nomad-OP1
+  - KamiNoTouS2KoubouSen-OP1
+  - GundamBuildFightersTry-OP2
+  - HagureYuushaNoAesthetica-OP1
+  - MusaigenNoPhantomWorld-OP1
+  - TabooTattoo-OP1
+  - ZeroNoSyo-OP1
+  - GakuenBabysitters-OP1
+  - MagiSinbadNoBouken-OP1
+  - SouseiNoOnmyouji-OP3
+  - SouseiNoOnmyouji-OP4
+  - Beelzebub-OP4
+  - DGrayMan-OP3
+  - TensuraS3-OP2
+  - Arifureta-OP1
+  # Japonais remplacé par le générique français (entrée `manual`).
+  - YuGiOhDuelMonsters-OP1
 
 # Openings absents d'AnimeThemes, écrits à la main et toujours pris : leur vidéo vient de YouTube
-# (id relu à la main, version TV). Champs : id, anilistId, title, song, artists, year, sequence, youtube.
+# (id relu à la main, version TV). Champs : id, anilistId, title, song, artists, year, sequence, youtube,
+# duration (secondes gardées, pour couper le logo de fin).
 manual:
   - id: Pokemon-OP1-FR
     anilistId: 527
@@ -71,6 +179,16 @@ manual:
     artists: [Jean-Marc Anthony Kabeya]
     year: 1999
     youtube: 9TYUqgwelPU
+  # Générique français à la place de l'OP1 japonais « Voice » (Alexandre, 2026-12-20). Vidéo d'ADN, l'éditeur français,
+  # en 1080p ; même bande son que les copies du générique français, vérifiée par corrélation, pas à l'oreille.
+  - id: YuGiOhDuelMonsters-OP1-FR
+    anilistId: 481
+    title: Yu-Gi-Oh! Duel Monsters
+    song: Yu-Gi-Oh! (générique français)
+    artists: []
+    year: 2000
+    youtube: v6xGaFY52Sw
+    duration: 60.4
 
 # Moment fort manuel, en secondes depuis le début de la vidéo.
 highlight:

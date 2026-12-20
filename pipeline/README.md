@@ -8,6 +8,7 @@ npm run build-catalog -- --wave 1
 ```
 
 Options : `--size 200` (openings par vague), `--pool 600` (animes AniList les plus populaires),
+`--theme-pool 3500` (génériques les plus présents dans les playlists AnimeThemes, dont les animes s'ajoutent aux précédents),
 `--shortlist 3` (présélection = taille × 3 pour les vues YouTube), `--no-youtube`, `--no-thumbs`,
 `--refresh` (ignore tout le cache `.cache/`), `--refresh-only mal,anilist` (seulement ces sources : `mal`, `jikan`, `mal-api`, `anilist`, `animethemes-gql`, `youtube`…),
 `--dry-run` (rapport dans `.cache/`, catalogue inchangé), `--allow-degraded` (construire même si la liste MAL ou les recherches YouTube
@@ -28,6 +29,9 @@ Le refaire, tant que personne n'a commencé à classer :
 
 Opening absent d'AnimeThemes : liste `manual` de `curation.yaml` (vidéo YouTube relue à la main). Il est toujours pris, même si sa
 franchise est exclue ; il n'a pas de `video.url`, et `server/youtube.mjs` télécharge sa vidéo.
+Score : `yt` et `at` (vues YouTube et playlists AnimeThemes) mesurent l'opening et pèsent 95 % ; `al` et `mal` mesurent l'anime.
+`unseenSeasonMinViews` : vues exigées d'une saison que personne n'a vue dans une franchise vue (les OP forcés passent quand même).
+Openings marqués `nsfw` chez AnimeThemes : gardés, avec leur version sans nudité quand elle existe.
 `minSeenBy` : nombre minimal d'openings que chaque joueur connaît. `retire` : ids publiés retirés, jamais repris ensuite.
 
 Cache : la liste MAL est refaite après 1 h, AniList, Jikan et AnimeThemes après 7 jours ; les vues YouTube ne périment pas.

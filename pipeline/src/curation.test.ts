@@ -98,9 +98,22 @@ describe("minSeenBy and manual", () => {
     ]);
   });
 
+  it("reads the length to keep of a manual opening", () => {
+    expect(parseCuration(`manual:\n  - ${entry}, duration: 60 }`).manual[0]?.duration).toBe(60);
+    expect(() => parseCuration(`manual:\n  - ${entry}, duration: longue }`)).toThrow(/duration/);
+  });
+
   it("refuses an unsafe id, a bad YouTube id or an unknown key", () => {
     expect(() => parseCuration(`manual: [${entry.replace("A-OP1-FR", '"../x"')} }]`)).toThrow(/manual/);
     expect(() => parseCuration(`manual: [${entry.replace("abcdefghijk", "abc")} }]`)).toThrow(/youtube/);
     expect(() => parseCuration(`manual: [${entry}, url: x }]`)).toThrow(/clé inconnue url/);
+  });
+});
+
+describe("unseenSeasonMinViews", () => {
+  it("is off by default and reads a number", () => {
+    expect(parseCuration("").unseenSeasonMinViews).toBe(0);
+    expect(parseCuration("unseenSeasonMinViews: 20000000").unseenSeasonMinViews).toBe(20_000_000);
+    expect(() => parseCuration("unseenSeasonMinViews: beaucoup")).toThrow(/unseenSeasonMinViews/);
   });
 });

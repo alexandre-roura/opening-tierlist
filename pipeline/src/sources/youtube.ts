@@ -45,8 +45,15 @@ export function matchingHits(
   const song = normalize(songTitle);
   const anime = animeTitle ? normalize(animeTitle) : "";
   const clean = hits.filter((h) => !/\btop \d+\b/.test(normalize(h.title)));
+  // « <anime> opening <n> » collés : compte même quand un autre résultat nomme la chanson (titre japonais, copies).
+  // Ni une autre saison ou série (« Naruto Shippuden opening 1 »), ni une compilation (« opening 1-7 »).
+  const numbered = anime
+    ? new RegExp(`(?:^|\\s)${anime} (?:opening|op) ?${sequence}(?!\\s+\\d+(?:\\s|$))(?:\\s|$)`, "u")
+    : undefined;
   // D'abord le titre de la chanson ; sinon « <anime> … opening / op » (titres traduits, symboles).
   let matching = song ? clean.filter((h) => normalize(h.title).includes(song)) : [];
+  if (matching.length && numbered)
+    matching = clean.filter((h) => matching.includes(h) || numbered.test(normalize(h.title)));
   if (!matching.length && anime) {
     matching = clean.filter((h) => {
       const t = normalize(h.title);

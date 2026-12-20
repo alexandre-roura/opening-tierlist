@@ -4,6 +4,7 @@ import {
   franchiseCap,
   isLocalizedVariant,
   orderFranchiseByViews,
+  type SelectOptions,
   selectThemes,
   songKey,
   withWholeFranchises,
@@ -224,5 +225,66 @@ describe("minSeenBy", () => {
       minSeenBy: { Ami: 2 },
     });
     expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "ami0", "x"]);
+  });
+});
+
+describe("seasons nobody has seen", () => {
+  const season = (
+    id: string,
+    views: number | undefined,
+    franchiseSeenBy: string[],
+    seasonSeenBy: string[],
+  ) => ({
+    ...cand(id.split("-")[0] as string, 0.5, false, id),
+    seenBy: franchiseSeenBy,
+    seasonSeenBy,
+    raw: { youtubeViews: views },
+  });
+  const opts: SelectOptions = { ...base, unseenSeasonMinViews: 20e6 };
+  const ids = (pool: Candidate[], o = opts) =>
+    selectThemes(pool, o)
+      .picked.map((c) => c.theme.id)
+      .sort();
+
+  it("an unseen season of a seen franchise needs a very well-known opening", () => {
+    const pool = [
+      season("SlimeS3-OP1", 4e6, ["Alex"], []),
+      season("SlimeS2-OP1", 28e6, ["Alex"], []),
+      season("SlimeS4-OP1", undefined, ["Alex"], []),
+    ];
+    expect(ids(pool)).toEqual(["SlimeS2-OP1"]);
+  });
+
+  it("leaves seen seasons, unseen franchises and forced openings alone", () => {
+    const pool = [
+      season("Seen-OP1", 1e6, ["Alex"], ["Alex"]),
+      season("Friend-OP1", 1e6, ["Alex", "Ami"], ["Ami"]),
+      season("Unknown-OP1", 1e6, [], []),
+      season("Forced-OP1", 1e6, ["Alex"], []),
+    ];
+    expect(ids(pool, { ...opts, force: ["Forced-OP1"] })).toHaveLength(4);
+  });
+
+  it("does nothing without a threshold", () => {
+    expect(ids([season("SlimeS3-OP1", 4e6, ["Alex"], [])], base)).toHaveLength(1);
+  });
+});
+
+describe("a franchise's flagship opening", () => {
+  it("the opening most present in playlists comes right after the most viewed, whatever the cap", () => {
+    const aot = (id: string, score: number, youtubeViews: number, playlists: number) => {
+      const c = { ...cand("aot", score, false, id), raw: { youtubeViews } };
+      c.theme.playlists = playlists;
+      return c;
+    };
+    const pool = [
+      aot("S2-OP1", 0.9, 200e6, 500),
+      aot("S4-OP1", 0.8, 100e6, 300),
+      aot("S3-OP1", 0.7, 90e6, 200),
+      aot("S1-OP1", 0.6, 15e6, 781),
+    ];
+    orderFranchiseByViews(pool);
+    const { picked } = selectThemes(pool, { ...base, caps: { aot: 2 } });
+    expect(picked.map((c) => c.theme.id)).toEqual(["S2-OP1", "S1-OP1"]);
   });
 });

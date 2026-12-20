@@ -14,6 +14,8 @@ export type ManualOpening = {
   sequence: number;
   /** Id de la vidéo YouTube (version TV). */
   youtube: string;
+  /** Durée gardée, en secondes : la vidéo du miroir est coupée là (logo de l'éditeur à la fin). */
+  duration?: number;
 };
 
 export type Curation = {
@@ -23,6 +25,8 @@ export type Curation = {
   seenByFranchise: boolean;
   /** Nombre minimal d'openings par vague que chaque joueur connaît. */
   minSeenBy: Record<string, number>;
+  /** Vues YouTube exigées d'une saison que personne n'a vue dans une franchise vue (0 : pas de règle). */
+  unseenSeasonMinViews: number;
   caps: Record<string, number>;
   franchises: Record<number, string>;
   force: string[];
@@ -80,7 +84,17 @@ function manualList(file: string, v: unknown): ManualOpening[] {
   return v.map((m, i) => {
     const where = `${file} : manual ${i + 1}`;
     if (!isObj(m)) throw new ConfigError(`${where} doit être un objet`);
-    checkKeys(where, m, ["id", "anilistId", "title", "song", "artists", "year", "sequence", "youtube"]);
+    checkKeys(where, m, [
+      "id",
+      "anilistId",
+      "title",
+      "song",
+      "artists",
+      "year",
+      "sequence",
+      "youtube",
+      "duration",
+    ]);
     // L'id sert de nom de fichier (vidéo, vignette).
     if (!isStr(m.id) || !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(m.id))
       throw new ConfigError(`${where} : id invalide`);
@@ -91,6 +105,8 @@ function manualList(file: string, v: unknown): ManualOpening[] {
     const sequence = m.sequence ?? 1;
     if (!isNum(m.anilistId) || !isNum(m.year) || !isNum(sequence))
       throw new ConfigError(`${where} : anilistId, year et sequence sont des nombres`);
+    if (m.duration !== undefined && !isNum(m.duration))
+      throw new ConfigError(`${where} : duration attend des secondes`);
     return {
       id: m.id,
       anilistId: m.anilistId,
@@ -100,6 +116,7 @@ function manualList(file: string, v: unknown): ManualOpening[] {
       year: m.year,
       sequence,
       youtube: m.youtube,
+      ...(m.duration !== undefined ? { duration: m.duration } : {}),
     };
   });
 }
@@ -112,6 +129,7 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
     "seenShare",
     "seenByFranchise",
     "minSeenBy",
+    "unseenSeasonMinViews",
     "manual",
     "caps",
     "franchises",
@@ -129,6 +147,9 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
   const seenByFranchise = doc.seenByFranchise ?? false;
   if (typeof seenByFranchise !== "boolean")
     throw new ConfigError(`${file} : seenByFranchise doit être true ou false`);
+  const unseenSeasonMinViews = doc.unseenSeasonMinViews ?? 0;
+  if (!isNum(unseenSeasonMinViews))
+    throw new ConfigError(`${file} : unseenSeasonMinViews doit être un nombre positif`);
   const franchisesRaw = record(file, "franchises", doc.franchises, isStr);
   const franchises: Record<number, string> = {};
   for (const [k, v] of Object.entries(franchisesRaw)) {
@@ -140,6 +161,7 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
     seenShare,
     seenByFranchise,
     minSeenBy: record(file, "minSeenBy", doc.minSeenBy, isNum),
+    unseenSeasonMinViews,
     manual: manualList(file, doc.manual),
     caps: record(file, "caps", doc.caps, isNum),
     franchises,

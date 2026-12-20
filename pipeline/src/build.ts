@@ -7,6 +7,7 @@ import { computeScores } from "./score.ts";
 import {
   franchiseCap,
   isLocalizedVariant,
+  isUnseenSeason,
   orderFranchiseByViews,
   selectThemes,
   songKey,
@@ -27,6 +28,8 @@ import type { ThumbJob, ThumbResult } from "./thumbs.ts";
 export type Sources = {
   pingAnimeThemes: () => Promise<void>;
   popularAnime: (count: number) => Promise<AnimeInfo[]>;
+  /** Animes des openings les plus connus (ids AniList), même hors des plus populaires d'AniList. */
+  popularOpeningAnime?: () => Promise<number[]>;
   animeByMalIds: (ids: number[]) => Promise<AnimeInfo[]>;
   animeByIds: (ids: number[]) => Promise<AnimeInfo[]>;
   themesByAnilistIds: (ids: number[]) => Promise<RawTheme[]>;
@@ -77,6 +80,8 @@ export type BuildResult = {
     picked: boolean;
     /** Joueurs qui connaissent la franchise (ou l'anime, selon seenByFranchise). */
     seenBy: string[];
+    /** Saison que personne n'a vue dans une franchise vue. */
+    unseenSeason?: true;
   }>;
 };
 
@@ -147,11 +152,15 @@ export async function buildWave(
   const allSeenMal = [...new Set([...seenMal.values()].flatMap((s) => [...s]))];
   log(`AniList : ${allSeenMal.length} animes vus`);
   for (const a of await src.animeByMalIds(allSeenMal)) animes.set(a.anilistId, a);
+  // Les vieux classiques (Sailor Moon, Slam Dunk) ne sont pas dans le top AniList : on part aussi des openings.
+  const wellKnown = (await src.popularOpeningAnime?.()) ?? [];
+  if (wellKnown.length) log(`AnimeThemes : ${wellKnown.length} animes aux openings les plus connus`);
   const extraIds = [
     ...seen.players.flatMap((p) => p.anilist),
     // Vague en cours et vagues précédentes (ces dernières pour compter leurs OP dans les plafonds de franchise).
     ...previous.themes.filter((t) => t.wave <= opts.wave).map((t) => t.anime.anilistId),
     ...curation.manual.map((m) => m.anilistId),
+    ...wellKnown,
   ].filter((id, i, all) => !animes.has(id) && all.indexOf(id) === i);
   if (extraIds.length) for (const a of await src.animeByIds(extraIds)) animes.set(a.anilistId, a);
   // Toutes les saisons des franchises connues (ex. Gintama', Gintama': Enchousen), même hors du top AniList.
@@ -232,6 +241,7 @@ export async function buildWave(
       anime,
       franchise: franchiseOf.get(anime.anilistId) ?? `anilist-${anime.anilistId}`,
       seenBy: seenForSelection(anime),
+      seasonSeenBy: seenBy(anime),
       raw: { anilistPopularity: anime.popularity, malMembers: malMembers(anime) },
       score: 0,
     };
@@ -368,13 +378,14 @@ export async function buildWave(
     cumulativeSize,
     publishedSongs,
     minSeenBy: curation.minSeenBy,
+    unseenSeasonMinViews: curation.unseenSeasonMinViews,
   });
   const missingForced = force.filter((id) => !earlierIds.has(id) && !picked.some((c) => c.theme.id === id));
   if (missingForced.length) log(`  forcés introuvables chez AnimeThemes : ${missingForced.join(", ")}`);
   log(`${picked.length} openings retenus`);
 
   // 8. Durée, moment fort, vignettes.
-  const durations = new Map<string, number | undefined>();
+  const durations = new Map<string, number | undefined>(curation.manual.map((m) => [m.id, m.duration]));
   if (src.duration) {
     log("ffprobe : durées");
     const queue = [...picked];
@@ -513,6 +524,7 @@ export async function buildWave(
     score: Math.round(c.score * 10_000) / 10_000,
     picked: pickedIds.has(c.theme.id),
     seenBy: c.seenBy,
+    ...(isUnseenSeason(c) ? { unseenSeason: true as const } : {}),
   }));
   return {
     catalog,

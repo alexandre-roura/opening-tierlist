@@ -42,6 +42,7 @@ async function main() {
       wave: { type: "string" },
       size: { type: "string", default: "200" },
       pool: { type: "string", default: "600" },
+      "theme-pool": { type: "string", default: "3500" },
       shortlist: { type: "string", default: "3" },
       "no-youtube": { type: "boolean", default: false },
       "no-thumbs": { type: "boolean", default: false },
@@ -77,6 +78,7 @@ async function main() {
     // L'API GraphQL d'AnimeThemes reste en ligne quand l'API REST tombe (constaté le 2026-12-13).
     pingAnimeThemes: () => animethemes.pingGraphql(new Http({ cacheDir, refresh: true })),
     popularAnime: (n) => anilist.popularAnime(http, n),
+    popularOpeningAnime: () => animethemes.popularOpeningAnime(http, Number(values["theme-pool"])),
     animeByMalIds: (ids) => anilist.animeByMalIds(http, ids),
     animeByIds: (ids) => anilist.animeByIds(http, ids),
     themesByAnilistIds: (ids) => animethemes.themesByAnilistIdsGraphql(http, ids),

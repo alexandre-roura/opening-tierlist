@@ -99,7 +99,7 @@ async function fetchWebm(id, youtube, min) {
 }
 
 /** Opening écrit à la main : la meilleure image jusqu'à 1080p, réencodée en VP9 quand YouTube ne l'a qu'en H.264. */
-async function fetchManual(id, youtube) {
+async function fetchManual(id, youtube, duration) {
   const tmp = join(WORK, `${id}.yt`);
   await run(
     "yt-dlp",
@@ -111,7 +111,8 @@ async function fetchManual(id, youtube) {
     "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", `${tmp}.mkv`,
   ]);
   const video = stdout.trim() === "vp9" ? ["-c:v", "copy"] : ["-c:v", "libvpx-vp9", "-crf", "28", "-b:v", "0", "-row-mt", "1", "-cpu-used", "3"];
-  await run("ffmpeg", ["-v", "error", "-y", "-i", `${tmp}.mkv`, ...video, "-c:a", "copy", `${tmp}.webm`], { maxBuffer: 1 << 26 });
+  const cut = duration ? ["-t", String(duration)] : [];
+  await run("ffmpeg", ["-v", "error", "-y", "-i", `${tmp}.mkv`, ...cut, ...video, "-c:a", "copy", `${tmp}.webm`], { maxBuffer: 1 << 26 });
   return `${tmp}.webm`;
 }
 
@@ -136,7 +137,7 @@ for (const p of plan.filter((p) => p.youtube)) {
     continue;
   }
   try {
-    await rename(await fetchManual(p.id, p.youtube), local);
+    await rename(await fetchManual(p.id, p.youtube, p.duration), local);
     sources[p.id] = `youtube:${p.youtube}`;
     await writeJson(sourcesPath, sources);
     console.log(`+ ${p.id} : YouTube ${p.youtube} (curation.yaml)`);

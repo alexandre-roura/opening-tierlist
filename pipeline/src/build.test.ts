@@ -208,6 +208,7 @@ manual:
     artists: [Chanteur]
     year: 1999
     youtube: abcdefghijk
+    duration: 60.4
 `);
     const res = await buildWave(empty, curation, seen, sources({ embeddable: async () => true }), opts);
     const fr = res.catalog.themes.find((t) => t.id === "Gamma-OP1-FR");
@@ -216,12 +217,39 @@ manual:
       song: { title: "Générique", artists: ["Chanteur"] },
       sequence: 1,
       year: 1999,
-      video: { youtube: "abcdefghijk" },
+      video: { youtube: "abcdefghijk", duration: 60.4 },
     });
     expect(fr?.video.url).toBeUndefined();
     expect(res.catalog.themes.map((t) => t.id)).not.toContain("Gamma-OP1");
     // Publiée en vague 1, elle n'est pas reprise en vague 2.
     const next = await buildWave(res.catalog, curation, seen, sources(), { ...opts, wave: 2, size: 1 });
     expect(next.catalog.themes.filter((t) => t.id === "Gamma-OP1-FR")).toHaveLength(1);
+  });
+
+  it("adds the anime of the best-known openings, outside AniList's most popular", async () => {
+    const all = [anime(1, "Alpha", 1000, 11), anime(9, "Classic", 1, 99)];
+    const src = sources({
+      popularAnime: async () => all.slice(0, 1),
+      popularOpeningAnime: async () => [9],
+      animeByIds: async (ids) => all.filter((a) => ids.includes(a.anilistId)),
+      themesByAnilistIds: async (ids) =>
+        [op("Alpha-OP1", 1), op("Classic-OP1", 9)].filter((t) => ids.includes(t.anilistId)),
+      malList: async () => [],
+    });
+    const res = await buildWave(empty, parseCuration(""), seen, src, opts);
+    expect(res.catalog.themes.map((t) => t.id).sort()).toEqual(["Alpha-OP1", "Classic-OP1"]);
+  });
+
+  it("drops a little-known opening of a season nobody saw, and says so in the audit", async () => {
+    const s1 = { ...anime(2, "Beta", 500, 22), relations: [{ type: "SEQUEL", anilistId: 3 }] };
+    const src = sources({
+      popularAnime: async () => [s1, anime(3, "Beta 2", 100, 33)],
+      animeByMalIds: async () => [s1],
+      themesByAnilistIds: async () => [op("Beta-OP1", 2), op("BetaS2-OP1", 3)],
+    });
+    const curation = parseCuration("seenByFranchise: true\nunseenSeasonMinViews: 1000000");
+    const res = await buildWave(empty, curation, seen, src, opts);
+    expect(res.catalog.themes.map((t) => t.id)).toEqual(["Beta-OP1"]);
+    expect(res.audit.find((a) => a.id === "BetaS2-OP1")).toMatchObject({ picked: false, unseenSeason: true });
   });
 });

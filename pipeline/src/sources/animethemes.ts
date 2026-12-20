@@ -29,12 +29,18 @@ export type AtAnime = {
 };
 type AtPage = { anime: AtAnime[]; links?: { next: string | null } };
 
+/** Versions utilisables : les non marquées `nsfw` ; à défaut seulement, les autres (Kill la Kill, GTO, City Hunter…). */
+function usableEntries(entries: AtEntry[]): AtEntry[] {
+  const filled = entries
+    .filter((e) => e.videos.length > 0)
+    .sort((a, b) => (a.version ?? 1) - (b.version ?? 1));
+  const safe = filled.filter((e) => !e.nsfw);
+  return safe.length ? safe : filled;
+}
+
 /** Choisit la vidéo de référence d'un opening : version 1, sans tags (crédits), puis la meilleure résolution. */
 export function pickVideo(entries: AtEntry[]): { entry: AtEntry; video: AtVideo } | undefined {
-  const usable = entries
-    .filter((e) => !e.nsfw && e.videos.length > 0)
-    .sort((a, b) => (a.version ?? 1) - (b.version ?? 1));
-  const entry = usable[0];
+  const entry = usableEntries(entries)[0];
   if (!entry) return undefined;
   const videos = [...entry.videos].sort(
     (a, b) =>
@@ -64,9 +70,7 @@ export function stableId(video: Pick<AtVideo, "basename" | "tags">): string {
  * filets de secours quand la vidéo principale ne se charge pas.
  */
 export function alternatesFor(entries: AtEntry[], main: string, max = 3): string[] {
-  const ordered = entries
-    .filter((e) => !e.nsfw)
-    .sort((a, b) => (a.version ?? 1) - (b.version ?? 1))
+  const ordered = usableEntries(entries)
     .flatMap((e) => [...e.videos].sort((a, b) => (b.resolution ?? 0) - (a.resolution ?? 0)))
     .map((v) => v.link ?? `https://v.animethemes.moe/${v.basename}`)
     .filter((u) => u !== main && u.startsWith(VIDEO_HOST));
@@ -103,6 +107,16 @@ export function toRawThemes(anime: AtAnime): RawTheme[] {
     });
   }
   return out;
+}
+
+/** Un opening par id : partagé entre une série et son OVA ou sa suite, il revient à la plus ancienne (plus petit id AniList). */
+export function uniqueThemes(themes: RawTheme[]): RawTheme[] {
+  const byId = new Map<string, RawTheme>();
+  for (const t of themes) {
+    const known = byId.get(t.id);
+    if (!known || t.anilistId < known.anilistId) byId.set(t.id, t);
+  }
+  return [...byId.values()];
 }
 
 const GRAPHQL = "https://graphql.animethemes.moe/";
@@ -189,7 +203,49 @@ export async function themesByAnilistIdsGraphql(http: Http, ids: number[]): Prom
     }
     for (const a of res.data.findAnimeByExternalSite ?? []) out.push(...toRawThemes(fromGraphql(a)));
   }
-  return [...new Map(out.map((t) => [t.id, t])).values()];
+  return uniqueThemes(out);
+}
+
+const POPULAR_QUERY = `query ($page: Int) { animethemeentryPagination(sort: [TRACKS_COUNT_DESC], first: 100, page: $page) {
+  paginatorInfo { hasMorePages }
+  data { animetheme { type anime { resources { nodes { site externalId } } } } } } }`;
+
+type PopularEntry = {
+  animetheme: {
+    type: string;
+    anime: { resources: { nodes: Array<{ site: string; externalId: number | null }> } } | null;
+  } | null;
+};
+type PopularPage = {
+  data?: {
+    animethemeentryPagination: { paginatorInfo: { hasMorePages: boolean }; data: PopularEntry[] };
+  };
+};
+
+/** Ids AniList des animes de ces génériques, openings seulement, dans l'ordre et une fois chacun. */
+export function openingAnimeIds(entries: PopularEntry[]): number[] {
+  const ids = entries
+    .filter((e) => e.animetheme?.type === "OP")
+    .map((e) => e.animetheme?.anime?.resources.nodes.find((r) => r.site === "ANILIST")?.externalId)
+    .filter((id): id is number => typeof id === "number");
+  return [...new Set(ids)];
+}
+
+/** Animes des openings les plus présents dans les playlists d'AnimeThemes (parmi les `count` premiers génériques). */
+export async function popularOpeningAnime(http: Http, count: number): Promise<number[]> {
+  const entries: PopularEntry[] = [];
+  for (let page = 1; entries.length < count; page++) {
+    const res = await http.json<PopularPage>("animethemes-gql", GRAPHQL, limiter, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: POPULAR_QUERY, variables: { page } }),
+    });
+    const data = res.data?.animethemeentryPagination;
+    if (!data?.data.length) break;
+    entries.push(...data.data);
+    if (!data.paginatorInfo.hasMorePages) break;
+  }
+  return openingAnimeIds(entries.slice(0, count));
 }
 
 /** Vérifie que l'API GraphQL répond. */
@@ -223,7 +279,7 @@ export async function themesByAnilistIds(http: Http, ids: number[]): Promise<Raw
       url = res.links?.next ?? null;
     }
   }
-  return [...new Map(out.map((t) => [t.id, t])).values()];
+  return uniqueThemes(out);
 }
 
 /** Vérifie que l'API répond, pour échouer tôt et proprement. */

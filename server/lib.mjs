@@ -146,5 +146,6 @@ export function sameDuration(duration, ref, tolerance) {
 export function manualPlan(theme) {
   if (theme.video.url) return null;
   if (!theme.video.youtube) return { id: theme.id, error: "sans vidéo AnimeThemes ni YouTube" };
-  return { id: theme.id, file: `${theme.id}.webm`, youtube: theme.video.youtube };
+  const { youtube, duration } = theme.video;
+  return { id: theme.id, file: `${theme.id}.webm`, youtube, ...(duration ? { duration } : {}) };
 }

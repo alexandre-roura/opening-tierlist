@@ -25,6 +25,18 @@ describe("bestViews", () => {
     expect(bestViews(naruto, "x", "Naruto", 5)).toBe(5);
   });
 
+  it("counts the numbered opening of the anime even when another hit names the song", () => {
+    const hits = [
+      { title: "Guren no Yumiya (piano)", views: 1e5 },
+      { title: "Attack on Titan - Opening 1 | 紅蓮の弓矢", views: 9e7 },
+      { title: "Attack on Titan Opening 2", views: 8e8 },
+      { title: "Attack on Titan Opening 1-7", views: 7e8 },
+      { title: "Attack on Titan Season 2 Opening 1", views: 6e8 },
+      { title: "Attack on Titan all openings (1 - 9) opening 1", views: 5e8 },
+    ];
+    expect(bestViews(hits, "Guren no Yumiya", "Attack on Titan", 1)).toBe(9e7);
+  });
+
   it("matches across accents and punctuation", () => {
     expect(bestViews([{ title: "KICK BACK — Kenshi Yonezu", views: 3 }], "KICK BACK")).toBe(3);
   });

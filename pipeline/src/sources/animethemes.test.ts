@@ -1,4 +1,13 @@
-import { type AtAnime, alternatesFor, fromGraphql, pickVideo, stableId, toRawThemes } from "./animethemes.ts";
+import {
+  type AtAnime,
+  alternatesFor,
+  fromGraphql,
+  openingAnimeIds,
+  pickVideo,
+  stableId,
+  toRawThemes,
+  uniqueThemes,
+} from "./animethemes.ts";
 
 const anime: AtAnime = {
   name: "Tokyo Ghoul",
@@ -50,7 +59,7 @@ const anime: AtAnime = {
       slug: "OP2",
       song: null,
       animethemeentries: [
-        { version: 1, nsfw: true, videos: [{ basename: "X-OP2.webm", resolution: 720, nc: false }] },
+        { version: 1, nsfw: true, videos: [{ basename: "../X-OP2.webm", resolution: 720, nc: false }] },
       ],
     },
   ],
@@ -206,5 +215,52 @@ describe("stableId with special characters", () => {
     expect(stableId({ basename: "JojoNoKimyouNaBoukenS7Stage2&3-OP1.webm" })).toBe(
       "JojoNoKimyouNaBoukenS7Stage2And3-OP1",
     );
+  });
+});
+
+describe("openings marked nsfw", () => {
+  const v = (basename: string) => ({ basename, resolution: 1080, nc: false, tags: "" });
+
+  it("keeps an opening that only has an nsfw version", () => {
+    const entry = { version: 1, nsfw: true, videos: [v("KillLaKill-OP1.webm")] };
+    expect(pickVideo([entry])?.video.basename).toBe("KillLaKill-OP1.webm");
+    const url = "https://v.animethemes.moe/KillLaKill-OP1.webm";
+    const bd = { ...v("KillLaKill-OP1-BD1080.webm"), tags: "BD1080" };
+    expect(alternatesFor([{ ...entry, videos: [...entry.videos, bd] }], url)).toEqual([
+      "https://v.animethemes.moe/KillLaKill-OP1-BD1080.webm",
+    ]);
+  });
+
+  it("prefers a safe version, even a later one, and never falls back from it to an nsfw file", () => {
+    const entries = [
+      { version: 1, nsfw: true, videos: [v("A-OP1.webm")] },
+      { version: 2, nsfw: false, videos: [v("A-OP1v2.webm")] },
+    ];
+    expect(pickVideo(entries)?.video.basename).toBe("A-OP1v2.webm");
+    expect(alternatesFor(entries, "https://v.animethemes.moe/A-OP1v2.webm")).toEqual([]);
+  });
+});
+
+describe("openingAnimeIds", () => {
+  it("gives the AniList ids of the openings only, once each, in order", () => {
+    const entry = (type: string, id: number | null) => ({
+      animetheme: { type, anime: { resources: { nodes: [{ site: "ANILIST", externalId: id }] } } },
+    });
+    expect(
+      openingAnimeIds([entry("OP", 5), entry("ED", 6), entry("OP", 7), entry("OP", 5), entry("OP", null)]),
+    ).toEqual([5, 7]);
+  });
+});
+
+describe("uniqueThemes", () => {
+  it("ties an opening shared by several anime to the original one (Guren no Yumiya: season 1, not the OVA)", () => {
+    const [t] = toRawThemes(anime);
+    const of = (anilistId: number) => ({
+      ...(t as NonNullable<typeof t>),
+      id: "ShingekiNoKyojin-OP1",
+      anilistId,
+    });
+    expect(uniqueThemes([of(16498), of(18397)]).map((x) => x.anilistId)).toEqual([16498]);
+    expect(uniqueThemes([of(18397), of(16498)]).map((x) => x.anilistId)).toEqual([16498]);
   });
 });
