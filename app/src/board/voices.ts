@@ -44,8 +44,8 @@ const VOICES: readonly (readonly [string, string])[] = [
 ];
 /** The silence VOICEVOX leaves before the voice: skipped, so that it answers the tap. */
 const LEAD_S = 0.12;
-/** Played faster, so higher: about five semitones up. */
-const PITCH = 1.33;
+/** Played faster, so higher: about four semitones up. */
+const PITCH = 1.25;
 
 const loaded = new Map<string, HTMLAudioElement>();
 
