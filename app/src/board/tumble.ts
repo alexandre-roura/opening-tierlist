@@ -2,11 +2,11 @@
 export type Body = { x: number; y: number; angle: number; vx: number; vy: number; spin: number };
 
 /** px/s². */
-export const GRAVITY = 2600;
+export const GRAVITY = 1700;
 const BOUNCE = 0.5;
 const WALL_BOUNCE = 0.6;
 /** Slower than this when it lands, it stays down. */
-const REST_SPEED = 160;
+const REST_SPEED = 130;
 
 /** The speed that takes something `height` px up before it falls back. */
 export const speedFor = (height: number) => Math.sqrt(2 * GRAVITY * height);

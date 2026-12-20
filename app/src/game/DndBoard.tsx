@@ -188,7 +188,7 @@ function DraggableCard({
       role="group"
       aria-label={`${replaying ? "Réécoute" : "Opening en cours"} : ${theme.song.title}`}
       className={floating ? styles.floating : undefined}
-      data-floating-card={floating || undefined}
+      data-player-card=""
       style={{ opacity: lifted ? 0.35 : undefined }}
       aria-keyshortcuts={onMenu ? "Shift+F10" : undefined}
       onContextMenu={(e) => {

@@ -42,17 +42,26 @@
     transition: none;
   }
 
-  /* It shows through the board; the small player would be the same picture twice. */
+  /* It shows through the board, which keeps its tint but none of its lines. */
   :global(html[data-finale] [data-board]) {
     background: color-mix(in oklch, var(--color-row) 35%, transparent);
+    border-color: transparent;
   }
 
   :global(html[data-finale] [data-tier]) {
     border-color: transparent;
   }
 
-  :global(html[data-finale] [data-floating-card]) {
-    visibility: hidden;
+  /* The player's card is the same picture twice: away while the clip is the background, back with the day. */
+  :global([data-player-card]) {
+    transition: opacity 0.9s var(--ease);
+  }
+
+  :global(html[data-clip] [data-player-card]),
+  :global(html[data-finale] [data-player-card]) {
+    opacity: 0;
+    pointer-events: none;
+    transition-duration: 0.25s;
   }
 
   .sky {

@@ -50,8 +50,9 @@ export function playFinale(board: Element): void {
   document.body.append(clip);
   html.dataset.finale = "";
   const stopClip = mirrorClip(clip);
-  const over = () => {
+  const over = (partying: boolean) => {
     stopClip();
+    if (!partying) delete html.dataset.clip;
     clip.remove();
     delete html.dataset.finale;
   };
@@ -61,7 +62,7 @@ export function playFinale(board: Element): void {
   requestAnimationFrame(() => requestAnimationFrame(() => rebuild(board, stickers, over)));
 }
 
-function rebuild(board: Element, stickers: HTMLImageElement[], over: () => void): void {
+function rebuild(board: Element, stickers: HTMLImageElement[], over: (partying: boolean) => void): void {
   const rows = [...board.querySelectorAll("[data-tier]")];
   const first = rows[0]?.firstElementChild;
   const pieces = piecesOf(rows);
@@ -109,13 +110,13 @@ function rebuild(board: Element, stickers: HTMLImageElement[], over: () => void)
     if (complete && bottom > 0 && board.isConnected) scrollTo({ top: 0, behavior: "smooth" });
     // The page was left meanwhile, or Escape: nothing to celebrate.
     if (!board.isConnected || !celebrate) {
-      over();
+      over(false);
       return;
     }
     if (first) pulse(first);
     // Not on the gesture that has just cut it short: it would end this too. The night then covers the clip behind.
     setTimeout(() => board.isConnected && playParty(stickers, board), 60);
-    setTimeout(over, 1200);
+    setTimeout(() => over(board.isConnected), 1200);
   };
   const stop = (e: Event) => finish(false, !(e instanceof KeyboardEvent && e.key === "Escape"));
   for (const type of STOPS) addEventListener(type, stop, { passive: true });

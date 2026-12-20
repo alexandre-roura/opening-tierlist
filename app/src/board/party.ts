@@ -5,7 +5,7 @@ import { mirrorClip } from "./clip";
 import { gather } from "./crowd";
 import styles from "./party.module.css";
 import { playSky, SHOW_MS } from "./sky";
-import { squeak } from "./squeak";
+import { cry, preloadVoices } from "./voices";
 
 /** Dancing anime stickers (transparent), loaded from Tenor like the start dialog's GIFs. The first ones fit a phone. */
 const STICKERS = [
@@ -21,8 +21,9 @@ const ON_PHONE = 3;
 /** The night goes (`data-day` in the CSS). */
 const DAWN_MS = 900;
 
-/** Downloads the stickers ahead, so that they are there when the board is complete. */
+/** Downloads the stickers and their voices ahead, so that they are there when the board is complete. */
 export function preloadParty(): HTMLImageElement[] {
+  if (!muteForced()) preloadVoices();
   return STICKERS.slice(0, innerWidth < 860 ? ON_PHONE : undefined).map((src) => {
     const img = new Image();
     img.alt = "";
@@ -31,11 +32,13 @@ export function preloadParty(): HTMLImageElement[] {
   });
 }
 
+const muteForced = () => new URLSearchParams(location.search).has("mute");
+
 /** At the player's volume, and silent with it. */
 async function onHit(voice: number, out: boolean): Promise<void> {
-  if (new URLSearchParams(location.search).has("mute")) return;
+  if (muteForced()) return;
   const { sound } = readSettings(await db.settings.toArray());
-  if (!sound.muted) squeak(voice, sound.volume, out);
+  if (!sound.muted) cry(voice, sound.volume, out);
 }
 
 let end: (() => void) | null = null;
@@ -77,6 +80,7 @@ export function playParty(images: HTMLImageElement[], board: Element): void {
   const dawn = () => {
     if (clearing) return;
     for (const el of [night, light, petals]) el.dataset.day = "";
+    delete html.dataset.clip;
     clearing = setTimeout(() => {
       stopSky();
       for (const el of [night, light, petals]) el.remove();
@@ -94,6 +98,7 @@ export function playParty(images: HTMLImageElement[], board: Element): void {
     removeEventListener("pointerdown", onPress, true);
     removeEventListener("keydown", onKey, true);
     delete html.dataset.night;
+    delete html.dataset.clip;
     night.remove();
     root.remove();
     end = null;

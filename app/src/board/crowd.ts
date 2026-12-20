@@ -8,9 +8,10 @@ const SLOP_PX = 6;
 /** This many hits in a row send it flying. */
 const KO_HITS = 5;
 const COMBO_MS = 900;
-/** The speed of a throw is the gesture's over its last moments. */
+/** The speed of the gesture is measured over its last moments; a throw keeps about half of it, to stay in sight. */
 const THROW_MS = 90;
-const MAX_THROW = 3200;
+const THROW = 0.45;
+const MAX_THROW = 1100;
 const SNAP = "cubic-bezier(0.3, 1.5, 0.5, 1)";
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -145,8 +146,7 @@ export function gather(
       h.trail = h.trail.filter((p) => now - p.t < THROW_MS);
       const [a, b] = [h.trail[0], h.trail.at(-1)];
       if (!a || !b || b.t - a.t < 8) return { vx: 0, vy: 0 };
-      const cap = (v: number) => Math.max(-MAX_THROW, Math.min(MAX_THROW, (v * 1000) / (b.t - a.t)));
-      return { vx: cap(b.x - a.x), vy: cap(b.y - a.y) };
+      return { vx: ((b.x - a.x) * 1000) / (b.t - a.t), vy: ((b.y - a.y) * 1000) / (b.t - a.t) };
     };
     const step = (now: number) => {
       const dt = Math.min(32, Math.max(1, now - last)) / 1000;
@@ -238,7 +238,11 @@ export function gather(
         return;
       }
       delete el.dataset.held;
-      const { vx, vy } = speed(h);
+      const hand = speed(h);
+      // Same direction, less speed.
+      const slow = Math.min(THROW, MAX_THROW / Math.max(1, Math.hypot(hand.vx, hand.vy)));
+      const vx = hand.vx * slow;
+      const vy = hand.vy * slow;
       body = { ...body, vx, vy, spin: body.spin + vx * 0.25 };
       move();
     };
