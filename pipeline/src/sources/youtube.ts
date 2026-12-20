@@ -35,12 +35,19 @@ export function bestViews(
   return matchingHits(hits, songTitle, animeTitle, sequence)[0]?.views;
 }
 
+/** `part` en mots entiers dans `text` (les deux déjà normalisés). */
+const hasWords = (text: string, part: string) => part !== "" && ` ${text} `.includes(` ${part} `);
+
+/** En dessous de cette longueur, un titre (« RED », « &Z », « 01 ») se retrouve dans n'importe quelle vidéo. */
+const SHORT_TITLE = 4;
+
 /** Les résultats qui correspondent à l'opening, du plus vu au moins vu. */
 export function matchingHits(
   hits: YoutubeHit[],
   songTitle: string,
   animeTitle?: string,
   sequence = 1,
+  artists: string[] = [],
 ): YoutubeHit[] {
   const song = normalize(songTitle);
   const anime = animeTitle ? normalize(animeTitle) : "";
@@ -51,7 +58,11 @@ export function matchingHits(
     ? new RegExp(`(?:^|\\s)${anime} (?:opening|op) ?${sequence}(?!\\s+\\d+(?:\\s|$))(?:\\s|$)`, "u")
     : undefined;
   // D'abord le titre de la chanson ; sinon « <anime> … opening / op » (titres traduits, symboles).
-  let matching = song ? clean.filter((h) => normalize(h.title).includes(song)) : [];
+  const names = [anime, ...artists.map(normalize)];
+  let matching = clean.filter((h) => {
+    const t = normalize(h.title);
+    return hasWords(t, song) && (song.length >= SHORT_TITLE || names.some((n) => hasWords(t, n)));
+  });
   if (matching.length && numbered)
     matching = clean.filter((h) => matching.includes(h) || numbered.test(normalize(h.title)));
   if (!matching.length && anime) {

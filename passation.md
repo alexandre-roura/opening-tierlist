@@ -5,7 +5,8 @@ Mis à jour le 2026-12-20.
 ## État
 
 - **Branche `catalogue-500`** (2026-12-20, poussée, ni fusionnée ni déployée ; l'app en ligne a toujours les 350 openings) : 500 openings construits d'un coup, plus aucune vague dans l'app, liste MAL de l'ami, retouches d'Alexandre. Rapport `catalog/reports/wave-1.md`. Personne n'avait rien classé, le gel de l'ancienne vague 1 est levé.
-- Ids retirés par rapport à l'app en ligne : AngelBeats-OP2, MushokuTensei-OP1, Pokemon-OP1, Pokemon-OP3, DragonBallSuperBeerus-OP1, MushokuTenseiS3-OP1, MushokuTenseiS3-OP3, PokemonDiamondAndPearl-OP1. Leurs vidéos restent dans `D:/OpeningTierlist/media` tant que l'app en ligne les sert (`verify.mjs` les dit « en trop », c'est voulu).
+- **Classiques ajoutés à `catalogue-500`** (2026-12-20) : 85 openings entrés, 85 sortis, 34 échanges de l'audit tranchés par Alexandre. Détail pour lui dans `opening-tierlist-changements-500.md` et `opening-tierlist-liste-500.md` (à côté du dépôt).
+- 43 ids de l'app en ligne sont retirés (`retire` dans `curation.yaml`). Leurs vidéos restent dans `D:/OpeningTierlist/media` tant que l'app en ligne les sert (`verify.mjs` les dit « en trop », c'est voulu). Les autres vidéos sorties sont dans `D:/OpeningTierlist/hors-catalogue/`.
 - `video.url` est devenu facultatif dans le catalogue : `Pokemon-OP1-FR` n'a qu'une vidéo YouTube (`manual` dans `curation.yaml`).
 - App en ligne sur GitHub Pages (dépôt public `alexandre-roura/opening-tierlist`) et sur le PC Windows d'Alexandre via Tailscale Funnel (`https://desktop-knv16qc.tailb4162d.ts.net/opening-tierlist/`). Les vidéos viennent d'abord du miroir du PC (`/media/<id>.webm`), puis d'AnimeThemes, puis de YouTube.
 - **Vague 1 refaite** le 2026-12-13 : toutes les saisons d'une franchise comparées, places données aux OP les plus vus, vu par franchise, 5 Gintama forcés. 200 OP, rapport `catalog/reports/wave-1.md`. Pas encore jouée.
@@ -19,8 +20,8 @@ Mis à jour le 2026-12-20.
 ## Prochaines étapes
 
 Pour la branche `catalogue-500` :
-1. Alexandre tranche : échanges proposés par l'audit (`opening-tierlist-audit-500.md`, à côté du dépôt), openings de films gardés ou non, règle des 133 openings connus de l'ami, vidéo du générique français de Pokémon à écouter (`9TYUqgwelPU`, jamais vérifiée à l'oreille).
-2. Après son accord : fusionner dans `main` (cela déploie Pages), `node server/release.mjs`, puis déplacer les huit vidéos retirées vers `D:/OpeningTierlist/hors-catalogue/`. Les branches `idees/*` gardent un filtre « Vague » dans `ListPage.tsx` et `filter.ts` : l'enlever à leur fusion.
+1. Alexandre relit les sorties que l'audit ne proposait pas (début de `opening-tierlist-changements-500.md`) et écoute les génériques français de Pokémon (`9TYUqgwelPU`) et de Yu-Gi-Oh! (`v6xGaFY52Sw`), jamais vérifiés à l'oreille.
+2. Après son accord : fusionner dans `main` (cela déploie Pages), `node server/release.mjs`, puis déplacer les vidéos retirées vers `D:/OpeningTierlist/hors-catalogue/`. Les branches `idees/*` gardent un filtre « Vague » dans `ListPage.tsx` et `filter.ts` : l'enlever à leur fusion.
 
 Avant cela :
 0. YouTube Music v2 (2026-12-14, maquettes 1, 2, 3, 6A, 7, 8 validées par Alexandre ; 4 et 5 sans avis, faites) : page Musique, aperçu, signets, popup playlists depuis le lecteur, versions 1 min 30 / complète (183 openings sur 350 ont leur chanson complète, les autres gardent 1 min 30). À tester par Alexandre ; maquettes : https://claude.ai/artifact/E4KyDaXQsQCRM9ebeQ9kt9.

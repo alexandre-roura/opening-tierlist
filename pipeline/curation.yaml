@@ -7,19 +7,21 @@
 weights: { yt: 0.7, al: 0.05, mal: 0, at: 0.25 }
 
 # Part visée d'openings d'animes vus par au moins un joueur.
-# Alexandre a vu la plupart des animes populaires (76 % des franchises du top 50 AniList) : 75/25 (2026-12-13).
-seenShare: 0.75
+# 75 % au départ (2026-12-13) ; 65 % depuis le 2026-12-20 : les classiques voulus par Alexandre sont surtout des animes
+# non vus, et garder 75 % faisait entrer des openings obscurs d'animes vus à la place de K-On! ou Initial D.
+seenShare: 0.65
 
 # Un opening compte comme vu dès qu'un joueur a vu une saison de sa franchise (décision d'Alexandre, 2026-12-13).
 seenByFranchise: true
 
 # Nombre minimal d'openings connus de chaque joueur (franchise vue) dans une construction.
-# Règle : au moins 40 sur 150 connus de l'ami, soit 133 sur 500 (2026-12-19).
-minSeenBy: { Ami: 133 }
+# Règle : au moins 40 sur 150 connus de l'ami, soit 133 sur 500 (2026-12-19). 136 depuis le 2026-12-20, pour que les
+# classiques ajoutés ne fassent sortir aucun opening d'un anime vu par l'ami.
+minSeenBy: { Ami: 136 }
 
 # Saison que ni Alex ni l'ami n'a vue, dans une franchise vue : son opening n'entre qu'à partir de ce nombre de vues
-# YouTube, environ deux fois la médiane des 500 (Alexandre, 2026-12-20). 0 : pas de règle.
-unseenSeasonMinViews: 20000000
+# YouTube, nettement au-dessus de la médiane des 500, environ 11 M (Alexandre, 2026-12-20). 0 : pas de règle.
+unseenSeasonMinViews: 15000000
 
 # Plafond d'openings par franchise, en TOTAL CUMULÉ sur toutes les vagues : les OP déjà publiés d'une franchise
 # comptent dedans. Par défaut : round(defaultCap(OP de la franchise, vagues précédentes comprises) × √(taille cumulée / 200)),
@@ -32,6 +34,9 @@ caps:
   # Les OP demandés à la main ne doivent pas chasser les plus vus de leur franchise (2026-12-20).
   jojo-s-bizarre-adventure-tv: 9
   dragon-ball-z: 7
+  # Un de plus : les classiques ajoutés (Guren no Yumiya, Polaris) ne chassent pas un opening connu de l'ami (2026-12-20).
+  attack-on-titan: 6
+  my-hero-academia: 7
 
 # Nom de franchise imposé, par id AniList d'un de ses animes.
 franchises: {}
@@ -65,6 +70,8 @@ force:
   - SlamDunk-OP1
   - SaintSeiya-OP1
   - DragonBallGT-OP1
+  - DragonBallZ-OP1
+  - DragonBall-OP1
   - CodeGeassR2-OP1
   - Toradora-OP1
   - Toradora-OP2
@@ -119,6 +126,19 @@ force:
   - SeihantaiNaKimiToBokuS2-OP1
   - MadeInAbyssS2-OP1
   - NarutoShippuuden-OP10
+  - NarutoShippuuden-OP15
+  # Très connu malgré une saison non vue : 486 M de vues pour le clip officiel « 怪物 » (YOASOBI), mal mesuré.
+  - BeastarsS2-OP1
+  # Connus de l'ami : les classiques ne prennent pas leur place (Alexandre, 2026-12-20).
+  - ShingekiNoKyojinS4-OP1
+  - ShingekiNoKyojin-OP2
+  - BokuNoHeroAcademiaS7-OP2
+  - HighSchoolDxDBorN-OP1
+  - ShuumatsuNoWalkureS2-OP1
+  - KinsouNoVermeil-OP1
+  - ChuunibyouTakeOnMe-OP1
+  - BokuNoHeroAcademiaS2-OP2
+  - BlackClover-OP4
   - MagiKingdomOfMagic-OP2
   - TrinitySeven-OP1
   - GakuenToshiAsteriskS2-OP1
@@ -139,7 +159,7 @@ exclude:
   # Alexandre, 2026-12-20 : Radiant ne l'intéresse pas du tout.
   - radiant
   # Alexandre, 2026-12-20 : aucun OP vraiment très connu (saison 1 vue il y a longtemps, jamais vue par l'ami).
-  - bungou-stray-dogs
+  - bungo-stray-dogs
   # Slime : seulement la saison 1, sauf OP très connu (Alexandre, 2026-12-20).
   - TensuraS2-OP1
   # Échanges acceptés par Alexandre le 2026-12-20 (audit) : sortis au profit d'un classique.
@@ -165,6 +185,18 @@ exclude:
   - DGrayMan-OP3
   - TensuraS3-OP2
   - Arifureta-OP1
+  # Pokémon : le générique français seul, aussi pour la série de 2019 (autre franchise AniList).
+  - Pokemon2019-OP1
+  # Vues fausses (chanson homonyme ou autre opening, relu le 2026-12-20) : ces openings sont peu connus.
+  - AirGear-OP1
+  - DeadMountDeathPlay-OP1
+  - GranblueFantasyTV-OP1
+  - SoulEater-OP2-RepeatShow
+  - Haganai-OP1
+  - AnoNatsuDeMatteru-OP1
+  - Girumasu-OP1
+  # Même chanson que l'OP1, en remix.
+  - DarlingInTheFranXX-OP2
   # Japonais remplacé par le générique français (entrée `manual`).
   - YuGiOhDuelMonsters-OP1
 
@@ -214,4 +246,41 @@ retire:
   - MushokuTenseiS3-OP1
   - MushokuTenseiS3-OP3
   - PokemonDiamondAndPearl-OP1
+  # Sortis le 2026-12-20 pour les classiques (en ligne dans les 350).
+  - DragonBallDaima-OP1
+  - DrStoneS2-OP1
+  - EnenNoShouboutaiS2-OP1
+  - FairyTail100NenQuest-OP2
+  - FairyTail2018-OP2
+  - TensuraS2-OP1
+  - AoNoExorcistS2-OP1
+  - AoNoExorcistS3-OP1
+  - ArslanSenkiTVS2-OP1
+  - BungouStrayDogs-OP1
+  - BungouStrayDogsS2-OP1
+  - BungouStrayDogsS3-OP1
+  - DragonBallZ-OP2
+  - DrStoneS4-OP1
+  - EnenNoShouboutaiS2-OP2
+  - FairyTail2018-OP1
+  - FateStayNight-OP1
+  - GintamaS2-OP1
+  - GintamaS5-OP1
+  - GoldenKamuyS4-OP1
+  - HatarakuSaibou-OP1
+  - KamiNoTouS2-OP1
+  - KamiNoTouS2KoubouSen-OP1
+  - KuroshitsujiBookOfCircus-OP1
+  - KuroshitsujiS2-OP1
+  - KusuriyaNoHitorigotoS2-OP1
+  - MagiKingdomOfMagic-OP1
+  - MagiLabyrinthOfMagic-OP2
+  - OusamaRankingYuukiNoTakarabako-OP1
+  - PsychoPass-OP2v2
+  - ShieldHeroS2-OP1
+  - ShieldHeroS3-OP1
+  - SoulEater-OP1-RepeatShow
+  - SouseiNoOnmyouji-OP3
+  - SouseiNoOnmyouji-OP4
+  - TensuraS3-OP1
 aliases: {}

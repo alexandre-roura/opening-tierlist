@@ -50,7 +50,7 @@ Pipeline (depuis `pipeline/`) :
 - Lint : `node_modules/.bin/biome check .`
 - Types : `npx tsc --noEmit`
 - Tests : `npx vitest run`
-- Construire le catalogue : `npm run build-catalog -- --wave 1 --size 500` (marche à suivre et options dans `pipeline/README.md`). La construction s'arrête si la liste MAL ou les recherches YouTube tombent (`--allow-degraded` pour passer outre). Dès qu'une partie a commencé, mettre la vague dans `frozenWaves` de `curation.yaml`.
+- Construire le catalogue : `npm run build-catalog -- --wave 1 --size 500` (marche à suivre et options dans `pipeline/README.md`). La construction s'arrête si la liste MAL ou les recherches YouTube tombent (`--allow-degraded` pour passer outre). `--reset-wave` refait toute la sélection : relire ensuite les entrants, et `youtube-full` est à relancer. Dès qu'une partie a commencé, mettre la vague dans `frozenWaves` de `curation.yaml`.
 - Les vagues n'existent que dans le pipeline : rien dans l'app (texte, filtre, compteur, file de lecture) ne les montre ni ne les distingue.
 
 ## Serveur vidéo (PC Windows)

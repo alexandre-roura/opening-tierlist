@@ -288,3 +288,17 @@ describe("a franchise's flagship opening", () => {
     expect(picked.map((c) => c.theme.id)).toEqual(["S2-OP1", "S1-OP1"]);
   });
 });
+
+describe("openings already in the list", () => {
+  it("stay ahead of a newcomer with nearly the same score, not of a clearly better one", () => {
+    const old = cand("old", 0.7, false, "Old-OP1");
+    const close = cand("close", 0.71, false, "Close-OP1");
+    const better = cand("better", 0.8, false, "Better-OP1");
+    const { picked } = selectThemes([old, close, better], {
+      ...base,
+      size: 2,
+      incumbents: new Set(["Old-OP1"]),
+    });
+    expect(picked.map((c) => c.theme.id).sort()).toEqual(["Better-OP1", "Old-OP1"]);
+  });
+});

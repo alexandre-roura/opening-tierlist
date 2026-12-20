@@ -37,6 +37,18 @@ describe("bestViews", () => {
     expect(bestViews(hits, "Guren no Yumiya", "Attack on Titan", 1)).toBe(9e7);
   });
 
+  it("a short song title needs whole words and the anime or the artist next to it", () => {
+    const hits = [
+      { title: "aLIEz", views: 2e7 },
+      { title: "Some Star - RED (Official Video)", views: 3e8 },
+      { title: "BAND-MAID / RED (Kengan Ashura)", views: 5e6 },
+    ];
+    expect(bestViews(hits, "&Z", "Aldnoah.Zero Season 2")).toBeUndefined();
+    expect(bestViews(hits, "RED", "Kengan Ashura", 2)).toBe(5e6);
+    expect(matchingHits(hits, "RED", "Other", 2, ["BAND-MAID"]).map((h) => h.views)).toEqual([5e6]);
+    expect(bestViews([{ title: "Lovers", views: 9 }], "Lovers", "Naruto")).toBe(9);
+  });
+
   it("matches across accents and punctuation", () => {
     expect(bestViews([{ title: "KICK BACK — Kenshi Yonezu", views: 3 }], "KICK BACK")).toBe(3);
   });

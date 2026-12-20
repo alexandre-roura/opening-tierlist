@@ -18,7 +18,11 @@ export type SelectOptions = {
   minSeenBy?: Record<string, number>;
   /** Vues YouTube exigées d'une saison que personne n'a vue dans une franchise vue (0 ou absent : pas de règle). */
   unseenSeasonMinViews?: number;
+  /** Openings déjà dans la liste : avance de `INCUMBENT_BONUS`, pour que le bruit des vues ne les échange pas. */
+  incumbents?: Set<string>;
 };
+
+export const INCUMBENT_BONUS = 0.03;
 
 /** Saison que personne n'a vue, alors que sa franchise est vue. */
 export function isUnseenSeason(c: Candidate): boolean {
@@ -76,7 +80,8 @@ export function selectThemes(candidates: Candidate[], opts: SelectOptions): Sele
     (c) =>
       forced.has(c.theme.id) || (!excluded.has(c.theme.id) && !excluded.has(c.franchise) && !tooObscure(c)),
   );
-  const byScore = [...pool].sort((a, b) => b.score - a.score || a.theme.id.localeCompare(b.theme.id));
+  const rank = (c: Candidate) => c.score + (opts.incumbents?.has(c.theme.id) ? INCUMBENT_BONUS : 0);
+  const byScore = [...pool].sort((a, b) => rank(b) - rank(a) || a.theme.id.localeCompare(b.theme.id));
 
   const totals = new Map<string, number>();
   for (const c of pool) totals.set(c.franchise, (totals.get(c.franchise) ?? 0) + 1);

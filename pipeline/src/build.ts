@@ -54,6 +54,8 @@ export type BuildOptions = {
   generatedAt: string;
   /** Construire quand même si une source principale manque (liste MAL, vues YouTube). Faux par défaut. */
   allowDegraded?: boolean;
+  /** Openings de la liste qu'on refait (`--reset-wave`) : à score presque égal, ils restent. */
+  incumbents?: Set<string>;
 };
 
 /** Part maximale de recherches YouTube en échec avant d'arrêter la construction (hors --allow-degraded). */
@@ -80,6 +82,8 @@ export type BuildResult = {
     picked: boolean;
     /** Joueurs qui connaissent la franchise (ou l'anime, selon seenByFranchise). */
     seenBy: string[];
+    /** Joueurs qui ont vu exactement cet anime. */
+    seasonSeenBy: string[];
     /** Saison que personne n'a vue dans une franchise vue. */
     unseenSeason?: true;
   }>;
@@ -330,6 +334,7 @@ export async function buildWave(
                 cand.theme.songTitle,
                 cand.anime.titleEnglish ?? cand.theme.animeName,
                 cand.theme.sequence,
+                cand.theme.artists,
               )
             : [];
           const views = matches[0]?.views;
@@ -379,6 +384,7 @@ export async function buildWave(
     publishedSongs,
     minSeenBy: curation.minSeenBy,
     unseenSeasonMinViews: curation.unseenSeasonMinViews,
+    incumbents: opts.incumbents,
   });
   const missingForced = force.filter((id) => !earlierIds.has(id) && !picked.some((c) => c.theme.id === id));
   if (missingForced.length) log(`  forcés introuvables chez AnimeThemes : ${missingForced.join(", ")}`);
@@ -524,6 +530,7 @@ export async function buildWave(
     score: Math.round(c.score * 10_000) / 10_000,
     picked: pickedIds.has(c.theme.id),
     seenBy: c.seenBy,
+    seasonSeenBy: c.seasonSeenBy ?? [],
     ...(isUnseenSeason(c) ? { unseenSeason: true as const } : {}),
   }));
   return {

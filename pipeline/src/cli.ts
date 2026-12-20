@@ -140,6 +140,7 @@ async function main() {
     shortlistFactor: Number(values.shortlist),
     generatedAt,
     allowDegraded: values["allow-degraded"],
+    ...(values["reset-wave"] ? { incumbents: new Set(published.themes.map((t) => t.id)) } : {}),
   });
   const report = renderReport({
     wave,
