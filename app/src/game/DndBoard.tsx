@@ -644,7 +644,14 @@ function LandingGhost({ landing }: { landing: Landing }) {
       width={from.width}
       height={from.height}
       small
-      style={{ position: "fixed", left: from.left, top: from.top, zIndex: 1000, transition: "none" }}
+      style={{
+        position: "fixed",
+        left: from.left,
+        top: from.top,
+        zIndex: 1000,
+        transition: "none",
+        animation: "none",
+      }}
     />
   );
 }

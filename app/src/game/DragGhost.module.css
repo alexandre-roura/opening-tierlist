@@ -10,6 +10,14 @@
       width 0.28s var(--ease),
       height 0.28s var(--ease),
       border-radius 0.28s var(--ease);
+    animation: lift 0.2s var(--ease);
+  }
+
+  /* Lifted: the shadow grows under it. */
+  @keyframes lift {
+    from {
+      box-shadow: 0 0 0 0 transparent;
+    }
   }
 
   .small {

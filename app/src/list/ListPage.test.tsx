@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, describe, expect, it } from "vitest";
 import { getCatalog } from "../db/actions";
 import { db } from "../db/db";
+import { getBookmarks } from "../youtubeMusic/store";
 import { ListPage } from "./ListPage";
 
 beforeEach(async () => {
@@ -104,15 +105,47 @@ describe("ListPage", () => {
       { themeId: first.id, type: "clip", at: 1, auto: false },
       { themeId: second.id, type: "version", at: 1, auto: false },
     ]);
+    fireEvent.click(screen.getByText("Filtres"));
     const select = await screen.findByRole("combobox", { name: "Signalement" });
     fireEvent.change(select, { target: { value: "any" } });
+    // closed, the button still says that a filter is set
+    fireEvent.click(screen.getByText("Filtres"));
+    expect(screen.getByText("Filtres")).toHaveTextContent("Filtres 1");
+    expect(select).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Filtres"));
     await waitFor(() => expect(rows()).toHaveLength(2));
     expect(screen.getByRole("img", { name: "Signalé : vidéo, extrait" })).toBeInTheDocument();
-    fireEvent.change(select, { target: { value: "version" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Signalement" }), { target: { value: "version" } });
     await waitFor(() => expect(rows()).toHaveLength(1));
     // the last report goes away: no filter left, and the whole list again
     await db.reports.clear();
     await waitFor(() => expect(rows().length).toBeGreaterThan(2));
     expect(screen.queryByRole("combobox", { name: "Signalement" })).not.toBeInTheDocument();
+    expect(screen.getByText("Filtres").textContent?.trim()).toBe("Filtres");
+  });
+
+  it("a finger slides a row: right marks « à revoir », left bookmarks, and neither opens it", async () => {
+    renderPage();
+    await waitFor(() => expect(rows().length).toBeGreaterThan(2));
+    const id = rows()[0]?.getAttribute("data-theme-id") ?? "";
+    const button = within(rows()[0] as HTMLElement).getByRole("button");
+    const finger = { pointerType: "touch", pointerId: 1, isPrimary: true, clientY: 100 };
+    const slide = (to: number, clientY = 100) => {
+      fireEvent.pointerDown(button, { ...finger, clientX: 200 });
+      fireEvent.pointerMove(button, { ...finger, clientX: 200 + to / 2, clientY });
+      fireEvent.pointerMove(button, { ...finger, clientX: 200 + to, clientY });
+      fireEvent.pointerUp(button, { ...finger, clientX: 200 + to, clientY });
+      fireEvent.click(button);
+    };
+    slide(90);
+    await waitFor(async () => expect(await db.flags.get(id)).toBeDefined());
+    slide(-90);
+    await waitFor(async () => expect(Object.keys(await getBookmarks())).toEqual([id]));
+    // not far enough: nothing
+    slide(40);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(await db.flags.get(id)).toBeDefined();
+    expect(Object.keys(await getBookmarks())).toEqual([id]);
+    expect(document.querySelector("article")).toBeNull();
   });
 });

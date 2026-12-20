@@ -362,7 +362,7 @@ Une action rare : un triangle d'alerte parmi les icônes sur la vidéo (à gauch
 - **Icône :** contour au repos, pleine (point d'exclamation en creux) quand l'opening porte un signalement, posé à la main ou par le lecteur.
 - **Menu :** trois choix (« Mauvaise vidéo », « Mauvaise version », « Mauvais extrait »), rangées de 2.5rem (44px au doigt), Body small en 600, coche à droite pour un type déjà signalé. Surface carte, filet, coins de 10px, ombre « Flottant », aligné à droite sous l'icône, au premier plan (il dépasse de la vidéo sur téléphone). En plein écran : fond écran, filet clair.
 - **Comportement :** un choix signale et ferme ; un type coché se retire. Toast avec « Annuler ». Flèches, `Échap`, clic dehors ou défilement. Les contrôles de la vidéo restent tant qu'il est ouvert.
-- **Liste :** le triangle en contour parmi les marques de la rangée ; le filtre « Signalement » n'existe que s'il y a au moins un signalement.
+- **Liste :** le triangle en contour parmi les marques de la rangée ; le filtre « Signalement » (sous « Filtres ») n'existe que s'il y a au moins un signalement.
 - **Automatique :** une panne de fichier se signale sans toast ni message.
 
 ### Barre de lecture
@@ -402,6 +402,7 @@ Comme dans un lecteur ordinaire.
 - **Titre :** en bas, sur un voile dégradé du transparent vers `oklch(0 0 0 / .78)`, texte blanc 600, deux lignes max.
 - **Fond de repli :** gris neutre tant que l'image n'est pas chargée.
 - **Glisser :** chaque case classée se reprend pour être reclassée ; elle disparaît de sa place pendant le glisser.
+- **Voisines :** elles glissent vers leur nouvelle place quand le trou bouge ou qu'une case s'insère (0.15s) ; celle qui change de ligne reparaît en fondu. Une case retirée se replie vers la gauche et les suivantes se resserrent avec elle (0.2s). Un tier supprimé se replie de même vers le haut, un tier monté ou descendu glisse.
 - **Clic :** réécoute l'opening (voir Carte du lecteur) ; curseur main pointée. Pas en édition des tiers.
 - **Trou de dépôt :** une case fantôme à fond `oklch(0.2 0 0 / .08)` et contour pointillé de 2px `oklch(0.2 0 0 / .35)` rentré de 4px, à l'endroit exact où l'opening tombera.
 - **Arrivée :** la case posée part de 112 % et revient à sa taille (0.25s).
@@ -417,7 +418,7 @@ Clic droit, `Maj+F10` ou appui long relâché sans bouger (un appui long suivi d
 ### Fantôme de glisser
 - Grand au départ (capture de la vidéo, jusqu'à 360px de large, coins de 10px), il rétrécit à la taille d'une case (coins de 4px) dès qu'il survole une rangée. Transition de taille 0.28s.
 - Au lâcher, il glisse jusqu'au trou (0.2s) avant que la case n'apparaisse.
-- Ombre « Soulevé ».
+- Ombre « Soulevé », qui grandit à la prise (0.2s).
 
 ### Recherche rapide
 `/` ou la loupe (bouton d'outils carré de 2.5rem, avant « Modifier les tiers ») ouvre une recherche parmi les openings classés seulement. Pas de loupe sans opening classé, ni pendant l'édition des tiers.
@@ -519,6 +520,9 @@ Le contenant des GIF et vidéos (ceux des critères sont dans le projet, les aut
 Toute la ligne est un seul bouton : elle s'ouvre sur place et joue l'opening, sans quitter la Liste.
 - **Lecteur :** il prend la place de la ligne, dans la même carte : vidéo sur une moitié, titre, anime, artiste et année sur l'autre, avec « Fermer » ; empilés sur un téléphone. C'est le lecteur de la partie (mêmes commandes sur la vidéo, mêmes touches), sauf ↑ et ↓, qui font défiler la page. Un seul ouvert à la fois ; `Échap` le ferme et rend le focus à la ligne.
 - **Options :** Lecture et « Noter », les versions, une rangée de tiers en pastel pour classer ou déplacer (le sien cerclé d'encre), puis « Ouvrir dans la partie » : réécoute si l'opening est classé, sinon il devient celui en cours. Classer d'ici ne change pas l'opening en cours de la partie.
+- **Ouverture :** la vignette grandit jusqu'à la place de la vidéo, le reste de la ligne se découvre et les lignes du dessous glissent (0.25s) ; l'inverse à la fermeture.
+- **Au doigt :** glisser la ligne vers la droite pose ou retire « À revoir », vers la gauche le Signet. Dessous, l'icône dans l'état qu'elle aura, sur fond rangée, puis en papier sur encre dès que lâcher agit (72px) ; au-delà, la ligne résiste. Les boutons du lecteur restent. Le défilement garde le geste vertical.
+- **Filtres :** recherche, statut et tri restent en vue ; « Filtres » (bouton d'outils) ouvre dessous Vu par, Années, Vague, Musique et Signalement, et porte le nombre de ceux qui sont réglés (papier sur encre).
 - **Ordre tenu :** tant que le lecteur est ouvert, la liste garde son ordre, même si l'opening sort du filtre en étant classé.
 - **Repère :** en bas à droite de la vignette, une pastille de 1.35rem (coins de 4px, fond du voile des médias, icône blanche) : flèche de relecture si l'opening est classé, triangle de lecture sinon. Toujours visible, pour le doigt comme pour la souris ; l'action est dite aux lecteurs d'écran (« Réécouter », « Jouer »).
 - **États :** fond rangée au survol et à l'appui (0.15s) ; focus en anneau encre de 2px à l'intérieur de la ligne, qui suit les coins de la carte en haut et en bas de liste.

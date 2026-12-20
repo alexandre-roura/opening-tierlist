@@ -252,6 +252,7 @@ export function PlayerCard({
         {/* biome-ignore lint/a11y/noStaticElementInteractions: same */}
         <div
           className={styles.screen}
+          data-frame
           ref={screenRef}
           onClick={onScreenClick}
           onDoubleClick={onScreenDoubleClick}

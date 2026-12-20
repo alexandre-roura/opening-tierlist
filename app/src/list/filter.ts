@@ -39,6 +39,12 @@ export const DEFAULT_FILTERS: Filters = {
   sort: "popularity",
 };
 
+/** How many of the filters behind « Filtres » are set. Nothing reported: that one does not exist. */
+export function activeMore(f: Filters, anyReport: boolean): number {
+  const set = [f.seen, f.decade, f.wave, f.music, anyReport ? f.report : "all"];
+  return set.filter((v) => v !== "all").length;
+}
+
 export function rowsFor(
   themes: Theme[],
   placements: Array<{ themeId: string; tier: Tier; placedAt?: number }>,

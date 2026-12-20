@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Theme } from "../catalog/types";
-import { DEFAULT_FILTERS, type Filters, filterThemes, rowsFor, tierCounts } from "./filter";
+import { activeMore, DEFAULT_FILTERS, type Filters, filterThemes, rowsFor, tierCounts } from "./filter";
 
 const mk = (
   id: string,
@@ -138,5 +138,17 @@ describe("Récents", () => {
 describe("tierCounts", () => {
   it("counts placements per tier", () => {
     expect(tierCounts(rows)).toEqual(new Map([["S", 1]]));
+  });
+});
+
+describe("activeMore", () => {
+  it("counts the filters behind « Filtres », not the ones in sight", () => {
+    const f: Filters = { ...DEFAULT_FILTERS, query: "x", status: "todo", sort: "year", flagged: true };
+    expect(activeMore(f, true)).toBe(0);
+    expect(activeMore({ ...f, seen: "none", decade: 2010, report: "any" }, true)).toBe(3);
+  });
+
+  it("ignores the report filter when nothing is reported", () => {
+    expect(activeMore({ ...DEFAULT_FILTERS, report: "any" }, false)).toBe(0);
   });
 });

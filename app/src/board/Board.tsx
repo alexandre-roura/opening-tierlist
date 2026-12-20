@@ -1,7 +1,8 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo, useRef } from "react";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import { type Tier, type TierDef, tierShortcuts } from "../domain/tiers";
+import { useGlide } from "../ui/useGlide";
 import styles from "./Board.module.css";
 import { type LabelVerb, TierRow } from "./TierRow";
 
@@ -65,8 +66,12 @@ export function Board({
     return m;
   }, [placements]);
   const hiddenTier = hiddenId == null ? null : placements.find((p) => p.themeId === hiddenId)?.tier;
+  // A deleted tier folds away, a moved one glides.
+  const board = useRef<HTMLDivElement>(null);
+  const when = tiers.map((t) => t.id).join(",");
+  useGlide(board, [when, placements, hole, editor], { by: "data-tier", fold: "top", when });
   return (
-    <div className={styles.board}>
+    <div ref={board} className={styles.board}>
       {tiers.map((tier, i) => (
         <TierRow
           key={tier.id}

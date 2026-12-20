@@ -1,8 +1,9 @@
 import { useDroppable } from "@dnd-kit/core";
-import { memo, type ReactNode } from "react";
+import { memo, type ReactNode, useRef } from "react";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import { graphemeCount, type Tier, type TierDef } from "../domain/tiers";
+import { useGlide } from "../ui/useGlide";
 import styles from "./Board.module.css";
 import { Tile } from "./Tile";
 
@@ -81,6 +82,9 @@ export const TierRow = memo(function TierRow({
   const hidden = placements.find((p) => p.themeId === hiddenId);
   if (hidden) children.push(tile(hidden));
   const editing = editor !== undefined;
+  // The others make room for the hole, and close up behind a tile that goes.
+  const tiles = useRef<HTMLDivElement>(null);
+  useGlide(tiles, [placements, holeIndex, hiddenId, editing], { by: "data-theme-id", fold: "left" });
   // Up to two characters keep the big tier letter; longer labels drop to 1rem and wrap in the column.
   const pulsing = pulse == null ? undefined : pulse % 2 === 1 ? "odd" : "even";
   const labelClass = graphemeCount(tier.label) > 2 ? `${styles.label} ${styles.long}` : styles.label;
@@ -111,7 +115,7 @@ export const TierRow = memo(function TierRow({
           {tier.label}
         </div>
       )}
-      <div className={styles.tiles} data-tiles>
+      <div ref={tiles} className={styles.tiles} data-tiles>
         {children}
       </div>
     </div>

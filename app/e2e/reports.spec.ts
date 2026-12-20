@@ -105,6 +105,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     expect(await paused(page)).toBe(wasPaused);
 
     await page.getByRole("link", { name: "Liste" }).click();
+    await page.getByRole("button", { name: "Filtres" }).click();
     await page.getByRole("combobox", { name: "Signalement" }).selectOption({ label: "Signalés" });
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
     await expect(page.getByRole("img", { name: "Signalé : vidéo" })).toBeVisible();

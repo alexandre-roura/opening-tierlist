@@ -97,7 +97,7 @@ export function SongRow({
   off?: boolean;
 }) {
   return (
-    <div className={styles.item} data-off={off || undefined}>
+    <div className={styles.item} data-song={theme?.id} data-off={off || undefined}>
       {lead}
       <img className={styles.thumb} src={theme?.thumb} alt="" loading="lazy" />
       <div className={styles.song}>

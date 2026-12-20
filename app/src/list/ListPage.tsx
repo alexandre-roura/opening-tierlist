@@ -1,24 +1,25 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { type CSSProperties, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { getCatalog } from "../db/actions";
 import { db, REPORT_TYPES, type ReportType } from "../db/db";
 import { useFlags, usePlacements, useQueueState, useReports, useTiers } from "../db/hooks";
 import { startNow } from "../game/commands";
-import { FLAG_ICON } from "../game/FlagButton";
 import { ReviewButton } from "../game/ReviewButton";
 import { REPORT_LABELS } from "../reports/labels";
 import { Segmented } from "../settings/Segmented";
 import { useSettings } from "../settings/useSettings";
 import buttons from "../ui/buttons.module.css";
+import { useGlide } from "../ui/useGlide";
 import { usePageTitle } from "../ui/usePageTitle";
 import { useYtData } from "../youtubeMusic/useYtData";
-import { type Filters, filterThemes, rowsFor, type Status, tierCounts } from "./filter";
+import { activeMore, type Filters, filterThemes, rowsFor, type Status, tierCounts } from "./filter";
+import { coverVideo, grow, type ListShot, shoot } from "./grow";
 import styles from "./ListPage.module.css";
 import { ListPlayer } from "./ListPlayer";
+import { ListRow } from "./ListRow";
 import { useListView } from "./useListView";
 
-const STATUS: Record<Status, string> = { ranked: "Classé", todo: "À classer", skipped: "Passé" };
 const PLAYERS = ["Alex", "Ami"];
 const STATUS_OPTIONS: readonly { value: Filters["status"]; label: string }[] = [
   { value: "all", label: "Tous" },
@@ -26,27 +27,6 @@ const STATUS_OPTIONS: readonly { value: Filters["status"]; label: string }[] = [
   { value: "ranked", label: "Classés" },
   { value: "skipped", label: "Passés" },
 ];
-
-const DAY = new Intl.DateTimeFormat("fr", { day: "numeric", month: "short" });
-const DAY_YEAR = new Intl.DateTimeFormat("fr", { day: "numeric", month: "short", year: "numeric" });
-
-/** « 12 déc. », with the year when it is not this one. */
-function RankedOn({ at }: { at: number }) {
-  const d = new Date(at);
-  const format = d.getFullYear() === new Date().getFullYear() ? DAY : DAY_YEAR;
-  return (
-    <time className={styles.date} dateTime={d.toISOString()}>
-      <span className={styles.sr}>Classé le </span>
-      {format.format(d)}
-    </time>
-  );
-}
-const PLAY_ICON = "M8 5v14l11-7z";
-const REPLAY_ICON = "M4 4v6h6M4.6 10A8 8 0 1 1 4 13";
-const reportedText = (types: readonly ReportType[]) =>
-  `Signalé : ${REPORT_TYPES.filter((t) => types.includes(t))
-    .map((t) => REPORT_LABELS[t].short.toLowerCase())
-    .join(", ")}`;
 
 export function ListPage() {
   usePageTitle("Liste");
@@ -89,6 +69,7 @@ export function ListPage() {
   );
   // The row being played. While it is open the list keeps its order: an opening just ranked neither leaves under the
   // video nor moves (moving a <video> in the page stops it). Other filters make a new list, which may leave it out.
+  const list = useRef<HTMLOListElement>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const settings = useSettings();
   const held = useRef<{ f: Filters; ids: string[] } | null>(null);
@@ -101,6 +82,18 @@ export function ListPage() {
   }, [playing, matching, rows, heldIds]);
   if (loaded && playing !== null && !heldIds.includes(playing)) setPlaying(null);
 
+  // One row leaves what is shown (its mark taken off): it folds away. A new filter or an opened row: not here.
+  useGlide(list, [shown], {
+    by: "data-theme-id",
+    fold: "top",
+    only: (gone, come) => gone === 1 && come === 0,
+  });
+
+  // The rarer filters, behind « Filtres »: the button says how many are set.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreId = useId();
+  const active = activeMore(f, anyReport);
+
   const counts = tierCounts(rows);
   const tierById = new Map((tiers ?? []).map((t) => [t.id, t]));
   const ranked = rows.filter((r) => r.status === "ranked").length;
@@ -109,13 +102,23 @@ export function ListPage() {
 
   const navigate = useNavigate();
   // A row opens its player where it was clicked, even when another one closes above it.
-  const list = useRef<HTMLOListElement>(null);
   const clickedAt = useRef<number | null>(null);
   const item = (id: string) =>
     list.current?.querySelector<HTMLElement>(`[data-theme-id="${CSS.escape(id)}"]`);
-  const play = (id: string) => {
-    clickedAt.current = item(id)?.getBoundingClientRect().top ?? null;
+  // The list as it was, for the row that opens or closes to grow from there.
+  const page = useRef<HTMLElement>(null);
+  const shot = useRef<ListShot | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `item` only reads the list
+  const play = useCallback((id: string) => {
+    const el = item(id);
+    clickedAt.current = el?.getBoundingClientRect().top ?? null;
+    shot.current = el && list.current ? shoot(list.current, el) : null;
     setPlaying(id);
+  }, []);
+  const growFrom = (el: HTMLElement) => {
+    const was = shot.current;
+    shot.current = null;
+    if (was && page.current && list.current) grow(page.current, list.current, el, was);
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: `item` only reads the list
   useLayoutEffect(() => {
@@ -124,18 +127,26 @@ export function ListPage() {
     if (clickedAt.current !== null) window.scrollBy(0, el.getBoundingClientRect().top - clickedAt.current);
     el.scrollIntoView?.({ block: "nearest" });
     el.querySelector<HTMLElement>("article")?.focus({ preventScroll: true });
+    if (shot.current) coverVideo(el, getCatalog().byId.get(el.dataset.themeId ?? "")?.thumb ?? "");
+    growFrom(el);
   }, [playing]);
   // Closed: its row gets the focus back.
   const closing = useRef<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `item` only reads the list
   const close = useCallback(() => {
     closing.current = playing;
+    const el = playing === null ? null : item(playing);
+    shot.current = el && list.current ? shoot(list.current, el) : null;
     setPlaying(null);
   }, [playing]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `item` only reads the list
   useLayoutEffect(() => {
     if (playing !== null || closing.current === null) return;
-    item(closing.current)?.querySelector("button")?.focus({ preventScroll: true });
+    const el = item(closing.current);
     closing.current = null;
+    if (!el) return;
+    el.querySelector("button")?.focus({ preventScroll: true });
+    growFrom(el);
   }, [playing]);
 
   // To the game: a ranked opening is replayed there; any other one becomes the current one. Once (double click).
@@ -162,7 +173,7 @@ export function ListPage() {
   };
 
   return (
-    <main className={styles.page}>
+    <main ref={page} className={styles.page}>
       <div className={styles.head}>
         <h1 className={styles.title}>Liste</h1>
         <Link to="/stats" className={buttons.tool}>
@@ -220,70 +231,6 @@ export function ListPage() {
           onChange={(v) => setF((c) => ({ ...c, status: v, tier: "all" }))}
         />
         <label className={styles.field}>
-          Vu par
-          <select value={f.seen} onChange={(e) => set("seen", e.target.value)}>
-            <option value="all">Tous</option>
-            {PLAYERS.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-            <option value="none">Personne</option>
-          </select>
-        </label>
-        <label className={styles.field}>
-          Années
-          <select
-            value={String(f.decade)}
-            onChange={(e) => set("decade", e.target.value === "all" ? "all" : Number(e.target.value))}
-          >
-            <option value="all">Toutes</option>
-            {decades.map((d) => (
-              <option key={d} value={d}>
-                {d}s
-              </option>
-            ))}
-          </select>
-        </label>
-        {waves.length > 1 && (
-          <label className={styles.field}>
-            Vague
-            <select
-              value={String(f.wave)}
-              onChange={(e) => set("wave", e.target.value === "all" ? "all" : Number(e.target.value))}
-            >
-              <option value="all">Toutes</option>
-              {waves.map((w) => (
-                <option key={w} value={w}>
-                  {w}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className={styles.field}>
-          Musique
-          <select value={f.music} onChange={(e) => set("music", e.target.value as Filters["music"])}>
-            <option value="all">Tous</option>
-            <option value="bookmarked">Signets</option>
-            <option value="synced">Dans la playlist</option>
-          </select>
-        </label>
-        {anyReport && (
-          <label className={styles.field}>
-            Signalement
-            <select value={f.report} onChange={(e) => set("report", e.target.value as Filters["report"])}>
-              <option value="all">Tous</option>
-              <option value="any">Signalés</option>
-              {REPORT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {REPORT_LABELS[t].short}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className={styles.field}>
           Tri
           <select value={f.sort} onChange={(e) => set("sort", e.target.value as Filters["sort"])}>
             <option value="popularity">Popularité</option>
@@ -293,6 +240,88 @@ export function ListPage() {
             <option value="recent">Récents</option>
           </select>
         </label>
+        <button
+          type="button"
+          className={buttons.tool}
+          aria-expanded={moreOpen}
+          aria-controls={moreId}
+          onClick={() => setMoreOpen(!moreOpen)}
+        >
+          Filtres {active > 0 && <b className={styles.active}>{active}</b>}
+        </button>
+        {moreOpen && (
+          <div id={moreId} className={styles.more}>
+            <div>
+              <label className={styles.field}>
+                Vu par
+                <select value={f.seen} onChange={(e) => set("seen", e.target.value)}>
+                  <option value="all">Tous</option>
+                  {PLAYERS.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                  <option value="none">Personne</option>
+                </select>
+              </label>
+              <label className={styles.field}>
+                Années
+                <select
+                  value={String(f.decade)}
+                  onChange={(e) => set("decade", e.target.value === "all" ? "all" : Number(e.target.value))}
+                >
+                  <option value="all">Toutes</option>
+                  {decades.map((d) => (
+                    <option key={d} value={d}>
+                      {d}s
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {waves.length > 1 && (
+                <label className={styles.field}>
+                  Vague
+                  <select
+                    value={String(f.wave)}
+                    onChange={(e) => set("wave", e.target.value === "all" ? "all" : Number(e.target.value))}
+                  >
+                    <option value="all">Toutes</option>
+                    {waves.map((w) => (
+                      <option key={w} value={w}>
+                        {w}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <label className={styles.field}>
+                Musique
+                <select value={f.music} onChange={(e) => set("music", e.target.value as Filters["music"])}>
+                  <option value="all">Tous</option>
+                  <option value="bookmarked">Signets</option>
+                  <option value="synced">Dans la playlist</option>
+                </select>
+              </label>
+              {anyReport && (
+                <label className={styles.field}>
+                  Signalement
+                  <select
+                    value={f.report}
+                    onChange={(e) => set("report", e.target.value as Filters["report"])}
+                  >
+                    <option value="all">Tous</option>
+                    <option value="any">Signalés</option>
+                    {REPORT_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {REPORT_LABELS[t].short}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className={styles.above}>
@@ -319,68 +348,19 @@ export function ListPage() {
               </li>
             );
           return (
-            <li key={t.id} className={styles.item} data-theme-id={t.id}>
-              <button
-                type="button"
-                className={styles.row}
-                data-ranked={status === "ranked" || undefined}
-                onClick={() => play(t.id)}
-              >
-                <span className={styles.cover}>
-                  <img className={styles.thumb} src={t.thumb} alt="" loading="lazy" />
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={status === "ranked" ? REPLAY_ICON : PLAY_ICON} />
-                  </svg>
-                  <span className={styles.sr}>{status === "ranked" ? "Réécouter" : "Jouer"}</span>
-                </span>{" "}
-                <span className={styles.main}>
-                  <span className={styles.anime}>
-                    <span className={styles.name}>{t.anime.titleFr ?? t.anime.title}</span>{" "}
-                    <span className={styles.seq}>{`${t.kind}${t.sequence}`}</span>
-                  </span>
-                  <span className={styles.song}>
-                    {[t.song.title, [...new Set(t.song.artists)].join(", ")].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-                <span className={styles.year}>{t.year}</span>
-                <span className={styles.seen}>{t.seenBy?.join(", ")}</span>
-                <span className={styles.marks}>
-                  {flags?.has(t.id) && (
-                    <svg viewBox="0 0 24 24" role="img" aria-label="À revoir">
-                      <path d={FLAG_ICON} />
-                    </svg>
-                  )}
-                  {music.bookmarked.has(t.id) && (
-                    <svg viewBox="0 0 24 24" role="img" aria-label="Signet">
-                      <path d="M6 3h12v18l-6-4-6 4z" />
-                    </svg>
-                  )}
-                  {music.synced.has(t.id) && (
-                    <svg viewBox="0 0 24 24" role="img" aria-label="Dans la playlist">
-                      <path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM20 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z" />
-                    </svg>
-                  )}
-                  {reports.has(t.id) && (
-                    <svg viewBox="0 0 24 24" role="img" aria-label={reportedText(reports.get(t.id) ?? [])}>
-                      <path d="M12 3.5 22 20.5H2zM12 10v4.5M12 17.5v.01" />
-                    </svg>
-                  )}
-                </span>
-                <span className={styles.rank}>
-                  {def ? (
-                    <span
-                      className={styles.tier}
-                      style={{ "--c": `var(--tier-${def.color})` } as CSSProperties}
-                    >
-                      {def.label}
-                    </span>
-                  ) : (
-                    <span className={styles.status}>{t.id === currentId ? "En cours" : STATUS[status]}</span>
-                  )}
-                  {placedAt !== null && <RankedOn at={placedAt} />}
-                </span>
-              </button>
-            </li>
+            <ListRow
+              key={t.id}
+              theme={t}
+              status={status}
+              tier={def}
+              placedAt={placedAt}
+              current={t.id === currentId}
+              flagged={flags?.has(t.id) ?? false}
+              bookmarked={music.bookmarked.has(t.id)}
+              synced={music.synced.has(t.id)}
+              reports={reports.get(t.id)}
+              onPlay={play}
+            />
           );
         })}
       </ol>

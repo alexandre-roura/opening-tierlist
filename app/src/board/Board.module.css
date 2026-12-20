@@ -1,5 +1,6 @@
 @layer components {
   .board {
+    position: relative;
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-surface);
     overflow: hidden;
@@ -115,6 +116,7 @@
   }
 
   .tiles {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
