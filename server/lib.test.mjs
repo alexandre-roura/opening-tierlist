@@ -8,6 +8,7 @@ import {
   describeReports,
   etagFor,
   inside,
+  manualPlan,
   MEDIA_NAME,
   matchesEtag,
   parseRange,
@@ -118,6 +119,18 @@ test("sameDuration est fausse si une durée manque", () => {
   assert.ok(!sameDuration(90, 100, 5));
   assert.ok(!sameDuration(null, 90, 5));
   assert.ok(!sameDuration(Number.NaN, 90, 5));
+});
+
+test("manualPlan prend la vidéo YouTube d'une entrée hors AnimeThemes", () => {
+  assert.deepEqual(manualPlan({ id: "Pokemon-OP1-FR", video: { youtube: "abcdefghijk" } }), {
+    id: "Pokemon-OP1-FR",
+    file: "Pokemon-OP1-FR.webm",
+    youtube: "abcdefghijk",
+  });
+  // Durée écrite à la main : la vidéo YouTube est coupée là (logo de l'éditeur à la fin).
+  assert.equal(manualPlan({ id: "Y-OP1-FR", video: { youtube: "abcdefghijk", duration: 60 } }).duration, 60);
+  assert.equal(manualPlan({ id: "A-OP1", video: { url: "https://v.animethemes.moe/A-OP1.webm", youtube: "x" } }), null);
+  assert.match(manualPlan({ id: "B-OP1", video: {} }).error, /sans vidéo/);
 });
 
 test("readReports lit l'export, accepte un export ancien, refuse un autre fichier", () => {

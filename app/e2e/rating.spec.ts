@@ -166,6 +166,8 @@ test.describe("desktop", { tag: "@desktop" }, () => {
 
   test("keyboard only: N, digits, Tab to the next criterion", async ({ page }) => {
     await setup(page);
+    // The keys are heard once the game runs, a moment after the title shows.
+    await expect.poll(() => playing(page)).toBe(true);
     await page.keyboard.press("n");
     await expect(score(page, "Musicalité", 1)).toBeFocused();
     await page.keyboard.press("Digit2");

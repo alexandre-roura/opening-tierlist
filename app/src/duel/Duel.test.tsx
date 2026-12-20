@@ -209,6 +209,17 @@ describe("duels", () => {
     await waitFor(() => expect(songs()).toContain("Song c"));
   });
 
+  it("plays an opening that only has a YouTube clip", async () => {
+    const clipOnly = { ...theme("a"), video: { youtube: "abcdefghijk" } };
+    setCatalog(loadCatalog({ ...fixture, themes: [clipOnly, ...["b", "c", "cur"].map(theme)] }));
+    await renderGame();
+    await openDuels();
+    const [v] = videos() as [HTMLVideoElement];
+    expect(v.getAttribute("src")).toBeNull();
+    expect(within(view()).queryByText("Vidéo indisponible")).toBeNull();
+    expect(songs()).toContain("Song a");
+  });
+
   it("starts over from the end", async () => {
     await act(() => db.placements.delete("c"));
     await renderGame();

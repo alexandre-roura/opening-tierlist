@@ -42,6 +42,7 @@ async function main() {
       wave: { type: "string" },
       size: { type: "string", default: "200" },
       pool: { type: "string", default: "600" },
+      "theme-pool": { type: "string", default: "3500" },
       shortlist: { type: "string", default: "3" },
       "no-youtube": { type: "boolean", default: false },
       "no-thumbs": { type: "boolean", default: false },
@@ -77,6 +78,7 @@ async function main() {
     // L'API GraphQL d'AnimeThemes reste en ligne quand l'API REST tombe (constaté le 2026-12-13).
     pingAnimeThemes: () => animethemes.pingGraphql(new Http({ cacheDir, refresh: true })),
     popularAnime: (n) => anilist.popularAnime(http, n),
+    popularOpeningAnime: () => animethemes.popularOpeningAnime(http, Number(values["theme-pool"])),
     animeByMalIds: (ids) => anilist.animeByMalIds(http, ids),
     animeByIds: (ids) => anilist.animeByIds(http, ids),
     themesByAnilistIds: (ids) => animethemes.themesByAnilistIdsGraphql(http, ids),
@@ -118,17 +120,17 @@ async function main() {
   };
 
   const published = JSON.parse(await readFile(join(CATALOG_DIR, "catalog.json"), "utf8")) as Catalog;
-  // --reset-wave : refait la vague de zéro (seulement tant qu'elle n'est pas jouée) ; ses ids ne sont plus forcés.
+  // --reset-wave : refait la vague de zéro et supprime les suivantes (seulement tant qu'elle n'est pas jouée) ; ses ids ne sont plus forcés.
   if (values["reset-wave"]) {
     if (curation.frozenWaves.includes(wave))
       throw new BuildError(
         `la vague ${wave} est figée (frozenWaves dans curation.yaml) : --reset-wave refusé`,
       );
-    const n = published.themes.filter((t) => t.wave === wave).length;
-    console.log(`--reset-wave : les ${n} ids publiés de la vague ${wave} ne sont plus gardés.`);
+    const n = published.themes.filter((t) => t.wave >= wave).length;
+    console.log(`--reset-wave : les ${n} ids publiés depuis la vague ${wave} ne sont plus gardés.`);
   }
   const previous = values["reset-wave"]
-    ? { ...published, themes: published.themes.filter((t) => t.wave !== wave) }
+    ? { ...published, themes: published.themes.filter((t) => t.wave < wave) }
     : published;
   const generatedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const res = await buildWave(previous, curation, seen, src, {
@@ -138,6 +140,7 @@ async function main() {
     shortlistFactor: Number(values.shortlist),
     generatedAt,
     allowDegraded: values["allow-degraded"],
+    ...(values["reset-wave"] ? { incumbents: new Set(published.themes.map((t) => t.id)) } : {}),
   });
   const report = renderReport({
     wave,

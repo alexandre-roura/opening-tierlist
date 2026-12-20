@@ -59,11 +59,11 @@ export function sourcesFor(
   mediaBase = MEDIA_BASE,
   demoted = mirrorDown,
 ): string[] {
-  const audio = audioFallback(theme.video.url);
+  const audio = theme.video.url && audioFallback(theme.video.url);
   const mirror = mediaBase ? [`${mirrorRoot(mediaBase)}${encodeURIComponent(theme.id)}.webm`] : [];
   return [
     ...(demoted ? [] : mirror),
-    theme.video.url,
+    ...(theme.video.url ? [theme.video.url] : []),
     ...(theme.video.alternates ?? []),
     ...(demoted ? mirror : []),
     ...(theme.video.youtube ? [`${YOUTUBE}${theme.video.youtube}`] : []),
@@ -372,7 +372,10 @@ export function usePlayer(
       v.volume = ms > 0 ? 0 : chosen.current.volume;
       delete v.dataset.audio;
       sources.current = sourcesFor(th);
-      v.src = sources.current[0] ?? th.video.url;
+      const first = sources.current[0] ?? "";
+      // The clip is the only source: the <video> refuses it and the error handler opens it as the next one.
+      if (first.startsWith(YOUTUBE)) attempt.current = -1;
+      v.src = first;
       watchLoad();
       if (ms > 0) {
         // Fade in once the first frame is there (or soon anyway, over the poster).

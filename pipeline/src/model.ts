@@ -25,7 +25,9 @@ export type RawTheme = {
   songTitle: string;
   artists: string[];
   year?: number;
-  videoUrl: string;
+  /** Absente pour un opening écrit à la main (`manual`), dont la vidéo est `youtube`. */
+  videoUrl?: string;
+  youtube?: string;
   /** Autres fichiers du même opening, du plus proche au plus lointain. */
   alternates?: string[];
   hasNc: boolean;
@@ -45,7 +47,10 @@ export type Candidate = {
   theme: RawTheme;
   anime: AnimeInfo;
   franchise: string;
+  /** Joueurs qui connaissent la franchise (ou l'anime, selon seenByFranchise). */
   seenBy: string[];
+  /** Joueurs qui ont vu cette saison précise. */
+  seasonSeenBy?: string[];
   raw: RawSignals;
   score: number;
   /** Vidéos YouTube qui correspondent à l'opening, de la plus vue à la moins vue. */

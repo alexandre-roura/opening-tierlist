@@ -277,6 +277,12 @@ describe("audio fallback", () => {
     expect(sourcesFor(theme, "")[0]).toBe("https://v.animethemes.moe/A-OP1.webm");
   });
 
+  it("lists only the mirror and the clip of an opening AnimeThemes does not have", () => {
+    const theme = { id: "Pokemon-OP1-FR", video: { youtube: "abcdefghijk" } };
+    expect(sourcesFor(theme, "/media/")).toEqual(["/media/Pokemon-OP1-FR.webm", "youtube:abcdefghijk"]);
+    expect(sourcesFor(theme, "")).toEqual(["youtube:abcdefghijk"]);
+  });
+
   it("lists video, alternates, then audio", () => {
     expect(
       sourcesFor({
@@ -392,6 +398,31 @@ describe("audio fallback", () => {
     expect(hook.result.current.onYoutube).toBe(false);
     expect(fake.destroy).toHaveBeenCalled();
     expect(video.src).toBe("https://a.animethemes.moe/Ajin-OP1.ogg");
+    delete (window as unknown as { YT?: unknown }).YT;
+  });
+
+  it("goes to the YouTube clip when it is the only source", async () => {
+    const made: string[] = [];
+    (window as unknown as { YT: unknown }).YT = {
+      Player: function Player(_el: HTMLElement, o: { videoId: string }) {
+        made.push(o.videoId);
+        return { destroy: vi.fn(), mute: vi.fn(), unMute: vi.fn(), setVolume: vi.fn() };
+      },
+    };
+    const theme = { ...mk("a"), video: { youtube: "abcdefghijk" } };
+    const video = document.createElement("video");
+    vi.spyOn(video, "play").mockImplementation(() => Promise.resolve());
+    vi.spyOn(video, "pause").mockImplementation(() => {});
+    const videoRef = { current: video };
+    const hostRef = { current: document.createElement("div") };
+    const hook = renderHook(() => usePlayer(videoRef, theme, 25, "clip", hostRef));
+    await flush();
+    act(() => {
+      video.dispatchEvent(new Event("error"));
+    });
+    await flush();
+    expect(hook.result.current.onYoutube).toBe(true);
+    expect(made).toEqual(["abcdefghijk"]);
     delete (window as unknown as { YT?: unknown }).YT;
   });
 });

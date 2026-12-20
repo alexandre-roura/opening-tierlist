@@ -6,7 +6,7 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 
 - Joueurs : Alex (Alexandre) et son ami (« Ami » dans le catalogue). Noms affichés : `Alex`, `Ami`.
 - Pseudo MyAnimeList d'Alexandre : **yokhinta** (donné le 2026-12-13). Sa liste est publique.
-- La liste « vu » de l'ami n'est pas encore fournie (2026-12-13) : `pipeline/seen.yaml` la laisse vide.
+- Pseudo MyAnimeList de l'ami : **Tank_le_maudit** (donné le 2026-12-19, liste publique, 140 animes vus).
 - GitHub : uniquement le compte `alexandre-roura`, jamais `alexandre-roura-Vtr`. Dépôt `alexandre-roura/opening-tierlist`, public, site GitHub Pages `https://alexandre-roura.github.io/opening-tierlist/`.
 
 ## Décisions d'Alexandre
@@ -33,9 +33,25 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Lecteur au doigt (2026-12-14, demandé par Alexandre) : comme YouTube, un toucher sur la vidéo affiche les contrôles sans mettre en pause (bouton central lecture/pause, plein écran), un toucher au centre quand ils sont là met en pause ou relance, un toucher sur un côté les cache, un double toucher sur un côté recule ou avance de 5 s (chaque toucher de plus ajoute 5 s). La souris garde clic = pause et double-clic = plein écran. Les contrôles juste apparus ignorent les touchers pendant 0,4 s (pas de classement par accident en plein écran).
 - 2026-12-14 : le toast se ferme d'un glissement sur le côté (au-delà de 60 px) ; plein écran sobre : lecture/pause, passer/retour et quitter en icônes, sans cadres, aucune fonction retirée.
 
+- Plus de vagues (2026-12-19, Alexandre) : « les vagues c'était pour le développement, il n'y a pas besoin de vague dans la vraie app ». Un seul catalogue de 500, construit d'un coup (vague 1 du pipeline), aucune trace dans l'app. Rien n'avait été classé : le gel de l'ancienne vague 1 est levé.
+- Retouches du 2026-12-19 (Alexandre, dans `curation.yaml`) : Pokémon réduit au générique français de 1999, Dragon Ball Super OP1 et OP2 à la place du film Beerus, JoJo OP1, Golden Wind OP2 et Steel Ball Run OP1 ajoutés, Mushoku Tensei réduit aux deux OP de la saison 2, un seul Angel Beats!.
+- La popularité de l'opening prime sur celle de l'anime (Alexandre, 2026-12-20) : les vieux classiques (GTO, City Hunter, Berserk…) sont voulus même s'ils ont peu de membres sur MAL. Une saison que ni lui ni l'ami n'ont vue n'entre que si son opening est très connu (`unseenSeasonMinViews`). Radiant et Bungou Stray Dogs sortent en entier, Slime garde la saison 1, aucun Naruto ne sort (17), Yu-Gi-Oh! en générique français, aucun opening d'un anime vu par l'ami ne sort pour faire de la place.
+- 500 n'est pas une contrainte stricte (Alexandre, 2026-12-20) : 11 openings sortis sont remis sans rien sortir, total 511.
+- `seenShare` est passé de 0,75 à 0,65 (2026-12-20, mon choix, signalé à Alexandre) : les classiques sont surtout des animes non vus.
+- Choix par défaut, pas confirmés par Alexandre (2026-12-19) : au moins 40 openings sur 150 connus de l'ami (133 sur 500), openings de films gardés.
 - Touches du son (2026-12-19, idée 5 demandée par Alexandre) : `M` coupe le son ; le signet, qui avait `M`, passe à `Maj+M`. `J` et `L` sont au lecteur, jamais à un tier.
 
 ## Constats techniques
+
+- Sélection élargie (2026-12-20) : `popularOpeningAnime` ajoute aux 600 animes d'AniList les openings les plus mis en playlist chez AnimeThemes (`--theme-pool`), ce qui ramène les vieux classiques ; un opening `nsfw` garde sa version sans nudité quand elle existe ; un fichier partagé par deux animes revient au plus ancien (Guren no Yumiya était compté sur un OVA).
+- Vues YouTube (2026-12-20) : un titre court ou banal (« RED », « Nero », « sign ») tombe sur une autre chanson. En dessous de 4 caractères il faut aussi l'anime ou l'artiste ; au-delà, relire les vues des entrants non forcés et écarter les fausses dans `exclude`. À l'inverse, des classiques restent sous-mesurés (Toradora, Code Geass R2) : `force`.
+- À 511, `--reset-wave` échangerait encore 4 openings non forcés (essai à blanc du 2026-12-20) : pour ajouter des openings sans rien sortir, les mettre dans `force` et relancer sans `--reset-wave`, avec `--size` = nouveau total.
+- Le service worker refuse un fichier de plus de 2 Mio : le catalogue est construit à part du code (`codeSplitting` dans `app/vite.config.ts`). `app/test/pwa-dist.test.ts` casse si la limite est dépassée (2026-12-20).
+- E2E sur le PC : avec tous les navigateurs en parallèle, des pages dépassent 30 s au chargement ; `npx playwright test --workers=4` passe.
+- `--reset-wave` donne une petite avance (0,03) aux openings déjà dans la liste : sans elle, chaque reconstruction en échange des dizaines pour rien.
+- Les openings forcés (`force`) comptent dans le plafond de leur franchise et peuvent en chasser les plus vus : monter `caps` en même temps (JoJo 9, Dragon Ball 7).
+- Un opening écrit à la main peut n'exister en 1080p qu'en H.264 (Pokémon français) : `server/youtube.mjs` le réencode en VP9. Ne pas lancer les tests de l'app pendant des téléchargements : vitest perd des fichiers de test faute de processus (« Failed to start forks worker »).
+- AnimeThemes a des noms de fichier avec « & » (`JojoNoKimyouNaBoukenS7Stage2&3-OP1`) : l'id écrit « And ».
 
 - Liste MAL : `https://myanimelist.net/animelist/<pseudo>/load.json?status=7&offset=N` répond sans clé, 300 entrées par page. Statuts : 1 en cours, 2 terminé, 3 en pause, 4 abandonné, 6 prévu. « Vu » = 1, 2, 3, 4. (2026-12-13 : 291 entrées pour yokhinta.)
 - Jikan (`api.jikan.moe`) ne répondait pas le 2026-12-13 ; son endpoint de liste utilisateur n'est de toute façon plus fiable. Il sert seulement de repli.
@@ -66,7 +82,7 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Vague 2 (2026-12-14, Alexandre : « go pour la vague 2 », la liste de l'ami viendra ensuite) : 150 OP, 500 visés en 3 vagues (200, 150, 150). Plafonds par franchise cumulés sur les vagues ; Naruto et One Piece 12 cumulés en vague 2, 15 en vague 3.
 - AnimeThemes ne renvoie pas toujours les mêmes fichiers (2026-12-14 : `MobPsycho100-OP1-BD1080` absent de la réponse) : `server/plan.mjs` garde le fichier déjà téléchargé d'un opening.
 - AnimeThemes numérote parfois comme OP une scène d'épisode : `GuiltyCrown-OP1` (« Euterpe », 236 s) exclu. Les doublons de chanson (OP1 / OP1-TV, S1 / S2, Pokémon OP1 / OP4) sont écartés par le pipeline.
-- `server/youtube.mjs` : le vrai passage refait la recherche et peut choisir une autre vidéo que l'essai `--dry` (Mashle-OP1 : OP de la saison 2 au lieu de Knock Out). Relire aussi les lignes `+` du vrai passage. Refus à repasser en `--skip=` : Ajin-OP1, Bleach-OP1, FairyTail2014-OP2, JibakuShounenHanakoKun-OP1, KamiNoTouS2-OP1, MagiKingdomOfMagic-OP1, SpyXFamilyS2-OP1, WindBreakerS2-OP1 (les choix `done` de `youtube-choices.json` ne sont plus refaits). Vidéos écartées gardées dans `D:/OpeningTierlist/hors-catalogue/`.
+- `server/youtube.mjs` : depuis le 2026-12-20, le vrai passage télécharge exactement ce que l'essai `--dry` a choisi (candidats gardés dans `youtube-choices.json` ; effacer l'entrée pour refaire la recherche). L'essai prend souvent l'opening 1 de la saison 1 pour une saison suivante : relire chaque ligne. Refus à repasser en `--skip=` : Ajin-OP1, Bleach-OP1, FairyTail2014-OP2, FairyTail2014-OP7, JibakuShounenHanakoKun-OP1, KamiNoTouS2-OP1, MagiKingdomOfMagic-OP1, SpyXFamilyS2-OP1, WindBreakerS2-OP1, AoNoExorcistS5-OP1, BokuyabaS2-OP1, BungouStrayDogsS4-OP1, Danganronpa3ZetsubouHen-OP1, GoblinSlayerS2-OP1, Kingdom-OP1, OnePunchManS3-OP1 (les choix `done` de `youtube-choices.json` ne sont plus refaits). Vidéos écartées gardées dans `D:/OpeningTierlist/hors-catalogue/`.
 - Le ffmpeg du PC Windows a libwebp (pas de cwebp) : les vignettes du miroir sont encodées directement en webp.
 - Journal des actions (2026-12-19) : `app/src/domain/journal.ts` (règles de fusion) et `app/src/db/journal.ts`, seul à écrire dans la table. Une action annulée et son annulation s'effacent l'une l'autre, pour qu'une annulation n'écrase jamais ce que l'autre appareil a fait. « Tout effacer » vide le journal, son « Annuler » le remet. Changer de tier date le classement ; réordonner dans un tier, ou la suppression d'un tier, garde la date.
 - Fusion de sauvegardes (2026-12-19) : `mergeBackup` (`app/src/domain/merge.ts`, règles en tête de fonction) est la seule règle, pour l'import comme pour une synchro ; `mergeWithBackup` (`app/src/db/merge.ts`) l'écrit. Une nouvelle table de la base doit y recevoir sa règle, sinon la fusion garde seulement les lignes locales. La fusion vide l'historique d'annulation.

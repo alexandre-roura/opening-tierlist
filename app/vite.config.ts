@@ -59,6 +59,10 @@ export default defineConfig({
     }),
     spaFallback(),
   ],
+  // Le catalogue a son propre fichier : avec le code, il dépassait les 2 Mio que le service worker accepte.
+  build: {
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: "catalog", test: /catalog\.json$/ }] } } },
+  },
   server: { fs: { allow: [".."] } },
   css: { modules: { localsConvention: "camelCaseOnly" } },
   test: {

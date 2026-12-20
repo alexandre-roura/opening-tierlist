@@ -3,7 +3,7 @@
 import { mkdir, stat } from "node:fs/promises";
 import { CATALOG, MEDIA_DIR, UA } from "./config.mjs";
 import { readJson, writeJson } from "./io.mjs";
-import { candidatesFor, compareRank, rank, safeVideoLink } from "./lib.mjs";
+import { candidatesFor, compareRank, manualPlan, rank, safeVideoLink } from "./lib.mjs";
 
 const GRAPHQL = "https://graphql.animethemes.moe/";
 const QUERY = `query ($ids: [Int!]) { findAnimeByExternalSite(site: ANILIST, id: $ids) {
@@ -54,6 +54,11 @@ for (const t of catalog.themes) {
     plan.push(prev);
     continue;
   }
+  const manual = manualPlan(t);
+  if (manual) {
+    plan.push(manual);
+    continue;
+  }
   const base = basename(t.video.url);
   const alternates = new Set((t.video.alternates ?? []).map(basename));
   // Seulement l'entrée (version) du fichier du catalogue : une autre version (autre montage) ne sert qu'en repli.
@@ -85,9 +90,12 @@ for (const t of catalog.themes) {
 await mkdir(MEDIA_DIR, { recursive: true });
 await writeJson(`${MEDIA_DIR}/plan.json`, plan);
 const by = {};
-for (const p of plan) by[p.resolution ?? "erreur"] = (by[p.resolution ?? "erreur"] ?? 0) + 1;
+for (const p of plan) {
+  const k = p.youtube ? "YouTube (à la main)" : (p.resolution ?? "erreur");
+  by[k] = (by[k] ?? 0) + 1;
+}
 console.log(`${plan.length} openings, par résolution :`, by);
-for (const p of plan.filter((p) => p.error || p.resolution !== 1080))
+for (const p of plan.filter((p) => !p.youtube && (p.error || p.resolution !== 1080)))
   console.log(`- ${p.id} : ${p.error ?? `${p.resolution}p seulement`}`);
 const dup = plan.filter((p, i) => p.source && plan.findIndex((q) => q.source === p.source) !== i);
 if (dup.length) console.log("Sources en double :", dup.map((d) => d.id));

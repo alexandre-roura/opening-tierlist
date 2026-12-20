@@ -170,7 +170,13 @@ export function useDuelPlayer(
     v.muted = muted;
     v.volume = opts.current.volume;
     unbind = bind(v);
-    load(sources[0] ?? theme.video.url);
+    const first = sources[0] ?? "";
+    if (first && !first.startsWith(YOUTUBE)) load(first);
+    else {
+      // The clip is the only source (or there is none): straight to the next one.
+      attempt = -1;
+      next();
+    }
     return () => {
       clearTimeout(timer);
       unbind();

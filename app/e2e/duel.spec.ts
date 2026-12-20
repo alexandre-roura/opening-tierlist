@@ -85,8 +85,16 @@ test.describe("desktop", { tag: "@desktop" }, () => {
         () => document.querySelector<HTMLVideoElement>("[data-drag-handle] video")?.currentTime ?? 0,
       );
     await expect.poll(() => playing(page)).toEqual([true, false, false]);
-    // At its clip already, not still loading: opening the duel then leaves its time alone.
-    await expect.poll(gameTime).toBeGreaterThan(0);
+    // At its clip already, not still loading: opening the duel then leaves its time alone. An element that has loaded
+    // nothing yet already answers the time asked for, so its frames are looked at too.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const v = document.querySelector<HTMLVideoElement>("[data-drag-handle] video");
+          return v !== null && v.readyState >= 2 && !v.seeking && v.currentTime > 0;
+        }),
+      )
+      .toBe(true);
     await openDuels(page);
     await expect.poll(() => playing(page)).toEqual([false, true, false]);
     const stopped = await gameTime();

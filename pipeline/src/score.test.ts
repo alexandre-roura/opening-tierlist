@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { parseCuration } from "./curation.ts";
 import { DEFAULT_WEIGHTS } from "./model.ts";
 import { animeThemesSignal, computeScores, normalizeLog } from "./score.ts";
 
@@ -55,5 +57,36 @@ describe("computeScores", () => {
     for (const s of scores) expect(Number.isNaN(s)).toBe(false);
     expect(scores[0]).toBeCloseTo(animeThemesSignal(theme));
     expect(scores[2]).toBeGreaterThan(scores[1] as number);
+  });
+});
+
+describe("the committed weights", () => {
+  it("a well-known opening of an old anime beats a little-known opening of a very popular anime", async () => {
+    const { weights } = parseCuration(await readFile(new URL("../curation.yaml", import.meta.url), "utf8"));
+    const [classic, recent, top, low] = computeScores(
+      [
+        {
+          theme: { ...theme, playlists: 300 },
+          raw: { youtubeViews: 2e7, anilistPopularity: 3e4, malMembers: 9e4 },
+        },
+        {
+          theme: { ...theme, playlists: 40 },
+          raw: { youtubeViews: 2e6, anilistPopularity: 8e5, malMembers: 2e6 },
+        },
+        {
+          theme: { ...theme, playlists: 900 },
+          raw: { youtubeViews: 4e8, anilistPopularity: 9e5, malMembers: 4e6 },
+        },
+        {
+          theme: { ...theme, playlists: 1 },
+          raw: { youtubeViews: 1e4, anilistPopularity: 1e3, malMembers: 1e3 },
+        },
+      ],
+      weights,
+    ) as [number, number, number, number];
+    expect(classic).toBeGreaterThan(recent);
+    expect(top).toBeGreaterThan(classic);
+    expect(recent).toBeGreaterThan(low);
+    expect(weights.yt + weights.at).toBeGreaterThanOrEqual(0.9);
   });
 });

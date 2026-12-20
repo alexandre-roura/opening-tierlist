@@ -4,8 +4,12 @@ Mis à jour le 2026-12-20.
 
 ## État
 
+- **511 openings** (2026-12-20, `catalogue-500` fusionnée dans `main` avec l'accord d'Alexandre) : un seul catalogue, plus aucune vague dans l'app, liste MAL de l'ami, classiques ajoutés, 11 openings remis par Alexandre. Rapport `catalog/reports/wave-1.md`. Détail pour lui dans `opening-tierlist-changements-500.md` et `opening-tierlist-liste-500.md` (à côté du dépôt).
+- 39 ids de l'ancienne app sont retirés (`retire` dans `curation.yaml`). Les vidéos sorties du catalogue vont dans `D:/OpeningTierlist/hors-catalogue/`, jamais supprimées.
+- `video.url` est devenu facultatif dans le catalogue : `Pokemon-OP1-FR` n'a qu'une vidéo YouTube (`manual` dans `curation.yaml`).
 - App en ligne sur GitHub Pages (dépôt public `alexandre-roura/opening-tierlist`) et sur le PC Windows d'Alexandre via Tailscale Funnel (`https://desktop-knv16qc.tailb4162d.ts.net/opening-tierlist/`). Les vidéos viennent d'abord du miroir du PC (`/media/<id>.webm`), puis d'AnimeThemes, puis de YouTube.
 - **Vague 1 refaite** le 2026-12-13 : toutes les saisons d'une franchise comparées, places données aux OP les plus vus, vu par franchise, 5 Gintama forcés. 200 OP, rapport `catalog/reports/wave-1.md`. Pas encore jouée.
+- Miroir (2026-12-20) : 511/511 vidéos, 376 en 1080p, 135 en dessous (liste dans `media/verify-report.md`), aucun doublon.
 - Miroir : 200/200 fichiers dans `D:/OpeningTierlist/media`, 1080p quand AnimeThemes l'a ; pour les récents sans 1080p, version YouTube 1080p de même durée (`server/youtube.mjs`, choix relus à la main, `--skip=` pour refuser un choix).
 - Vignettes : tirées des vidéos du miroir (image la plus représentative des 8 s du moment fort), `catalog/thumbs/`, par le pipeline (`--thumbs-from D:/OpeningTierlist/media`).
 - **Vague 2** le 2026-12-14 : 150 OP (350 au total), vague 1 figée (`frozenWaves: [1]`, octets inchangés, vignettes et vidéos comprises). Plafonds de franchise cumulés sur les vagues, une même chanson jamais reprise dans sa franchise. 75 % de franchises vues. Rapport `catalog/reports/wave-2.md`. Miroir 350/350. Pas encore jouée.
@@ -19,12 +23,12 @@ Mis à jour le 2026-12-20.
 
 ## Prochaines étapes
 
+- Alexandre écoute les génériques français de Pokémon (`9TYUqgwelPU`) et de Yu-Gi-Oh! (`v6xGaFY52Sw`), jamais vérifiés à l'oreille.
+
 0. YouTube Music v2 (2026-12-14, maquettes 1, 2, 3, 6A, 7, 8 validées par Alexandre ; 4 et 5 sans avis, faites) : page Musique, aperçu, signets, popup playlists depuis le lecteur, versions 1 min 30 / complète (183 openings sur 350 ont leur chanson complète, les autres gardent 1 min 30). À tester par Alexandre ; maquettes : https://claude.ai/artifact/E4KyDaXQsQCRM9ebeQ9kt9.
 
 1. Notation « radar » : validée par Alexandre et mise en ligne le 2026-12-20 (remplace la pop-up de notes). À essayer sur un vrai téléphone (balayage, fluidité). Réglages qu'il n'a pas commentés : « Tout effacer » garde les notes ; « Sans note » retire une note déjà donnée ; les notes se ferment en entrant ou en sortant du plein écran. Dans le dossier principal, `main` local est en retard et `passation.md` y a une modification non commitée (ancienne étape 1, remplacée par cette ligne) : `node server/release.mjs origin/main` évite d'y toucher.
 3. Idées de `docs/audits/2026-12-13-idees.md` : 16 validées par Alexandre le 2026-12-19 et faites (3, 4, 5, 8, 9, 10, 11, 12, 14, 18, 19, 20, 25, 26, 27, 28, branche `idees/tout`) ; ne rien implémenter des autres sans son accord.
-4. Liste MAL de l'ami : marche à suivre en tête de `pipeline/seen.yaml` (`mal: <pseudo>` sous Ami, `--reset-wave` de la vague 2 tant qu'elle n'est pas jouée, scripts `server/`, puis `--thumbs-from`). La vague 1 étant figée, son `seenBy` ne comptera pas l'ami (l'écran Liste filtre dessus) ; solution proposée, pas faite : une option `--refresh-seen` qui ne réécrit que `seenBy` des vagues figées (ids et sélection intacts), à valider par Alexandre puisqu'elle change des octets de la vague 1.
-5. Vague 3 (150 OP, 500 au total) : `frozenWaves: [1, 2]`, monter `caps` naruto et one-piece à 15, puis la marche de `pipeline/README.md`. Relire l'essai `server/youtube.mjs --dry` ET les fichiers téléchargés (le vrai passage peut choisir une autre vidéo que l'essai) ; passer `--skip=` avec tous les refus déjà faits (voir memory.md).
 
 ## À faire plus tard
 

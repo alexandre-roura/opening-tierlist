@@ -29,6 +29,33 @@ const REJECTED = new Set([
   "LmstuaX16EQ", // FateStayNight-OP1, réenregistrement 2010
   "Jy-LcbmZXTE", // Nisemonogatari-OP3, mélange avec Journey
   "UC0jfELPdcI", // OnePiece-OP22, source peu sûre
+  "zg6O1N3zUYU", // AshitaNoJoe-OP1, extrait d'épisode
+  "cWH0Ds-OucY", // BakumanS2-OP1, mix R&B
+  "5k1LhZvXID4", // BrandNewAnimal-OP1, remix
+  "udrQIJ7wLN0", // DGrayMan-OP3, reprise Vocaloid
+  "yilHoGAXVtk", // DragonBallSuper-OP2, voix modifiée
+  "SE3iKAepbrE", // DumbbellNanKiloMoteru-OP1, reprise
+  "H2uIJ7lbUpc", // GakuenToshiAsteriskS2-OP1, concert
+  "ET0bpD203n4", // GoldenTime-OP1, c'est l'ending 1
+  "XvGjrJuwmLM", // GoldenTime-OP2, partie d'osu!
+  "9aBiHYT_8UI", // KimiNiTodoke-OP1, chanson du film
+  "8Eg6AAcSisc", // Nanbaka-OP1, réarrangement
+  "s__lSnySZEI", // AshitaNoJoe-OP1, animation du manga
+  "ah6n3CZBx_8", // BrandNewAnimal-OP1, reprise
+  "u0uv20p4Ju4", // GakuenToshiAsteriskS2-OP1, version bilingue
+  "eyDGww159bY", // DeadmanWonderland-OP1, reprise anglaise
+  "utKQYL0fNxE", // ElfenLied-OP1, chorale
+  "KrSaLJZsh08", // FairyTail-OP14, version française
+  "vuOO3E9r9Q8", // AzumangaDaioh-OP1, autre version
+  "vaRiYKhctm8", // Hellsing-OP1, réenregistrement
+  "8RvWZDUYg-g", // HimesamaGoumonS2-OP1, guide pour les fans
+  "o_H0IXorb6k", // Berserk-OP1, autre version
+  "XYirzbbgjzY", // BrandNewAnimal-OP1, partie de Beat Saber
+  "iXzwopDS_tk", // Trigun-OP1, mix
+  "Gs3DRMBusv0", // BrandNewAnimal-OP1, remix
+  "C3wNy4bw1H8", // AzumangaDaioh-OP1, concert
+  "Xa3SeobTdDY", // BrandNewAnimal-OP1, remix
+  "GeM30TNXVrI", // FairyTail-OP14, version française
 ]);
 
 const words = (text: string) =>

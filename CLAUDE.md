@@ -34,7 +34,7 @@ Ne rien y mettre qui se lit déjà dans le code ou l'historique git.
 
 - `app/` : Vite 8, React 19, TypeScript strict, React Router 7, @dnd-kit, Dexie 4, Zustand 5, CSS Modules, vite-plugin-pwa. Base `/opening-tierlist/`.
 - `pipeline/` : Node + TypeScript lancé avec `tsx`, Vitest, Biome. Construit `catalog/`.
-- `catalog/` : `catalog.json` (lu par l'app au build), `thumbs/` (vignettes webp), `reports/` (rapport par vague).
+- `catalog/` : `catalog.json` (lu par l'app au build), `thumbs/` (vignettes webp), `reports/` (rapport de construction).
 - Node local : 24 sur le PC Windows (20.19.3 sur le Mac). Node 22 en CI. Ne pas monter les dépendances existantes sans raison.
 
 ## Commandes
@@ -50,12 +50,13 @@ Pipeline (depuis `pipeline/`) :
 - Lint : `node_modules/.bin/biome check .`
 - Types : `npx tsc --noEmit`
 - Tests : `npx vitest run`
-- Construire une vague : `npm run build-catalog -- --wave 1` (options dans `pipeline/README.md`). La construction s'arrête si la liste MAL ou les recherches YouTube tombent (`--allow-degraded` pour passer outre). Une vague jouée va dans `frozenWaves` de `curation.yaml`.
+- Construire le catalogue : `npm run build-catalog -- --wave 1 --size 511` (marche à suivre et options dans `pipeline/README.md`). La construction s'arrête si la liste MAL ou les recherches YouTube tombent (`--allow-degraded` pour passer outre). `--reset-wave` refait toute la sélection : relire ensuite les entrants, et `youtube-full` est à relancer. Dès qu'une partie a commencé, mettre la vague dans `frozenWaves` de `curation.yaml`.
+- Les vagues n'existent que dans le pipeline : rien dans l'app (texte, filtre, compteur, file de lecture) ne les montre ni ne les distingue.
 
 ## Serveur vidéo (PC Windows)
 
 - Scripts dans `server/` (Node, sans dépendance) : `plan.mjs` (choix du fichier 1080p par opening), `download.mjs`, `youtube.mjs` (1080p YouTube de même durée pour les récents sous 1080p), `verify.mjs` (manque, doublon, résolution, durée TV ; rapport `D:/OpeningTierlist/media/verify-report.md`), `serve.mjs` (port 8787, Range, ETag, CORS limité à Pages, Tailscale et localhost, app sous /opening-tierlist/), `supervise.mjs` (relance avec délai croissant), `release.mjs` (build propre de `main` dans `D:/OpeningTierlist/app`, servi à la place de `app/dist`), `start.ps1` (lancé par la tâche planifiée « OpeningTierlist » au démarrage du PC, session ouverte ou non ; `install-task.ps1` la réinstalle, en administrateur). Fonctions pures dans `lib.mjs`, tests : `node --test server/*.test.mjs`.
-- Après un changement de catalogue : `npm run youtube-full` dans `pipeline/` (chanson complète pour YouTube Music), `node server/plan.mjs`, `node server/download.mjs`, `node server/youtube.mjs` (essai `--dry` relu, refus en `--skip=`, voir memory.md), `node server/verify.mjs`, les vignettes (`npm run build-catalog -- --wave N --size 150 --thumbs-from D:/OpeningTierlist/media` dans `pipeline/`), puis, après chaque commit de l'app sur `main` : `node server/release.mjs` (l'app servie ne vient jamais de l'arbre de travail).
+- Après un changement de catalogue : `npm run youtube-full` dans `pipeline/` (chanson complète pour YouTube Music), `node server/plan.mjs`, `node server/download.mjs`, `node server/youtube.mjs` (essai `--dry` relu, refus en `--skip=`, voir memory.md), `node server/verify.mjs`, les vignettes (`npm run build-catalog -- --wave 1 --size 511 --thumbs-from D:/OpeningTierlist/media` dans `pipeline/`), puis, après chaque commit de l'app sur `main` : `node server/release.mjs` (l'app servie ne vient jamais de l'arbre de travail).
 - yt-dlp et Tailscale viennent de winget ; Funnel : `tailscale funnel --bg 8787`.
 
 ## Conventions
@@ -65,6 +66,6 @@ Pipeline (depuis `pipeline/`) :
 - Racine CSS à 15 px (`1rem` = 15 px, calculs JS compris). Couleurs et mesures : seulement les tokens de `DESIGN.md` / `app/src/styles/tokens.css`. La couleur est réservée aux tiers.
 - Aucun prochain opening n'apparaît dans le DOM.
 - Aucune vidéo ni image d'anime n'est téléchargée dans le dépôt. Exceptions : les vignettes produites par le pipeline (`catalog/thumbs/`, webp 200 px) et les médias des critères (`app/src/content/assets/`, accord d'Alexandre du 2026-12-20). Les voix de `app/src/board/voices/` sont de la synthèse VOICEVOX, conditions dans `docs/voix.md`.
-- Les identifiants d'opening (`id`, ex. `TokyoGhoul-OP1`) sont stables. Une vague publiée est figée. Un id publié ne disparaît jamais sans alias ou retrait explicite dans `pipeline/curation.yaml`.
+- Les identifiants d'opening (`id`, ex. `TokyoGhoul-OP1`) sont stables. Une vague jouée est figée. Un id publié ne disparaît jamais sans alias ou retrait explicite dans `pipeline/curation.yaml`.
 - Les tests e2e ne jouent jamais de son. **Aucun test ou aperçu lancé par un agent ne doit sortir du son sur les machines d'Alexandre** : navigateur en mode muet ou headless, URL avec `?mute`, onglet fermé dès la vérification finie.
 - TDD pour la logique pure (sélection, score, fusion du catalogue, file, lecteur).

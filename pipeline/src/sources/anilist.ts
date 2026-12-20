@@ -49,7 +49,7 @@ async function page(http: Http, query: string, variables: Record<string, unknown
 /** Les `count` animes les plus populaires d'AniList (séries TV, courtes, ONA, OVA). */
 export async function popularAnime(http: Http, count: number): Promise<AnimeInfo[]> {
   const query = `query ($page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage }
-    media(type: ANIME, sort: POPULARITY_DESC, format_in: [TV, TV_SHORT, ONA, OVA]) { ${FIELDS} } } }`;
+    media(type: ANIME, isAdult: false, sort: POPULARITY_DESC, format_in: [TV, TV_SHORT, ONA, OVA]) { ${FIELDS} } } }`;
   const out: AnimeInfo[] = [];
   for (let p = 1; out.length < count; p++) {
     const res = await page(http, query, { page: p });
@@ -63,7 +63,7 @@ export async function popularAnime(http: Http, count: number): Promise<AnimeInfo
 /** Animes AniList à partir d'ids MyAnimeList (par paquets de 50). */
 export async function animeByMalIds(http: Http, malIds: number[]): Promise<AnimeInfo[]> {
   const query = `query ($ids: [Int], $page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage }
-    media(type: ANIME, idMal_in: $ids) { ${FIELDS} } } }`;
+    media(type: ANIME, isAdult: false, idMal_in: $ids) { ${FIELDS} } } }`;
   return byIds(
     http,
     query,
@@ -74,7 +74,7 @@ export async function animeByMalIds(http: Http, malIds: number[]): Promise<Anime
 /** Animes AniList à partir de leurs ids. */
 export async function animeByIds(http: Http, ids: number[]): Promise<AnimeInfo[]> {
   const query = `query ($ids: [Int], $page: Int) { Page(page: $page, perPage: 50) { pageInfo { hasNextPage }
-    media(type: ANIME, id_in: $ids) { ${FIELDS} } } }`;
+    media(type: ANIME, isAdult: false, id_in: $ids) { ${FIELDS} } } }`;
   return byIds(
     http,
     query,

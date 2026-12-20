@@ -14,7 +14,20 @@ export type SelectOptions = {
   cumulativeSize?: number;
   /** Chansons déjà publiées (clés `songKey`) : une même chanson n'est jamais reprise dans sa franchise. */
   publishedSongs?: Set<string>;
+  /** Nombre minimal d'openings retenus que chaque joueur connaît, forcés compris. */
+  minSeenBy?: Record<string, number>;
+  /** Vues YouTube exigées d'une saison que personne n'a vue dans une franchise vue (0 ou absent : pas de règle). */
+  unseenSeasonMinViews?: number;
+  /** Openings déjà dans la liste : avance de `INCUMBENT_BONUS`, pour que le bruit des vues ne les échange pas. */
+  incumbents?: Set<string>;
 };
+
+export const INCUMBENT_BONUS = 0.03;
+
+/** Saison que personne n'a vue, alors que sa franchise est vue. */
+export function isUnseenSeason(c: Candidate): boolean {
+  return c.seenBy.length > 0 && c.seasonSeenBy?.length === 0;
+}
 
 /** Clé d'une chanson dans sa franchise : même titre à la casse, aux accents et à la ponctuation près. */
 export function songKey(franchise: string, songTitle: string): string {
@@ -53,16 +66,22 @@ export type Selection = { picked: Candidate[]; capped: Map<string, { kept: numbe
 /**
  * Choisit les openings de la vague :
  * 1. `exclude` (id ou franchise) retire ; `force` prend toujours, hors plafond et hors taille ;
+ *    une saison non vue d'une franchise vue n'entre qu'avec `unseenSeasonMinViews` vues ;
  * 2. plafond par franchise (les meilleurs scores restent) ;
- * 3. mélange vu / non vu selon `seenShare`, chaque moitié par score décroissant, l'autre complète si besoin.
+ * 3. `minSeenBy` : les meilleurs openings connus de chaque joueur, jusqu'à son minimum ;
+ * 4. mélange vu / non vu selon `seenShare`, chaque moitié par score décroissant, l'autre complète si besoin.
  */
 export function selectThemes(candidates: Candidate[], opts: SelectOptions): Selection {
   const excluded = new Set(opts.exclude);
   const forced = new Set(opts.force);
+  const minViews = opts.unseenSeasonMinViews ?? 0;
+  const tooObscure = (c: Candidate) => isUnseenSeason(c) && (c.raw.youtubeViews ?? 0) < minViews;
   const pool = candidates.filter(
-    (c) => forced.has(c.theme.id) || (!excluded.has(c.theme.id) && !excluded.has(c.franchise)),
+    (c) =>
+      forced.has(c.theme.id) || (!excluded.has(c.theme.id) && !excluded.has(c.franchise) && !tooObscure(c)),
   );
-  const byScore = [...pool].sort((a, b) => b.score - a.score || a.theme.id.localeCompare(b.theme.id));
+  const rank = (c: Candidate) => c.score + (opts.incumbents?.has(c.theme.id) ? INCUMBENT_BONUS : 0);
+  const byScore = [...pool].sort((a, b) => rank(b) - rank(a) || a.theme.id.localeCompare(b.theme.id));
 
   const totals = new Map<string, number>();
   for (const c of pool) totals.set(c.franchise, (totals.get(c.franchise) ?? 0) + 1);
@@ -97,6 +116,11 @@ export function selectThemes(candidates: Candidate[], opts: SelectOptions): Sele
       n++;
     }
   };
+
+  for (const [name, min] of Object.entries(opts.minSeenBy ?? {})) {
+    const knows = (c: Candidate) => c.seenBy.includes(name);
+    take(eligible.filter(knows), min - picked.filter(knows).length);
+  }
 
   const remaining = Math.max(0, opts.size - picked.length);
   const forcedSeen = picked.filter((c) => c.seenBy.length > 0).length;
@@ -133,6 +157,8 @@ export function isLocalizedVariant(id: string): boolean {
 /**
  * Dans chaque franchise, les openings les plus vus sur YouTube passent devant : on redistribue les scores de la
  * franchise (la place de la franchise ne change pas) dans l'ordre des vues, ceux sans vues à la fin.
+ * Le plus présent dans les playlists AnimeThemes vient au moins en deuxième : des vues mal mesurées ne font pas
+ * tomber l'opening phare sous le plafond (Guren no Yumiya).
  */
 export function orderFranchiseByViews(pool: Candidate[]): void {
   const groups = new Map<string, Candidate[]>();
@@ -142,6 +168,9 @@ export function orderFranchiseByViews(pool: Candidate[]): void {
     const byViews = [...list].sort(
       (a, b) => (b.raw.youtubeViews ?? -1) - (a.raw.youtubeViews ?? -1) || b.score - a.score,
     );
+    const flagship = byViews.reduce((a, b) => ((b.theme.playlists ?? 0) > (a.theme.playlists ?? 0) ? b : a));
+    const at = byViews.indexOf(flagship);
+    if (at > 1) byViews.splice(1, 0, ...byViews.splice(at, 1));
     byViews.forEach((c, i) => {
       c.score = scores[i] as number;
     });

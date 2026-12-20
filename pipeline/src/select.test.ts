@@ -4,6 +4,7 @@ import {
   franchiseCap,
   isLocalizedVariant,
   orderFranchiseByViews,
+  type SelectOptions,
   selectThemes,
   songKey,
   withWholeFranchises,
@@ -193,5 +194,111 @@ describe("same song twice", () => {
       publishedSongs: new Set([songKey("pokemon", "Mezase Pokémon Master")]),
     });
     expect(picked.map((c) => c.theme.id)).not.toContain("Pokemon-OP4");
+  });
+});
+
+describe("minSeenBy", () => {
+  const ami = (franchise: string, score: number) => ({ ...cand(franchise, score), seenBy: ["Ami"] });
+  const pool = [
+    ...[0.9, 0.8, 0.7, 0.6].map((s, i) => cand(`alex${i}`, s, true)),
+    ...[0.3, 0.2, 0.1].map((s, i) => ami(`ami${i}`, s)),
+  ];
+
+  it("takes the best openings a player knows until the minimum is reached", () => {
+    const { picked } = selectThemes(pool, { ...base, size: 4, seenShare: 1, minSeenBy: { Ami: 2 } });
+    expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "alex1", "ami0", "ami1"]);
+  });
+
+  it("changes nothing when the minimum is already met", () => {
+    const { picked } = selectThemes(pool, { ...base, size: 5, seenShare: 1, minSeenBy: { Ami: 1 } });
+    expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "alex1", "alex2", "alex3", "ami0"]);
+  });
+
+  it("counts forced openings and stays within the caps", () => {
+    const known = [ami("x", 0.5), ami("x", 0.4), ami("x", 0.3)];
+    const { picked } = selectThemes([...known, ...pool], {
+      ...base,
+      size: 3,
+      seenShare: 1,
+      caps: { x: 1 },
+      force: [known[2]?.theme.id as string],
+      minSeenBy: { Ami: 2 },
+    });
+    expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "ami0", "x"]);
+  });
+});
+
+describe("seasons nobody has seen", () => {
+  const season = (
+    id: string,
+    views: number | undefined,
+    franchiseSeenBy: string[],
+    seasonSeenBy: string[],
+  ) => ({
+    ...cand(id.split("-")[0] as string, 0.5, false, id),
+    seenBy: franchiseSeenBy,
+    seasonSeenBy,
+    raw: { youtubeViews: views },
+  });
+  const opts: SelectOptions = { ...base, unseenSeasonMinViews: 20e6 };
+  const ids = (pool: Candidate[], o = opts) =>
+    selectThemes(pool, o)
+      .picked.map((c) => c.theme.id)
+      .sort();
+
+  it("an unseen season of a seen franchise needs a very well-known opening", () => {
+    const pool = [
+      season("SlimeS3-OP1", 4e6, ["Alex"], []),
+      season("SlimeS2-OP1", 28e6, ["Alex"], []),
+      season("SlimeS4-OP1", undefined, ["Alex"], []),
+    ];
+    expect(ids(pool)).toEqual(["SlimeS2-OP1"]);
+  });
+
+  it("leaves seen seasons, unseen franchises and forced openings alone", () => {
+    const pool = [
+      season("Seen-OP1", 1e6, ["Alex"], ["Alex"]),
+      season("Friend-OP1", 1e6, ["Alex", "Ami"], ["Ami"]),
+      season("Unknown-OP1", 1e6, [], []),
+      season("Forced-OP1", 1e6, ["Alex"], []),
+    ];
+    expect(ids(pool, { ...opts, force: ["Forced-OP1"] })).toHaveLength(4);
+  });
+
+  it("does nothing without a threshold", () => {
+    expect(ids([season("SlimeS3-OP1", 4e6, ["Alex"], [])], base)).toHaveLength(1);
+  });
+});
+
+describe("a franchise's flagship opening", () => {
+  it("the opening most present in playlists comes right after the most viewed, whatever the cap", () => {
+    const aot = (id: string, score: number, youtubeViews: number, playlists: number) => {
+      const c = { ...cand("aot", score, false, id), raw: { youtubeViews } };
+      c.theme.playlists = playlists;
+      return c;
+    };
+    const pool = [
+      aot("S2-OP1", 0.9, 200e6, 500),
+      aot("S4-OP1", 0.8, 100e6, 300),
+      aot("S3-OP1", 0.7, 90e6, 200),
+      aot("S1-OP1", 0.6, 15e6, 781),
+    ];
+    orderFranchiseByViews(pool);
+    const { picked } = selectThemes(pool, { ...base, caps: { aot: 2 } });
+    expect(picked.map((c) => c.theme.id)).toEqual(["S2-OP1", "S1-OP1"]);
+  });
+});
+
+describe("openings already in the list", () => {
+  it("stay ahead of a newcomer with nearly the same score, not of a clearly better one", () => {
+    const old = cand("old", 0.7, false, "Old-OP1");
+    const close = cand("close", 0.71, false, "Close-OP1");
+    const better = cand("better", 0.8, false, "Better-OP1");
+    const { picked } = selectThemes([old, close, better], {
+      ...base,
+      size: 2,
+      incumbents: new Set(["Old-OP1"]),
+    });
+    expect(picked.map((c) => c.theme.id).sort()).toEqual(["Better-OP1", "Old-OP1"]);
   });
 });
