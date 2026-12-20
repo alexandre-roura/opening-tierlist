@@ -436,7 +436,12 @@ export function PlayerCard({
           )}
           {!floating && (
             // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would bring its own box and legend
-            <div className={styles.versions} role="group" aria-label="Version">
+            <div
+              className={styles.versions}
+              role="group"
+              aria-label="Version"
+              style={{ "--at": VERSIONS.findIndex(([m]) => m === mode) } as CSSProperties}
+            >
               {VERSIONS.map(([m, label]) => (
                 <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
                   {label}

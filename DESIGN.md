@@ -339,7 +339,7 @@ Discrets, au contour fin, pour les actions du lecteur (Lecture/Pause, Passer, et
 - **Default :** fond transparent, filet de 1px, texte encre en Label (600, 0.8rem).
 - **Hover :** seule la bordure passe au gris discret.
 - **Focus :** anneau encre de 2px, décalé de 2px.
-- **Disposition :** grille de deux colonnes égales (Lecture/Pause, Passer), écart 0.35rem ; le groupe « Version » occupe sa propre rangée, trois boutons segmentés (filet partagé, coins extérieurs de 6px), le bouton pressé en fond encre et texte papier (`aria-pressed`). Pas de groupe dans le lecteur flottant.
+- **Disposition :** grille de deux colonnes égales (Lecture/Pause, Passer), écart 0.35rem ; le groupe « Version » occupe sa propre rangée, trois onglets sur une piste fond rangée (coins de 6px), le choisi (`aria-pressed`) sur une pastille fond carte, en retrait de 3px, ombre « Pastille » (`--shadow-pill`) ; elle glisse de l'un à l'autre, vite puis en ralentissant (0.4s, `--ease`). Plus doux que le segment encre des réglages et de la Liste : la version ne doit pas passer devant les autres commandes. Pas de groupe dans le lecteur flottant.
 
 ### Carte du lecteur (composant signature)
 La carte entière (vidéo, titre, boutons) est la chose qu'on attrape.
