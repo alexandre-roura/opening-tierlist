@@ -59,8 +59,11 @@ type UiState = {
   ratingOpen: boolean;
   /** The tier whose duels are on screen, over the game: the keys are theirs. */
   duel: Tier | null;
-  /** The ranked opening whose menu is open on the board, and where it was asked for; the keys are the menu's. */
-  tileMenu: { themeId: string; x: number; y: number } | null;
+  /**
+   * The opening whose menu is open, and where it was asked for: a tile of the board, or the player's card (`card`).
+   * The keys are the menu's.
+   */
+  tileMenu: { themeId: string; x: number; y: number; card?: boolean } | null;
   setRatingOpen(open: boolean): void;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;

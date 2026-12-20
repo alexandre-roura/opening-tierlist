@@ -3,6 +3,7 @@ import { memo } from "react";
 import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import { useUi } from "../state/ui";
+import { menuPoint } from "../ui/inScreen";
 import styles from "./Board.module.css";
 
 type Props = {
@@ -34,7 +35,7 @@ export const Tile = memo(function Tile({
   onMenu,
 }: Props) {
   const { snapshot } = placement;
-  const menuOpen = useUi((s) => s.tileMenu?.themeId === placement.themeId);
+  const menuOpen = useUi((s) => s.tileMenu?.themeId === placement.themeId && !s.tileMenu.card);
   const song = theme?.song.title ?? snapshot.song;
   const anime = theme ? (theme.anime.titleFr ?? theme.anime.title) : snapshot.anime;
   const label = `${song} — ${anime}${theme ? "" : " (retiré du catalogue)"}${flagged ? " (à revoir)" : ""}`;
@@ -65,11 +66,8 @@ export const Tile = memo(function Tile({
         onMenu &&
         ((e) => {
           e.preventDefault();
-          // Asked from the keyboard, it opens on the tile.
-          const r = e.currentTarget.getBoundingClientRect();
-          const inside =
-            e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-          onMenu(placement.themeId, inside ? e.clientX : r.left, inside ? e.clientY : r.bottom);
+          const { x, y } = menuPoint(e);
+          onMenu(placement.themeId, x, y);
         })
       }
       onClick={replayable ? () => onReplay(placement.themeId) : undefined}

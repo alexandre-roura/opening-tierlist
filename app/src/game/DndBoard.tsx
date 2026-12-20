@@ -39,6 +39,7 @@ import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
 import type { Sound } from "../player/sound";
 import { type DragInfo, useUi } from "../state/ui";
+import { menuPoint } from "../ui/inScreen";
 import { moveReplayed, moveTile, rankCurrent } from "./commands";
 import styles from "./DndBoard.module.css";
 import { captureFrame, DragGhost, GHOST_MAX_W } from "./DragGhost";
@@ -50,7 +51,7 @@ export const CARD_ID = "current";
 export const DROP_MS = 200;
 /** After the command, the landing ghost waits for the tile to be in `placements`, at most this long. */
 export const SETTLE_MS = 600;
-/** A tile held under the finger and let go within this distance (px): not a drag, its menu. */
+/** A tile, or the card, held under the finger and let go within this distance (px): not a drag, its menu. */
 export const HOLD_PX = 10;
 const SCROLL_EDGE = 60;
 const SCROLL_STEP = 12;
@@ -166,6 +167,7 @@ function DraggableCard({
   floating,
   replaying,
   disabled,
+  onMenu,
   children,
 }: {
   theme: Theme;
@@ -173,6 +175,8 @@ function DraggableCard({
   replaying: boolean;
   /** Edit mode: not draggable (aria-disabled, which also drops the grab cursor). */
   disabled: boolean;
+  /** Right click, or Shift+F10. */
+  onMenu?: (themeId: string, x: number, y: number, card: true) => void;
   children: ReactNode;
 }) {
   const lifted = useUi((s) => s.drag?.kind === "current");
@@ -192,6 +196,14 @@ function DraggableCard({
       aria-label={`${replaying ? "Réécoute" : "Opening en cours"} : ${theme.song.title}`}
       className={floating ? styles.floating : undefined}
       style={{ opacity: lifted ? 0.35 : undefined }}
+      aria-keyshortcuts={onMenu ? "Shift+F10" : undefined}
+      onContextMenu={(e) => {
+        // The notes, the playlists and the reports, opened from the card, are not the card.
+        if (!onMenu || (e.target as Element).closest("dialog, [role=dialog], [role=menu]")) return;
+        e.preventDefault();
+        const { x, y } = menuPoint(e);
+        onMenu(theme.id, x, y, true);
+      }}
     >
       {children}
     </div>
@@ -404,12 +416,11 @@ export function DndBoard({
 
   const onDragEnd = ({ activatorEvent, delta }: DragEndEvent) => {
     const d = useUi.getState().drag;
-    const held = d?.kind === "tile" && activatorEvent.type === "touchstart";
-    if (held && Math.hypot(delta.x, delta.y) < HOLD_PX) {
+    if (d && activatorEvent.type === "touchstart" && Math.hypot(delta.x, delta.y) < HOLD_PX) {
       const at = getEventCoordinates(activatorEvent);
       endDrag();
       setDrag(null);
-      if (at) useUi.setState({ tileMenu: { themeId: d.themeId, ...at } });
+      if (at) useUi.setState({ tileMenu: { themeId: d.themeId, ...at, card: d.kind === "current" } });
       return;
     }
     const holeRect = boardRef.current?.querySelector("[data-hole]")?.getBoundingClientRect();
@@ -493,9 +504,12 @@ export function DndBoard({
     onScreen.current.onReplay?.(themeId);
   }, []);
 
-  const openMenu = useCallback((themeId: string, x: number, y: number) => {
-    if (!busy()) useUi.setState({ tileMenu: { themeId, x, y } });
+  const openMenu = useCallback((themeId: string, x: number, y: number, card = false) => {
+    if (!busy()) useUi.setState({ tileMenu: { themeId, x, y, card } });
   }, []);
+
+  /** The file on screen, for a report. */
+  const source = () => (controls && "current" in controls ? controls.current?.source() : undefined);
 
   const name = (id: string | number) =>
     id === CARD_ID ? (shown?.song.title ?? "") : (byId.get(String(id))?.song.title ?? String(id));
@@ -525,7 +539,13 @@ export function DndBoard({
     >
       <div ref={cardRef} className={styles.slot}>
         {shown ? (
-          <DraggableCard theme={shown} floating={floating} replaying={replay !== null} disabled={editing}>
+          <DraggableCard
+            theme={shown}
+            floating={floating}
+            replaying={replay !== null}
+            disabled={editing}
+            onMenu={editing ? undefined : openMenu}
+          >
             <PlayerCard
               theme={shown}
               onSkip={onSkip}
@@ -568,7 +588,18 @@ export function DndBoard({
           pulse={editing ? null : pulse}
         />
       </div>
-      {!editing && <TileMenuHost tiers={tiers} placements={placements} byId={byId} onReplay={onReplay} />}
+      {!editing && (
+        <TileMenuHost
+          tiers={tiers}
+          placements={placements}
+          byId={byId}
+          onReplay={onReplay}
+          shownId={shown?.id ?? null}
+          replayId={replay?.theme.id ?? null}
+          onRank={rankOnScreen}
+          source={source}
+        />
+      )}
       {createPortal(
         <DragOverlay dropAnimation={null} style={{ pointerEvents: "none" }}>
           {ghost && (

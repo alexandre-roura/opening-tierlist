@@ -95,7 +95,15 @@
     opacity: 0.4;
   }
 
-  .tier:focus-visible,
+  .menu:focus {
+    outline: none;
+  }
+
+  /* Around the tier, not inside: that ring is the one of the opening's own tier. */
+  .tier:focus-visible {
+    outline-offset: 1px;
+  }
+
   .item:focus-visible {
     outline-offset: -2px;
   }
@@ -109,6 +117,23 @@
     stroke-width: 2.25;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  /* Over the fullscreen video: dark, like its « Signaler » menu. The tiers keep their ink ring, doubled in light. */
+  .menu[data-fullscreen] {
+    --color-row: var(--color-toast-action);
+    --color-hairline: var(--color-on-media-dim);
+    border-color: var(--color-on-media-dim);
+    background: var(--color-screen);
+    color: var(--color-on-media);
+  }
+
+  .menu[data-fullscreen] .tier[aria-checked="true"] {
+    border-color: var(--color-on-media);
+  }
+
+  .menu[data-fullscreen] .item:focus-visible {
+    outline-color: var(--color-on-media);
   }
 
   @media (pointer: coarse) {

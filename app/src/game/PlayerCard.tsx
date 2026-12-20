@@ -35,6 +35,8 @@ export type PlayerControls = {
   switchMode(): void;
   selectIntro(): void;
   position(): number;
+  /** The file playing. */
+  source(): string | undefined;
   toggleMute(): void;
   jump(side: Side): void;
   /** False when ↑ and ↓ stay the page's: the card floats over the board being scrolled, or iOS (fixed volume). */
@@ -156,6 +158,7 @@ export function PlayerCard({
       switchMode: () => setMode(useUi.getState().mode === "clip" ? "full" : "clip"),
       selectIntro: () => setMode("intro"),
       position,
+      source: player.source,
       toggleMute: switchSound,
       jump: (side) => {
         if (!useUi.getState().videoError) jump(side);
@@ -168,7 +171,7 @@ export function PlayerCard({
       },
       volume: () => volume,
     }),
-    [toggle, setMode, position, switchSound, jump, stepVolume, showVolume, ownsArrows, volume],
+    [toggle, setMode, position, switchSound, jump, stepVolume, showVolume, ownsArrows, volume, player.source],
   );
 
   // A click on the screen waits for a possible second one: a double-click goes fullscreen without a pause blip.

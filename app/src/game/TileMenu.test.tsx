@@ -162,6 +162,50 @@ describe("TileMenu", () => {
     expect(screen.queryByRole("dialog", { name: /Notes/ })).toBeNull();
   });
 
+  it("offers nothing that would do nothing", async () => {
+    await openOn(0);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Déplacer en S" }));
+    await waitFor(() => expect(order("S")).toEqual([ids[0]]));
+    fireEvent.contextMenu(tile(ids[0] as string));
+    expect(screen.queryByText(/d'une place|Duels/)).toBeNull();
+    fireEvent.click(item("Réécouter"));
+    await screen.findByRole("heading", { level: 1, name: `Song ${ids[0]}` });
+    fireEvent.contextMenu(tile(ids[0] as string));
+    expect(screen.queryByText("Réécouter")).toBeNull();
+  });
+
+  it("on the current opening: ranks it, without what the card already shows", async () => {
+    await openOn(0);
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    const title = screen.getByRole("heading", { level: 1 });
+    const song = title.textContent as string;
+    fireEvent.contextMenu(title);
+    expect(screen.getByRole("menu")).toHaveAccessibleName(`« ${song} »`);
+    const items = within(screen.getByRole("menu"));
+    for (const name of [/Réécouter/, /Noter/, /d'une place/, /Duels/, /Retirer/])
+      expect(items.queryByText(name)).toBeNull();
+    expect(document.querySelector("[data-menu]")).toBeNull();
+    fireEvent.click(items.getByRole("menuitemcheckbox", { name: "À revoir" }));
+    await waitFor(async () => expect(await db.flags.count()).toBe(1));
+    fireEvent.contextMenu(title);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Classer en C" }));
+    await waitFor(() => expect(order("C")).toHaveLength(1));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveTextContent(song);
+  });
+
+  it("on a replayed opening: moves it or takes it out, which goes back to the game", async () => {
+    await openOn(1);
+    const playing = screen.getByRole("heading", { level: 1 }).textContent as string;
+    fireEvent.click(item("Réécouter"));
+    const title = await screen.findByRole("heading", { level: 1, name: `Song ${ids[1]}` });
+    fireEvent.contextMenu(title);
+    expect(screen.getByRole("menuitemradio", { name: "Déplacer en A", checked: true })).toHaveFocus();
+    fireEvent.click(item("Retirer du classement"));
+    await waitFor(() => expect(order("A")).toEqual([ids[0], ids[2]]));
+    expect(await screen.findByRole("heading", { level: 1, name: playing })).toBeInTheDocument();
+  });
+
   it("takes it out of the tier list, and Annuler puts it back where it was", async () => {
     await openOn(1);
     fireEvent.click(item("Retirer du classement"));

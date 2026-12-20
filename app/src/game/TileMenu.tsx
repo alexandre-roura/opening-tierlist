@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import type { Theme } from "../catalog/types";
 import { type Placement, REPORT_TYPES } from "../db/db";
 import { useFlags, useReportsOf } from "../db/hooks";
-import type { TierDef } from "../domain/tiers";
+import type { Tier, TierDef } from "../domain/tiers";
 import { REPORT_LABELS } from "../reports/labels";
 import { report } from "../reports/ReportButton";
 import { useUi } from "../state/ui";
@@ -27,6 +27,7 @@ import styles from "./TileMenu.module.css";
 
 const tileOf = (id: string) =>
   document.querySelector<HTMLElement>(`[data-tiles] [data-theme-id="${CSS.escape(id)}"]`);
+const cardOf = () => document.querySelector<HTMLElement>("[data-drag-handle]")?.parentElement ?? null;
 const close = () => useUi.setState({ tileMenu: null });
 
 type HostProps = {
@@ -34,15 +35,31 @@ type HostProps = {
   placements: readonly Placement[];
   byId: Map<string, Theme>;
   onReplay?: (themeId: string) => void;
+  /** The opening in the player's card, and the one being replayed there. */
+  shownId: string | null;
+  replayId: string | null;
+  /** Ranks the opening in the card, or moves it when it is replayed. */
+  onRank: (tier: Tier) => void;
+  /** The file playing in the card. */
+  source: () => string | undefined;
 };
 
-/** The menu of the tile that asked for one (right click, long press, Shift+F10), over the page. */
-export function TileMenuHost({ tiers, placements, byId, onReplay }: HostProps) {
+/** The menu of the tile, or of the player's card, that asked for one (right click, long press, Shift+F10). */
+export function TileMenuHost({
+  tiers,
+  placements,
+  byId,
+  onReplay,
+  shownId,
+  replayId,
+  onRank,
+  source,
+}: HostProps) {
   const at = useUi((s) => s.tileMenu);
   const placement = at ? placements.find((p) => p.themeId === at.themeId) : undefined;
-  const gone = at !== null && !placement;
+  const gone = at !== null && (at.card ? at.themeId !== shownId : !placement);
 
-  // Its tile is gone (removed, or undone in another tab).
+  // Its tile is gone (removed, or undone in another tab), or the card went on to another opening.
   useEffect(() => {
     if (gone) close();
   }, [gone]);
@@ -51,7 +68,7 @@ export function TileMenuHost({ tiers, placements, byId, onReplay }: HostProps) {
   // The tile had the focus: it gets it back once closed, and again if its move to another row took it away.
   const last = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (at) last.current = at.themeId;
+    if (at) last.current = at.card ? null : at.themeId;
     else if (last.current !== null && placements.length > 0) {
       const lost = document.activeElement === null || document.activeElement === document.body;
       if (lost) tileOf(last.current)?.focus({ preventScroll: true });
@@ -70,26 +87,38 @@ export function TileMenuHost({ tiers, placements, byId, onReplay }: HostProps) {
     };
   }, []);
 
-  if (!at || !placement) return null;
+  if (!at || gone) return null;
+  const theme = byId.get(at.themeId);
+  const song = theme?.song.title ?? placement?.snapshot.song ?? at.themeId;
   return createPortal(
     <TileMenu
       key={`${at.themeId} ${at.x} ${at.y}`}
       x={at.x}
       y={at.y}
+      id={at.themeId}
+      song={song}
+      card={at.card ? { onRank, source } : undefined}
       placement={placement}
-      theme={byId.get(at.themeId)}
+      theme={theme}
       tiers={tiers}
-      row={placements.filter((p) => p.tier === placement.tier)}
-      onReplay={onReplay}
+      row={placements.filter((p) => p.tier === placement?.tier)}
+      // Already on screen: nothing to replay.
+      onReplay={at.themeId === replayId ? undefined : onReplay}
     />,
-    document.body,
+    // In fullscreen, whatever is outside of the video is seen but cannot be clicked.
+    document.fullscreenElement ?? document.body,
   );
 }
 
 type Props = {
   x: number;
   y: number;
-  placement: Placement;
+  id: string;
+  song: string;
+  /** On the player's card: what its own buttons do (play, rate) is left out, and so is what needs the board. */
+  card?: { onRank: (tier: Tier) => void; source: () => string | undefined };
+  /** Undefined when not ranked yet (the card only). */
+  placement?: Placement;
   /** Undefined once out of the catalogue: it can still be moved or removed. */
   theme?: Theme;
   tiers: readonly TierDef[];
@@ -98,19 +127,22 @@ type Props = {
   onReplay?: (themeId: string) => void;
 };
 
-function TileMenu({ x, y, placement, theme, tiers, row, onReplay }: Props) {
-  const id = placement.themeId;
+function TileMenu({ x, y, id, song, card, placement, theme, tiers, row, onReplay }: Props) {
   const [view, setView] = useState<"menu" | "report" | "notes" | "playlist">("menu");
   const menu = useRef<HTMLDivElement>(null);
-  const opener = useRef<HTMLElement | null>(tileOf(id));
+  const opener = useRef<HTMLElement | null>(card ? cardOf() : tileOf(id));
   const fromReport = useRef(false);
   const notesId = useId();
   const flagged = useFlags()?.has(id) ?? false;
   const marked = !!useBookmarked(id);
   const reported = new Set((useReportsOf(id) ?? []).map((r) => r.type));
-  const tier = tiers.find((t) => t.id === placement.tier);
+  const tier = tiers.find((t) => t.id === placement?.tier);
   const index = row.findIndex((p) => p.themeId === id);
-  const song = theme?.song.title ?? placement.snapshot.song;
+  const rankIn = (to: Tier) => {
+    // In the card, its own tier confirms an opening « à revoir ».
+    if (card) card.onRank(to);
+    else if (to !== placement?.tier) return moveTile(id, to, Number.MAX_SAFE_INTEGER);
+  };
   const listing = view === "menu" || view === "report";
 
   // In the top layer, where it was asked for, kept inside the screen.
@@ -126,7 +158,9 @@ function TileMenu({ x, y, placement, theme, tiers, row, onReplay }: Props) {
     const at =
       fromReport.current && view === "menu" ? "[data-report]" : '[role="menuitemradio"][aria-checked="true"]';
     fromReport.current = view === "report";
-    (el.querySelector<HTMLElement>(at) ?? el.querySelector("button"))?.focus({ preventScroll: true });
+    // Not ranked yet: on the menu itself, no tier looks chosen.
+    const first = view === "report" ? el.querySelector("button") : el;
+    (el.querySelector<HTMLElement>(at) ?? first)?.focus({ preventScroll: true });
   }, [x, y, listing, view]);
 
   useEffect(() => {
@@ -169,9 +203,7 @@ function TileMenu({ x, y, placement, theme, tiers, row, onReplay }: Props) {
         tiers={tiers}
         opener={opener}
         onClose={close}
-        onRank={(to) => {
-          if (to !== placement.tier) moveTile(id, to, Number.MAX_SAFE_INTEGER).catch(console.error);
-        }}
+        onRank={(to) => void rankIn(to)?.catch(console.error)}
       />
     );
   }
@@ -235,6 +267,7 @@ function TileMenu({ x, y, placement, theme, tiers, row, onReplay }: Props) {
       tabIndex={-1}
       aria-label={view === "report" ? `Signaler « ${song} »` : `« ${song} »`}
       className={styles.menu}
+      data-fullscreen={document.fullscreenElement ? "" : undefined}
       onKeyDown={onKeyDown}
       onContextMenu={(e) => e.preventDefault()}
     >
@@ -243,65 +276,65 @@ function TileMenu({ x, y, placement, theme, tiers, row, onReplay }: Props) {
           check(
             REPORT_LABELS[type].choice,
             reported.has(type),
-            run(() => report(id, type)),
+            run(() => report(id, type, card?.source())),
           ),
         )
       ) : (
         <>
           {/* biome-ignore lint/a11y/useSemanticElements: a group of a menu, not a form */}
-          <div className={styles.tiers} role="group" aria-label="Déplacer">
+          <div className={styles.tiers} role="group" aria-label={placement ? "Déplacer" : "Classer"}>
             {tiers.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 role="menuitemradio"
-                aria-checked={t.id === placement.tier}
-                aria-label={`Déplacer en ${t.label}`}
+                aria-checked={t.id === placement?.tier}
+                aria-label={`${placement ? "Déplacer" : "Classer"} en ${t.label}`}
                 tabIndex={-1}
                 className={styles.tier}
                 style={{ "--c": `var(--tier-${t.color})` } as CSSProperties}
-                onClick={run(() =>
-                  t.id === placement.tier ? undefined : moveTile(id, t.id, Number.MAX_SAFE_INTEGER),
-                )}
+                onClick={run(() => rankIn(t.id))}
               >
                 {t.label}
               </button>
             ))}
           </div>
-          <div className={styles.group}>
-            {theme &&
-              onReplay &&
-              item(
-                "Réécouter",
-                run(() => onReplay(id)),
-              )}
-            {theme && item("Noter", () => setView("notes"))}
-            {theme &&
-              check(
+          {theme && (
+            <div className={styles.group}>
+              {!card &&
+                onReplay &&
+                item(
+                  "Réécouter",
+                  run(() => onReplay(id)),
+                )}
+              {!card && item("Noter", () => setView("notes"))}
+              {check(
                 "À revoir",
                 flagged,
                 run(() => toggleReview(id)),
               )}
-          </div>
-          <div className={styles.group}>
-            {/* These two stay open: several places in a row. */}
-            {item(
-              "Monter d'une place",
-              () => void moveTile(id, placement.tier, index - 1).catch(console.error),
-              index <= 0,
-            )}
-            {item(
-              "Descendre d'une place",
-              () => void moveTile(id, placement.tier, index + 1).catch(console.error),
-              index >= row.length - 1,
-            )}
-            {tier &&
-              item(
-                `Duels du tier ${tier.label}`,
-                run(() => useUi.setState({ duel: tier.id })),
-                row.length < 2,
+            </div>
+          )}
+          {!card && placement && row.length > 1 && (
+            <div className={styles.group}>
+              {/* These two stay open: several places in a row. */}
+              {item(
+                "Monter d'une place",
+                () => void moveTile(id, placement.tier, index - 1).catch(console.error),
+                index <= 0,
               )}
-          </div>
+              {item(
+                "Descendre d'une place",
+                () => void moveTile(id, placement.tier, index + 1).catch(console.error),
+                index >= row.length - 1,
+              )}
+              {tier &&
+                item(
+                  `Duels du tier ${tier.label}`,
+                  run(() => useUi.setState({ duel: tier.id })),
+                )}
+            </div>
+          )}
           {theme && (
             <div className={styles.group}>
               {check(
@@ -320,16 +353,19 @@ function TileMenu({ x, y, placement, theme, tiers, row, onReplay }: Props) {
               )}
             </div>
           )}
-          <div className={styles.group}>
-            {item("Retirer du classement", () => {
-              // Its neighbour takes the focus.
-              const tile = opener.current;
-              const next = (tile?.nextElementSibling ?? tile?.previousElementSibling) as HTMLElement | null;
-              close();
-              next?.focus({ preventScroll: true });
-              removeRanked(id).catch(console.error);
-            })}
-          </div>
+          {placement && (
+            <div className={styles.group}>
+              {item("Retirer du classement", () => {
+                // Its neighbour takes the focus.
+                // In the card, it stays there.
+                const tile = card ? null : opener.current;
+                const next = (tile?.nextElementSibling ?? tile?.previousElementSibling) as HTMLElement | null;
+                close();
+                (card ? opener.current : next)?.focus({ preventScroll: true });
+                removeRanked(id).catch(console.error);
+              })}
+            </div>
+          )}
         </>
       )}
     </div>
