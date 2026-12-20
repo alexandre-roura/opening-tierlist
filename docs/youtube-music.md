@@ -6,7 +6,7 @@ Tout se passe dans le navigateur : Google Identity Services (modèle « token »
 
 - **Page « Musique »** (`/youtube-music`, aussi depuis Paramètres) : état de la playlist, tiers envoyés (S et A par défaut), une playlist ou une par tier, version ajoutée (1 min 30 ou complète), ordre (celui de la tier list ou date d'ajout), synchro après chaque classement, retrait de ceux qui descendent, aperçu, quota du jour, historique, signets.
 - **Synchroniser** : aperçu des ajouts, retraits et déplacements (cases à décocher, version par titre, lien YouTube à coller pour un opening sans vidéo), puis progression (« Arrêter ») et bilan.
-- **Lecteur** : en haut à droite de la vidéo, Signet (touches Maj+M) et Ajouter à une playlist (touche P). La popup liste toutes les playlists du compte ; celles qui ont déjà l'opening (dans une version ou l'autre) sont grisées ; « Nouvelle playlist ».
+- **Lecteur** : en haut à droite de la vidéo, Signet (touches Maj+M) et Ajouter à une playlist (touche P). La popup liste toutes les playlists du compte ; celles qui ont déjà l'opening (dans une version ou l'autre) portent « Déjà dedans » et peuvent le recevoir une deuxième fois, après confirmation ; « Nouvelle playlist ». La flèche d'une playlist montre ses titres à la place de la liste (50 à la fois, une lecture chacune) ; Retour ou Échap revient à la liste, cases gardées. Hauteur : 36rem au plus.
 - **Signets** : dans la page Musique, à cocher et ajouter d'un coup à une playlist choisie, sans doublon.
 - **Liste** : icônes Signet et Playlist, filtre « Musique ».
 - **Synchro auto** : 8 s après le dernier classement, seulement si Google est déjà connecté (jeton valide), sans fenêtre ni toast.

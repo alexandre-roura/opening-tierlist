@@ -43,6 +43,10 @@ function client() {
     addItem: vi.fn(async (id: string) => `item-${id}`),
     removeItem: vi.fn(async () => null),
     createPlaylist: vi.fn(async () => "P4"),
+    titles: vi.fn(async (id: string) => ({
+      titles: [{ itemId: "a", title: `Titre de ${id}`, artist: "LiSA", thumb: null }],
+      next: null,
+    })),
   };
 }
 
@@ -55,12 +59,10 @@ beforeEach(async () => {
 });
 
 describe("PlaylistDialog", () => {
-  it("greys the playlists that already have it, adds to the checked ones, Annuler takes it back", async () => {
+  it("marks the playlists that already have it, adds to the checked ones, Annuler takes it back", async () => {
     const onClose = vi.fn();
     render(<PlaylistDialog theme={theme} open onClose={onClose} />);
-    const chill = await screen.findByRole("checkbox", { name: /Chill/ });
-    await waitFor(() => expect(chill).toBeDisabled());
-    expect(screen.getByText("Déjà dedans")).toBeInTheDocument();
+    expect(await screen.findByRole("checkbox", { name: /Chill.*Déjà dedans/ })).not.toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Complète" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Openings S\/A/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Voiture/ }));
@@ -77,7 +79,7 @@ describe("PlaylistDialog", () => {
     expect(yt.removeItem).toHaveBeenCalledTimes(2);
   });
 
-  it("shows the playlists it knows at once, and unchecks the one that turns out to have it", async () => {
+  it("shows the playlists it knows at once, and asks about the one that turns out to have it", async () => {
     let answer = () => {};
     const wait = new Promise<void>((resolve) => {
       answer = resolve;
@@ -94,8 +96,27 @@ describe("PlaylistDialog", () => {
     expect(chill).toBeChecked();
     expect(screen.getByRole("button", { name: "Ajouter" })).toBeDisabled();
     answer();
-    await waitFor(() => expect(screen.getByRole("checkbox", { name: /Chill/ })).toBeDisabled());
-    expect(screen.getByRole("button", { name: "Ajouter" })).toBeDisabled();
+    await screen.findByText("Déjà dedans");
+    expect(chill).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
+    expect(screen.getByText("Idol est déjà dans « Chill ».")).toBeInTheDocument();
+  });
+
+  it("adds it again only once confirmed; Annuler keeps the boxes", async () => {
+    const onClose = vi.fn();
+    const yt = fake.client as ReturnType<typeof client>;
+    render(<PlaylistDialog theme={theme} open onClose={onClose} />);
+    await screen.findByText("Déjà dedans");
+    fireEvent.click(screen.getByRole("checkbox", { name: /Chill/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+    expect(screen.queryByText("Idol est déjà dans « Chill ».")).toBeNull();
+    expect(screen.getByRole("checkbox", { name: /Chill/ })).toBeChecked();
+    expect(yt.addItem).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter quand même" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(yt.addItem.mock.calls).toEqual([["P3", "tv"]]);
   });
 
   it("a parent re-render (the player's clock) neither reloads nor unchecks", async () => {
@@ -107,6 +128,41 @@ describe("PlaylistDialog", () => {
     for (let i = 0; i < 3; i++) rerender(<PlaylistDialog theme={theme} open onClose={() => {}} />);
     expect(await screen.findByRole("checkbox", { name: /Voiture/ })).toBeChecked();
     expect(yt.itemsOf).toHaveBeenCalledTimes(reads);
+  });
+});
+
+describe("PlaylistDialog: what a playlist holds", () => {
+  it("shows its titles, then comes back to the list with the boxes as they were", async () => {
+    const onClose = vi.fn();
+    render(<PlaylistDialog theme={theme} open onClose={onClose} />);
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Voiture/ }));
+    const look = screen.getByRole("button", { name: "Voir les titres de Openings S/A" });
+    await waitFor(() => expect(look).toBeEnabled());
+    fireEvent.click(look);
+    expect(await screen.findByText("Titre de P1")).toBeInTheDocument();
+    expect(screen.getByText("LiSA")).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    // Escape steps back first; it closes from the list.
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    expect(screen.getByRole("checkbox", { name: /Voiture/ })).toBeChecked();
+    expect(screen.getByRole("button", { name: "Voir les titres de Openings S/A" })).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("keeps its gestures from what it was opened in (the video)", async () => {
+    const heard = vi.fn();
+    render(
+      // biome-ignore lint/a11y/noStaticElementInteractions: stands for the video
+      // biome-ignore lint/a11y/useKeyWithClickEvents: same
+      <div onClick={heard} onDoubleClick={heard} onPointerDown={heard} onPointerUp={heard}>
+        <PlaylistDialog theme={theme} open onClose={() => {}} />
+      </div>,
+    );
+    const box = await screen.findByRole("checkbox", { name: /Voiture/ });
+    for (const fire of [fireEvent.pointerDown, fireEvent.pointerUp, fireEvent.click, fireEvent.doubleClick])
+      fire(box);
+    expect(box).toBeChecked();
+    expect(heard).not.toHaveBeenCalled();
   });
 });
 

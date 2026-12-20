@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Theme } from "../catalog/types";
 import { Segmented } from "../settings/Segmented";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
-import type { YouTubeClient } from "./api";
+import type { Playlist, YouTubeClient } from "./api";
 import styles from "./PlaylistDialog.module.css";
+import { PlaylistTitles } from "./PlaylistTitles";
 import { connect, errorText, refreshPlaylists, useYtSession } from "./session";
 import { getOptions, type Version } from "./store";
 import { addToPlaylists, playlistsWith } from "./sync";
@@ -15,11 +17,45 @@ const VERSIONS: { value: Version; label: string }[] = [
 ];
 const UNDO_MS = 6000;
 
+export const titleCount = (n: number) => `${n} ${n > 1 ? "titres" : "titre"}`;
+
 type Props = { theme: Theme; open: boolean; onClose(): void };
+
+/** Asks before adding an opening a second time to the same playlist. */
+function ConfirmAgain(p: { text: string; onCancel(): void; onConfirm(): void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => ref.current?.showModal(), []);
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click; Escape is the keyboard way (cancel)
+    <dialog
+      ref={ref}
+      className={`${styles.dialog} ${styles.confirm}`}
+      aria-label={p.text}
+      onCancel={(e) => {
+        e.preventDefault();
+        p.onCancel();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) p.onCancel();
+      }}
+    >
+      <p className={styles.ask}>{p.text}</p>
+      <div className={styles.foot}>
+        <button type="button" className={buttons.tool} onClick={p.onCancel}>
+          Annuler
+        </button>
+        <span className={styles.grow} />
+        <button type="button" className={buttons.primary} onClick={p.onConfirm}>
+          Ajouter quand même
+        </button>
+      </div>
+    </dialog>
+  );
+}
 
 /**
  * « Ajouter à une playlist » : toutes les playlists du compte, celles qui ont déjà l'opening (une version ou l'autre)
- * grisées ; plusieurs à cocher, une nouvelle à créer ; la version 1 min 30 ou complète.
+ * signalées, ajoutées de nouveau seulement après confirmation ; plusieurs à cocher, une nouvelle à créer ; la version 1 min 30 ou complète.
  */
 export function PlaylistDialog({ theme, open, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -34,6 +70,11 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [naming, setNaming] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** The playlist whose titles show in place of the list. */
+  const [looked, setLooked] = useState<Playlist | null>(null);
+  const [asking, setAsking] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const place = useRef({ scroll: 0, height: 0 });
   const both = !!(theme.video.youtube && theme.video.youtubeFull);
 
   useEffect(() => {
@@ -51,6 +92,8 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
     setHas(null);
     setChecked(new Set());
     setNaming(null);
+    setLooked(null);
+    setAsking(false);
     void getOptions().then((o) => alive && setVersion(o.version));
     void (async () => {
       try {
@@ -65,7 +108,6 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
         );
         if (!alive) return;
         setHas(present);
-        setChecked((cur) => new Set([...cur].filter((id) => !present.has(id))));
       } catch (e) {
         console.error(e);
         useUi.getState().showToast(errorText(e), false);
@@ -81,6 +123,17 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
     const q = query.trim().toLowerCase();
     return (playlists ?? []).filter((p) => !q || p.title.toLowerCase().includes(q));
   }, [playlists, query]);
+
+  const look = (p: Playlist) => {
+    place.current = { scroll: listRef.current?.scrollTop ?? 0, height: listRef.current?.offsetHeight ?? 0 };
+    setLooked(p);
+  };
+  const unlook = () => {
+    const id = looked?.id;
+    flushSync(() => setLooked(null));
+    if (listRef.current) listRef.current.scrollTop = place.current.scroll;
+    ref.current?.querySelector<HTMLElement>(`[data-look="${id}"]`)?.focus({ preventScroll: true });
+  };
 
   const toggle = (id: string) => {
     const next = new Set(checked);
@@ -106,11 +159,21 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
     }
   };
 
+  /** The ticked playlists that already hold the opening: added again only once confirmed. */
+  const again = (playlists ?? []).filter((p) => checked.has(p.id) && has?.has(p.id));
+
   const add = async () => {
     if (!yt) return;
+    setAsking(false);
     setBusy(true);
     try {
-      const done = await addToPlaylists(yt, theme, version, [...checked]);
+      const done = await addToPlaylists(
+        yt,
+        theme,
+        version,
+        [...checked],
+        again.map((p) => p.id),
+      );
       const names = done.map((d) => playlists?.find((p) => p.id === d.playlistId)?.title ?? "playlist");
       onClose();
       const text =
@@ -140,14 +203,21 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
       aria-label="Ajouter à une playlist"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (looked) unlook();
+        else onClose();
       }}
       onClose={() => {
         if (open) onClose();
       }}
+      // Opened from the video, the dialog is inside it: none of its gestures may reach it (pause, fullscreen, taps).
       onClick={(e) => {
+        e.stopPropagation();
         if (e.target === e.currentTarget) onClose();
       }}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+      onPointerCancel={(e) => e.stopPropagation()}
     >
       {open && (
         <>
@@ -156,107 +226,131 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
             <div className={styles.grow}>
               <span className={styles.song}>{theme.song.title}</span>
               <span className={styles.small}>
-                {[[...new Set(theme.song.artists)].join(", "), theme.anime.titleFr ?? theme.anime.title].join(
-                  " · ",
-                )}
+                {[[...new Set(theme.song.artists)].join(", "), theme.anime.titleFr ?? theme.anime.title]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </div>
             <button type="button" className={styles.close} aria-label="Fermer" onClick={onClose}>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 14 14"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden="true"
-              >
+              <svg viewBox="0 0 14 14" aria-hidden="true">
                 <path d="M2 2l10 10M12 2L2 12" />
               </svg>
             </button>
           </div>
-          {both && (
-            <div className={styles.line}>
-              <span className={`${styles.label} ${styles.grow}`}>Version</span>
-              <Segmented<Version> label="Version" options={VERSIONS} value={version} onChange={setVersion} />
-            </div>
-          )}
-          <div className={styles.line}>
-            <span className={`${styles.label} ${styles.grow}`}>
-              {playlists ? `Mes playlists · ${playlists.length}` : "Mes playlists"}
-            </span>
-            <input
-              type="search"
-              className={styles.search}
-              placeholder="Chercher"
-              aria-label="Chercher une playlist"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div className={styles.list}>
-            {playlists === null ? (
-              <p className={styles.empty}>Chargement…</p>
-            ) : (
-              shown.map((p) => {
-                const isIn = has?.has(p.id) ?? false;
-                return (
-                  <label key={p.id} className={styles.row} data-in={isIn || undefined}>
-                    <input
-                      type="checkbox"
-                      className={styles.check}
-                      checked={isIn || checked.has(p.id)}
-                      disabled={isIn}
-                      onChange={() => toggle(p.id)}
-                    />
-                    <span className={styles.grow}>
-                      <span className={styles.song}>{p.title}</span>
-                      <span className={styles.small}>{`${p.count} titres`}</span>
-                    </span>
-                    {isIn && <span className={styles.small}>Déjà dedans</span>}
-                  </label>
-                );
-              })
-            )}
-          </div>
-          <div className={styles.foot}>
-            {naming === null ? (
-              <button type="button" className={buttons.tool} disabled={!yt} onClick={() => setNaming("")}>
-                + Nouvelle playlist
-              </button>
-            ) : (
-              <>
+          {looked && yt ? (
+            <PlaylistTitles yt={yt} playlist={looked} height={place.current.height} onBack={unlook} />
+          ) : (
+            <>
+              {both && (
+                <div className={styles.line}>
+                  <span className={`${styles.label} ${styles.grow}`}>Version</span>
+                  <Segmented<Version>
+                    label="Version"
+                    options={VERSIONS}
+                    value={version}
+                    onChange={setVersion}
+                  />
+                </div>
+              )}
+              <div className={styles.line}>
+                <span className={`${styles.label} ${styles.grow}`}>
+                  {playlists ? `Mes playlists · ${playlists.length}` : "Mes playlists"}
+                </span>
                 <input
+                  type="search"
                   className={styles.search}
-                  aria-label="Nom de la playlist"
-                  placeholder="Nom"
-                  autoFocus
-                  value={naming}
-                  onChange={(e) => setNaming(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") void create();
-                  }}
+                  placeholder="Chercher"
+                  aria-label="Chercher une playlist"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
                 />
+              </div>
+              <div ref={listRef} className={styles.list}>
+                {playlists === null ? (
+                  <p className={styles.empty}>Chargement…</p>
+                ) : (
+                  shown.map((p) => {
+                    const isIn = has?.has(p.id) ?? false;
+                    return (
+                      <div key={p.id} className={styles.row}>
+                        <label className={styles.pick}>
+                          <input
+                            type="checkbox"
+                            className={styles.check}
+                            checked={checked.has(p.id)}
+                            onChange={() => toggle(p.id)}
+                          />
+                          <span className={styles.grow}>
+                            <span className={styles.song}>{p.title}</span>
+                            <span className={styles.small}>{titleCount(p.count)}</span>
+                          </span>
+                          {isIn && <span className={styles.small}>Déjà dedans</span>}
+                        </label>
+                        <button
+                          type="button"
+                          className={styles.close}
+                          data-look={p.id}
+                          aria-label={`Voir les titres de ${p.title}`}
+                          title="Voir les titres"
+                          disabled={!yt || p.count === 0}
+                          onClick={() => look(p)}
+                        >
+                          <svg viewBox="0 0 14 14" aria-hidden="true">
+                            <path d="M5 2l5 5-5 5" />
+                          </svg>
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+              <div className={styles.foot}>
+                {naming === null ? (
+                  <button type="button" className={buttons.tool} disabled={!yt} onClick={() => setNaming("")}>
+                    + Nouvelle playlist
+                  </button>
+                ) : (
+                  <>
+                    <input
+                      className={styles.search}
+                      aria-label="Nom de la playlist"
+                      placeholder="Nom"
+                      autoFocus
+                      value={naming}
+                      onChange={(e) => setNaming(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") void create();
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className={buttons.tool}
+                      disabled={busy || !naming.trim()}
+                      onClick={() => void create()}
+                    >
+                      Créer
+                    </button>
+                  </>
+                )}
+                <span className={styles.grow} />
                 <button
                   type="button"
-                  className={buttons.tool}
-                  disabled={busy || !naming.trim()}
-                  onClick={() => void create()}
+                  className={buttons.primary}
+                  disabled={busy || has === null || checked.size === 0}
+                  onClick={() => (again.length ? setAsking(true) : void add())}
                 >
-                  Créer
+                  {checked.size > 1 ? `Ajouter à ${checked.size} playlists` : "Ajouter"}
                 </button>
-              </>
-            )}
-            <span className={styles.grow} />
-            <button
-              type="button"
-              className={buttons.primary}
-              disabled={busy || has === null || checked.size === 0}
-              onClick={() => void add()}
-            >
-              {checked.size > 1 ? `Ajouter à ${checked.size} playlists` : "Ajouter"}
-            </button>
-          </div>
+              </div>
+            </>
+          )}
+          {asking && (
+            <ConfirmAgain
+              text={`${theme.song.title} est déjà dans ${again.map((p) => `« ${p.title} »`).join(", ")}.`}
+              onCancel={() => setAsking(false)}
+              onConfirm={() => void add()}
+            />
+          )}
         </>
       )}
     </dialog>
