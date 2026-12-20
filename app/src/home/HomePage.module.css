@@ -1,9 +1,17 @@
 @layer components {
   .home {
+    position: relative;
     display: grid;
     place-items: center;
     min-height: 100dvh;
     padding: 2.5rem clamp(1rem, 3vw, 2rem);
+  }
+
+  /* The theme button, where the other pages have it (App.module.css). */
+  .corner {
+    position: absolute;
+    top: 1rem;
+    right: max(clamp(1rem, 3vw, 2rem), calc((100% - 1320px) / 2 + 2rem));
   }
 
   .titleslide {

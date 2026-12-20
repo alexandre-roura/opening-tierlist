@@ -47,6 +47,12 @@ describe("HomePage", () => {
     expect(document.querySelectorAll("[data-constellation] img")).toHaveLength(1);
   });
 
+  it("the theme button, as on the other pages", () => {
+    renderHome();
+
+    expect(screen.getByRole("button", { name: "Thème sombre" })).toBeInTheDocument();
+  });
+
   it("nothing ranked: no constellation", async () => {
     renderHome();
 

@@ -42,7 +42,7 @@ describe("placeBubbles", () => {
   const sizes = Array.from({ length: 60 }, (_, i) => 44 + (i % 4) * 10);
 
   it("inside the screen, off the card and off each other", () => {
-    const spots = placeBubbles(sizes, 1400, 900, card).filter((s) => s !== null);
+    const spots = placeBubbles(sizes, 1400, 900, [card]).filter((s) => s !== null);
     expect(spots.length).toBeGreaterThan(50);
     spots.forEach((a, i) => {
       const r = a.size / 2;
@@ -54,12 +54,12 @@ describe("placeBubbles", () => {
   });
 
   it("one more bubble moves none of the others", () => {
-    const all = placeBubbles(sizes, 1400, 900, card);
-    expect(placeBubbles(sizes.slice(0, 20), 1400, 900, card)).toEqual(all.slice(0, 20));
+    const all = placeBubbles(sizes, 1400, 900, [card]);
+    expect(placeBubbles(sizes.slice(0, 20), 1400, 900, [card])).toEqual(all.slice(0, 20));
   });
 
   it("no room: none, without looping for ever", () => {
-    expect(placeBubbles([50, 50], 400, 600, { left: 0, top: 0, right: 400, bottom: 600 })).toEqual([
+    expect(placeBubbles([50, 50], 400, 600, [{ left: 0, top: 0, right: 400, bottom: 600 }])).toEqual([
       null,
       null,
     ]);

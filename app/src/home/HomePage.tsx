@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { usePlacements } from "../db/hooks";
+import { ThemeButton } from "../theme/ThemeButton";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
 import { Constellation } from "./Constellation";
@@ -43,13 +44,17 @@ export function HomePage() {
   // Opens on every click, even with a game in progress (decision 1).
   const [asking, setAsking] = useState(false);
   const card = useRef<HTMLElement>(null);
+  const corner = useRef<HTMLDivElement>(null);
   useTilt(card);
   const placements = usePlacements();
   const started = placements !== undefined && placements.length > 0;
 
   return (
     <main className={styles.home}>
-      {started && <Constellation placements={placements} card={card} />}
+      <div ref={corner} className={styles.corner}>
+        <ThemeButton />
+      </div>
+      {started && <Constellation placements={placements} card={card} corner={corner} />}
       <section ref={card} className={styles.titleslide} aria-labelledby="home-title">
         <Title className={styles.title} />
         <nav className={styles.menu} aria-label="Menu principal">

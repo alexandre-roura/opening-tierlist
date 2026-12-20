@@ -46,12 +46,12 @@ function spread(i: number, base: number): number {
   return sum;
 }
 
-/** A place in the sky for each size, off the `card` and off each other; null for those that find no room. */
+/** A place in the sky for each size, off what is `taken` and off each other; null for those that find no room. */
 export function placeBubbles(
   sizes: readonly number[],
   width: number,
   height: number,
-  card: Box,
+  taken: readonly Box[],
 ): (Spot | null)[] {
   const placed: Spot[] = [];
   let i = 1;
@@ -60,7 +60,7 @@ export function placeBubbles(
     for (let tries = 0; tries < 150; tries += 1, i += 1) {
       const x = r + spread(i, 2) * (width - 2 * r);
       const y = r + spread(i, 3) * (height - 2 * r);
-      if (x > card.left - r && x < card.right + r && y > card.top - r && y < card.bottom + r) continue;
+      if (taken.some((b) => x > b.left - r && x < b.right + r && y > b.top - r && y < b.bottom + r)) continue;
       if (placed.some((s) => Math.hypot(s.x - x, s.y - y) < r + s.size / 2)) continue;
       const spot = { x, y, size };
       placed.push(spot);

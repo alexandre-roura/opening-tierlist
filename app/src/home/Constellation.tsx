@@ -31,10 +31,14 @@ const boxOf = (el: HTMLElement): Box => ({
   bottom: el.offsetTop + el.offsetHeight,
 });
 
-type Props = { placements: readonly Placement[]; card: RefObject<HTMLElement | null> };
+type Props = {
+  placements: readonly Placement[];
+  card: RefObject<HTMLElement | null>;
+  corner: RefObject<HTMLElement | null>;
+};
 
 /** The animes already ranked, as the stars of one constellation around the home page's card. */
-export function Constellation({ placements, card }: Props) {
+export function Constellation({ placements, card, corner }: Props) {
   const phone = useMediaQuery(PHONE);
   const bubbles = useMemo(
     () => bubblesOf(placements, getCatalog().byId, phone ? MAX_PHONE : MAX),
@@ -47,14 +51,14 @@ export function Constellation({ placements, card }: Props) {
   useLayoutEffect(() => {
     const place = () => {
       if (!card.current) return;
-      const box = boxOf(card.current);
+      const off = [card, corner].flatMap(({ current }) => (current ? [boxOf(current)] : []));
       const sizes = bubbles.map((b) => sizeOf(b, bubbles.length, phone));
-      setSpots(placeBubbles(sizes, innerWidth, innerHeight, box));
+      setSpots(placeBubbles(sizes, innerWidth, innerHeight, off));
     };
     place();
     addEventListener("resize", place);
     return () => removeEventListener("resize", place);
-  }, [bubbles, card, phone]);
+  }, [bubbles, card, corner, phone]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
