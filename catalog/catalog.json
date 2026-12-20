@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T14:53:22Z",
+  "generatedAt": "2026-12-20T15:34:34Z",
   "waves": [
     1
   ],
@@ -1842,6 +1842,43 @@
       ]
     },
     {
+      "id": "Bleach-OP9",
+      "kind": "OP",
+      "anime": {
+        "title": "BLEACH",
+        "anilistId": 269,
+        "malId": 269,
+        "franchise": "bleach",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png"
+      },
+      "song": {
+        "title": "Velonica",
+        "artists": [
+          "Aqua Timez"
+        ]
+      },
+      "sequence": 9,
+      "year": 2004,
+      "video": {
+        "url": "https://v.animethemes.moe/Bleach-OP9.webm",
+        "youtube": "AnUhTg1DSNU"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/Bleach-OP9.webp",
+      "popularity": {
+        "anilist": 545303,
+        "youtubeViews": 11400650,
+        "score": 0.7263
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
       "id": "Bleach2022-OP1",
       "kind": "OP",
       "anime": {
@@ -2601,7 +2638,8 @@
       "year": 1998,
       "video": {
         "url": "https://v.animethemes.moe/CardcaptorSakura-OP3.webm",
-        "youtube": "u0ZKkUhrLnM"
+        "youtube": "u0ZKkUhrLnM",
+        "duration": 81.01
       },
       "highlight": {
         "start": 45,
@@ -3238,6 +3276,7 @@
       "video": {
         "url": "https://v.animethemes.moe/CowboyBebop-OP1.webm",
         "youtube": "UFFa0QoHWvE",
+        "duration": 89.52,
         "youtubeFull": "n2rVnRwW0h8"
       },
       "highlight": {
@@ -4160,6 +4199,44 @@
       "wave": 1
     },
     {
+      "id": "DragonBallKai-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Dragon Ball Kai",
+        "anilistId": 6033,
+        "malId": 6033,
+        "franchise": "dragon-ball-z",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx6033-TKDWyjZN3dXk.png"
+      },
+      "song": {
+        "title": "Dragon Soul",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/DragonBallKai-OP1-NCBD.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DragonBallKai-OP1.webm",
+          "https://v.animethemes.moe/DragonBallKai-OP1v2.webm",
+          "https://v.animethemes.moe/DragonBallKai-OP1v3.webm"
+        ],
+        "youtube": "48eSSpsZiLE",
+        "youtubeFull": "4RldkwALO5c"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/DragonBallKai-OP1.webp",
+      "popularity": {
+        "anilist": 101534,
+        "youtubeViews": 5373216,
+        "score": 0.6885
+      },
+      "wave": 1
+    },
+    {
       "id": "DragonBallSuper-OP1",
       "kind": "OP",
       "anime": {
@@ -4274,6 +4351,41 @@
       "wave": 1
     },
     {
+      "id": "DragonBallZ-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Dragon Ball Z",
+        "anilistId": 813,
+        "malId": 813,
+        "franchise": "dragon-ball-z",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx813-ZhnFNOeCU5dQ.png"
+      },
+      "song": {
+        "title": "We Gotta Power",
+        "artists": [
+          "Hironobu Kageyama"
+        ]
+      },
+      "sequence": 2,
+      "year": 1989,
+      "video": {
+        "url": "https://v.animethemes.moe/DragonBallZ-OP2.webm",
+        "youtube": "QSOjj8Q_9b4",
+        "youtubeFull": "sUtmqZ634qY"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/DragonBallZ-OP2.webp",
+      "popularity": {
+        "anilist": 267692,
+        "youtubeViews": 8489139,
+        "score": 0.716
+      },
+      "wave": 1
+    },
+    {
       "id": "DrStone-OP1",
       "kind": "OP",
       "anime": {
@@ -4356,6 +4468,78 @@
         "Alex",
         "Ami"
       ]
+    },
+    {
+      "id": "DrStoneS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Dr. Stone: Stone Wars",
+        "anilistId": 113936,
+        "malId": 40852,
+        "franchise": "dr-stone",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113936-D4eYd4XwslVI.jpg"
+      },
+      "song": {
+        "title": "Rakuen",
+        "artists": [
+          "Fujifabric"
+        ]
+      },
+      "sequence": 1,
+      "year": 2021,
+      "video": {
+        "url": "https://v.animethemes.moe/DrStoneS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/DrStoneS2-OP1-NCBD1080.webm"
+        ],
+        "youtube": "fkAL_LeCsZs",
+        "youtubeFull": "6H7AiODxnMs"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/DrStoneS2-OP1.webp",
+      "popularity": {
+        "anilist": 345042,
+        "youtubeViews": 12153891,
+        "score": 0.7653
+      },
+      "wave": 1
+    },
+    {
+      "id": "DrStoneS4-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Dr. Stone: Science Future",
+        "anilistId": 172019,
+        "malId": 57592,
+        "franchise": "dr-stone",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx172019-3cfZbrYBmV23.jpg"
+      },
+      "song": {
+        "title": "CASANOVA POSSE",
+        "artists": [
+          "ALI"
+        ]
+      },
+      "sequence": 1,
+      "year": 2025,
+      "video": {
+        "url": "https://v.animethemes.moe/DrStoneS4-OP1.webm",
+        "youtube": "sPxXiXucYcM"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/DrStoneS4-OP1.webp",
+      "popularity": {
+        "anilist": 123131,
+        "youtubeViews": 9097073,
+        "score": 0.726
+      },
+      "wave": 1
     },
     {
       "id": "DumbbellNanKiloMoteru-OP1",
@@ -5174,6 +5358,43 @@
       "wave": 1
     },
     {
+      "id": "FateStayNightUBW-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Fate/stay night: Unlimited Blade Works (TV)",
+        "anilistId": 19603,
+        "malId": 22297,
+        "franchise": "fate-zero",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx19603-ycT0pyEgDVQu.jpg"
+      },
+      "song": {
+        "title": "ideal white",
+        "artists": [
+          "Mashiro Ayano"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/FateStayNightUBW-OP1.webm",
+        "youtube": "-P_B2AC5WJM"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/FateStayNightUBW-OP1.webp",
+      "popularity": {
+        "anilist": 272365,
+        "youtubeViews": 4539996,
+        "score": 0.7103
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
       "id": "FateStayNightUBWS2-OP1",
       "kind": "OP",
       "anime": {
@@ -5527,7 +5748,8 @@
       "year": 2009,
       "video": {
         "url": "https://v.animethemes.moe/FullmetalAlchemistBrotherhood-OP2.webm",
-        "youtube": "o71vyLnNtBo"
+        "youtube": "o71vyLnNtBo",
+        "duration": 90.14
       },
       "highlight": {
         "start": 45,
@@ -5712,7 +5934,8 @@
       "year": 2025,
       "video": {
         "url": "https://v.animethemes.moe/Gachiakuta-OP2.webm",
-        "youtube": "do8EmK-XoAg"
+        "youtube": "do8EmK-XoAg",
+        "duration": 89.92
       },
       "highlight": {
         "start": 45,
@@ -7042,6 +7265,42 @@
         "anilist": 151099,
         "youtubeViews": 7086544,
         "score": 0.6924
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "HajimeNoIppo-OP3",
+      "kind": "OP",
+      "anime": {
+        "title": "Hajime no Ippo",
+        "anilistId": 263,
+        "malId": 263,
+        "franchise": "hajime-no-ippo",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx263-ivVyn9xAgwSZ.png"
+      },
+      "song": {
+        "title": "Tumbling Dice",
+        "artists": []
+      },
+      "sequence": 3,
+      "year": 2000,
+      "video": {
+        "url": "https://v.animethemes.moe/HajimeNoIppo-OP3.webm",
+        "youtube": "FuGZeNsoK1M",
+        "youtubeFull": "qhu8M4A7fDk"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/HajimeNoIppo-OP3.webp",
+      "popularity": {
+        "anilist": 151099,
+        "youtubeViews": 615408,
+        "score": 0.5382
       },
       "wave": 1,
       "seenBy": [
@@ -10186,6 +10445,7 @@
       "video": {
         "url": "https://v.animethemes.moe/KOn-OP1.webm",
         "youtube": "ua02dloykJ4",
+        "duration": 89.76,
         "youtubeFull": "bcd39MNkgrU"
       },
       "highlight": {
@@ -10696,6 +10956,76 @@
       "seenBy": [
         "Alex"
       ]
+    },
+    {
+      "id": "KuroshitsujiBookOfCircus-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kuroshitsuji: Book of Circus",
+        "anilistId": 20606,
+        "malId": 22145,
+        "franchise": "black-butler",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx20606-58LzabjtVrwt.jpg"
+      },
+      "song": {
+        "title": "ENAMEL",
+        "artists": [
+          "SID"
+        ]
+      },
+      "sequence": 1,
+      "year": 2014,
+      "video": {
+        "url": "https://v.animethemes.moe/KuroshitsujiBookOfCircus-OP1.webm",
+        "youtube": "M22jx3PNxr0",
+        "youtubeFull": "4C2AC0iH8Kc"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/KuroshitsujiBookOfCircus-OP1.webp",
+      "popularity": {
+        "anilist": 83080,
+        "youtubeViews": 9914909,
+        "score": 0.7151
+      },
+      "wave": 1
+    },
+    {
+      "id": "KuroshitsujiS2-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Kuroshitsuji II",
+        "anilistId": 6707,
+        "malId": 6707,
+        "franchise": "black-butler",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx6707-eZvzqWlu51DD.png"
+      },
+      "song": {
+        "title": "SHIVER",
+        "artists": []
+      },
+      "sequence": 1,
+      "year": 2010,
+      "video": {
+        "url": "https://v.animethemes.moe/KuroshitsujiS2-OP1.webm",
+        "alternates": [
+          "https://v.animethemes.moe/KuroshitsujiS2-OP1v2.webm"
+        ],
+        "youtube": "gdHO7yobgUk"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/KuroshitsujiS2-OP1.webp",
+      "popularity": {
+        "anilist": 104931,
+        "youtubeViews": 12463809,
+        "score": 0.7264
+      },
+      "wave": 1
     },
     {
       "id": "KusuriyaNoHitorigoto-OP1",
@@ -14369,6 +14699,44 @@
       "wave": 1
     },
     {
+      "id": "PandoraHearts-OP1",
+      "kind": "OP",
+      "anime": {
+        "title": "Pandora Hearts",
+        "anilistId": 5530,
+        "malId": 5530,
+        "franchise": "pandorahearts",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx5530-ukD9JNrN47aA.jpg"
+      },
+      "song": {
+        "title": "Parallel Hearts",
+        "artists": [
+          "FictionJunction"
+        ]
+      },
+      "sequence": 1,
+      "year": 2009,
+      "video": {
+        "url": "https://v.animethemes.moe/PandoraHearts-OP1.webm",
+        "youtube": "8gWoARsXeIQ",
+        "youtubeFull": "bzF-Vol2GAA"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/PandoraHearts-OP1.webp",
+      "popularity": {
+        "anilist": 76894,
+        "youtubeViews": 896072,
+        "score": 0.5869
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
       "id": "Paprika-OP1",
       "kind": "OP",
       "anime": {
@@ -16914,6 +17282,48 @@
         "anilist": 297166,
         "youtubeViews": 13428854,
         "score": 0.7756
+      },
+      "wave": 1,
+      "seenBy": [
+        "Alex"
+      ]
+    },
+    {
+      "id": "SwordArtOnlineAlicization-OP2",
+      "kind": "OP",
+      "anime": {
+        "title": "Sword Art Online: Alicization",
+        "anilistId": 100182,
+        "malId": 36474,
+        "franchise": "sword-art-online",
+        "cover": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx100182-KctPmCJ2smHQ.jpg"
+      },
+      "song": {
+        "title": "RESISTER",
+        "artists": [
+          "ASCA"
+        ]
+      },
+      "sequence": 2,
+      "year": 2018,
+      "video": {
+        "url": "https://v.animethemes.moe/SwordArtOnlineAlicization-OP2.webm",
+        "alternates": [
+          "https://v.animethemes.moe/SwordArtOnlineAlicization-OP2-NCBD1080.webm",
+          "https://v.animethemes.moe/SwordArtOnlineAlicization-OP2v2-NCBD1080.webm",
+          "https://v.animethemes.moe/SwordArtOnlineAlicization-OP2v2.webm"
+        ],
+        "youtube": "RPZwWt6_unE"
+      },
+      "highlight": {
+        "start": 45,
+        "source": "default"
+      },
+      "thumb": "thumbs/SwordArtOnlineAlicization-OP2.webp",
+      "popularity": {
+        "anilist": 297166,
+        "youtubeViews": 12661258,
+        "score": 0.7489
       },
       "wave": 1,
       "seenBy": [

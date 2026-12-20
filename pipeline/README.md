@@ -18,12 +18,12 @@ représentative des 8 s du moment fort ; sinon depuis AnimeThemes). Une vignette
 
 Plafonds par franchise : cumulés sur toutes les vagues (les OP déjà publiés comptent), voir `curation.yaml`.
 
-Le catalogue est construit d'un coup : 500 openings, une seule vague (le champ `wave` ne sert qu'au pipeline, l'app ne le lit pas).
+Le catalogue est construit d'un coup : 511 openings, une seule vague (le champ `wave` ne sert qu'au pipeline, l'app ne le lit pas).
 Le refaire, tant que personne n'a commencé à classer :
 
-1. `npm run build-catalog -- --wave 1 --size 500 --reset-wave --no-thumbs --dry-run`, relire `.cache/wave-1-dry-run.md`, puis sans `--dry-run` ;
+1. `npm run build-catalog -- --wave 1 --size 511 --reset-wave --no-thumbs --dry-run`, relire `.cache/wave-1-dry-run.md`, puis sans `--dry-run` ;
 2. `npm run youtube-full`, puis les scripts `server/` (plan, download, youtube, verify) ;
-3. `npm run build-catalog -- --wave 1 --size 500 --thumbs-from D:/OpeningTierlist/media` pour les vignettes (les ids publiés sont gardés).
+3. `npm run build-catalog -- --wave 1 --size 511 --thumbs-from D:/OpeningTierlist/media` pour les vignettes (les ids publiés sont gardés).
    Pour ajouter des openings à une partie commencée : `frozenWaves: [1]`, puis `--wave 2 --size <n>` sans `--reset-wave`.
    Les scores (`popularity.score`) sont recalculés sur tout le catalogue à chaque construction : un seul barème, quelle que soit la vague.
 

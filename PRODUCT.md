@@ -25,7 +25,7 @@ Contrairement à TierMaker, où l'on glisse des images, ici on écoute et on reg
 ## Operating Context
 
 - Même écran, deux personnes, souvent le soir, son allumé.
-- Partie sans fin fixe : un seul catalogue de 500 OP, qui peut encore grandir. La progression est sauvegardée en continu et on reprend exactement là où on s'était arrêté.
+- Partie sans fin fixe : un seul catalogue d'environ 500 OP, qui peut encore grandir. La progression est sauvegardée en continu et on reprend exactement là où on s'était arrêté.
 - Ordre de passage aléatoire, sans enchaîner deux OP de la même franchise, et sans jamais montrer les prochains (suspense).
 - La tier list complète reste visible et modifiable : on peut y déplacer un opening déjà classé.
 

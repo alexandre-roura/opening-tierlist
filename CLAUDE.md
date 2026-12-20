@@ -50,13 +50,13 @@ Pipeline (depuis `pipeline/`) :
 - Lint : `node_modules/.bin/biome check .`
 - Types : `npx tsc --noEmit`
 - Tests : `npx vitest run`
-- Construire le catalogue : `npm run build-catalog -- --wave 1 --size 500` (marche à suivre et options dans `pipeline/README.md`). La construction s'arrête si la liste MAL ou les recherches YouTube tombent (`--allow-degraded` pour passer outre). `--reset-wave` refait toute la sélection : relire ensuite les entrants, et `youtube-full` est à relancer. Dès qu'une partie a commencé, mettre la vague dans `frozenWaves` de `curation.yaml`.
+- Construire le catalogue : `npm run build-catalog -- --wave 1 --size 511` (marche à suivre et options dans `pipeline/README.md`). La construction s'arrête si la liste MAL ou les recherches YouTube tombent (`--allow-degraded` pour passer outre). `--reset-wave` refait toute la sélection : relire ensuite les entrants, et `youtube-full` est à relancer. Dès qu'une partie a commencé, mettre la vague dans `frozenWaves` de `curation.yaml`.
 - Les vagues n'existent que dans le pipeline : rien dans l'app (texte, filtre, compteur, file de lecture) ne les montre ni ne les distingue.
 
 ## Serveur vidéo (PC Windows)
 
 - Scripts dans `server/` (Node, sans dépendance) : `plan.mjs` (choix du fichier 1080p par opening), `download.mjs`, `youtube.mjs` (1080p YouTube de même durée pour les récents sous 1080p), `verify.mjs` (manque, doublon, résolution, durée TV ; rapport `D:/OpeningTierlist/media/verify-report.md`), `serve.mjs` (port 8787, Range, ETag, CORS limité à Pages, Tailscale et localhost, app sous /opening-tierlist/), `supervise.mjs` (relance avec délai croissant), `release.mjs` (build propre de `main` dans `D:/OpeningTierlist/app`, servi à la place de `app/dist`), `start.ps1` (lancé par la tâche planifiée « OpeningTierlist » au démarrage du PC, session ouverte ou non ; `install-task.ps1` la réinstalle, en administrateur). Fonctions pures dans `lib.mjs`, tests : `node --test server/*.test.mjs`.
-- Après un changement de catalogue : `npm run youtube-full` dans `pipeline/` (chanson complète pour YouTube Music), `node server/plan.mjs`, `node server/download.mjs`, `node server/youtube.mjs` (essai `--dry` relu, refus en `--skip=`, voir memory.md), `node server/verify.mjs`, les vignettes (`npm run build-catalog -- --wave 1 --size 500 --thumbs-from D:/OpeningTierlist/media` dans `pipeline/`), puis, après chaque commit de l'app sur `main` : `node server/release.mjs` (l'app servie ne vient jamais de l'arbre de travail).
+- Après un changement de catalogue : `npm run youtube-full` dans `pipeline/` (chanson complète pour YouTube Music), `node server/plan.mjs`, `node server/download.mjs`, `node server/youtube.mjs` (essai `--dry` relu, refus en `--skip=`, voir memory.md), `node server/verify.mjs`, les vignettes (`npm run build-catalog -- --wave 1 --size 511 --thumbs-from D:/OpeningTierlist/media` dans `pipeline/`), puis, après chaque commit de l'app sur `main` : `node server/release.mjs` (l'app servie ne vient jamais de l'arbre de travail).
 - yt-dlp et Tailscale viennent de winget ; Funnel : `tailscale funnel --bg 8787`.
 
 ## Conventions

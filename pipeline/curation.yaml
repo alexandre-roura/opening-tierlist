@@ -37,6 +37,11 @@ caps:
   # Un de plus : les classiques ajoutés (Guren no Yumiya, Polaris) ne chassent pas un opening connu de l'ami (2026-12-20).
   attack-on-titan: 6
   my-hero-academia: 7
+  # Les OP remis par Alexandre (2026-12-20) s'ajoutent à ceux de leur franchise, sans en chasser un.
+  bleach: 9
+  sword-art-online: 6
+  dr-stone: 4
+  fate-zero: 4
 
 # Nom de franchise imposé, par id AniList d'un de ses animes.
 franchises: {}
@@ -143,6 +148,18 @@ force:
   - TrinitySeven-OP1
   - GakuenToshiAsteriskS2-OP1
   - AbsoluteDuo-OP1
+  # Remis par Alexandre le 2026-12-20, après relecture des sorties : rien ne sort en échange (511 openings).
+  - DragonBallZ-OP2
+  - DragonBallKai-OP1
+  - DrStoneS2-OP1
+  - DrStoneS4-OP1
+  - KuroshitsujiS2-OP1
+  - KuroshitsujiBookOfCircus-OP1
+  - SwordArtOnlineAlicization-OP2
+  - Bleach-OP9
+  - FateStayNightUBW-OP1
+  - PandoraHearts-OP1
+  - HajimeNoIppo-OP3
 # GuiltyCrown-OP1 : « Euterpe » sur l'épisode 1 (236 s), pas une version TV d'opening (2026-12-14).
 # Demandes d'Alexandre du 2026-12-19 : pas d'OP japonais de Pokémon (la franchise entière : l'entrée `manual`
 # passe quand même), pas de Dragon Ball Super: Beerus, Mushoku Tensei réduit à la saison 2 (les deux OP forcés).
@@ -248,7 +265,6 @@ retire:
   - PokemonDiamondAndPearl-OP1
   # Sortis le 2026-12-20 pour les classiques (en ligne dans les 350).
   - DragonBallDaima-OP1
-  - DrStoneS2-OP1
   - EnenNoShouboutaiS2-OP1
   - FairyTail100NenQuest-OP2
   - FairyTail2018-OP2
@@ -259,8 +275,6 @@ retire:
   - BungouStrayDogs-OP1
   - BungouStrayDogsS2-OP1
   - BungouStrayDogsS3-OP1
-  - DragonBallZ-OP2
-  - DrStoneS4-OP1
   - EnenNoShouboutaiS2-OP2
   - FairyTail2018-OP1
   - FateStayNight-OP1
@@ -270,8 +284,6 @@ retire:
   - HatarakuSaibou-OP1
   - KamiNoTouS2-OP1
   - KamiNoTouS2KoubouSen-OP1
-  - KuroshitsujiBookOfCircus-OP1
-  - KuroshitsujiS2-OP1
   - KusuriyaNoHitorigotoS2-OP1
   - MagiKingdomOfMagic-OP1
   - MagiLabyrinthOfMagic-OP2
