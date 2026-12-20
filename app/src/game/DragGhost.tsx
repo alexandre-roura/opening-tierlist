@@ -1,5 +1,6 @@
-import { type CSSProperties, type Ref, useLayoutEffect, useRef } from "react";
+import { type CSSProperties, type Ref, type RefObject, useLayoutEffect, useRef } from "react";
 import styles from "./DragGhost.module.css";
+import { useSwing } from "./useSwing";
 
 export const GHOST_MAX_W = 360;
 
@@ -12,12 +13,16 @@ type Props = {
   height: number;
   small: boolean;
   style?: CSSProperties;
+  /** Held: it leans and swings with the pointer, its angle kept here. */
+  tilt?: RefObject<number>;
   ref?: Ref<HTMLDivElement>;
 };
 
 /** The thing under the pointer: a frozen video frame or a tile image, with the "lifted" shadow. */
-export function DragGhost({ frame, thumb, width, height, small, style, ref }: Props) {
+export function DragGhost({ frame, thumb, width, height, small, style, tilt, ref }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  useSwing(body, tilt ?? null);
   useLayoutEffect(() => {
     if (frame && box.current && frame.parentNode !== box.current) box.current.appendChild(frame);
   }, [frame]);
@@ -28,7 +33,10 @@ export function DragGhost({ frame, thumb, width, height, small, style, ref }: Pr
       className={small ? `${styles.ghost} ${styles.small}` : styles.ghost}
       style={{ width, height, ...style }}
     >
-      {thumb ? <img src={thumb} alt="" draggable={false} /> : <div ref={box} className={styles.frame} />}
+      {/* Leans on its own: the outer box stays straight, so it can be measured. */}
+      <div ref={body} data-body className={styles.body}>
+        {thumb ? <img src={thumb} alt="" draggable={false} /> : <div ref={box} className={styles.frame} />}
+      </div>
     </div>
   );
 }

@@ -19,6 +19,7 @@ import { RatingPanel } from "../rating/RatingPanel";
 import { ReportButton } from "../reports/ReportButton";
 import { useUi } from "../state/ui";
 import { pulse } from "../ui/motion";
+import { PlayPause } from "../ui/PlayPause";
 import { VideoActions } from "../youtubeMusic/VideoActions";
 import { keepReplayed, skipReviewed } from "./commands";
 import { FullscreenControls } from "./FullscreenControls";
@@ -279,13 +280,7 @@ export function PlayerCard({
               className={styles.center}
               data-flash={flash ? (taps.shown ? "stay" : "go") : undefined}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {(flash ? flash.icon === "pause" : playing) ? (
-                  <path d="M8 5h3v14H8zM13 5h3v14h-3z" />
-                ) : (
-                  <path d="M8 5v14l11-7z" />
-                )}
-              </svg>
+              <PlayPause icon={flash ? flash.icon : playing ? "pause" : "play"} />
             </span>
           )}
           {taps.seek && (

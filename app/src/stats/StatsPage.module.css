@@ -102,6 +102,14 @@
     height: 100%;
     border-radius: inherit;
     background: var(--color-ink);
+    transform-origin: left;
+    animation: grow 0.8s calc(var(--row) * 0.06s) cubic-bezier(0.33, 1, 0.68, 1) both paused;
+  }
+
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
   }
 
   .thumb {
@@ -231,10 +239,30 @@
     position: absolute;
     top: 50%;
     transform: translate(-50%, -50%);
+    /* From the first tier's end of the line to the average. */
+    animation: slide 0.9s calc(var(--row) * 0.05s) var(--spring) both paused;
+  }
+
+  .section[data-seen] .bar span,
+  .section[data-seen] .at {
+    animation-play-state: running;
+  }
+
+  @keyframes slide {
+    from {
+      left: 0;
+    }
   }
 
   .more {
     margin-top: var(--space-card-pad);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar span,
+    .at {
+      animation: none;
+    }
   }
 
   @media (max-width: 860px) {

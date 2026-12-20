@@ -1,6 +1,7 @@
-import { type Ref, useImperativeHandle, useRef } from "react";
+import { type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { Theme } from "../catalog/types";
 import type { Snapshot } from "../db/db";
+import { reducedMotion } from "../ui/media";
 import styles from "./DuelView.module.css";
 import { useDuelPlayer } from "./useDuelPlayer";
 
@@ -55,10 +56,33 @@ export function DuelCard({
   });
   useImperativeHandle(controls, () => ({ toggle }), [toggle]);
 
+  // Another opening takes this place: it is dealt onto the table.
+  const card = useRef<HTMLElement>(null);
+  const dealt = useRef(theme?.id);
+  useLayoutEffect(() => {
+    if (dealt.current === theme?.id) return;
+    dealt.current = theme?.id;
+    if (reducedMotion()) return;
+    card.current?.animate?.(
+      [
+        { opacity: 0, translate: "0 -3rem", rotate: side === "left" ? "-5deg" : "5deg", scale: 1.04 },
+        { opacity: 1, offset: 0.4 },
+        { opacity: 1, translate: "0 0", rotate: "0deg", scale: 1 },
+      ],
+      { duration: 380, easing: "cubic-bezier(0.3, 1.35, 0.5, 1)" },
+    );
+  }, [theme?.id, side]);
+
   const song = theme?.song.title ?? snapshot?.song ?? "";
   const anime = theme ? (theme.anime.titleFr ?? theme.anime.title) : (snapshot?.anime ?? "");
   return (
-    <article className={styles.card} data-side={side} data-lost={(picked && picked !== side) || undefined}>
+    <article
+      ref={card}
+      className={styles.card}
+      data-side={side}
+      data-lost={(picked && picked !== side) || undefined}
+      data-won={picked === side || undefined}
+    >
       <div className={styles.screen}>
         {/* biome-ignore lint/a11y/useMediaCaption: anime openings, no captions */}
         <video ref={video} className={styles.video} playsInline preload="auto" hidden={failed || onYoutube} />

@@ -1,9 +1,38 @@
-import { useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { Link } from "react-router";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
 import styles from "./HomePage.module.css";
 import { StartDialog } from "./StartDialog";
+
+const TITLE = "Tier list Openings";
+/** The letters fall once per visit, not at every return to this page. */
+let fallen = false;
+
+/** The title, its letters falling into place one after the other (the intro's bounce). */
+function Title({ className }: { className: string | undefined }) {
+  const [falls] = useState(() => !fallen);
+  useEffect(() => {
+    fallen = true;
+  }, []);
+  let n = 0;
+  return (
+    <h1 id="home-title" className={className} aria-label={TITLE} data-falls={falls || undefined}>
+      {TITLE.split(" ").map((word) => (
+        <span key={word} className={styles.word} aria-hidden="true">
+          {[...word].map((letter) => {
+            n += 1;
+            return (
+              <span key={n} className={styles.letter} style={{ "--n": n } as CSSProperties}>
+                {letter}
+              </span>
+            );
+          })}{" "}
+        </span>
+      ))}
+    </h1>
+  );
+}
 
 export function HomePage() {
   usePageTitle(null);
@@ -13,9 +42,7 @@ export function HomePage() {
   return (
     <main className={styles.home}>
       <section className={styles.titleslide} aria-labelledby="home-title">
-        <h1 id="home-title" className={styles.title}>
-          Tier list Openings
-        </h1>
+        <Title className={styles.title} />
         <nav className={styles.menu} aria-label="Menu principal">
           <button type="button" className={buttons.primary} onClick={() => setAsking(true)}>
             Commencer la Tier list

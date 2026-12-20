@@ -18,8 +18,8 @@ import { leave, open, save } from "./commands";
 import { DuelCard, type DuelCardControls, type Side } from "./DuelCard";
 import styles from "./DuelView.module.css";
 
-/** How long the choice stays on screen (the other opening fades) before the next duel. */
-export const PICK_MS = 260;
+/** How long the choice stays on screen (the other opening is tossed aside) before the next duel. */
+export const PICK_MS = 420;
 
 type Props = {
   tier: TierDef;

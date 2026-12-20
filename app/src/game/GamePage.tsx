@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { playFinale } from "../board/finale";
 import { AddTierButton, EditTiersButton, type FocusRequest, TierEditor } from "../board/TierEditor";
 import { ensureCurrent, getCatalog } from "../db/actions";
 import { db } from "../db/db";
@@ -39,6 +40,8 @@ import { useShortcuts } from "./useShortcuts";
  */
 /** The suggested letter's pulse (Board.module.css, `verdict`) with its delay, and a little slack. */
 export const PULSE_MS = 1500;
+/** The last tile lands first. */
+const FINALE_DELAY_MS = 450;
 
 export function GamePage() {
   usePageTitle("Partie");
@@ -296,6 +299,24 @@ export function GamePage() {
     },
     tiers ?? [],
   );
+
+  // The last opening has just been ranked: the board builds itself again, once its tile has landed.
+  const hadCurrent = useRef(false);
+  const finished = live && currentId === null && !replayId && placements.length > 0;
+  useEffect(() => {
+    if (!finished) {
+      if (live && currentId !== null) hadCurrent.current = true;
+      return;
+    }
+    if (!hadCurrent.current) return;
+    hadCurrent.current = false;
+    const t = setTimeout(() => {
+      window.scrollTo?.(0, 0);
+      const board = document.querySelector("[data-board]");
+      if (board) playFinale(board);
+    }, FINALE_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [finished, live, currentId]);
 
   // Once the board is on screen, the requested edit mode brings its heading into view (once).
   useEffect(() => {

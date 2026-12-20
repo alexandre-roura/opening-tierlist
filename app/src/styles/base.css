@@ -46,6 +46,17 @@
     color: var(--color-paper);
   }
 
+  /* The play icon turns into the pause one (ui/PlayPause). */
+  [data-morph] {
+    transition: d 0.3s var(--ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-morph] {
+      transition: none;
+    }
+  }
+
   /* Changing theme (theme.ts): the new page spreads over the old one like ink. The theme button and the video are
      lifted out of the two pictures, so the one keeps moving and the other keeps playing. Clicks still go through. */
   ::view-transition {
