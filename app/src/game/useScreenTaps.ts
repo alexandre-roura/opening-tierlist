@@ -40,13 +40,15 @@ type Options = {
  */
 export function useScreenTaps({ playing, toggle, seekBy }: Options) {
   const [shown, setShown] = useState(false);
+  const [touched, setTouched] = useState(false);
   const [waking, setWaking] = useState(false);
   const [stamp, setStamp] = useState(0);
   const [seek, setSeek] = useState<SeekHint | null>(null);
 
-  /** Affiche les contrôles et relance le délai avant qu'ils s'effacent. */
-  const show = useCallback(() => {
+  /** Affiche les contrôles (`finger` : au doigt) et relance le délai avant qu'ils s'effacent. */
+  const show = useCallback((finger = false) => {
     setShown(true);
+    setTouched(finger);
     setStamp((s) => s + 1);
   }, []);
   const hide = useCallback(() => setShown(false), []);
@@ -71,7 +73,7 @@ export function useScreenTaps({ playing, toggle, seekBy }: Options) {
   }, [seek]);
 
   const wake = useCallback(() => {
-    show();
+    show(true);
     setWaking(true);
   }, [show]);
 
@@ -118,7 +120,7 @@ export function useScreenTaps({ playing, toggle, seekBy }: Options) {
         const l = live.current;
         if (l.shown) {
           l.toggle();
-          l.show();
+          l.show(true);
         } else l.wake();
         return;
       }
@@ -152,7 +154,7 @@ export function useScreenTaps({ playing, toggle, seekBy }: Options) {
     const target = e.target as Element | null;
     if (target?.closest("[data-controls], button, input, a")) {
       // A control in use: the controls stay.
-      if (live.current.shown) live.current.show();
+      if (live.current.shown) live.current.show(true);
       down.current = null;
       return;
     }
@@ -179,6 +181,8 @@ export function useScreenTaps({ playing, toggle, seekBy }: Options) {
   return {
     /** Contrôles visibles. */
     shown,
+    /** Contrôles appelés au doigt : le bouton du milieu les accompagne, là où toucher met en pause. */
+    touched: shown && touched,
     /** Contrôles qui viennent d'apparaître : visibles mais pas encore actifs. */
     waking,
     seek,

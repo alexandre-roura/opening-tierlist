@@ -150,13 +150,15 @@ export function PlayerCard({
     toggleMute();
     showVolume();
   }, [toggleMute, showVolume]);
+  /** What last pressed the screen: "mouse", "touch"… */
+  const lastPointer = useRef("");
   // Fullscreen: the controls come up on entering it and at each mouse move or key; leaving it puts them away.
   useEffect(() => {
     if (!full.active) {
       hideControls();
       return;
     }
-    showControls();
+    showControls(lastPointer.current === "touch");
     const wake = (e: Event) => {
       if ((e as PointerEvent).pointerType === "touch") return;
       showControls();
@@ -195,7 +197,6 @@ export function PlayerCard({
 
   // A click on the screen plays or pauses at once; the second one of a double-click takes it back, for fullscreen.
   // At the finger, the gestures of useScreenTaps replace the click and the double-click.
-  const lastPointer = useRef("");
   const onScreenClick = (e: MouseEvent) => {
     if (lastPointer.current === "touch") return;
     if (e.detail <= 2) toggle();
@@ -249,8 +250,8 @@ export function PlayerCard({
           />
           <div ref={youtubeRef} className={styles.youtube} hidden={!player.onYoutube} />
           {videoError && <p className={styles.unavailable}>Vidéo indisponible</p>}
-          {taps.shown && (
-            <span className={styles.center}>
+          {taps.touched && (
+            <span className={styles.center} data-center>
               <PlayPause icon={playing ? "pause" : "play"} />
             </span>
           )}

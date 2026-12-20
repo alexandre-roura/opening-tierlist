@@ -49,6 +49,17 @@ describe("useScreenTaps", () => {
     expect(r.result.current.shown).toBe(true);
   });
 
+  it("the button in the middle is for the finger: a mouse move shows the controls without it", () => {
+    const { r, tap } = setup();
+    act(() => r.result.current.show());
+    expect(r.result.current.shown).toBe(true);
+    expect(r.result.current.touched).toBe(false);
+    tap("center");
+    expect(r.result.current.touched).toBe(true);
+    act(() => r.result.current.hide());
+    expect(r.result.current.touched).toBe(false);
+  });
+
   it("controls just shown are waking: visible, not yet active", () => {
     const { r, tap, wait } = setup();
     tap("center");

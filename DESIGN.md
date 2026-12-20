@@ -457,7 +457,7 @@ Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce
 - **Stats :** les barres poussent et leurs nombres comptent (0.8s), les pastilles glissent depuis le premier tier jusqu'à leur moyenne (0.9s), chaque section quand elle arrive à l'écran.
 - **Lecture et pause :** le triangle et les deux barres se transforment l'un en l'autre (0.3s).
 - **Battement :** ce qu'on vient d'activer (Signet, À revoir, un tier dans le lecteur) bat une fois, 116 % puis 100 % (0.32s, courbe douce aux deux bouts : `--ease` sur tout le battement ferait un saut). C'est l'icône qui bat, pas son disque. Rien quand on retire, ni quand un opening arrive déjà marqué. Signet et drapeau se remplissent en fondu (0.2s).
-- **Clic sur la vidéo :** exactement comme Espace : lecture ou pause aussitôt, sans icône qui passe au centre. Le deuxième clic d'un double-clic l'annule avant de passer en plein écran.
+- **Clic sur la vidéo :** exactement comme Espace : lecture ou pause aussitôt, sans icône qui passe au centre. Le rond de lecture ou de pause au milieu de la vidéo est réservé au doigt, avec les contrôles ; en plein écran, bouger la souris ne montre que les contrôles du haut et du bas. Le deuxième clic d'un double-clic l'annule avant de passer en plein écran.
 - **Coche :** elle se dessine en apparaissant (0.3s) : « Lien copié » et les ajouts à YouTube Music.
 
 ### Pages

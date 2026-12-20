@@ -81,6 +81,11 @@ test.describe("desktop", { tag: "@desktop" }, () => {
 
     await page.getByRole("button", { name: "Plein écran", exact: true }).click();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+    // A mouse move brings the controls back, not the button in the middle (the finger's).
+    await page.mouse.move(500, 300);
+    await page.mouse.move(520, 320);
+    await expect(page.locator("[data-controls]").getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect(page.locator("[data-center]")).toHaveCount(0);
     await page.mouse.click(300, 250, { button: "right" });
     await expect(menu).toBeVisible();
     // Really on top of the fullscreen video, not only in the page under it.
