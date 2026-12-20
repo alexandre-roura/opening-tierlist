@@ -78,7 +78,7 @@ type UiState = {
   markFresh(themeId: string): void;
   setEditingTiers(on: boolean): void;
   /**
-   * Replays a ranked opening, in clip. Switching to another one keeps the first resume point. `review`: the marked
+   * Replays a ranked opening; the player starts it in the version of the settings. Switching to another one keeps the first resume point. `review`: the marked
    * openings to replay next; without it, this is a single replay.
    */
   startReplay(themeId: string, resume: Resume, review?: readonly string[]): void;
@@ -137,7 +137,6 @@ export const useUi = create<UiState>((set, get) => ({
       replay: { themeId, resume: was?.resume ?? resume },
       review: review ?? null,
       markedHere: null,
-      mode: "clip",
     });
   },
   endReplay: ({ restore = true } = {}) => {

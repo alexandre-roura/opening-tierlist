@@ -376,6 +376,7 @@ export function GamePage() {
         placements={placements}
         byId={byId}
         clipLen={settings.clipLen}
+        startMode={settings.startMode}
         controls={controls}
       />
       {editing && <AddTierButton tiers={tiers} onAdded={(id) => focusOn(id, true)} />}

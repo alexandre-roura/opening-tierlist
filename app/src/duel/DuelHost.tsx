@@ -3,6 +3,7 @@ import type { Theme } from "../catalog/types";
 import type { Placement } from "../db/db";
 import type { TierDef } from "../domain/tiers";
 import type { PlayerControls } from "../game/PlayerCard";
+import type { Mode } from "../player/clip";
 import { useUi } from "../state/ui";
 import { DuelView } from "./DuelView";
 
@@ -11,13 +12,14 @@ type Props = {
   placements: readonly Placement[];
   byId: Map<string, Theme>;
   clipLen: number;
+  startMode: Mode;
   controls: RefObject<PlayerControls | null>;
 };
 
 const close = () => useUi.setState({ duel: null });
 
 /** The duels of the tier picked in the menu, over the game; the game's player waits, paused where it was. */
-export function DuelHost({ tiers, placements, byId, clipLen, controls }: Props) {
+export function DuelHost({ tiers, placements, byId, clipLen, startMode, controls }: Props) {
   const id = useUi((s) => s.duel);
   const tier = tiers.find((t) => t.id === id);
   const on = tier !== undefined;
@@ -52,6 +54,7 @@ export function DuelHost({ tiers, placements, byId, clipLen, controls }: Props) 
       placements={placements}
       byId={byId}
       clipLen={clipLen}
+      startMode={startMode}
       volume={controls.current?.volume() ?? 1}
       onClose={close}
     />

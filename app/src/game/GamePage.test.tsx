@@ -485,6 +485,21 @@ describe("GamePage: replay a ranked opening", () => {
     }
   });
 
+  it("replays in the version of the settings, then gives the game its own back", async () => {
+    await saveSetting("startMode", "full");
+    const { container } = renderGame();
+    const { ranked } = await rankWith(container, "2", "A");
+    fireEvent.click(screen.getByRole("button", { name: "Intro" }));
+    await clickTile(container, "A", ranked);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Complet" })).toHaveAttribute("aria-pressed", "true"),
+    );
+    fireEvent.click(within(banner()).getByRole("button", { name: "Retour à la partie" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Intro" })).toHaveAttribute("aria-pressed", "true"),
+    );
+  });
+
   it("key 2 during replay moves the replayed tile to A, current untouched", async () => {
     const { container } = renderGame();
     const { ranked, current } = await replayAfterRank(container, "1", "S");

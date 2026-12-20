@@ -217,7 +217,7 @@ describe("usePlayer", () => {
     expect(video.currentTime).toBe(30);
   });
 
-  it("replayed opening still starts in clip", async () => {
+  it("a replayed opening starts in startMode too", async () => {
     useUi.setState({
       replay: {
         themeId: "a",
@@ -227,7 +227,7 @@ describe("usePlayer", () => {
     });
     setup(() => Promise.resolve(), mk("a"), { startMode: "intro" });
     await flush();
-    expect(useUi.getState().mode).toBe("clip");
+    expect(useUi.getState().mode).toBe("intro");
     useUi.setState({ replay: null });
   });
 

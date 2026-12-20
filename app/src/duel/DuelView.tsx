@@ -14,6 +14,7 @@ import {
   undoChoice,
 } from "../domain/duel";
 import type { TierDef } from "../domain/tiers";
+import type { Mode } from "../player/clip";
 import { leave, open, save } from "./commands";
 import { DuelCard, type DuelCardControls, type Side } from "./DuelCard";
 import styles from "./DuelView.module.css";
@@ -26,6 +27,7 @@ type Props = {
   placements: readonly Placement[];
   byId: Map<string, Theme>;
   clipLen: number;
+  startMode: Mode;
   volume: number;
   onClose: () => void;
 };
@@ -41,7 +43,7 @@ function freshSide(before: DuelState | null, after: DuelState): Side {
  * The duels of a tier, over the whole screen (a modal <dialog>): two openings, one choice, until the tier is in
  * order. Each choice is stored at once; the order goes to the tier at the end, or on leaving.
  */
-export function DuelView({ tier, placements, byId, clipLen, volume, onClose }: Props) {
+export function DuelView({ tier, placements, byId, clipLen, startMode, volume, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<DuelState | null>(null);
   const [active, setActive] = useState<Side>("left");
@@ -147,6 +149,7 @@ export function DuelView({ tier, placements, byId, clipLen, volume, onClose }: P
       active={active === side}
       picked={picked}
       clipLen={clipLen}
+      startMode={startMode}
       volume={volume}
       controls={side === "left" ? left : right}
       onListen={() => {
