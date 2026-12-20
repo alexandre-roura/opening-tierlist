@@ -51,11 +51,12 @@ export function pickVideo(entries: AtEntry[]): { entry: AtEntry; video: AtVideo 
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 const VIDEO_HOST = "https://v.animethemes.moe/";
 
-/** Id stable : nom du fichier sans extension ni tags (`X-OP1-NCBD1080.webm` → `X-OP1`). */
+/** Id stable : nom du fichier sans extension ni tags (`X-OP1-NCBD1080.webm` → `X-OP1`), « & » écrit « And ». */
 export function stableId(video: Pick<AtVideo, "basename" | "tags">): string {
   const base = video.basename.replace(/\.webm$/, "");
   const tags = video.tags ?? "";
-  return tags && base.endsWith(`-${tags}`) ? base.slice(0, -(tags.length + 1)) : base;
+  const id = tags && base.endsWith(`-${tags}`) ? base.slice(0, -(tags.length + 1)) : base;
+  return id.replaceAll("&", "And");
 }
 
 /**

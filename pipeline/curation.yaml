@@ -12,14 +12,20 @@ seenShare: 0.75
 # Un opening compte comme vu dès qu'un joueur a vu une saison de sa franchise (décision d'Alexandre, 2026-12-13).
 seenByFranchise: true
 
+# Nombre minimal d'openings connus de chaque joueur (franchise vue) dans une construction.
+# Règle : au moins 40 sur 150 connus de l'ami, soit 133 sur 500 (2026-12-19).
+minSeenBy: { Ami: 133 }
+
 # Plafond d'openings par franchise, en TOTAL CUMULÉ sur toutes les vagues : les OP déjà publiés d'une franchise
 # comptent dedans. Par défaut : round(defaultCap(OP de la franchise, vagues précédentes comprises) × √(taille cumulée / 200)),
 # avec defaultCap(n) = max(1, round(1.2 × √n)) ; l'échelle ne descend jamais sous 1.
-# Naruto et One Piece : 15 OP chacun visés sur 500 (décision d'Alexandre, 2026-12-13) : 8 en vague 1,
-# 12 cumulés en vague 2 (350 OP), monter à 15 en vague 3.
+# Naruto et One Piece : 15 OP chacun sur 500 (décision d'Alexandre, 2026-12-13).
 caps:
-  naruto: 12
-  one-piece: 12
+  naruto: 15
+  one-piece: 15
+  # Les OP demandés à la main ne doivent pas chasser les plus vus de leur franchise (2026-12-20).
+  jojo-s-bizarre-adventure-tv: 9
+  dragon-ball-z: 7
 
 # Nom de franchise imposé, par id AniList d'un de ses animes.
 franchises: {}
@@ -32,9 +38,39 @@ force:
   - GintamaEnchousen-OP3
   - Gintama-OP1-YorinukiGintamaSan
   - Gintama-OP1
+  # Demandés par Alexandre le 2026-12-19.
+  - DragonBallSuper-OP1
+  - DragonBallSuper-OP2
+  - JojoNoKimyouNaBouken-OP1
+  - JojoNoKimyouNaBoukenS5-OP2
+  - JojoNoKimyouNaBoukenS7Stage2And3-OP1
+  # Mushoku Tensei : seulement la saison 2.
+  - MushokuTenseiS2-OP1
+  - MushokuTenseiS2Part2-OP1
 # GuiltyCrown-OP1 : « Euterpe » sur l'épisode 1 (236 s), pas une version TV d'opening (2026-12-14).
+# Demandes d'Alexandre du 2026-12-19 : pas d'OP japonais de Pokémon (la franchise entière : l'entrée `manual`
+# passe quand même), pas de Dragon Ball Super: Beerus, Mushoku Tensei réduit à la saison 2 (les deux OP forcés).
+# AngelBeats-OP2 : même chanson que l'OP1.
+# Made in Abyss OP1 et film : musique de fond (Kevin Penkin) sur une scène, pas un opening (2026-12-20).
 exclude:
   - GuiltyCrown-OP1
+  - MadeInAbyss-OP1
+  - MadeInAbyssMovie-OP1
+  - pokemon
+  - DragonBallSuperBeerus-OP1
+  - mushoku-tensei
+  - AngelBeats-OP2
+
+# Openings absents d'AnimeThemes, écrits à la main et toujours pris : leur vidéo vient de YouTube
+# (id relu à la main, version TV). Champs : id, anilistId, title, song, artists, year, sequence, youtube.
+manual:
+  - id: Pokemon-OP1-FR
+    anilistId: 527
+    title: Pokémon
+    song: Un jour je serai le meilleur dresseur
+    artists: [Jean-Marc Anthony Kabeya]
+    year: 1999
+    youtube: 9TYUqgwelPU
 
 # Moment fort manuel, en secondes depuis le début de la vidéo.
 highlight:
@@ -46,9 +82,18 @@ highlight:
   NarutoShippuuden-OP3: 42
 
 # Vagues déjà jouées : elles sont figées, `--reset-wave` les refuse. Ajouter le numéro dès la première partie.
-# Vague 1 figée le 2026-12-14, avant la construction de la vague 2.
-frozenWaves: [1]
+# Rien de figé : personne n'a commencé à classer, les 500 sont construits d'un coup (Alexandre, 2026-12-19).
+frozenWaves: []
 
 # Ids publiés qu'on retire volontairement du catalogue, et renommages (ancien id → nouvel id).
-retire: []
+# Retirés le 2026-12-19 à la demande d'Alexandre ; les quatre premiers viennent des 200 premiers openings.
+retire:
+  - AngelBeats-OP2
+  - MushokuTensei-OP1
+  - Pokemon-OP1
+  - Pokemon-OP3
+  - DragonBallSuperBeerus-OP1
+  - MushokuTenseiS3-OP1
+  - MushokuTenseiS3-OP3
+  - PokemonDiamondAndPearl-OP1
 aliases: {}

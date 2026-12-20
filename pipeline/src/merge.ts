@@ -63,10 +63,15 @@ export function mergeCatalog(input: MergeInput): { catalog: Catalog; diff: Merge
   const prevById = new Map(prevCurrent.map((t) => [t.id, t]));
   const themes = built.map((t) => {
     const prev = prevById.get(t.id);
-    if (prev?.highlight.source === "manual" && t.highlight.source !== "manual") {
-      return { ...t, highlight: prev.highlight };
-    }
-    return t;
+    if (!prev) return t;
+    const keepHighlight = prev.highlight.source === "manual" && t.highlight.source !== "manual";
+    // `youtube-full` remplit ce champ à part : la reconstruction ne le connaît pas.
+    const youtubeFull = t.video.youtubeFull ?? prev.video.youtubeFull;
+    return {
+      ...t,
+      video: { ...t.video, ...(youtubeFull ? { youtubeFull } : {}) },
+      highlight: keepHighlight ? prev.highlight : t.highlight,
+    };
   });
 
   const diff: MergeDiff = { added: [], removed: [], changed: [], kept: [] };

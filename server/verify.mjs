@@ -26,6 +26,8 @@ const hash = (path) =>
 const rows = [];
 const problems = [];
 const byHash = new Map();
+/** Deux fichiers de tailles différentes ne sont pas identiques : seules les tailles en double sont lues en entier. */
+const bySize = new Map();
 const bySource = new Map();
 
 for (const t of catalog.themes) {
@@ -81,14 +83,19 @@ for (const t of catalog.themes) {
       problems.push(`${t.id} : erreurs au décodage (${stderr.trim().split("\n")[0]})`);
     }
   }
-  const h = await hash(path);
-  byHash.set(h, [...(byHash.get(h) ?? []), t.id]);
+  bySize.set(row.size, [...(bySize.get(row.size) ?? []), t.id]);
   const src = sources[t.id];
   if (src) bySource.set(src, [...(bySource.get(src) ?? []), t.id]);
   if (src?.startsWith("youtube:")) row.notes.push(`YouTube ${src.slice(8)}`);
   else if (src && p?.source && src !== p.source) row.notes.push("source différente du plan");
 }
 
+for (const ids of bySize.values())
+  if (ids.length > 1)
+    for (const id of ids) {
+      const h = await hash(`${MEDIA_DIR}/${id}.webm`);
+      byHash.set(h, [...(byHash.get(h) ?? []), id]);
+    }
 for (const ids of byHash.values()) if (ids.length > 1) problems.push(`Doublon (même contenu) : ${ids.join(", ")}`);
 for (const [src, ids] of bySource) if (ids.length > 1) problems.push(`Doublon (même source ${src}) : ${ids.join(", ")}`);
 for (const f of files) problems.push(`Fichier en trop, hors catalogue : ${f}`);

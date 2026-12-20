@@ -7,18 +7,9 @@
 #   anilist ids AniList vus, écrits à la main
 #   malIds  ids MyAnimeList vus, écrits à la main
 #
-# Ajouter la liste MAL de l'ami (tant que la dernière vague n'est pas jouée, ex. vague 2) :
-#   1. ici, sous « name: Ami », écrire « mal: <pseudo> » (liste MAL publique) ;
-#   2. cd pipeline && npm run build-catalog -- --wave 2 --size 150 --reset-wave --no-thumbs --dry-run, relire
-#      .cache/wave-2-dry-run.md, puis la même commande sans --dry-run (la sélection de la vague est refaite) ;
-#   3. node server/plan.mjs, node server/download.mjs, node server/youtube.mjs (relire l'essai --dry), node server/verify.mjs ;
-#   4. npm run build-catalog -- --wave 2 --size 150 --thumbs-from D:/OpeningTierlist/media (vignettes) ;
-#   5. tests, commit, push, node server/release.mjs.
-# Les vagues figées (frozenWaves) ne sont pas reconstruites : leur seenBy ne prend pas l'ami en compte.
+# Après un changement ici : refaire le catalogue (pipeline/README.md), tant que personne n'a commencé à classer.
 players:
   - name: Alex
     mal: yokhinta
   - name: Ami
-    # Liste pas encore fournie : ajouter « mal: <pseudo> » ici (voir la marche à suivre en tête du fichier).
-    anilist: []
-    malIds: []
+    mal: Tank_le_maudit

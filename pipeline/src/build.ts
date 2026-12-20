@@ -75,6 +75,8 @@ export type BuildResult = {
     views?: number;
     score: number;
     picked: boolean;
+    /** Joueurs qui connaissent la franchise (ou l'anime, selon seenByFranchise). */
+    seenBy: string[];
   }>;
 };
 
@@ -510,6 +512,7 @@ export async function buildWave(
     ...(c.raw.youtubeViews !== undefined ? { views: c.raw.youtubeViews } : {}),
     score: Math.round(c.score * 10_000) / 10_000,
     picked: pickedIds.has(c.theme.id),
+    seenBy: c.seenBy,
   }));
   return {
     catalog,

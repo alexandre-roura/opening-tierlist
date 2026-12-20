@@ -98,6 +98,13 @@ describe("mergeCatalog", () => {
     expect(diff.changed).toEqual(["A-OP1"]);
   });
 
+  it("keeps the full song already found for a rebuilt opening", () => {
+    const url = "https://v.animethemes.moe/A-OP1.webm";
+    const prev = catalog([theme("A-OP1", 1, { video: { url, youtubeFull: "abcdefghijk" } })]);
+    const { catalog: out } = mergeCatalog({ ...base, previous: prev, wave: 1, built: [theme("A-OP1", 1)] });
+    expect(out.themes[0]?.video).toEqual({ url, youtubeFull: "abcdefghijk" });
+  });
+
   it("sorts themes by wave then id", () => {
     const { catalog: out } = mergeCatalog({
       ...base,

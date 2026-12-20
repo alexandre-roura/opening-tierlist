@@ -1,11 +1,15 @@
 # Passation
 
-Mis à jour le 2026-12-14.
+Mis à jour le 2026-12-20.
 
 ## État
 
+- **Branche `catalogue-500`** (2026-12-20, poussée, ni fusionnée ni déployée ; l'app en ligne a toujours les 350 openings) : 500 openings construits d'un coup, plus aucune vague dans l'app, liste MAL de l'ami, retouches d'Alexandre. Rapport `catalog/reports/wave-1.md`. Personne n'avait rien classé, le gel de l'ancienne vague 1 est levé.
+- Ids retirés par rapport à l'app en ligne : AngelBeats-OP2, MushokuTensei-OP1, Pokemon-OP1, Pokemon-OP3, DragonBallSuperBeerus-OP1, MushokuTenseiS3-OP1, MushokuTenseiS3-OP3, PokemonDiamondAndPearl-OP1. Leurs vidéos restent dans `D:/OpeningTierlist/media` tant que l'app en ligne les sert (`verify.mjs` les dit « en trop », c'est voulu).
+- `video.url` est devenu facultatif dans le catalogue : `Pokemon-OP1-FR` n'a qu'une vidéo YouTube (`manual` dans `curation.yaml`).
 - App en ligne sur GitHub Pages (dépôt public `alexandre-roura/opening-tierlist`) et sur le PC Windows d'Alexandre via Tailscale Funnel (`https://desktop-knv16qc.tailb4162d.ts.net/opening-tierlist/`). Les vidéos viennent d'abord du miroir du PC (`/media/<id>.webm`), puis d'AnimeThemes, puis de YouTube.
 - **Vague 1 refaite** le 2026-12-13 : toutes les saisons d'une franchise comparées, places données aux OP les plus vus, vu par franchise, 5 Gintama forcés. 200 OP, rapport `catalog/reports/wave-1.md`. Pas encore jouée.
+- Miroir (2026-12-20) : 500/500 vidéos, 370 en 1080p, 130 en dessous (liste dans `media/verify-report.md`), aucun doublon.
 - Miroir : 200/200 fichiers dans `D:/OpeningTierlist/media`, 1080p quand AnimeThemes l'a ; pour les récents sans 1080p, version YouTube 1080p de même durée (`server/youtube.mjs`, choix relus à la main, `--skip=` pour refuser un choix).
 - Vignettes : tirées des vidéos du miroir (image la plus représentative des 8 s du moment fort), `catalog/thumbs/`, par le pipeline (`--thumbs-from D:/OpeningTierlist/media`).
 - **Vague 2** le 2026-12-14 : 150 OP (350 au total), vague 1 figée (`frozenWaves: [1]`, octets inchangés, vignettes et vidéos comprises). Plafonds de franchise cumulés sur les vagues, une même chanson jamais reprise dans sa franchise. 75 % de franchises vues. Rapport `catalog/reports/wave-2.md`. Miroir 350/350. Pas encore jouée.
@@ -14,12 +18,15 @@ Mis à jour le 2026-12-14.
 
 ## Prochaines étapes
 
+Pour la branche `catalogue-500` :
+1. Alexandre tranche : échanges proposés par l'audit (`opening-tierlist-audit-500.md`, à côté du dépôt), openings de films gardés ou non, règle des 133 openings connus de l'ami, vidéo du générique français de Pokémon à écouter (`9TYUqgwelPU`, jamais vérifiée à l'oreille).
+2. Après son accord : fusionner dans `main` (cela déploie Pages), `node server/release.mjs`, puis déplacer les huit vidéos retirées vers `D:/OpeningTierlist/hors-catalogue/`. Les branches `idees/*` gardent un filtre « Vague » dans `ListPage.tsx` et `filter.ts` : l'enlever à leur fusion.
+
+Avant cela :
 0. YouTube Music v2 (2026-12-14, maquettes 1, 2, 3, 6A, 7, 8 validées par Alexandre ; 4 et 5 sans avis, faites) : page Musique, aperçu, signets, popup playlists depuis le lecteur, versions 1 min 30 / complète (183 openings sur 350 ont leur chanson complète, les autres gardent 1 min 30). À tester par Alexandre ; maquettes : https://claude.ai/artifact/E4KyDaXQsQCRM9ebeQ9kt9.
 
 1. Faire confirmer par Alexandre les choix de la notation : notes de 1 à 5, égalité vers le meilleur tier, « Tout effacer » garde les notes.
 3. Idées de `docs/audits/2026-12-13-idees.md` : **aucune validée** par Alexandre, ne rien implémenter sans son accord.
-4. Liste MAL de l'ami : marche à suivre en tête de `pipeline/seen.yaml` (`mal: <pseudo>` sous Ami, `--reset-wave` de la vague 2 tant qu'elle n'est pas jouée, scripts `server/`, puis `--thumbs-from`). La vague 1 étant figée, son `seenBy` ne comptera pas l'ami (l'écran Liste filtre dessus) ; solution proposée, pas faite : une option `--refresh-seen` qui ne réécrit que `seenBy` des vagues figées (ids et sélection intacts), à valider par Alexandre puisqu'elle change des octets de la vague 1.
-5. Vague 3 (150 OP, 500 au total) : `frozenWaves: [1, 2]`, monter `caps` naruto et one-piece à 15, puis la marche de `pipeline/README.md`. Relire l'essai `server/youtube.mjs --dry` ET les fichiers téléchargés (le vrai passage peut choisir une autre vidéo que l'essai) ; passer `--skip=` avec tous les refus déjà faits (voir memory.md).
 
 ## À faire plus tard
 

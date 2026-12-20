@@ -6,7 +6,7 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 
 - Joueurs : Alex (Alexandre) et son ami (« Ami » dans le catalogue). Noms affichés : `Alex`, `Ami`.
 - Pseudo MyAnimeList d'Alexandre : **yokhinta** (donné le 2026-12-13). Sa liste est publique.
-- La liste « vu » de l'ami n'est pas encore fournie (2026-12-13) : `pipeline/seen.yaml` la laisse vide.
+- Pseudo MyAnimeList de l'ami : **Tank_le_maudit** (donné le 2026-12-19, liste publique, 140 animes vus).
 - GitHub : uniquement le compte `alexandre-roura`, jamais `alexandre-roura-Vtr`. Dépôt `alexandre-roura/opening-tierlist`, public, site GitHub Pages `https://alexandre-roura.github.io/opening-tierlist/`.
 
 ## Décisions d'Alexandre
@@ -33,7 +33,16 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Lecteur au doigt (2026-12-14, demandé par Alexandre) : comme YouTube, un toucher sur la vidéo affiche les contrôles sans mettre en pause (bouton central lecture/pause, plein écran), un toucher au centre quand ils sont là met en pause ou relance, un toucher sur un côté les cache, un double toucher sur un côté recule ou avance de 5 s (chaque toucher de plus ajoute 5 s). La souris garde clic = pause et double-clic = plein écran. Les contrôles juste apparus ignorent les touchers pendant 0,4 s (pas de classement par accident en plein écran).
 - 2026-12-14 : le toast se ferme d'un glissement sur le côté (au-delà de 60 px) ; plein écran sobre : lecture/pause, passer/retour et quitter en icônes, sans cadres, aucune fonction retirée.
 
+- Plus de vagues (2026-12-19, Alexandre) : « les vagues c'était pour le développement, il n'y a pas besoin de vague dans la vraie app ». Un seul catalogue de 500, construit d'un coup (vague 1 du pipeline), aucune trace dans l'app. Rien n'avait été classé : le gel de l'ancienne vague 1 est levé.
+- Retouches du 2026-12-19 (Alexandre, dans `curation.yaml`) : Pokémon réduit au générique français de 1999, Dragon Ball Super OP1 et OP2 à la place du film Beerus, JoJo OP1, Golden Wind OP2 et Steel Ball Run OP1 ajoutés, Mushoku Tensei réduit aux deux OP de la saison 2, un seul Angel Beats!.
+- Choix par défaut, pas confirmés par Alexandre (2026-12-19) : au moins 40 openings sur 150 connus de l'ami (133 sur 500), openings de films gardés.
+
 ## Constats techniques
+
+- Angles morts de la sélection (2026-12-20) : les 600 animes les plus populaires d'AniList laissent de côté les vieux classiques (Sailor Moon, Slam Dunk, Digimon) ; `pickVideo` écarte les openings marqués `nsfw` chez AnimeThemes (Kill la Kill, GTO, City Hunter, Elfen Lied) ; le plafond par franchise coupe parfois le plus connu (Guren no Yumiya). Rien n'est changé : Alexandre décide des échanges (`opening-tierlist-audit-500.md`, hors dépôt).
+- Les openings forcés (`force`) comptent dans le plafond de leur franchise et peuvent en chasser les plus vus : monter `caps` en même temps (JoJo 9, Dragon Ball 7).
+- Un opening écrit à la main peut n'exister en 1080p qu'en H.264 (Pokémon français) : `server/youtube.mjs` le réencode en VP9. Ne pas lancer les tests de l'app pendant des téléchargements : vitest perd des fichiers de test faute de processus (« Failed to start forks worker »).
+- AnimeThemes a des noms de fichier avec « & » (`JojoNoKimyouNaBoukenS7Stage2&3-OP1`) : l'id écrit « And ».
 
 - Liste MAL : `https://myanimelist.net/animelist/<pseudo>/load.json?status=7&offset=N` répond sans clé, 300 entrées par page. Statuts : 1 en cours, 2 terminé, 3 en pause, 4 abandonné, 6 prévu. « Vu » = 1, 2, 3, 4. (2026-12-13 : 291 entrées pour yokhinta.)
 - Jikan (`api.jikan.moe`) ne répondait pas le 2026-12-13 ; son endpoint de liste utilisateur n'est de toute façon plus fiable. Il sert seulement de repli.
@@ -62,5 +71,5 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Vague 2 (2026-12-14, Alexandre : « go pour la vague 2 », la liste de l'ami viendra ensuite) : 150 OP, 500 visés en 3 vagues (200, 150, 150). Plafonds par franchise cumulés sur les vagues ; Naruto et One Piece 12 cumulés en vague 2, 15 en vague 3.
 - AnimeThemes ne renvoie pas toujours les mêmes fichiers (2026-12-14 : `MobPsycho100-OP1-BD1080` absent de la réponse) : `server/plan.mjs` garde le fichier déjà téléchargé d'un opening.
 - AnimeThemes numérote parfois comme OP une scène d'épisode : `GuiltyCrown-OP1` (« Euterpe », 236 s) exclu. Les doublons de chanson (OP1 / OP1-TV, S1 / S2, Pokémon OP1 / OP4) sont écartés par le pipeline.
-- `server/youtube.mjs` : le vrai passage refait la recherche et peut choisir une autre vidéo que l'essai `--dry` (Mashle-OP1 : OP de la saison 2 au lieu de Knock Out). Relire aussi les lignes `+` du vrai passage. Refus à repasser en `--skip=` : Ajin-OP1, Bleach-OP1, FairyTail2014-OP2, JibakuShounenHanakoKun-OP1, KamiNoTouS2-OP1, MagiKingdomOfMagic-OP1, SpyXFamilyS2-OP1, WindBreakerS2-OP1 (les choix `done` de `youtube-choices.json` ne sont plus refaits). Vidéos écartées gardées dans `D:/OpeningTierlist/hors-catalogue/`.
+- `server/youtube.mjs` : depuis le 2026-12-20, le vrai passage télécharge exactement ce que l'essai `--dry` a choisi (candidats gardés dans `youtube-choices.json` ; effacer l'entrée pour refaire la recherche). L'essai prend souvent l'opening 1 de la saison 1 pour une saison suivante : relire chaque ligne. Refus à repasser en `--skip=` : Ajin-OP1, Bleach-OP1, FairyTail2014-OP2, JibakuShounenHanakoKun-OP1, KamiNoTouS2-OP1, MagiKingdomOfMagic-OP1, SpyXFamilyS2-OP1, WindBreakerS2-OP1, AoNoExorcistS5-OP1, BokuyabaS2-OP1, BungouStrayDogsS4-OP1, Danganronpa3ZetsubouHen-OP1, GoblinSlayerS2-OP1, Kingdom-OP1, OnePunchManS3-OP1 (les choix `done` de `youtube-choices.json` ne sont plus refaits). Vidéos écartées gardées dans `D:/OpeningTierlist/hors-catalogue/`.
 - Le ffmpeg du PC Windows a libwebp (pas de cwebp) : les vignettes du miroir sont encodées directement en webp.

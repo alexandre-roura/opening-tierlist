@@ -200,3 +200,11 @@ describe("alternatesFor", () => {
     ]);
   });
 });
+
+describe("stableId with special characters", () => {
+  it("writes & as And so the id stays a safe file name", () => {
+    expect(stableId({ basename: "JojoNoKimyouNaBoukenS7Stage2&3-OP1.webm" })).toBe(
+      "JojoNoKimyouNaBoukenS7Stage2And3-OP1",
+    );
+  });
+});

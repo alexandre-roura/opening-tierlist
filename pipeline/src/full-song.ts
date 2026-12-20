@@ -29,6 +29,20 @@ const REJECTED = new Set([
   "LmstuaX16EQ", // FateStayNight-OP1, réenregistrement 2010
   "Jy-LcbmZXTE", // Nisemonogatari-OP3, mélange avec Journey
   "UC0jfELPdcI", // OnePiece-OP22, source peu sûre
+  "zg6O1N3zUYU", // AshitaNoJoe-OP1, extrait d'épisode
+  "cWH0Ds-OucY", // BakumanS2-OP1, mix R&B
+  "5k1LhZvXID4", // BrandNewAnimal-OP1, remix
+  "udrQIJ7wLN0", // DGrayMan-OP3, reprise Vocaloid
+  "yilHoGAXVtk", // DragonBallSuper-OP2, voix modifiée
+  "SE3iKAepbrE", // DumbbellNanKiloMoteru-OP1, reprise
+  "H2uIJ7lbUpc", // GakuenToshiAsteriskS2-OP1, concert
+  "ET0bpD203n4", // GoldenTime-OP1, c'est l'ending 1
+  "XvGjrJuwmLM", // GoldenTime-OP2, partie d'osu!
+  "9aBiHYT_8UI", // KimiNiTodoke-OP1, chanson du film
+  "8Eg6AAcSisc", // Nanbaka-OP1, réarrangement
+  "s__lSnySZEI", // AshitaNoJoe-OP1, animation du manga
+  "ah6n3CZBx_8", // BrandNewAnimal-OP1, reprise
+  "u0uv20p4Ju4", // GakuenToshiAsteriskS2-OP1, version bilingue
 ]);
 
 const words = (text: string) =>

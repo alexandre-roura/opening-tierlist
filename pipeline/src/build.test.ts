@@ -83,6 +83,7 @@ describe("buildWave", () => {
     expect(alpha?.popularity.youtubeViews).toBe(1e8);
     expect(alpha?.anime.malId).toBe(11);
     expect(res.sources["MyAnimeList (membres)"]).toMatch(/repli/);
+    expect(res.audit.find((a) => a.id === "Beta-OP1")).toMatchObject({ picked: true, seenBy: ["Alex"] });
   });
 
   it("keeps published ids of the wave being rebuilt", async () => {

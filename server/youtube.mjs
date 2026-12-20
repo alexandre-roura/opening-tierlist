@@ -1,6 +1,8 @@
 // Pour les openings sans 1080p chez AnimeThemes : cherche sur YouTube une version 1080p de même durée
 // (version TV, à ±5 s du fichier AnimeThemes), et la télécharge en webm (VP9 + Opus) à la place.
 // Le fichier AnimeThemes plus petit est gardé dans <MEDIA_DIR>/../animethemes-sous-1080p/.
+// L'essai note ses choix dans youtube-choices.json : le vrai passage télécharge exactement ce qui a été relu, et un
+// essai interrompu reprend où il en était.
 // Usage : node server/youtube.mjs [--dry] [--skip=Id1,Id2]   (--dry : choisit sans télécharger)
 import { execFile } from "node:child_process";
 import { copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
@@ -56,6 +58,13 @@ async function search(q, n = 8) {
   }
 }
 
+/** Applique `fn` à chaque élément, `size` à la fois, dans l'ordre. */
+async function inBatches(items, size, fn) {
+  const out = [];
+  for (let k = 0; k < items.length; k += size) out.push(...(await Promise.all(items.slice(k, k + size).map(fn))));
+  return out;
+}
+
 const NICE = /creditless|textless|non.?credit|ノンクレジット|\bNC\b|clean|official|公式/i;
 const BAD =
   /\bfull\b|lyrics|cover|piano|amv|reaction|nightcore|8.?bit|remix|instrumental|karaoke|歌ってみた|60\s?fps|upscal|ai\s?remaster|interpolat|english|\bdub|doblaje|\bsub\b|subs?\s*(?:español|espanol|eng|fr|pt|indo)|subtitulad|legendad|vostfr|music\s*video|\bmv\b|fan.?made|edit\b|concept/i;
@@ -89,6 +98,23 @@ async function fetchWebm(id, youtube, min) {
   return `${tmp}.webm`;
 }
 
+/** Opening écrit à la main : la meilleure image jusqu'à 1080p, réencodée en VP9 quand YouTube ne l'a qu'en H.264. */
+async function fetchManual(id, youtube) {
+  const tmp = join(WORK, `${id}.yt`);
+  await run(
+    "yt-dlp",
+    [...YT, "-f", "bv*[height<=1080]+ba[acodec=opus]", "-S", "res,vcodec:vp9", "--merge-output-format", "mkv",
+      "-o", `${tmp}.%(ext)s`, "--", `https://www.youtube.com/watch?v=${youtube}`],
+    { maxBuffer: 1 << 26 },
+  );
+  const { stdout } = await run("ffprobe", [
+    "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", `${tmp}.mkv`,
+  ]);
+  const video = stdout.trim() === "vp9" ? ["-c:v", "copy"] : ["-c:v", "libvpx-vp9", "-crf", "28", "-b:v", "0", "-row-mt", "1", "-cpu-used", "3"];
+  await run("ffmpeg", ["-v", "error", "-y", "-i", `${tmp}.mkv`, ...video, "-c:a", "copy", `${tmp}.webm`], { maxBuffer: 1 << 26 });
+  return `${tmp}.webm`;
+}
+
 async function cleanWork(id) {
   for (const f of await readdir(WORK).catch(() => []))
     if (f.startsWith(`${id}.yt`)) await rm(join(WORK, f), { force: true }).catch(() => {});
@@ -110,7 +136,7 @@ for (const p of plan.filter((p) => p.youtube)) {
     continue;
   }
   try {
-    await rename(await fetchWebm(p.id, p.youtube, 1), local);
+    await rename(await fetchManual(p.id, p.youtube), local);
     sources[p.id] = `youtube:${p.youtube}`;
     await writeJson(sourcesPath, sources);
     console.log(`+ ${p.id} : YouTube ${p.youtube} (curation.yaml)`);
@@ -143,14 +169,17 @@ for (const p of low) {
     continue;
   }
   const kind = t.kind === "ED" ? "ending" : "opening";
-  const ids = new Set([
+  const reviewed = choices[p.id]?.candidates;
+  const ids = reviewed ? new Set() : new Set([
     ...(t.video.youtube ? [t.video.youtube] : []),
     ...(await search(`${t.anime.title} ${kind} ${t.sequence ?? 1} creditless 1080p`)),
     ...(await search(`${t.anime.title} ${kind} ${t.sequence ?? 1} ${t.song.title}`)),
   ]);
-  const ok = [];
-  for (const id of ids) {
-    const i = await info(id);
+  const ok = reviewed ? [...reviewed] : [];
+  const infos = await inBatches([...ids], 4, info);
+  const unread = infos.filter((i) => i === null).length;
+  if (unread) console.log(`  ${p.id} : ${unread} vidéos sur ${ids.size} illisibles`);
+  for (const i of infos) {
     if (!i?.vp9 || !sameDuration(i.duration, ref, TOLERANCE) || BAD.test(i.title)) continue;
     if (!relevant(t, i.title)) continue;
     ok.push(i);
