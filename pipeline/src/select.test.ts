@@ -198,19 +198,19 @@ describe("same song twice", () => {
 });
 
 describe("minSeenBy", () => {
-  const ami = (franchise: string, score: number) => ({ ...cand(franchise, score), seenBy: ["Ami"] });
+  const ami = (franchise: string, score: number) => ({ ...cand(franchise, score), seenBy: ["Yanik"] });
   const pool = [
     ...[0.9, 0.8, 0.7, 0.6].map((s, i) => cand(`alex${i}`, s, true)),
     ...[0.3, 0.2, 0.1].map((s, i) => ami(`ami${i}`, s)),
   ];
 
   it("takes the best openings a player knows until the minimum is reached", () => {
-    const { picked } = selectThemes(pool, { ...base, size: 4, seenShare: 1, minSeenBy: { Ami: 2 } });
+    const { picked } = selectThemes(pool, { ...base, size: 4, seenShare: 1, minSeenBy: { Yanik: 2 } });
     expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "alex1", "ami0", "ami1"]);
   });
 
   it("changes nothing when the minimum is already met", () => {
-    const { picked } = selectThemes(pool, { ...base, size: 5, seenShare: 1, minSeenBy: { Ami: 1 } });
+    const { picked } = selectThemes(pool, { ...base, size: 5, seenShare: 1, minSeenBy: { Yanik: 1 } });
     expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "alex1", "alex2", "alex3", "ami0"]);
   });
 
@@ -222,7 +222,7 @@ describe("minSeenBy", () => {
       seenShare: 1,
       caps: { x: 1 },
       force: [known[2]?.theme.id as string],
-      minSeenBy: { Ami: 2 },
+      minSeenBy: { Yanik: 2 },
     });
     expect(picked.map((c) => c.franchise).sort()).toEqual(["alex0", "ami0", "x"]);
   });
@@ -258,7 +258,7 @@ describe("seasons nobody has seen", () => {
   it("leaves seen seasons, unseen franchises and forced openings alone", () => {
     const pool = [
       season("Seen-OP1", 1e6, ["Alex"], ["Alex"]),
-      season("Friend-OP1", 1e6, ["Alex", "Ami"], ["Ami"]),
+      season("Friend-OP1", 1e6, ["Alex", "Yanik"], ["Yanik"]),
       season("Unknown-OP1", 1e6, [], []),
       season("Forced-OP1", 1e6, ["Alex"], []),
     ];

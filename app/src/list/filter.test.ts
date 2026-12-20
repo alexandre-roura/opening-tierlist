@@ -31,7 +31,7 @@ const themes = [
     year: 2006,
     anime: { title: "Gintama", franchise: "gintama" },
     song: { title: "Pray", artists: ["Tommy heavenly6"] },
-    seenBy: ["Alex", "Ami"],
+    seenBy: ["Alex", "Yanik"],
     popularity: { anilist: 1, score: 0.7 },
   }),
   mk("Frieren-OP1", {
@@ -86,7 +86,7 @@ describe("filterThemes", () => {
     expect(ids({ status: "ranked" })).toEqual(["Gintama-OP1"]);
     expect(ids({ status: "skipped" })).toEqual(["Naruto-OP1"]);
     expect(ids({ tier: "S" })).toEqual(["Gintama-OP1"]);
-    expect(ids({ seen: "Ami" })).toEqual(["Gintama-OP1"]);
+    expect(ids({ seen: "Yanik" })).toEqual(["Gintama-OP1"]);
     expect(ids({ seen: "none" })).toEqual(["Frieren-OP1"]);
     expect(ids({ decade: 2000 })).toEqual(["Naruto-OP1", "Gintama-OP1"]);
   });

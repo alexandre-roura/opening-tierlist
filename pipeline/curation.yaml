@@ -17,7 +17,7 @@ seenByFranchise: true
 # Nombre minimal d'openings connus de chaque joueur (franchise vue) dans une construction.
 # Règle : au moins 40 sur 150 connus de l'ami, soit 133 sur 500 (2026-12-19). 136 depuis le 2026-12-20, pour que les
 # classiques ajoutés ne fassent sortir aucun opening d'un anime vu par l'ami.
-minSeenBy: { Ami: 136 }
+minSeenBy: { Yanik: 136 }
 
 # Saison que ni Alex ni l'ami n'a vue, dans une franchise vue : son opening n'entre qu'à partir de ce nombre de vues
 # YouTube, nettement au-dessus de la médiane des 500, environ 11 M (Alexandre, 2026-12-20). 0 : pas de règle.

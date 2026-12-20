@@ -50,10 +50,10 @@ describe("mergeCatalog", () => {
       wave: 2,
       built: [theme("C-OP1", 2)],
       retire: ["A-OP1"],
-      seenBy: (t) => (t.id === "B-OP1" ? ["Alex", "Ami"] : []),
+      seenBy: (t) => (t.id === "B-OP1" ? ["Alex", "Yanik"] : []),
     });
     expect(out.themes.map((t) => [t.id, t.seenBy])).toEqual([
-      ["B-OP1", ["Alex", "Ami"]],
+      ["B-OP1", ["Alex", "Yanik"]],
       ["D-OP1", undefined],
       ["C-OP1", undefined],
     ]);

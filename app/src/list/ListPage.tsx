@@ -21,7 +21,7 @@ import { ListPlayer } from "./ListPlayer";
 import { ListRow } from "./ListRow";
 import { useListView } from "./useListView";
 
-const PLAYERS = ["Alex", "Ami"];
+const PLAYERS = ["Alex", "Yanik"];
 type Options<K extends keyof Filters> = readonly { value: Filters[K] & string; label: string }[];
 const ALL = { value: "all", label: "Tous" } as const;
 const ALL_F = { value: "all", label: "Toutes" } as const;

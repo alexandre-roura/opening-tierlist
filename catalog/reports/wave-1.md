@@ -19,11 +19,11 @@ Généré le 2026-12-20T15:34:34Z.
 - Vus par au moins un joueur : 309 (60 %)
 - Franchise vue par au moins un joueur (critère de sélection) : 336 (66 %)
 - Vus par Alex : 257
-- Vus par Ami : 124
+- Vus par Yanik : 124
 - Animes distincts : 396 (vus 208, non vus 188)
 - Franchises distinctes : 271 (vues 122, non vues 161)
 - Total vu par Alex (toutes ses listes) : 225 animes, 129 franchises
-- Total vu par Ami (toutes ses listes) : 140 animes, 63 franchises
+- Total vu par Yanik (toutes ses listes) : 140 animes, 63 franchises
 - Avec vues YouTube : 506
 - Vignettes en repli (couverture) : 0
 
@@ -149,30 +149,30 @@ Généré le 2026-12-20T15:34:34Z.
 | # | Id | Anime | Chanson | Vues YouTube | Pop. AniList | Score | Vu par |
 |---|---|---|---|---|---|---|---|
 | 1 | EnenNoShouboutai-OP1 | Enen no Shouboutai | Inferno | 378 798 344 | 499 574 | 0.960 | Alex |
-| 2 | BokuNoHeroAcademiaS2-OP1 | Boku no Hero Academia 2nd Season | Peace Sign | 347 354 123 | 672 109 | 0.956 | Alex, Ami |
+| 2 | BokuNoHeroAcademiaS2-OP1 | Boku no Hero Academia 2nd Season | Peace Sign | 347 354 123 | 672 109 | 0.956 | Alex, Yanik |
 | 3 | MashleS2-OP1 | Mashle 2nd Season | Bling-Bang-Bang-Born | 546 968 429 | 192 411 | 0.955 |  |
-| 4 | ChainsawMan-OP1 | Chainsaw Man | KICK BACK | 183 556 549 | 664 068 | 0.940 | Alex, Ami |
-| 5 | ShingekiNoKyojinS2-OP1 | Shingeki no Kyojin Season 2 | Shinzou wo Sasageyo! | 214 885 733 | 757 183 | 0.937 | Alex, Ami |
-| 6 | KimetsuNoYaiba-OP1 | Kimetsu no Yaiba | Gurenge | 172 164 380 | 1 025 966 | 0.928 | Alex, Ami |
+| 4 | ChainsawMan-OP1 | Chainsaw Man | KICK BACK | 183 556 549 | 664 068 | 0.940 | Alex, Yanik |
+| 5 | ShingekiNoKyojinS2-OP1 | Shingeki no Kyojin Season 2 | Shinzou wo Sasageyo! | 214 885 733 | 757 183 | 0.937 | Alex, Yanik |
+| 6 | KimetsuNoYaiba-OP1 | Kimetsu no Yaiba | Gurenge | 172 164 380 | 1 025 966 | 0.928 | Alex, Yanik |
 | 7 | NoragamiAragoto-OP1 | Noragami Aragoto | Kyouran Hey Kids!! | 219 189 414 | 317 350 | 0.926 |  |
-| 8 | JujutsuKaisenS2-OP2 | Jujutsu Kaisen 2nd Season | SPECIALZ | 212 958 475 | 516 109 | 0.919 | Alex, Ami |
+| 8 | JujutsuKaisenS2-OP2 | Jujutsu Kaisen 2nd Season | SPECIALZ | 212 958 475 | 516 109 | 0.919 | Alex, Yanik |
 | 9 | SwordArtOnline-OP1 | Sword Art Online | crossing field | 134 125 519 | 741 221 | 0.915 | Alex |
 | 10 | TokyoRevengers-OP1 | Tokyo Revengers | Cry Baby | 190 516 976 | 459 956 | 0.908 |  |
-| 11 | Dandadan-OP1 | Dandadan | Otonoke | 110 066 134 | 407 154 | 0.906 | Alex, Ami |
+| 11 | Dandadan-OP1 | Dandadan | Otonoke | 110 066 134 | 407 154 | 0.906 | Alex, Yanik |
 | 12 | KimetsuNoYaibaKatanakajiNoSatoHen-OP1 | Kimetsu no Yaiba: Katanakaji no Sato-hen | Kizuna no Kiseki | 158 577 404 | 389 350 | 0.904 | Alex |
 | 13 | NarutoShippuuden-OP16 | Naruto: Shippuuden | Silhouette | 371 141 288 | 630 520 | 0.903 | Alex |
-| 14 | TokyoGhoul-OP1 | Tokyo Ghoul | unravel | 108 509 462 | 763 292 | 0.902 | Alex, Ami |
+| 14 | TokyoGhoul-OP1 | Tokyo Ghoul | unravel | 108 509 462 | 763 292 | 0.902 | Alex, Yanik |
 | 15 | OshiNoKo-OP1 | [Oshi no Ko] | Idol | 100 731 171 | 343 215 | 0.901 |  |
-| 16 | SpyXFamily-OP1 | Spy x Family | Mixed Nuts | 151 911 153 | 591 314 | 0.899 | Ami |
-| 17 | ChainsawManRezeHen-OP1 | Chainsaw Man: Reze-hen | IRIS OUT | 247 327 800 | 262 388 | 0.898 | Alex, Ami |
-| 18 | OnePunchMan-OP1 | One Punch Man | THE HERO !! ~Okoreru Kobushi ni Hi wo Tsukero~ | 107 150 929 | 787 846 | 0.898 | Alex, Ami |
-| 19 | BokuNoHeroAcademiaS3-OP1 | Boku no Hero Academia 3rd Season | ODD FUTURE | 108 539 771 | 616 043 | 0.892 | Alex, Ami |
-| 20 | JujutsuKaisen-OP1 | Jujutsu Kaisen | Kaikai Kitan | 84 903 835 | 1 009 655 | 0.891 | Alex, Ami |
+| 16 | SpyXFamily-OP1 | Spy x Family | Mixed Nuts | 151 911 153 | 591 314 | 0.899 | Yanik |
+| 17 | ChainsawManRezeHen-OP1 | Chainsaw Man: Reze-hen | IRIS OUT | 247 327 800 | 262 388 | 0.898 | Alex, Yanik |
+| 18 | OnePunchMan-OP1 | One Punch Man | THE HERO !! ~Okoreru Kobushi ni Hi wo Tsukero~ | 107 150 929 | 787 846 | 0.898 | Alex, Yanik |
+| 19 | BokuNoHeroAcademiaS3-OP1 | Boku no Hero Academia 3rd Season | ODD FUTURE | 108 539 771 | 616 043 | 0.892 | Alex, Yanik |
+| 20 | JujutsuKaisen-OP1 | Jujutsu Kaisen | Kaikai Kitan | 84 903 835 | 1 009 655 | 0.891 | Alex, Yanik |
 | 21 | ShingekiNoKyojinS4Part2-OP1 | Shingeki no Kyojin: The Final Season Part 2 | The Rumbling | 105 413 915 | 459 164 | 0.888 | Alex |
 | 22 | Naruto-OP2 | Naruto | Haruka Kanata | 114 130 913 | 750 252 | 0.885 | Alex |
-| 23 | ShingekiNoKyojin-OP1 | Shingeki no Kyojin | Guren no Yumiya | 63 780 183 | 1 091 971 | 0.883 | Alex, Ami |
-| 24 | ShingekiNoKyojinS3-OP1 | Shingeki no Kyojin Season 3 | Red Swan | 89 354 617 | 708 962 | 0.882 | Alex, Ami |
-| 25 | JojoNoKimyouNaBouken-OP2 | JoJo no Kimyou na Bouken | BLOODY STREAM | 86 711 319 | 495 886 | 0.874 | Alex, Ami |
+| 23 | ShingekiNoKyojin-OP1 | Shingeki no Kyojin | Guren no Yumiya | 63 780 183 | 1 091 971 | 0.883 | Alex, Yanik |
+| 24 | ShingekiNoKyojinS3-OP1 | Shingeki no Kyojin Season 3 | Red Swan | 89 354 617 | 708 962 | 0.882 | Alex, Yanik |
+| 25 | JojoNoKimyouNaBouken-OP2 | JoJo no Kimyou na Bouken | BLOODY STREAM | 86 711 319 | 495 886 | 0.874 | Alex, Yanik |
 | 26 | OshiNoKoS2-OP1 | [Oshi no Ko] 2nd Season | Fatal | 83 793 113 | 186 719 | 0.872 |  |
 | 27 | KekkaiSensen-OP1 | Kekkai Sensen | Hello, world! | 83 210 943 | 236 085 | 0.868 |  |
 | 28 | NarutoShippuuden-OP6 | Naruto: Shippuuden | Sign | 129 133 499 | 630 520 | 0.865 | Alex |
@@ -181,67 +181,67 @@ Généré le 2026-12-20T15:34:34Z.
 | 31 | Kiseijuu-OP1 | Kiseijuu: Sei no Kakuritsu | Let Me Hear | 59 704 355 | 514 671 | 0.859 |  |
 | 32 | AngelBeats-OP1 | Angel Beats! | My Soul, Your Beats! | 50 625 789 | 454 313 | 0.858 | Alex |
 | 33 | SoulEater-OP1 | Soul Eater | Resonance | 51 589 454 | 406 930 | 0.855 | Alex |
-| 34 | JujutsuKaisenS3-OP1 | Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen | AIZO | 91 192 243 | 281 694 | 0.855 | Alex, Ami |
+| 34 | JujutsuKaisenS3-OP1 | Jujutsu Kaisen: Shimetsu Kaiyuu - Zenpen | AIZO | 91 192 243 | 281 694 | 0.855 | Alex, Yanik |
 | 35 | SousouNoFrierenS2-OP1 | Sousou no Frieren 2nd Season | lulu. | 79 911 598 | 243 309 | 0.849 | Alex |
-| 36 | KaguyaSamaWaKokurasetaiS2-OP1 | Kaguya-sama wa Kokurasetai?: Tensai-tachi no Renai Zunousen | DADDY! DADDY! DO! feat. Airi Suzuki | 43 714 366 | 446 552 | 0.848 | Ami |
-| 37 | BokuNoHeroAcademia-OP1 | Boku no Hero Academia | The Day | 38 334 266 | 899 756 | 0.847 | Alex, Ami |
+| 36 | KaguyaSamaWaKokurasetaiS2-OP1 | Kaguya-sama wa Kokurasetai?: Tensai-tachi no Renai Zunousen | DADDY! DADDY! DO! feat. Airi Suzuki | 43 714 366 | 446 552 | 0.848 | Yanik |
+| 37 | BokuNoHeroAcademia-OP1 | Boku no Hero Academia | The Day | 38 334 266 | 899 756 | 0.847 | Alex, Yanik |
 | 38 | DeathParade-OP1 | Death Parade | Flyers | 39 377 583 | 478 298 | 0.847 | Alex |
 | 39 | CodeGeass-OP1 | Code Geass: Hangyaku no Lelouch | COLORS | 34 871 799 | 521 005 | 0.847 | Alex |
 | 40 | Beastars-OP1 | Beastars | Wild Side | 48 834 542 | 263 927 | 0.845 | Alex |
-| 41 | JujutsuKaisen-OP2 | Jujutsu Kaisen | VIVID VICE | 48 298 183 | 1 009 655 | 0.844 | Alex, Ami |
+| 41 | JujutsuKaisen-OP2 | Jujutsu Kaisen | VIVID VICE | 48 298 183 | 1 009 655 | 0.844 | Alex, Yanik |
 | 42 | KaguyaSamaWaKokurasetai-OP1 | Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen | Love Dramatic feat. Rikka Ihara | 39 683 540 | 576 899 | 0.844 | Alex |
 | 43 | MobPsycho100-OP1 | Mob Psycho 100 | 99 | 53 752 226 | 646 523 | 0.841 | Alex |
-| 44 | YofukashiNoUta-OP1 | Yofukashi no Uta | Daten | 44 624 191 | 296 122 | 0.839 | Ami |
+| 44 | YofukashiNoUta-OP1 | Yofukashi no Uta | Daten | 44 624 191 | 296 122 | 0.839 | Yanik |
 | 45 | MiraiNikki-OP1 | Mirai Nikki | Kuusou Mesorogiwi | 39 125 865 | 442 520 | 0.838 |  |
-| 46 | BlackClover-OP10 | Black Clover (TV) | Black Catcher | 98 620 623 | 615 015 | 0.836 | Alex, Ami |
-| 47 | SoloLevelingS2-OP1 | Ore dake Level Up na Ken Season 2: Arise from the Shadow | ReawakeR (feat. Felix of Stray Kids) | 58 723 992 | 329 274 | 0.835 | Alex, Ami |
-| 48 | ShingekiNoKyojin-OP2 | Shingeki no Kyojin | Jiyuu no Tsubasa | 36 657 249 | 1 091 971 | 0.835 | Alex, Ami |
+| 46 | BlackClover-OP10 | Black Clover (TV) | Black Catcher | 98 620 623 | 615 015 | 0.836 | Alex, Yanik |
+| 47 | SoloLevelingS2-OP1 | Ore dake Level Up na Ken Season 2: Arise from the Shadow | ReawakeR (feat. Felix of Stray Kids) | 58 723 992 | 329 274 | 0.835 | Alex, Yanik |
+| 48 | ShingekiNoKyojin-OP2 | Shingeki no Kyojin | Jiyuu no Tsubasa | 36 657 249 | 1 091 971 | 0.835 | Alex, Yanik |
 | 49 | OnePiece-OP1 | One Piece | We Are! | 38 397 040 | 779 001 | 0.834 | Alex |
-| 50 | DeathNote-OP1 | Death Note | THE WORLD | 26 621 312 | 994 838 | 0.834 | Alex, Ami |
-| 51 | JojoNoKimyouNaBoukenS2-OP1 | JoJo no Kimyou na Bouken Part 3: Stardust Crusaders | STAND PROUD | 41 066 414 | 356 877 | 0.834 | Alex, Ami |
-| 52 | SpyXFamilyPart2-OP1 | Spy x Family Part 2 | SOUVENIR | 38 236 033 | 339 752 | 0.833 | Ami |
+| 50 | DeathNote-OP1 | Death Note | THE WORLD | 26 621 312 | 994 838 | 0.834 | Alex, Yanik |
+| 51 | JojoNoKimyouNaBoukenS2-OP1 | JoJo no Kimyou na Bouken Part 3: Stardust Crusaders | STAND PROUD | 41 066 414 | 356 877 | 0.834 | Alex, Yanik |
+| 52 | SpyXFamilyPart2-OP1 | Spy x Family Part 2 | SOUVENIR | 38 236 033 | 339 752 | 0.833 | Yanik |
 | 53 | BokuDakeGaInaiMachi-OP1 | Boku dake ga Inai Machi | Re:Re: | 29 144 782 | 622 773 | 0.833 |  |
 | 54 | FateStayNightUBWS2-OP1 | Fate/stay night: Unlimited Blade Works 2nd Season | Brave Shine | 37 527 239 | 209 232 | 0.833 | Alex |
-| 55 | OusamaRanking-OP1 | Ousama Ranking | BOY | 54 002 537 | 231 003 | 0.832 | Alex, Ami |
-| 56 | JojoNoKimyouNaBoukenS5-OP1 | JoJo no Kimyou na Bouken Part 5: Ougon no Kaze | Fighting Gold | 37 463 248 | 310 802 | 0.830 | Alex, Ami |
+| 55 | OusamaRanking-OP1 | Ousama Ranking | BOY | 54 002 537 | 231 003 | 0.832 | Alex, Yanik |
+| 56 | JojoNoKimyouNaBoukenS5-OP1 | JoJo no Kimyou na Bouken Part 5: Ougon no Kaze | Fighting Gold | 37 463 248 | 310 802 | 0.830 | Alex, Yanik |
 | 57 | Anohana-OP1 | Ano Hi Mita Hana no Namae wo Bokutachi wa Mada Shiranai. | Aoi Shiori | 38 572 479 | 403 122 | 0.830 |  |
-| 58 | VinlandSaga-OP1 | Vinland Saga | MUKANJYO | 30 199 525 | 568 672 | 0.830 | Alex, Ami |
-| 59 | JojoNoKimyouNaBoukenS4-OP4 | JoJo no Kimyou na Bouken Part 4: Diamond wa Kudakenai | Great Days | 61 917 927 | 326 938 | 0.830 | Alex, Ami |
+| 58 | VinlandSaga-OP1 | Vinland Saga | MUKANJYO | 30 199 525 | 568 672 | 0.830 | Alex, Yanik |
+| 59 | JojoNoKimyouNaBoukenS4-OP4 | JoJo no Kimyou na Bouken Part 4: Diamond wa Kudakenai | Great Days | 61 917 927 | 326 938 | 0.830 | Alex, Yanik |
 | 60 | KimiUso-OP1 | Shigatsu wa Kimi no Uso | Hikaru nara | 26 988 422 | 632 160 | 0.829 |  |
-| 61 | DrStone-OP1 | Dr. Stone | Good Morning World! | 34 287 974 | 571 992 | 0.829 | Alex, Ami |
+| 61 | DrStone-OP1 | Dr. Stone | Good Morning World! | 34 287 974 | 571 992 | 0.829 | Alex, Yanik |
 | 62 | FateZero-OP1 | Fate/Zero | oath sign | 34 039 508 | 356 315 | 0.828 |  |
 | 63 | NarutoShippuuden-OP1 | Naruto: Shippuuden | Hero's Come Back | 36 088 582 | 630 520 | 0.828 | Alex |
 | 64 | Dororo2019-OP1 | Dororo | Kaen | 33 400 075 | 386 057 | 0.828 | Alex |
-| 65 | KimetsuNoYaibaMugenResshaTV-OP1 | Kimetsu no Yaiba: Mugen Ressha-hen | Akeboshi | 43 702 312 | 375 129 | 0.827 | Ami |
-| 66 | Overlord-OP1 | Overlord | Clattanoia | 35 342 931 | 418 639 | 0.826 | Alex, Ami |
+| 65 | KimetsuNoYaibaMugenResshaTV-OP1 | Kimetsu no Yaiba: Mugen Ressha-hen | Akeboshi | 43 702 312 | 375 129 | 0.827 | Yanik |
+| 66 | Overlord-OP1 | Overlord | Clattanoia | 35 342 931 | 418 639 | 0.826 | Alex, Yanik |
 | 67 | KimetsuNoYaibaHashiraGeikoHen-OP1 | Kimetsu no Yaiba: Hashira Geiko-hen | Mugen | 54 289 489 | 292 901 | 0.826 | Alex |
 | 68 | NarutoShippuuden-OP9 | Naruto: Shippuuden | Lovers | 88 305 459 | 630 520 | 0.826 | Alex |
 | 69 | SoulEater-OP2 | Soul Eater | PAPERMOON | 34 431 844 | 406 930 | 0.823 | Alex |
 | 70 | ReZero-OP1 | Re:Zero kara Hajimeru Isekai Seikatsu | Redo | 25 353 757 | 646 790 | 0.822 | Alex |
 | 71 | NeonGenesisEvangelion-OP1 | Neon Genesis Evangelion | Zankoku na Tenshi no Thesis | 20 324 449 | 512 254 | 0.822 |  |
-| 72 | TokyoGhoulRE-OP1 | Tokyo Ghoul:re | asphyxia | 44 130 077 | 316 665 | 0.822 | Ami |
+| 72 | TokyoGhoulRE-OP1 | Tokyo Ghoul:re | asphyxia | 44 130 077 | 316 665 | 0.822 | Yanik |
 | 73 | Naruto-OP4 | Naruto | GO!!! | 50 497 881 | 750 252 | 0.821 | Alex |
 | 74 | MushokuTenseiS2-OP1 | Mushoku Tensei II: Isekai Ittara Honki Dasu | spiral | 34 261 125 | 278 917 | 0.820 | Alex |
 | 75 | ShieldHero-OP1 | Tate no Yuusha no Nariagari | RISE | 35 277 018 | 475 316 | 0.820 | Alex |
 | 76 | YamadaKun-OP1 | Yamada-kun to 7-nin no Majo (TV) | Kuchizuke Diamond | 39 280 376 | 195 709 | 0.820 |  |
-| 77 | ShingekiNoKyojinS4-OP1 | Shingeki no Kyojin: The Final Season | Boku no Sensou | 24 626 248 | 664 544 | 0.820 | Alex, Ami |
+| 77 | ShingekiNoKyojinS4-OP1 | Shingeki no Kyojin: The Final Season | Boku no Sensou | 24 626 248 | 664 544 | 0.820 | Alex, Yanik |
 | 78 | GreatTeacherOnizuka-OP1 | Great Teacher Onizuka | Driver's High | 42 678 541 | 181 386 | 0.819 |  |
 | 79 | FullmetalAlchemistBrotherhood-OP4 | Fullmetal Alchemist: Brotherhood | Period | 36 556 724 | 752 696 | 0.818 | Alex |
 | 80 | SteinsGate-OP1 | Steins;Gate | Hacking to the Gate | 18 736 525 | 614 101 | 0.817 | Alex |
-| 81 | BlackClover-OP3 | Black Clover (TV) | Black Rover | 34 947 077 | 615 015 | 0.816 | Alex, Ami |
-| 82 | Jigokuraku-OP1 | Jigokuraku | W●RK | 32 995 782 | 380 370 | 0.816 | Alex, Ami |
+| 81 | BlackClover-OP3 | Black Clover (TV) | Black Rover | 34 947 077 | 615 015 | 0.816 | Alex, Yanik |
+| 82 | Jigokuraku-OP1 | Jigokuraku | W●RK | 32 995 782 | 380 370 | 0.816 | Alex, Yanik |
 | 83 | CowboyBebop-OP1 | Cowboy Bebop | Tank! | 28 691 371 | 481 541 | 0.816 |  |
-| 84 | JujutsuKaisenS2-OP1 | Jujutsu Kaisen 2nd Season | Ao no Sumika | 18 997 763 | 516 109 | 0.815 | Alex, Ami |
+| 84 | JujutsuKaisenS2-OP1 | Jujutsu Kaisen 2nd Season | Ao no Sumika | 18 997 763 | 516 109 | 0.815 | Alex, Yanik |
 | 85 | TengenToppaGurrenLagann-OP1 | Tengen Toppa Gurren Lagann | Sorairo Days | 24 042 778 | 394 518 | 0.814 | Alex |
 | 86 | FullmetalAlchemist-OP4 | Fullmetal Alchemist | Rewrite | 45 622 067 | 274 070 | 0.814 | Alex |
 | 87 | VioletEvergarden-OP1 | Violet Evergarden | Sincerely | 25 463 012 | 564 021 | 0.813 | Alex |
 | 88 | GoblinSlayer-OP1 | Goblin Slayer | Rightfully | 32 878 140 | 312 456 | 0.813 |  |
 | 89 | AoNoExorcist-OP1 | Ao no Exorcist | CORE PRIDE | 24 821 171 | 471 827 | 0.812 | Alex |
-| 90 | NanatsuNoTaizai-OP1 | Nanatsu no Taizai | Netsujou no Spectrum | 26 139 604 | 543 900 | 0.812 | Alex, Ami |
+| 90 | NanatsuNoTaizai-OP1 | Nanatsu no Taizai | Netsujou no Spectrum | 26 139 604 | 543 900 | 0.812 | Alex, Yanik |
 | 91 | HaikyuuS2-OP2 | Haikyuu!! Second Season | Fly High!! | 33 296 737 | 408 678 | 0.810 | Alex |
 | 92 | NoGameNoLife-OP1 | No Game No Life | This game | 19 703 444 | 554 050 | 0.810 | Alex |
 | 93 | ToaruKagakuNoRailgun-OP1 | Toaru Kagaku no Railgun | only my railgun | 33 639 009 | 158 486 | 0.810 |  |
-| 94 | BokuNoHeroAcademiaS3-OP2 | Boku no Hero Academia 3rd Season | Make My Story | 33 333 788 | 616 043 | 0.809 | Alex, Ami |
+| 94 | BokuNoHeroAcademiaS3-OP2 | Boku no Hero Academia 3rd Season | Make My Story | 33 333 788 | 616 043 | 0.809 | Alex, Yanik |
 | 95 | ReZeroS2-OP1 | Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season | Realize | 22 714 331 | 395 994 | 0.808 | Alex |
 | 96 | MobPsycho100S2-OP1 | Mob Psycho 100 II | 99.9 | 20 376 649 | 461 689 | 0.807 | Alex |
 | 97 | MahoukaKoukouNoRettousei-OP1 | Mahouka Koukou no Rettousei | Rising Hope | 35 709 299 | 267 013 | 0.807 |  |
@@ -251,38 +251,38 @@ Généré le 2026-12-20T15:34:34Z.
 | 101 | AoNoHako-OP1 | Ao no Hako | Same Blue | 30 944 103 | 162 753 | 0.806 |  |
 | 102 | NarutoShippuuden-OP3 | Naruto: Shippuuden | Blue Bird | 29 491 364 | 630 520 | 0.806 | Alex |
 | 103 | MekakucityActors-OP1 | Mekakucity Actors | daze | 49 051 153 | 100 725 | 0.805 |  |
-| 104 | BlackClover-OP1 | Black Clover (TV) | Haruka Mirai | 22 853 141 | 615 015 | 0.804 | Alex, Ami |
-| 105 | JojoNoKimyouNaBoukenS4-OP3 | JoJo no Kimyou na Bouken Part 4: Diamond wa Kudakenai | chase | 34 753 569 | 326 938 | 0.804 | Alex, Ami |
+| 104 | BlackClover-OP1 | Black Clover (TV) | Haruka Mirai | 22 853 141 | 615 015 | 0.804 | Alex, Yanik |
+| 105 | JojoNoKimyouNaBoukenS4-OP3 | JoJo no Kimyou na Bouken Part 4: Diamond wa Kudakenai | chase | 34 753 569 | 326 938 | 0.804 | Alex, Yanik |
 | 106 | Kaijuu8Gou-OP1 | Kaijuu 8-gou | Abyss | 23 867 021 | 297 519 | 0.804 | Alex |
 | 107 | SwordArtOnlineAlicizationS3-OP1 | Sword Art Online: Alicization - War of Underworld 2nd Season | ANIMA | 31 074 367 | 202 612 | 0.804 |  |
-| 108 | DevilmanCrybaby-OP1 | Devilman: Crybaby | MAN HUMAN (DEVILMAN crybaby Ver.) | — | 362 631 | 0.803 | Alex, Ami |
-| 109 | DomesticNaKanojo-OP1 | Domestic na Kanojo | Kawaki wo Ameku | 21 220 854 | 229 265 | 0.801 | Ami |
+| 108 | DevilmanCrybaby-OP1 | Devilman: Crybaby | MAN HUMAN (DEVILMAN crybaby Ver.) | — | 362 631 | 0.803 | Alex, Yanik |
+| 109 | DomesticNaKanojo-OP1 | Domestic na Kanojo | Kawaki wo Ameku | 21 220 854 | 229 265 | 0.801 | Yanik |
 | 110 | FugouKeiji-OP1 | Fugou Keiji: Balance:Unlimited | NAVIGATOR | 51 650 775 | 166 461 | 0.801 |  |
 | 111 | NanatsuNoTaizaiImashimeNoFukkatsu-OP1 | Nanatsu no Taizai: Imashime no Fukkatsu | Howling | 30 835 044 | 293 600 | 0.801 | Alex |
-| 112 | TokyoGhoulRES2-OP1 | Tokyo Ghoul:re 2nd Season | katharsis | 36 552 514 | 244 610 | 0.801 | Ami |
+| 112 | TokyoGhoulRES2-OP1 | Tokyo Ghoul:re 2nd Season | katharsis | 36 552 514 | 244 610 | 0.801 | Yanik |
 | 113 | Medalist-OP1 | Medalist | BOW AND ARROW | 42 449 927 | 43 249 | 0.800 |  |
 | 114 | TensuraS2Part2-OP1 | Tensei shitara Slime Datta Ken 2nd Season Part 2 | Like Flames | 27 712 561 | 282 144 | 0.798 |  |
 | 115 | FullmetalAlchemist-OP1 | Fullmetal Alchemist | Melissa | 19 865 690 | 274 070 | 0.798 | Alex |
 | 116 | OverlordS4-OP1 | Overlord IV | HOLLOW HUNGER | 27 763 592 | 185 371 | 0.798 |  |
-| 117 | BlackClover-OP13 | Black Clover (TV) | Grandeur | 74 440 084 | 615 015 | 0.796 | Alex, Ami |
+| 117 | BlackClover-OP13 | Black Clover (TV) | Grandeur | 74 440 084 | 615 015 | 0.796 | Alex, Yanik |
 | 118 | MadokaMagica-OP1 | Mahou Shoujo Madoka★Magica | Connect | 16 554 875 | 337 896 | 0.795 |  |
 | 119 | ReZero-OP2 | Re:Zero kara Hajimeru Isekai Seikatsu | Paradisus-Paradoxum | 18 787 460 | 646 790 | 0.794 | Alex |
 | 120 | GhostInTheShellSAC-OP1 | Ghost in the Shell: Stand Alone Complex | Inner Universe | 38 133 255 | 84 615 | 0.794 |  |
 | 121 | Zom100-OP1 | Zom 100: Zombie ni Naru made ni Shitai 100 no Koto | Song of the Dead | 23 763 555 | 251 306 | 0.793 |  |
 | 122 | JojoNoKimyouNaBoukenS6-OP1 | JoJo no Kimyou na Bouken Part 6: Stone Ocean | STONE OCEAN | 27 158 584 | 201 612 | 0.793 | Alex |
-| 123 | DeathNote-OP2 | Death Note | What's up people? | 15 652 371 | 994 838 | 0.791 | Alex, Ami |
+| 123 | DeathNote-OP2 | Death Note | What's up people? | 15 652 371 | 994 838 | 0.791 | Alex, Yanik |
 | 124 | Btooom-OP1 | Btooom! | No pain, No game | 25 912 322 | 167 975 | 0.791 |  |
 | 125 | KusuriyaNoHitorigoto-OP2 | Kusuriya no Hitorigoto | Ambivalent | 22 957 268 | 354 552 | 0.791 | Alex |
 | 126 | KusuriyaNoHitorigoto-OP1 | Kusuriya no Hitorigoto | Hana ni Natte | 13 639 708 | 354 552 | 0.791 | Alex |
 | 127 | Bleach-OP2 | BLEACH | D-tecnolife | 23 363 035 | 545 303 | 0.790 | Alex |
 | 128 | YoujoSenki-OP1 | Youjo Senki | JINGO JUNGLE | 21 932 404 | 290 205 | 0.790 |  |
-| 129 | KaguyaSamaWaKokurasetaiS3-OP1 | Kaguya-sama wa Kokurasetai: Ultra Romantic | GIRI GIRI | 18 025 282 | 302 468 | 0.788 | Ami |
+| 129 | KaguyaSamaWaKokurasetaiS3-OP1 | Kaguya-sama wa Kokurasetai: Ultra Romantic | GIRI GIRI | 18 025 282 | 302 468 | 0.788 | Yanik |
 | 130 | Naruto-OP3 | Naruto | Kanashimi wo Yasashisa ni | — | 750 252 | 0.788 | Alex |
 | 131 | AkameGaKill-OP2 | Akame ga Kill! | LIAR MASK | 20 294 063 | 555 039 | 0.787 | Alex |
 | 132 | WitchWatch-OP1 | Witch Watch | Watch me! | 22 506 529 | 105 501 | 0.787 |  |
 | 133 | Inuyashiki-OP1 | Inuyashiki | My Hero | 22 993 963 | 178 601 | 0.787 |  |
-| 134 | DandadanS2-OP1 | Dandadan 2nd Season | Kakumei Douchuu | 20 628 476 | 240 495 | 0.787 | Alex, Ami |
-| 135 | BokuNoHeroAcademiaS2-OP2 | Boku no Hero Academia 2nd Season | Sora ni Utaeba | 18 449 445 | 672 109 | 0.786 | Alex, Ami |
+| 134 | DandadanS2-OP1 | Dandadan 2nd Season | Kakumei Douchuu | 20 628 476 | 240 495 | 0.787 | Alex, Yanik |
+| 135 | BokuNoHeroAcademiaS2-OP2 | Boku no Hero Academia 2nd Season | Sora ni Utaeba | 18 449 445 | 672 109 | 0.786 | Alex, Yanik |
 | 136 | FullmetalAlchemistBrotherhood-OP2 | Fullmetal Alchemist: Brotherhood | Hologram | 14 347 306 | 752 696 | 0.785 | Alex |
 | 137 | Durarara-OP1 | Durarara!! | Uragiri no Yuuyake | 15 662 267 | 300 639 | 0.785 |  |
 | 138 | Eizouken-OP1 | Eizouken ni wa Te wo Dasu na! | Easy Breezy | 23 589 389 | 118 109 | 0.785 |  |
@@ -293,18 +293,18 @@ Généré le 2026-12-20T15:34:34Z.
 | 143 | ReZeroS2Part2-OP1 | Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season Part 2 | Long shot | 15 999 755 | 322 088 | 0.783 | Alex |
 | 144 | DarlingInTheFranXX-OP1 | Darling in the FranXX | KISS OF DEATH (Produced by HYDE) | 15 162 403 | 516 065 | 0.783 |  |
 | 145 | FairyTail-OP1 | Fairy Tail | Snow Fairy | 16 130 834 | 391 145 | 0.783 | Alex |
-| 146 | HunterHunter2011-OP1 | Hunter x Hunter | departure! | 11 797 348 | 867 344 | 0.783 | Alex, Ami |
+| 146 | HunterHunter2011-OP1 | Hunter x Hunter | departure! | 11 797 348 | 867 344 | 0.783 | Alex, Yanik |
 | 147 | OnePiece-OP17 | One Piece | Wake up! | 68 108 221 | 779 001 | 0.782 | Alex |
 | 148 | Kanokari-OP1 | Kanojo, Okarishimasu | Centimeter | 18 427 883 | 316 010 | 0.782 |  |
 | 149 | SwordArtOnlineS2-OP1 | Sword Art Online II | IGNITE | 13 161 365 | 463 614 | 0.782 | Alex |
 | 150 | FateZeroS2-OP1 | Fate/Zero 2nd Season | to the beginning | 15 330 863 | 247 150 | 0.781 |  |
-| 151 | NanatsuNoTaizai-OP2 | Nanatsu no Taizai | Seven Deadly Sins | 20 814 930 | 543 900 | 0.781 | Alex, Ami |
+| 151 | NanatsuNoTaizai-OP2 | Nanatsu no Taizai | Seven Deadly Sins | 20 814 930 | 543 900 | 0.781 | Alex, Yanik |
 | 152 | MahoutsukaiNoYome-OP1 | Mahoutsukai no Yome | Here | 17 689 145 | 252 477 | 0.780 |  |
 | 153 | Bleach-OP1 | BLEACH | *~Asterisk | 12 501 650 | 545 303 | 0.780 | Alex |
 | 154 | ShangrilaFrontier-OP1 | Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su | BROKEN GAMES | 24 835 746 | 203 123 | 0.778 |  |
 | 155 | SousouNoFrieren-OP2 | Sousou no Frieren | Haru | 15 835 078 | 509 416 | 0.778 | Alex |
 | 156 | DragonBallZ-OP1 | Dragon Ball Z | Cha-La Head-Cha-La | 15 259 917 | 267 692 | 0.778 |  |
-| 157 | CyberpunkEdgerunners-OP1 | Cyberpunk: Edgerunners | This Fffire | 17 517 525 | 421 552 | 0.778 | Alex, Ami |
+| 157 | CyberpunkEdgerunners-OP1 | Cyberpunk: Edgerunners | This Fffire | 17 517 525 | 421 552 | 0.778 | Alex, Yanik |
 | 158 | SwordArtOnlineAlicization-OP1 | Sword Art Online: Alicization | ADAMAS | 13 428 854 | 297 166 | 0.776 | Alex |
 | 159 | KoutetsujouNoKabaneri-OP1v2 | Koutetsujou no Kabaneri | KABANERI OF THE IRON FORTRESS | 26 401 904 | 202 810 | 0.775 |  |
 | 160 | KamiNoTou-OP1 | Kami no Tou | TOP -Japanese ver.- | 21 034 331 | 344 621 | 0.775 | Alex |
@@ -323,29 +323,29 @@ Généré le 2026-12-20T15:34:34Z.
 | 173 | DigimonAdventure-OP1 | Digimon Adventure | Butter-Fly | 20 960 201 | 73 044 | 0.770 |  |
 | 174 | NarutoShippuuden-OP8 | Naruto: Shippuuden | Diver | 27 408 753 | 630 520 | 0.770 | Alex |
 | 175 | SamuraiChamploo-OP1 | Samurai Champloo | Battlecry | 13 002 274 | 288 682 | 0.769 |  |
-| 176 | Kakegurui-OP1 | Kakegurui | Deal with the devil | 12 440 609 | 466 887 | 0.769 | Alex, Ami |
+| 176 | Kakegurui-OP1 | Kakegurui | Deal with the devil | 12 440 609 | 466 887 | 0.769 | Alex, Yanik |
 | 177 | Nichijou-OP1 | Nichijou | Hyadain no Kakakata☆Kataomoi - C | 12 705 908 | 247 460 | 0.768 |  |
-| 178 | SoloLeveling-OP1 | Ore dake Level Up na Ken | LEveL | 14 014 365 | 472 284 | 0.767 | Alex, Ami |
-| 179 | BokuNoHeroAcademiaS7-OP2 | Boku no Hero Academia 7th Season | Curtain Call | 26 090 620 | 195 880 | 0.767 | Ami |
+| 178 | SoloLeveling-OP1 | Ore dake Level Up na Ken | LEveL | 14 014 365 | 472 284 | 0.767 | Alex, Yanik |
+| 179 | BokuNoHeroAcademiaS7-OP2 | Boku no Hero Academia 7th Season | Curtain Call | 26 090 620 | 195 880 | 0.767 | Yanik |
 | 180 | MadeInAbyss-OP2 | Made in Abyss | Deep in Abyss | 15 881 299 | 417 792 | 0.766 | Alex |
-| 181 | BokuNoHeroAcademiaS4-OP1 | Boku no Hero Academia 4th Season | Polaris | 9 595 772 | 546 721 | 0.766 | Alex, Ami |
+| 181 | BokuNoHeroAcademiaS4-OP1 | Boku no Hero Academia 4th Season | Polaris | 9 595 772 | 546 721 | 0.766 | Alex, Yanik |
 | 182 | DungeonMeshi-OP1 | Dungeon Meshi | Sleep Walking Orchestra | 11 360 758 | 237 572 | 0.766 |  |
-| 183 | Konosuba-OP1 | Kono Subarashii Sekai ni Shukufuku wo! | fantastic dreamer | 10 121 519 | 534 733 | 0.765 | Alex, Ami |
+| 183 | Konosuba-OP1 | Kono Subarashii Sekai ni Shukufuku wo! | fantastic dreamer | 10 121 519 | 534 733 | 0.765 | Alex, Yanik |
 | 184 | DrStoneS2-OP1 | Dr. Stone: Stone Wars | Rakuen | 12 153 891 | 345 042 | 0.765 |  |
 | 185 | Higurashi-OP1 | Higurashi no Naku Koro ni | Higurashi no Naku Koro ni | 12 183 324 | 182 511 | 0.765 |  |
 | 186 | LycorisRecoil-OP1 | Lycoris Recoil | ALIVE | 13 807 663 | 218 091 | 0.765 |  |
-| 187 | VinlandSaga-OP2 | Vinland Saga | Dark Crow | 13 233 053 | 568 672 | 0.765 | Alex, Ami |
+| 187 | VinlandSaga-OP2 | Vinland Saga | Dark Crow | 13 233 053 | 568 672 | 0.765 | Alex, Yanik |
 | 188 | TheGodOfHighSchool-OP1 | The God of High School | Contradiction feat. Tyler Carter | 16 129 320 | 306 758 | 0.764 | Alex |
-| 189 | KamisamaHajimemashita-OP1 | Kamisama Hajimemashita | Kamisama Hajimemashita | 23 364 000 | 176 710 | 0.764 | Ami |
+| 189 | KamisamaHajimemashita-OP1 | Kamisama Hajimemashita | Kamisama Hajimemashita | 23 364 000 | 176 710 | 0.764 | Yanik |
 | 190 | KillLaKill-OP2 | Kill la Kill | ambiguous | 11 984 900 | 425 019 | 0.764 |  |
-| 191 | OusamaRanking-OP2 | Ousama Ranking | Hadaka no Yuusha | 10 619 159 | 231 003 | 0.764 | Alex, Ami |
+| 191 | OusamaRanking-OP2 | Ousama Ranking | Hadaka no Yuusha | 10 619 159 | 231 003 | 0.764 | Alex, Yanik |
 | 192 | OnePiece-OP6 | One Piece | Brand New World | 21 660 609 | 779 001 | 0.763 | Alex |
-| 193 | KomiSanWaKomyushouDesu-OP1 | Komi-san wa, Comyushou desu. | Cinderella | 14 178 252 | 331 910 | 0.763 | Ami |
+| 193 | KomiSanWaKomyushouDesu-OP1 | Komi-san wa, Comyushou desu. | Cinderella | 14 178 252 | 331 910 | 0.763 | Yanik |
 | 194 | FairyTail2014-OP1 | Fairy Tail | MASAYUME CHASING | 14 341 341 | 190 172 | 0.762 | Alex |
-| 195 | YofukashiNoUtaS2-OP1 | Yofukashi no Uta Season 2 | Mirage | 16 645 155 | 110 203 | 0.761 | Ami |
+| 195 | YofukashiNoUtaS2-OP1 | Yofukashi no Uta Season 2 | Mirage | 16 645 155 | 110 203 | 0.761 | Yanik |
 | 196 | DeadmanWonderland-OP1 | Deadman Wonderland | One Reason | 11 104 517 | 255 778 | 0.761 |  |
 | 197 | KobayashiSanChiNoMaidDragonS2-OP1 | Kobayashi-san Chi no Maid Dragon S | Ai no Supreme | 12 182 653 | 169 386 | 0.761 |  |
-| 198 | YakusokuNoNeverland-OP1 | Yakusoku no Neverland | Touch Off | 7 784 376 | 649 359 | 0.760 | Alex, Ami |
+| 198 | YakusokuNoNeverland-OP1 | Yakusoku no Neverland | Touch Off | 7 784 376 | 649 359 | 0.760 | Alex, Yanik |
 | 199 | AoNoExorcist-OP2 | Ao no Exorcist | IN MY WORLD | 12 362 967 | 471 827 | 0.758 | Alex |
 | 200 | KobayashiSanChiNoMaidDragon-OP1 | Kobayashi-san Chi no Maid Dragon | Aozora no Rhapsody | 9 394 772 | 337 355 | 0.758 |  |
 | 201 | BananaFish-OP1 | Banana Fish | found & lost | 12 628 468 | 316 903 | 0.758 |  |
@@ -356,10 +356,10 @@ Généré le 2026-12-20T15:34:34Z.
 | 206 | BeastarsS2-OP1 | Beastars 2nd Season | Kaibutsu | 10 829 299 | 142 965 | 0.755 |  |
 | 207 | ReCreators-OP1 | Re:Creators | gravityWall | 13 384 233 | 138 810 | 0.755 |  |
 | 208 | ShangrilaFrontier-OP2 | Shangri-La Frontier: Kusoge Hunter, Kamige ni Idoman to su | Danger Danger | 19 776 162 | 203 123 | 0.755 |  |
-| 209 | SpyXFamilyS2-OP1 | Spy x Family Season 2 | Kura Kura | 12 447 450 | 248 519 | 0.755 | Ami |
+| 209 | SpyXFamilyS2-OP1 | Spy x Family Season 2 | Kura Kura | 12 447 450 | 248 519 | 0.755 | Yanik |
 | 210 | Kokkoku-OP1 | Kokkoku | Flashback | 22 411 830 | 53 130 | 0.754 |  |
 | 211 | Durarara-OP2 | Durarara!! | Complication | 10 675 182 | 300 639 | 0.752 |  |
-| 212 | GotoubunNoHanayome-OP1 | Gotoubun no Hanayome | Gotoubun no Kimochi | 11 322 636 | 336 200 | 0.752 | Ami |
+| 212 | GotoubunNoHanayome-OP1 | Gotoubun no Hanayome | Gotoubun no Kimochi | 11 322 636 | 336 200 | 0.752 | Yanik |
 | 213 | GoldenKamuy-OP1 | Golden Kamuy | Winding Road | 14 380 456 | 143 780 | 0.751 | Alex |
 | 214 | BlueLock-OP1 | Blue Lock | Chaos ga Kiwamaru | 10 660 545 | 340 218 | 0.750 |  |
 | 215 | BrandNewAnimal-OP1 | BNA | Ready to | 19 088 418 | 132 462 | 0.750 |  |
@@ -376,7 +376,7 @@ Généré le 2026-12-20T15:34:34Z.
 | 226 | NarutoShippuuden-OP2 | Naruto: Shippuuden | distance | 10 979 011 | 630 520 | 0.748 | Alex |
 | 227 | Bleach-OP13 | BLEACH | Ranbu no Melody | 17 224 498 | 545 303 | 0.748 | Alex |
 | 228 | MiraiNikki-OP2 | Mirai Nikki | Dead END | 12 283 925 | 442 520 | 0.748 |  |
-| 229 | VinlandSagaS2-OP2 | Vinland Saga Season 2 | Paradox | 9 856 659 | 288 925 | 0.746 | Alex, Ami |
+| 229 | VinlandSagaS2-OP2 | Vinland Saga Season 2 | Paradox | 9 856 659 | 288 925 | 0.746 | Alex, Yanik |
 | 230 | BocchiTheRock-OP1 | Bocchi the Rock! | Seishun Complex | 6 027 696 | 278 563 | 0.746 |  |
 | 231 | MobPsycho100S3-OP1 | Mob Psycho 100 III | 1 | 8 410 684 | 275 127 | 0.745 | Alex |
 | 232 | InitialDThirdStage-OP1 | Initial D Third Stage | Gamble Rumble | 32 973 231 | 52 485 | 0.745 |  |
@@ -386,7 +386,7 @@ Généré le 2026-12-20T15:34:34Z.
 | 236 | ShinchouYuusha-OP1 | Shinchou Yuusha: Kono Yuusha ga Ore Tueee Kuse ni Shinchou Sugiru | TIT FOR TAT | 19 750 433 | 207 477 | 0.743 |  |
 | 237 | KurokoNoBasket-OP1 | Kuroko no Basket | Can Do | 11 851 920 | 295 419 | 0.743 | Alex |
 | 238 | FateApocrypha-OP1 | Fate/Apocrypha | Eiyuu Unmei no Uta | 11 995 974 | 135 109 | 0.743 |  |
-| 239 | AnsatsuKyoushitsuS2-OP2 | Ansatsu Kyoushitsu (TV) 2nd Season | Bye Bye Yesterday | 8 644 320 | 379 152 | 0.743 | Alex, Ami |
+| 239 | AnsatsuKyoushitsuS2-OP2 | Ansatsu Kyoushitsu (TV) 2nd Season | Bye Bye Yesterday | 8 644 320 | 379 152 | 0.743 | Alex, Yanik |
 | 240 | NarutoShippuuden-OP5 | Naruto: Shippuuden | Hotaru no Hikari | 14 147 718 | 630 520 | 0.743 | Alex |
 | 241 | Nana-OP1 | Nana | Rose | 11 418 396 | 215 836 | 0.742 |  |
 | 242 | Bleach-OP7 | BLEACH | After Dark | 15 957 838 | 545 303 | 0.742 | Alex |
@@ -399,7 +399,7 @@ Généré le 2026-12-20T15:34:34Z.
 | 249 | TengokuDaimakyou-OP1 | Tengoku Daimakyou | innocent arrogance | 6 597 124 | 221 426 | 0.739 |  |
 | 250 | BishounenTanteidan-OP1 | Bishounen Tanteidan | Shake & Shake | 12 594 046 | 49 580 | 0.739 |  |
 | 251 | Ajin-OP1 | Ajin | Yoru wa Nemureru kai? | 15 046 181 | 124 831 | 0.739 | Alex |
-| 252 | KonosubaS2-OP1 | Kono Subarashii Sekai ni Shukufuku wo! 2 | TOMORROW | 6 277 622 | 387 410 | 0.739 | Alex, Ami |
+| 252 | KonosubaS2-OP1 | Kono Subarashii Sekai ni Shukufuku wo! 2 | TOMORROW | 6 277 622 | 387 410 | 0.739 | Alex, Yanik |
 | 253 | Naruto-OP5 | Naruto | Seishun Kyosokyoku | 10 881 318 | 750 252 | 0.739 | Alex |
 | 254 | Bleach-OP6 | BLEACH | ALONES | 14 275 427 | 545 303 | 0.738 | Alex |
 | 255 | OnePiece-OP21 | One Piece | Super Powers | 30 159 878 | 779 001 | 0.738 | Alex |
@@ -409,14 +409,14 @@ Généré le 2026-12-20T15:34:34Z.
 | 259 | KOn-OP1 | K-On! | Cagayake! GIRLS | 7 281 857 | 288 148 | 0.734 |  |
 | 260 | HimesamaGoumonS2-OP1 | Hime-sama, "Goumon" no Jikan desu 2nd Season | Sunday Morning | 22 346 344 | 13 815 | 0.734 |  |
 | 261 | NarutoShippuuden-OP7 | Naruto: Shippuuden | Toumei Datta Sekai | 13 542 868 | 630 520 | 0.734 | Alex |
-| 262 | AnsatsuKyoushitsuS2-OP1 | Ansatsu Kyoushitsu (TV) 2nd Season | QUESTION | 8 127 150 | 379 152 | 0.734 | Alex, Ami |
+| 262 | AnsatsuKyoushitsuS2-OP1 | Ansatsu Kyoushitsu (TV) 2nd Season | QUESTION | 8 127 150 | 379 152 | 0.734 | Alex, Yanik |
 | 263 | GreatTeacherOnizuka-OP2 | Great Teacher Onizuka | Hitori no Yoru | 11 015 602 | 181 386 | 0.733 |  |
 | 264 | Nisemonogatari-OP3 | Nisemonogatari | Platinum Disco | 9 109 105 | 190 019 | 0.733 |  |
 | 265 | OnePiece-OP15 | One Piece | We go! | 18 002 122 | 779 001 | 0.733 | Alex |
 | 266 | Horimiya-OP1 | Horimiya | Iro Kousui | 6 621 593 | 564 320 | 0.733 |  |
 | 267 | Nigewaka-OP1 | Nige Jouzu no Wakagimi | Plan A | 13 014 780 | 95 507 | 0.733 |  |
 | 268 | OnePiece-OP22 | One Piece | OVER THE TOP | 23 718 173 | 779 001 | 0.733 | Alex |
-| 269 | NanatsuNoTaizaiKamigamiNoGekirin-OP1 | Nanatsu no Taizai: Kamigami no Gekirin | ROB THE FRONTIER | 11 740 012 | 208 297 | 0.733 | Ami |
+| 269 | NanatsuNoTaizaiKamigamiNoGekirin-OP1 | Nanatsu no Taizai: Kamigami no Gekirin | ROB THE FRONTIER | 11 740 012 | 208 297 | 0.733 | Yanik |
 | 270 | MahoukaKoukouNoRettousei-OP2 | Mahouka Koukou no Rettousei | grilletto | 14 615 680 | 267 013 | 0.733 |  |
 | 271 | OddTaxi-OP1 | Odd Taxi | ODDTAXI | 7 516 370 | 155 511 | 0.732 |  |
 | 272 | GuiltyCrown-OP2 | Guilty Crown | My Dearest | 7 481 335 | 246 830 | 0.732 |  |
@@ -440,14 +440,14 @@ Généré le 2026-12-20T15:34:34Z.
 | 290 | KuroshitsujiS2-OP1 | Kuroshitsuji II | SHIVER | 12 463 809 | 104 931 | 0.726 |  |
 | 291 | Bleach-OP9 | BLEACH | Velonica | 11 400 650 | 545 303 | 0.726 | Alex |
 | 292 | InitialDFirstStage-OP1 | Initial D First Stage | Around the World | 12 104 149 | 120 350 | 0.726 |  |
-| 293 | BlackClover-OP4 | Black Clover (TV) | Guess Who Is Back | 9 590 843 | 615 015 | 0.726 | Alex, Ami |
+| 293 | BlackClover-OP4 | Black Clover (TV) | Guess Who Is Back | 9 590 843 | 615 015 | 0.726 | Alex, Yanik |
 | 294 | DrStoneS4-OP1 | Dr. Stone: Science Future | CASANOVA POSSE | 9 097 073 | 123 131 | 0.726 |  |
 | 295 | Bleach-OP5 | BLEACH | Rolling Star | 10 051 551 | 545 303 | 0.726 | Alex |
 | 296 | GoblinSlayerS2-OP1 | Goblin Slayer II | Entertainment | 12 313 851 | 123 576 | 0.725 |  |
 | 297 | FateGrandCarnival-OP1 | Fate/Grand Carnival | Super☆Affection | 20 147 931 | 22 537 | 0.724 |  |
 | 298 | GintamaS3-OP4 | Gintama° | Know Know Know | 17 590 363 | 122 301 | 0.724 |  |
 | 299 | ReCreators-OP2 | Re:Creators | sh0ut | 9 483 692 | 138 810 | 0.724 |  |
-| 300 | BlackClover-OP11 | Black Clover (TV) | Stories | 20 413 960 | 615 015 | 0.723 | Alex, Ami |
+| 300 | BlackClover-OP11 | Black Clover (TV) | Stories | 20 413 960 | 615 015 | 0.723 | Alex, Yanik |
 | 301 | OnePiece-OP16 | One Piece | Hands Up! | 18 817 104 | 779 001 | 0.722 | Alex |
 | 302 | Charlotte-OP1 | Charlotte | Bravely You | 4 594 368 | 447 346 | 0.722 |  |
 | 303 | NieRAutomata-OP1 | NieR:Automata Ver1.1a | escalate | 8 554 767 | 124 421 | 0.722 |  |
@@ -459,7 +459,7 @@ Généré le 2026-12-20T15:34:34Z.
 | 309 | SukaSuka-OP1 | Shuumatsu Nani Shitemasu ka? Isogashii desu ka? Sukutte Moratte Ii desu ka? | Scarborough Fair | 13 525 145 | 123 567 | 0.719 |  |
 | 310 | Makeine-OP1 | Make Heroine ga Oosugiru! | Tsuyogaru Girl feat. Mossa (Necry Talkie) | 6 488 262 | 138 966 | 0.719 |  |
 | 311 | FairyTail-OP3 | Fairy Tail | ft. | 7 713 085 | 391 145 | 0.718 | Alex |
-| 312 | SakamotoDaysPart2-OP1 | Sakamoto Days Part 2 | Method | 10 722 247 | 109 970 | 0.718 | Alex, Ami |
+| 312 | SakamotoDaysPart2-OP1 | Sakamoto Days Part 2 | Method | 10 722 247 | 109 970 | 0.718 | Alex, Yanik |
 | 313 | FumetsuNoAnataES2-OP1 | Fumetsu no Anata e 2nd Season | PINK BLOOD | 17 049 164 | 109 894 | 0.718 |  |
 | 314 | ToaruKagakuNoRailgunS-OP1 | Toaru Kagaku no Railgun S | sister's noise | 7 576 484 | 98 134 | 0.718 |  |
 | 315 | WindBreakerS2-OP1 | Wind Breaker Season 2 | BOYZ | 11 078 512 | 105 943 | 0.717 |  |
@@ -481,7 +481,7 @@ Généré le 2026-12-20T15:34:34Z.
 | 331 | SousouNoFrieren-OP1 | Sousou no Frieren | Yuusha | 2 519 656 | 509 416 | 0.710 | Alex |
 | 332 | DateALiveS3-OP1 | Date A Live III | I swear | 8 309 067 | 115 868 | 0.709 |  |
 | 333 | KekkaiSensenAndBeyond-OP1 | Kekkai Sensen & Beyond | fake town baby | 6 552 418 | 112 667 | 0.709 | Alex |
-| 334 | Mashle-OP1 | Mashle | Knock Out | 7 858 677 | 304 474 | 0.709 | Ami |
+| 334 | Mashle-OP1 | Mashle | Knock Out | 7 858 677 | 304 474 | 0.709 | Yanik |
 | 335 | KumoDesuGaNaniKa-OP2 | Kumo Desu ga, Nani ka? | Bursty Greedy Spider | 8 775 535 | 159 523 | 0.708 |  |
 | 336 | SouseiNoOnmyouji-OP1 | Sousei no Onmyouji | Valkyrie -Ikusa Otome- | — | 128 081 | 0.707 | Alex |
 | 337 | GakuenToshiAsteriskS2-OP1 | Gakusen Toshi Asterisk 2nd Season | The Asterisk War | 7 688 841 | 106 540 | 0.707 |  |
@@ -497,7 +497,7 @@ Généré le 2026-12-20T15:34:34Z.
 | 347 | ErgoProxy-OP1 | Ergo Proxy | Kiri | 4 459 545 | 162 645 | 0.704 |  |
 | 348 | TrinitySeven-OP1 | Trinity Seven | Seven Doors | 5 222 011 | 203 520 | 0.704 |  |
 | 349 | Gachiakuta-OP1 | Gachiakuta | HUGs | 5 397 532 | 276 783 | 0.701 |  |
-| 350 | YakusokuNoNeverlandS2-OP1 | Yakusoku no Neverland 2nd Season | Identity | 5 142 893 | 328 108 | 0.700 | Ami |
+| 350 | YakusokuNoNeverlandS2-OP1 | Yakusoku no Neverland 2nd Season | Identity | 5 142 893 | 328 108 | 0.700 | Yanik |
 | 351 | HatarakuMaouSama-OP1 | Hataraku Maou-sama! | ZERO!! | 4 728 712 | 405 286 | 0.700 |  |
 | 352 | TaktOpDestiny-OP1 | Takt Op. Destiny | takt | 5 494 409 | 173 018 | 0.700 |  |
 | 353 | Bakemonogatari-OP4 | Bakemonogatari | Ren'ai Circulation | 4 135 780 | 351 950 | 0.700 |  |
@@ -505,7 +505,7 @@ Généré le 2026-12-20T15:34:34Z.
 | 355 | KuzuNoHonkai-OP1 | Kuzu no Honkai | Uso no Hibana | 5 499 269 | 186 340 | 0.700 |  |
 | 356 | KimiNiTodoke-OP1 | Kimi ni Todoke | Kimi ni Todoke | 4 865 127 | 260 530 | 0.699 |  |
 | 357 | YoukosoZitsuS3-OP1 | Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e 3rd Season | Minor Piece | 4 133 393 | 198 271 | 0.698 |  |
-| 358 | BlackBullet-OP1 | Black Bullet | black bullet | 5 440 195 | 200 276 | 0.698 | Ami |
+| 358 | BlackBullet-OP1 | Black Bullet | black bullet | 5 440 195 | 200 276 | 0.698 | Yanik |
 | 359 | KimiUso-OP2 | Shigatsu wa Kimi no Uso | Nanairo Symphony | 3 938 873 | 632 160 | 0.697 |  |
 | 360 | KOnS2-OP2 | K-On!! | Utauyo!! MIRACLE | 5 929 604 | 171 547 | 0.697 |  |
 | 361 | FairyTail-OP6 | Fairy Tail | Fiesta | 8 018 668 | 391 145 | 0.696 | Alex |
@@ -515,21 +515,21 @@ Généré le 2026-12-20T15:34:34Z.
 | 365 | ToBeHeroX-OP2 | Tu Bian Yingxiong X | INERTIA | 14 419 848 | 134 395 | 0.692 |  |
 | 366 | HajimeNoIppo-OP1 | Hajime no Ippo | Under Star | 4 425 848 | 151 099 | 0.691 | Alex |
 | 367 | KatekyoHitmanReborn-OP2 | Katekyo Hitman Reborn! | BOYS & GIRLS | 6 976 033 | 99 216 | 0.691 | Alex |
-| 368 | BisqueDollS2-OP1 | Sono Bisque Doll wa Koi wo Suru Season 2 | Ao to Kirameki | 3 343 592 | 206 051 | 0.691 | Ami |
+| 368 | BisqueDollS2-OP1 | Sono Bisque Doll wa Koi wo Suru Season 2 | Ao to Kirameki | 3 343 592 | 206 051 | 0.691 | Yanik |
 | 369 | Tensura-OP1 | Tensei shitara Slime Datta Ken | Nameless Story | 2 976 087 | 482 108 | 0.690 | Alex |
 | 370 | Gintama-OP1-YorinukiGintamaSan | Gintama | Bakuchi Dancer | 8 355 587 | 304 851 | 0.689 | Alex |
 | 371 | DragonBallKai-OP1 | Dragon Ball Kai | Dragon Soul | 5 373 216 | 101 534 | 0.689 |  |
-| 372 | GotoubunNoHanayomeS2-OP1 | Gotoubun no Hanayome ∬ | Gotoubun no Katachi | 3 823 430 | 242 187 | 0.688 | Ami |
+| 372 | GotoubunNoHanayomeS2-OP1 | Gotoubun no Hanayome ∬ | Gotoubun no Katachi | 3 823 430 | 242 187 | 0.688 | Yanik |
 | 373 | ShokugekiNoSoumaSanNoSara-OP1 | Shokugeki no Souma: San no Sara | BRAVER | 4 150 518 | 232 426 | 0.687 | Alex |
-| 374 | BisqueDoll-OP1 | Sono Bisque Doll wa Koi wo Suru | San San Days | 2 418 585 | 450 980 | 0.686 | Ami |
-| 375 | HighSchoolDxDHero-OP1 | High School DxD Hero | SWITCH | 5 950 934 | 141 913 | 0.686 | Ami |
-| 376 | OnePunchManS2-OP1 | One Punch Man 2nd Season | Seijaku no Apostle | 2 959 313 | 480 031 | 0.686 | Alex, Ami |
+| 374 | BisqueDoll-OP1 | Sono Bisque Doll wa Koi wo Suru | San San Days | 2 418 585 | 450 980 | 0.686 | Yanik |
+| 375 | HighSchoolDxDHero-OP1 | High School DxD Hero | SWITCH | 5 950 934 | 141 913 | 0.686 | Yanik |
+| 376 | OnePunchManS2-OP1 | One Punch Man 2nd Season | Seijaku no Apostle | 2 959 313 | 480 031 | 0.686 | Alex, Yanik |
 | 377 | YuuYuuHakusho-OP1 | Yuu☆Yuu☆Hakusho | Hohoemi no Bakudan | 2 963 156 | 163 152 | 0.685 |  |
 | 378 | DragonBallGT-OP1 | Dragon Ball GT | DAN DAN Kokoro Hikarete ku | 3 473 062 | 132 821 | 0.685 |  |
 | 379 | HajimeNoIppoNewChallenger-OP1 | Hajime no Ippo: New Challenger | Hekireki | 6 085 943 | 63 788 | 0.685 | Alex |
 | 380 | OnePiece-OP28 | One Piece | Carmine | 12 097 729 | 779 001 | 0.684 | Alex |
 | 381 | Ranma-OP1 | Ranma ½ | Jaja Uma ni Sasenai de | 6 088 094 | 56 609 | 0.684 |  |
-| 382 | Danganronpa-OP2 | Danganronpa: Kibou no Gakuen to Zetsubou no Koukousei The Animation | Never Say Never | 4 474 957 | 238 666 | 0.683 | Ami |
+| 382 | Danganronpa-OP2 | Danganronpa: Kibou no Gakuen to Zetsubou no Koukousei The Animation | Never Say Never | 4 474 957 | 238 666 | 0.683 | Yanik |
 | 383 | Gundam00-OP1 | Mobile Suit Gundam 00 | DAYBREAK'S BELL | 5 178 265 | 43 814 | 0.682 |  |
 | 384 | HinomaruZumou-OP1 | Hinomaru Zumou | FIRE GROUND | 11 916 484 | 32 652 | 0.682 | Alex |
 | 385 | SuzumiyaHaruhiNoYuuutsu-OP2 | Suzumiya Haruhi no Yuuutsu | Bouken Desho Desho? | 3 240 524 | 206 274 | 0.682 |  |
@@ -537,10 +537,10 @@ Généré le 2026-12-20T15:34:34Z.
 | 387 | KOnS2-OP1 | K-On!! | GO! GO! MANIAC | 3 229 519 | 171 547 | 0.680 |  |
 | 388 | MonogatariSS-OP3 | Monogatari Series: Second Season | Mousou♡Express | 4 797 810 | 175 286 | 0.679 |  |
 | 389 | Naruto-OP1 | Naruto | R★O★C★K★S | 2 252 716 | 750 252 | 0.679 | Alex |
-| 390 | OtonariNoTenshiSama-OP1 | Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken | Gift | 6 291 265 | 184 830 | 0.679 | Ami |
+| 390 | OtonariNoTenshiSama-OP1 | Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken | Gift | 6 291 265 | 184 830 | 0.679 | Yanik |
 | 391 | Mushishi-OP1 | Mushishi | The Sore Feet Song | 3 437 106 | 199 817 | 0.679 |  |
 | 392 | HokutoNoKen-OP1 | Hokuto no Ken | Ai wo Torimodose!! | 6 675 892 | 33 859 | 0.678 |  |
-| 393 | Danganronpa-OP1 | Danganronpa: Kibou no Gakuen to Zetsubou no Koukousei The Animation | DANGANRONPA | 4 474 957 | 238 666 | 0.678 | Ami |
+| 393 | Danganronpa-OP1 | Danganronpa: Kibou no Gakuen to Zetsubou no Koukousei The Animation | DANGANRONPA | 4 474 957 | 238 666 | 0.678 | Yanik |
 | 394 | YuGiOhDuelMonsters-OP1-FR | Yu-Gi-Oh! Duel Monsters | Yu-Gi-Oh! (générique français) | 3 137 304 | 88 262 | 0.676 |  |
 | 395 | Dororo2019-OP2 | Dororo | Dororo | 3 582 215 | 386 057 | 0.676 | Alex |
 | 396 | ShoujoKakumeiUtena-OP1 | Shoujo Kakumei Utena | Rinbu - revolution | 3 264 969 | 83 638 | 0.676 |  |
@@ -548,20 +548,20 @@ Généré le 2026-12-20T15:34:34Z.
 | 398 | MagiLabyrinthOfMagic-OP1 | Magi: The Labyrinth of Magic | V.I.P | 2 619 889 | 238 513 | 0.674 | Alex |
 | 399 | CodeGeassR2-OP2 | Code Geass: Hangyaku no Lelouch R2 | WORLD END | 2 264 238 | 375 253 | 0.673 | Alex |
 | 400 | TalesOfZestiria-OP1 | Tales of Zestiria the X | Kaze no Uta | 3 940 874 | 75 255 | 0.673 | Alex |
-| 401 | Tonikawa-OP1 | Tonikaku Kawaii | Koi no Uta (feat. Tsukasa Yuzaki) | 4 184 588 | 255 071 | 0.673 | Ami |
+| 401 | Tonikawa-OP1 | Tonikaku Kawaii | Koi no Uta (feat. Tsukasa Yuzaki) | 4 184 588 | 255 071 | 0.673 | Yanik |
 | 402 | SlamDunk-OP1 | Slam Dunk | Kimi ga Suki da to Sakebitai | 4 002 234 | 75 813 | 0.672 |  |
 | 403 | FairyTail-OP12 | Fairy Tail | Tenohira | 6 630 424 | 391 145 | 0.669 | Alex |
 | 404 | KurokoNoBasketS3-OP1 | Kuroko no Basket 3rd Season | Punky Funky Love | 3 622 648 | 167 212 | 0.669 | Alex |
 | 405 | MacrossF-OP3 | Macross F | Lion | 7 084 924 | 30 522 | 0.669 |  |
 | 406 | Claymore-OP1 | Claymore | Raison D'être | 3 846 357 | 125 072 | 0.668 |  |
 | 407 | InazumaEleven-OP1 | Inazuma Eleven | Tachiagariyo | 5 187 631 | 63 592 | 0.667 | Alex |
-| 408 | HighSchoolDxDNew-OP1 | High School DxD New | Sympathy | 2 731 509 | 202 821 | 0.666 | Alex, Ami |
-| 409 | KonosubaS3-OP1 | Kono Subarashii Sekai ni Shukufuku wo! 3 | Growing Up | 2 465 220 | 188 062 | 0.666 | Ami |
+| 408 | HighSchoolDxDNew-OP1 | High School DxD New | Sympathy | 2 731 509 | 202 821 | 0.666 | Alex, Yanik |
+| 409 | KonosubaS3-OP1 | Kono Subarashii Sekai ni Shukufuku wo! 3 | Growing Up | 2 465 220 | 188 062 | 0.666 | Yanik |
 | 410 | BlackLagoonS2-OP1 | Black Lagoon: The Second Barrage | Red Fraction | 6 247 655 | 109 052 | 0.665 | Alex |
 | 411 | KurokoNoBasketS3-OP3 | Kuroko no Basket 3rd Season | Memories | 4 973 225 | 167 212 | 0.665 | Alex |
 | 412 | OuranKoukouHostClub-OP1 | Ouran Koukou Host Club | Sakura Kiss | 2 050 506 | 265 718 | 0.665 |  |
 | 413 | DragonBallSuper-OP1 | Dragon Ball Super | Chouzetsu☆Dynamic! | 2 552 441 | 226 043 | 0.665 | Alex |
-| 414 | AnsatsuKyoushitsu-OP2 | Ansatsu Kyoushitsu (TV) | Jiriki Hongan Revolution | 2 670 977 | 645 609 | 0.663 | Alex, Ami |
+| 414 | AnsatsuKyoushitsu-OP2 | Ansatsu Kyoushitsu (TV) | Jiriki Hongan Revolution | 2 670 977 | 645 609 | 0.663 | Alex, Yanik |
 | 415 | MadeInAbyssS2-OP2 | Made in Abyss: Retsujitsu no Ougonkyou | Katachi | 2 538 525 | 161 655 | 0.663 | Alex |
 | 416 | FairyTail-OP5 | Fairy Tail | Egao No Mahou | 4 083 123 | 391 145 | 0.661 | Alex |
 | 417 | Bakuman-OP1 | Bakuman. | Blue Bird | 3 293 811 | 124 373 | 0.659 | Alex |
@@ -569,9 +569,9 @@ Généré le 2026-12-20T15:34:34Z.
 | 419 | Toradora-OP2 | Toradora! | silky heart | 1 690 253 | 557 399 | 0.658 |  |
 | 420 | ChikyuuChi-OP1 | Chi.: Chikyuu no Undou ni Tsuite | Kaijuu | 2 046 886 | 131 306 | 0.658 | Alex |
 | 421 | DiamondNoAceActIIS2-OP1 | Diamond no Ace: Act II Second Season | Let's Go Crazy | 17 235 961 | 10 059 | 0.657 | Alex |
-| 422 | DrStone-OP2 | Dr. Stone | Sangenshoku | 1 612 849 | 571 992 | 0.657 | Alex, Ami |
+| 422 | DrStone-OP2 | Dr. Stone | Sangenshoku | 1 612 849 | 571 992 | 0.657 | Alex, Yanik |
 | 423 | KatekyoHitmanReborn-OP3 | Katekyo Hitman Reborn! | Dive To World | 5 715 307 | 99 216 | 0.656 | Alex |
-| 424 | ShuumatsuNoWalkure-OP1 | Shuumatsu no Walkure | KAMIGAMI | 5 341 280 | 137 041 | 0.655 | Ami |
+| 424 | ShuumatsuNoWalkure-OP1 | Shuumatsu no Walkure | KAMIGAMI | 5 341 280 | 137 041 | 0.655 | Yanik |
 | 425 | FairyTail2014-OP7 | Fairy Tail | Believe In Myself | 4 032 605 | 190 172 | 0.654 | Alex |
 | 426 | Berserk-OP1 | Berserk | Tell Me Why | 1 759 783 | 193 501 | 0.653 |  |
 | 427 | KingdomS3-OP1 | Kingdom 3rd Season | TOMORROW | 7 633 537 | 28 030 | 0.653 | Alex |
@@ -582,12 +582,12 @@ Généré le 2026-12-20T15:34:34Z.
 | 432 | SouseiNoOnmyouji-OP2 | Sousei no Onmyouji | Re:Call | 2 868 247 | 128 081 | 0.650 | Alex |
 | 433 | FairyTail-OP14 | Fairy Tail | Fairy Tail: Yakusoku no Hi | 4 479 409 | 391 145 | 0.649 | Alex |
 | 434 | LuckyStar-OP1 | Lucky☆Star | Motteke! Sailor Fuku | 1 313 894 | 149 637 | 0.649 |  |
-| 435 | NanatsuNoTaizaiKamigamiNoGekirin-OP2 | Nanatsu no Taizai: Kamigami no Gekirin | delete | 3 214 390 | 208 297 | 0.647 | Ami |
+| 435 | NanatsuNoTaizaiKamigamiNoGekirin-OP2 | Nanatsu no Taizai: Kamigami no Gekirin | delete | 3 214 390 | 208 297 | 0.647 | Yanik |
 | 436 | CardcaptorSakura-OP3 | Cardcaptor Sakura | Platinum | 2 587 312 | 105 848 | 0.647 |  |
-| 437 | KamisamaHajimemashitaS2-OP1 | Kamisama Hajimemashita◎ | Kamisama no Kamisama | 3 113 661 | 96 497 | 0.646 | Ami |
-| 438 | TasogareOtomeAmnesia-OP1 | Tasogare Otome x Amnesia | CHOIR JAIL | 2 429 690 | 96 222 | 0.646 | Ami |
+| 437 | KamisamaHajimemashitaS2-OP1 | Kamisama Hajimemashita◎ | Kamisama no Kamisama | 3 113 661 | 96 497 | 0.646 | Yanik |
+| 438 | TasogareOtomeAmnesia-OP1 | Tasogare Otome x Amnesia | CHOIR JAIL | 2 429 690 | 96 222 | 0.646 | Yanik |
 | 439 | KurokoNoBasketS3-OP2 | Kuroko no Basket 3rd Season | ZERO | 3 550 836 | 167 212 | 0.645 | Alex |
-| 440 | NanatsuNoTaizaiSeisenNoShirushi-OP1 | Nanatsu no Taizai: Seisen no Shirushi | CLASSIC | 2 174 573 | 176 208 | 0.645 | Alex, Ami |
+| 440 | NanatsuNoTaizaiSeisenNoShirushi-OP1 | Nanatsu no Taizai: Seisen no Shirushi | CLASSIC | 2 174 573 | 176 208 | 0.645 | Alex, Yanik |
 | 441 | Hellsing-OP1 | Hellsing | Logos Naki World | 1 712 814 | 150 784 | 0.644 |  |
 | 442 | GundamSeed-OP1 | Mobile Suit Gundam Seed | INVOKE | 3 308 208 | 32 764 | 0.644 |  |
 | 443 | Kaijuu8GouS2-OP1 | Kaijuu 8-gou 2nd Season | You Can't Run From Yourself | 2 627 707 | 163 835 | 0.643 | Alex |
@@ -596,20 +596,20 @@ Généré le 2026-12-20T15:34:34Z.
 | 446 | ShokugekiNoSoumaSanNoSaraToutsukiResshaHen-OP1 | Shokugeki no Souma: San no Sara - Toutsuki Ressha-hen | Symbol | 1 708 814 | 175 938 | 0.642 | Alex |
 | 447 | BakumanS2-OP1 | Bakuman. 2 | Dream of Life | 2 632 866 | 63 741 | 0.641 | Alex |
 | 448 | KatekyoHitmanReborn-OP6 | Katekyo Hitman Reborn! | EASY GO | 5 001 560 | 99 216 | 0.640 | Alex |
-| 449 | ElfenLied-OP1 | Elfen Lied | LILIUM | 972 423 | 284 355 | 0.640 | Alex, Ami |
+| 449 | ElfenLied-OP1 | Elfen Lied | LILIUM | 972 423 | 284 355 | 0.640 | Alex, Yanik |
 | 450 | DGrayMan-OP4 | D.Gray-man | Gekidou | 3 094 063 | 120 331 | 0.639 | Alex |
 | 451 | ShokugekiNoSouma-OP1 | Shokugeki no Souma: Food Wars | Kibou no Uta | 1 010 029 | 412 339 | 0.638 | Alex |
 | 452 | DGrayMan-OP1 | D.Gray-man | INNOCENT SORROW | 1 631 270 | 120 331 | 0.638 | Alex |
-| 453 | KakeguruiS2-OP1 | Kakegurui×× | Kono Yubi Tomare | 1 378 287 | 241 871 | 0.638 | Alex, Ami |
+| 453 | KakeguruiS2-OP1 | Kakegurui×× | Kono Yubi Tomare | 1 378 287 | 241 871 | 0.638 | Alex, Yanik |
 | 454 | ShokugekiNoSomaNiNoSara-OP1 | Shokugeki no Souma: Ni no Sara | ROUGH DIAMONDS | 1 394 464 | 265 575 | 0.636 | Alex |
 | 455 | Monster-OP1 | Monster | GRAIN | 1 382 955 | 357 234 | 0.635 | Alex |
 | 456 | HajimeNoIppoRising-OP1 | Hajime no Ippo: Rising | Yakan Hikou | 3 420 406 | 62 306 | 0.635 | Alex |
 | 457 | Gintama-OP2 | Gintama | Tooi Nioi | 2 042 315 | 304 851 | 0.634 | Alex |
 | 458 | AkameGaKill-OP1 | Akame ga Kill! | Skyreach | 799 910 | 555 039 | 0.633 | Alex |
-| 459 | Another-OP1 | Another | Kyoumu Densen | 847 935 | 395 795 | 0.632 | Ami |
+| 459 | Another-OP1 | Another | Kyoumu Densen | 847 935 | 395 795 | 0.632 | Yanik |
 | 460 | Haikyuu-OP2 | Haikyuu!! | Ah Yeah!! | 1 254 359 | 599 512 | 0.630 | Alex |
-| 461 | Chuunibyou-OP1 | Chuunibyou demo Koi ga Shitai! | Sparkling Daydream | 779 395 | 364 401 | 0.629 | Ami |
-| 462 | GoldenTime-OP1 | Golden Time | Golden Time | 1 196 884 | 274 425 | 0.627 | Ami |
+| 461 | Chuunibyou-OP1 | Chuunibyou demo Koi ga Shitai! | Sparkling Daydream | 779 395 | 364 401 | 0.629 | Yanik |
+| 462 | GoldenTime-OP1 | Golden Time | Golden Time | 1 196 884 | 274 425 | 0.627 | Yanik |
 | 463 | ShakuganNoShana-OP1 | Shakugan no Shana | Hishoku no Sora | 1 333 606 | 98 757 | 0.625 |  |
 | 464 | ArslanSenkiTV-OP1 | Arslan Senki (TV) | Boku no Kotoba de wa nai, Kore wa Bokutachi no Kotoba | 1 578 915 | 77 242 | 0.625 | Alex |
 | 465 | CodeGeass-OP3 | Code Geass: Hangyaku no Lelouch | Hitomi no Tsubasa | 1 156 482 | 521 005 | 0.622 | Alex |
@@ -617,45 +617,45 @@ Généré le 2026-12-20T15:34:34Z.
 | 467 | CodeGeass-OP2 | Code Geass: Hangyaku no Lelouch | Kaidoku Funou | 851 399 | 521 005 | 0.620 | Alex |
 | 468 | KimiNoNaWa-OP1 | Kimi no Na wa. | Yume Tourou | 681 017 | 737 281 | 0.619 | Alex |
 | 469 | GundamTheWitchFromMercury-OP1 | Mobile Suit Gundam: The Witch from Mercury | Shukufuku | 1 683 532 | 75 633 | 0.617 |  |
-| 470 | Aobuta-OP1 | Seishun Buta Yarou wa Bunny Girl Senpai no Yume wo Minai | Kimi no Sei | 484 805 | 599 118 | 0.616 | Ami |
-| 471 | KaoruHana-OP1 | Kaoru Hana wa Rin to Saku | Manazashi wa Hikari | 1 048 264 | 227 645 | 0.615 | Ami |
+| 470 | Aobuta-OP1 | Seishun Buta Yarou wa Bunny Girl Senpai no Yume wo Minai | Kimi no Sei | 484 805 | 599 118 | 0.616 | Yanik |
+| 471 | KaoruHana-OP1 | Kaoru Hana wa Rin to Saku | Manazashi wa Hikari | 1 048 264 | 227 645 | 0.615 | Yanik |
 | 472 | CityHunter-OP1 | City Hunter | CITY HUNTER ~Ai yo Kienaide~ | 1 569 250 | 27 475 | 0.614 |  |
-| 473 | MierukoChan-OP1 | Mieruko-chan | Mienaikara ne!? | 1 038 611 | 166 955 | 0.612 | Ami |
+| 473 | MierukoChan-OP1 | Mieruko-chan | Mienaikara ne!? | 1 038 611 | 166 955 | 0.612 | Yanik |
 | 474 | TongariBoushiNoAtelier-OP1 | Tongari Boushi no Atelier | Kaze no Anthem | 905 649 | 246 534 | 0.612 | Alex |
-| 475 | Bokuyaba-OP1 | Boku no Kokoro no Yabai Yatsu | Shayou | 775 796 | 170 015 | 0.611 | Ami |
-| 476 | BokuyabaS2-OP1 | Boku no Kokoro no Yabai Yatsu Season 2 | Boku wa... | 768 859 | 111 129 | 0.610 | Ami |
+| 475 | Bokuyaba-OP1 | Boku no Kokoro no Yabai Yatsu | Shayou | 775 796 | 170 015 | 0.611 | Yanik |
+| 476 | BokuyabaS2-OP1 | Boku no Kokoro no Yabai Yatsu Season 2 | Boku wa... | 768 859 | 111 129 | 0.610 | Yanik |
 | 477 | DiamondNoAce-OP1 | Diamond no Ace | Go EXCEED!! | 2 211 462 | 67 973 | 0.609 | Alex |
-| 478 | SakamotoDays-OP1 | Sakamoto Days | Hashire Sakamoto | 948 569 | 233 912 | 0.608 | Alex, Ami |
+| 478 | SakamotoDays-OP1 | Sakamoto Days | Hashire Sakamoto | 948 569 | 233 912 | 0.608 | Alex, Yanik |
 | 479 | DetectiveConan-OP1 | Detective Conan | Mune ga Dokidoki | 1 347 147 | 82 510 | 0.608 |  |
-| 480 | Sankarea-OP1 | Sankarea | Esoragoto | 918 520 | 139 245 | 0.604 | Ami |
-| 481 | JigokurakuS2-OP1 | Jigokuraku 2nd Season | Kasukana Hana | 904 906 | 186 547 | 0.604 | Alex, Ami |
+| 480 | Sankarea-OP1 | Sankarea | Esoragoto | 918 520 | 139 245 | 0.604 | Yanik |
+| 481 | JigokurakuS2-OP1 | Jigokuraku 2nd Season | Kasukana Hana | 904 906 | 186 547 | 0.604 | Alex, Yanik |
 | 482 | Trigun-OP1 | Trigun | H.T. | 756 044 | 175 412 | 0.604 |  |
 | 483 | TenkuuNoEscaflowne-OP1 | Tenkuu no Escaflowne | Yakusoku wa Iranai | 1 087 580 | 42 225 | 0.604 |  |
-| 484 | ChuunibyouS2-OP1 | Chuunibyou demo Koi ga Shitai! Ren | VOICE | 747 212 | 188 309 | 0.603 | Ami |
-| 485 | Paprika-OP1 | Paprika | Mediational Field | 1 455 140 | 161 733 | 0.602 | Ami |
-| 486 | ShuumatsuNoWalkureS2-OP1 | Shuumatsu no Walkure II | Rude Loose Dance | 2 634 694 | 65 936 | 0.601 | Ami |
-| 487 | OnePunchManS3-OP1 | One Punch Man 3 | Get No Satisfied! | 1 257 071 | 159 830 | 0.596 | Alex, Ami |
-| 488 | HighSchoolDxDBorN-OP1 | High School DxD BorN | BLESS YoUr NAME | 671 719 | 182 383 | 0.593 | Ami |
-| 489 | JojoNoKimyouNaBoukenS5-OP2 | JoJo no Kimyou na Bouken Part 5: Ougon no Kaze | Uragirimono no Requiem | 478 616 | 310 802 | 0.592 | Alex, Ami |
+| 484 | ChuunibyouS2-OP1 | Chuunibyou demo Koi ga Shitai! Ren | VOICE | 747 212 | 188 309 | 0.603 | Yanik |
+| 485 | Paprika-OP1 | Paprika | Mediational Field | 1 455 140 | 161 733 | 0.602 | Yanik |
+| 486 | ShuumatsuNoWalkureS2-OP1 | Shuumatsu no Walkure II | Rude Loose Dance | 2 634 694 | 65 936 | 0.601 | Yanik |
+| 487 | OnePunchManS3-OP1 | One Punch Man 3 | Get No Satisfied! | 1 257 071 | 159 830 | 0.596 | Alex, Yanik |
+| 488 | HighSchoolDxDBorN-OP1 | High School DxD BorN | BLESS YoUr NAME | 671 719 | 182 383 | 0.593 | Yanik |
+| 489 | JojoNoKimyouNaBoukenS5-OP2 | JoJo no Kimyou na Bouken Part 5: Ougon no Kaze | Uragirimono no Requiem | 478 616 | 310 802 | 0.592 | Alex, Yanik |
 | 490 | PandoraHearts-OP1 | Pandora Hearts | Parallel Hearts | 896 072 | 76 894 | 0.587 | Alex |
-| 491 | GoldenTime-OP2 | Golden Time | The♡World's♡End | 713 441 | 274 425 | 0.586 | Ami |
-| 492 | TonikawaS2-OP1 | Tonikaku Kawaii 2nd Season | Setsuna no Chikai (feat. Tsukasa Yuzaki) | 920 902 | 96 866 | 0.584 | Ami |
+| 491 | GoldenTime-OP2 | Golden Time | The♡World's♡End | 713 441 | 274 425 | 0.586 | Yanik |
+| 492 | TonikawaS2-OP1 | Tonikaku Kawaii 2nd Season | Setsuna no Chikai (feat. Tsukasa Yuzaki) | 920 902 | 96 866 | 0.584 | Yanik |
 | 493 | MagiKingdomOfMagic-OP2 | Magi: The Kingdom of Magic | Hikari | 830 199 | 172 490 | 0.581 | Alex |
 | 494 | CaptainTsubasa-OP1 | Captain Tsubasa | Moete Hero | 1 526 511 | 18 385 | 0.579 |  |
 | 495 | MadeInAbyssS2-OP1 | Made in Abyss: Retsujitsu no Ougonkyou | GRAVITY | 938 640 | 161 655 | 0.579 | Alex |
-| 496 | Fuukoi-OP1 | Fuufu Ijou, Koibito Miman. | TRUE FOOL LOVE | 691 454 | 177 246 | 0.577 | Ami |
+| 496 | Fuukoi-OP1 | Fuufu Ijou, Koibito Miman. | TRUE FOOL LOVE | 691 454 | 177 246 | 0.577 | Yanik |
 | 497 | SeihantaiNaKimiToBokuS2-OP1 | Seihantai na Kimi to Boku 2nd Season | Nekojarashi | 805 508 | 75 808 | 0.570 |  |
 | 498 | Toradora-OP1 | Toradora! | Pre-Parade | 187 926 | 557 399 | 0.566 |  |
-| 499 | JojoNoKimyouNaBouken-OP1 | JoJo no Kimyou na Bouken | JoJo ~Sono Chi no Sadame~ | 161 869 | 495 886 | 0.563 | Alex, Ami |
+| 499 | JojoNoKimyouNaBouken-OP1 | JoJo no Kimyou na Bouken | JoJo ~Sono Chi no Sadame~ | 161 869 | 495 886 | 0.563 | Alex, Yanik |
 | 500 | Danganronpa3ZetsubouHen-OP1 | Danganronpa 3: The End of Kibougamine Gakuen - Zetsubou-hen | Kami-iro Awase | 626 634 | 91 133 | 0.559 |  |
 | 501 | UruseiYatsura-OP1 | Urusei Yatsura | Lum no Love Song | 692 313 | 31 656 | 0.558 |  |
-| 502 | Roshidere-OP1 | Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san | 1-ban Kagayaku Hoshi | 231 110 | 219 824 | 0.554 | Ami |
-| 503 | ChuunibyouTakeOnMe-OP1 | Chuunibyou demo Koi ga Shitai! Movie: Take On Me | Journey | 606 970 | 88 926 | 0.546 | Ami |
-| 504 | KinsouNoVermeil-OP1 | Kinsou no Vermeil: Gakeppuchi Majutsushi wa Saikyou no Yakusai to Mahou Sekai wo Tsukisusumu | Abracada-Boo | 486 592 | 116 430 | 0.545 | Ami |
+| 502 | Roshidere-OP1 | Tokidoki Bosotto Russia-go de Dereru Tonari no Alya-san | 1-ban Kagayaku Hoshi | 231 110 | 219 824 | 0.554 | Yanik |
+| 503 | ChuunibyouTakeOnMe-OP1 | Chuunibyou demo Koi ga Shitai! Movie: Take On Me | Journey | 606 970 | 88 926 | 0.546 | Yanik |
+| 504 | KinsouNoVermeil-OP1 | Kinsou no Vermeil: Gakeppuchi Majutsushi wa Saikyou no Yakusai to Mahou Sekai wo Tsukisusumu | Abracada-Boo | 486 592 | 116 430 | 0.545 | Yanik |
 | 505 | HajimeNoIppo-OP3 | Hajime no Ippo | Tumbling Dice | 615 408 | 151 099 | 0.538 | Alex |
 | 506 | SaintSeiya-OP1 | Saint Seiya | Pegasus Gensou | 241 623 | 39 777 | 0.525 |  |
-| 507 | UruseiYatsura2022-OP1 | Urusei Yatsura (2022) | Aiue feat. Minami, SAKURAmoti | 145 664 | 76 575 | 0.525 | Ami |
-| 508 | HighSchoolDxD-OP1 | High School DxD | Trip -innocent of D- | 91 006 | 325 019 | 0.512 | Alex, Ami |
+| 507 | UruseiYatsura2022-OP1 | Urusei Yatsura (2022) | Aiue feat. Minami, SAKURAmoti | 145 664 | 76 575 | 0.525 | Yanik |
+| 508 | HighSchoolDxD-OP1 | High School DxD | Trip -innocent of D- | 91 006 | 325 019 | 0.512 | Alex, Yanik |
 | 509 | ClannadAfterStory-OP1 | Clannad: After Story | Toki wo Kizamu Uta | 76 864 | 229 693 | 0.511 |  |
 | 510 | CodeGeassR2-OP1 | Code Geass: Hangyaku no Lelouch R2 | 02~O-Two~ | 497 | 375 253 | 0.259 | Alex |
-| 511 | KimetsuNoYaibaMugenJouHen1-OP1 | Kimetsu no Yaiba Movie: Mugen Jou-hen Part 1 - Akaza Sairai | Taiyou ga Noboranai Sekai | 1 099 | 214 690 | 0.218 | Alex, Ami |
+| 511 | KimetsuNoYaibaMugenJouHen1-OP1 | Kimetsu no Yaiba Movie: Mugen Jou-hen Part 1 - Akaza Sairai | Taiyou ga Noboranai Sekai | 1 099 | 214 690 | 0.218 | Alex, Yanik |

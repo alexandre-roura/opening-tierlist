@@ -56,7 +56,7 @@ function sources(over: Partial<Sources> = {}): Sources {
   };
 }
 
-const seen = parseSeen("players:\n  - name: Alex\n    mal: yokhinta\n  - name: Ami\n");
+const seen = parseSeen("players:\n  - name: Alex\n    mal: yokhinta\n  - name: Yanik\n");
 const opts = { wave: 1, size: 3, pool: 10, shortlistFactor: 3, generatedAt: "2026-12-13T00:00:00Z" };
 
 describe("buildWave", () => {

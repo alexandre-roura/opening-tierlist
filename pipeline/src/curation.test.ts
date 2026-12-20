@@ -52,10 +52,10 @@ aliases: { Old-OP2: New-OP2 }
 
 describe("parseSeen", () => {
   it("reads players", () => {
-    const s = parseSeen("players:\n  - name: Alex\n    mal: yokhinta\n  - name: Ami\n    anilist: []\n");
+    const s = parseSeen("players:\n  - name: Alex\n    mal: yokhinta\n  - name: Yanik\n    anilist: []\n");
     expect(s.players).toEqual([
       { name: "Alex", mal: "yokhinta", anilist: [], malIds: [] },
-      { name: "Ami", mal: undefined, anilist: [], malIds: [] },
+      { name: "Yanik", mal: undefined, anilist: [], malIds: [] },
     ]);
   });
 
@@ -82,8 +82,8 @@ describe("minSeenBy and manual", () => {
 
   it("reads them with their defaults", () => {
     expect(parseCuration("")).toMatchObject({ minSeenBy: {}, manual: [] });
-    const c = parseCuration(`minSeenBy: { Ami: 40 }\nmanual:\n  - ${entry} }`);
-    expect(c.minSeenBy).toEqual({ Ami: 40 });
+    const c = parseCuration(`minSeenBy: { Yanik: 40 }\nmanual:\n  - ${entry} }`);
+    expect(c.minSeenBy).toEqual({ Yanik: 40 });
     expect(c.manual).toEqual([
       {
         id: "A-OP1-FR",
