@@ -449,6 +449,12 @@ Le bouton d'outils « Modifier les tiers », à droite du titre « Tier list »,
 ### Mouvement
 Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.35s (entrée d'une surface). Exceptions : la chute `rebond` du diaporama (0.85s, courbes propres à chaque rebond) et la notation : ressorts `--spring` (dépasse de 4 %) et `--spring-pop` (19 %), trait `--ease-through`, révélation jusqu'à 1.65s (voir Notation), et le bouton de thème avec son encre (1.3s, voir Pages). Tout mouvement est coupé quand l'utilisateur demande moins d'animations ; le diaporama et le pop-up gardent alors un fondu (0.2s à l'apparition, 0.25s entre deux diapositives).
 
+- **Glisser :** l'opening tenu penche dans le sens du geste, d'autant plus qu'il va vite (15° au plus), se balance une ou deux fois quand la main s'arrête, et se redresse en se posant (`game/useSwing`). Sans image de la vidéo à montrer, il porte sa vignette.
+- **Duel :** la carte choisie avance d'un coup sec, l'autre bascule hors de l'écran de son côté (0.42s) ; l'opening qui prend une place y est distribué comme une carte (0.38s).
+- **Tier list terminée :** au dernier opening classé, le tableau se remonte case par case, du dernier tier au premier, dont la lettre bat à la fin (2 à 5s). La page monte avec lui s'il dépasse l'écran ; le moindre geste termine tout.
+- **Accueil :** les lettres du titre tombent en place avec le rebond du diaporama, une fois par visite.
+- **Stats :** les barres poussent et leurs nombres comptent (0.8s), les pastilles glissent depuis le premier tier jusqu'à leur moyenne (0.9s), chaque section quand elle arrive à l'écran.
+- **Lecture et pause :** le triangle et les deux barres se transforment l'un en l'autre (0.3s).
 - **Battement :** ce qu'on vient d'activer (Signet, À revoir, un tier dans le lecteur) bat une fois, 114 % puis 100 % (0.25s). Rien quand on retire, ni quand un opening arrive déjà marqué. Signet et drapeau se remplissent en fondu (0.15s).
 - **Clic sur la vidéo :** l'icône de ce qui va se passer (lecture ou pause) paraît aussitôt au centre puis s'efface (0.5s), sans attendre un éventuel double-clic, qui l'enlève.
 - **Coche :** elle se dessine en apparaissant (0.3s) : « Lien copié » et les ajouts à YouTube Music.

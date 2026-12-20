@@ -384,7 +384,10 @@ export function DndBoard({
       const vw = video?.getBoundingClientRect().width || GHOST_MAX_W;
       const width = Math.min(vw, GHOST_MAX_W);
       const height = (width * 9) / 16;
-      setGhost({ kind, frame: captureFrame(video, width, height), width, height, anchor });
+      // Nothing to capture yet, or a YouTube clip: the cover.
+      const ready = video !== null && !video.hidden && video.readyState >= 2 && video.videoWidth > 0;
+      const thumb = ready ? undefined : shown?.thumb;
+      setGhost({ kind, frame: captureFrame(video, width, height), thumb, width, height, anchor });
     } else {
       const thumb = (active.data.current as { thumb?: string } | undefined)?.thumb;
       setGhost({ kind, frame: null, thumb, width: tile.current, height: tile.current, anchor });

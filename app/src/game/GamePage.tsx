@@ -311,7 +311,6 @@ export function GamePage() {
     if (!hadCurrent.current) return;
     hadCurrent.current = false;
     const t = setTimeout(() => {
-      window.scrollTo?.(0, 0);
       const board = document.querySelector("[data-board]");
       if (board) playFinale(board);
     }, FINALE_DELAY_MS);

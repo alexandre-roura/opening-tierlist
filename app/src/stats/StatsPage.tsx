@@ -110,7 +110,13 @@ const GROW_MS = 800;
 const ROW_MS = 60;
 
 function Count({ n, row }: { n: number; row: number }) {
-  return <>{Math.round(useCountUp(n, true, GROW_MS, row * ROW_MS))}</>;
+  const shown = Math.round(useCountUp(n, true, GROW_MS, row * ROW_MS));
+  return (
+    <>
+      <span aria-hidden="true">{shown}</span>
+      <span className={styles.sr}>{n}</span>
+    </>
+  );
 }
 
 function Distribution({ rows }: { rows: { tier: TierDef; count: number }[] }) {

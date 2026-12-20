@@ -1,4 +1,5 @@
 import { Outlet } from "react-router";
+import { Trial } from "./dev/Trial";
 import { UndoToast } from "./game/UndoToast";
 
 /**
@@ -10,6 +11,7 @@ export function Root() {
     <>
       <Outlet />
       <UndoToast />
+      {import.meta.env.VITE_ESSAI === "1" && <Trial />}
     </>
   );
 }

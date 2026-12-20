@@ -56,13 +56,14 @@ export function DuelCard({
   });
   useImperativeHandle(controls, () => ({ toggle }), [toggle]);
 
-  // Another opening takes this place: it is dealt onto the table.
+  // Another opening takes this place, or the one just tossed comes back to it: it is dealt onto the table.
   const card = useRef<HTMLElement>(null);
-  const dealt = useRef(theme?.id);
+  const lost = picked !== null && picked !== side;
+  const dealt = useRef({ id: theme?.id, lost });
   useLayoutEffect(() => {
-    if (dealt.current === theme?.id) return;
-    dealt.current = theme?.id;
-    if (reducedMotion()) return;
+    const was = dealt.current;
+    dealt.current = { id: theme?.id, lost };
+    if (lost || (was.id === theme?.id && !was.lost) || reducedMotion()) return;
     card.current?.animate?.(
       [
         { opacity: 0, translate: "0 -3rem", rotate: side === "left" ? "-5deg" : "5deg", scale: 1.04 },
@@ -71,7 +72,7 @@ export function DuelCard({
       ],
       { duration: 380, easing: "cubic-bezier(0.3, 1.35, 0.5, 1)" },
     );
-  }, [theme?.id, side]);
+  }, [theme?.id, side, lost]);
 
   const song = theme?.song.title ?? snapshot?.song ?? "";
   const anime = theme ? (theme.anime.titleFr ?? theme.anime.title) : (snapshot?.anime ?? "");
@@ -80,7 +81,7 @@ export function DuelCard({
       ref={card}
       className={styles.card}
       data-side={side}
-      data-lost={(picked && picked !== side) || undefined}
+      data-lost={lost || undefined}
       data-won={picked === side || undefined}
     >
       <div className={styles.screen}>

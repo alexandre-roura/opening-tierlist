@@ -2,11 +2,11 @@ import { type RefObject, useEffect } from "react";
 import { reducedMotion } from "../ui/media";
 
 /** Degrees of tilt for a speed of 1 px/ms, and at most. */
-const TILT = 9;
+const TILT = 12;
 const MAX_TILT = 15;
 /** A light spring (per second): it goes past the mark, swings back once or twice, then hangs straight. */
 const STIFFNESS = 190;
-const DAMPING = 12;
+const DAMPING = 9;
 
 /** One step of the spring towards `target`: the new angle and its speed (degrees, per second). */
 export function swing(angle: number, speed: number, target: number, seconds: number): [number, number] {

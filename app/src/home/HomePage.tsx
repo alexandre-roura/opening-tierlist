@@ -18,8 +18,9 @@ function Title({ className }: { className: string | undefined }) {
   let n = 0;
   return (
     <h1 id="home-title" className={className} aria-label={TITLE} data-falls={falls || undefined}>
-      {TITLE.split(" ").map((word) => (
+      {TITLE.split(" ").map((word, i) => (
         <span key={word} className={styles.word} aria-hidden="true">
+          {i > 0 && " "}
           {[...word].map((letter) => {
             n += 1;
             return (
@@ -27,7 +28,7 @@ function Title({ className }: { className: string | undefined }) {
                 {letter}
               </span>
             );
-          })}{" "}
+          })}
         </span>
       ))}
     </h1>
