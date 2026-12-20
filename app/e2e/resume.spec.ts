@@ -65,7 +65,8 @@ async function pastEvening(page: Page, n: number, hours = 20) {
 async function expectCentred(page: Page) {
   const card = await page.locator("[data-resume]").boundingBox();
   const header = await page.getByRole("banner").boundingBox();
-  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  const { height } = page.viewportSize() ?? { height: 0 };
+  const width = await page.evaluate(() => document.documentElement.offsetWidth);
   if (!card || !header) throw new Error("not visible");
   expect(Math.abs(card.x * 2 + card.width - width)).toBeLessThanOrEqual(2);
   const above = card.y - header.y - header.height;

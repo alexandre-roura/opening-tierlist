@@ -73,7 +73,10 @@ const haystack = (t: Theme) =>
   fold([t.anime.title, t.anime.titleFr ?? "", t.song.title, ...t.song.artists, t.anime.franchise].join(" "));
 
 /** From A to Z, whatever the case, the accents or the punctuation: « [Oshi no Ko] » goes under O. */
-const { compare } = new Intl.Collator("fr", { numeric: true, ignorePunctuation: true });
+const collator = new Intl.Collator("fr", { numeric: true, ignorePunctuation: true });
+// « * » and « ~ » are symbols, not punctuation, to the collator.
+const bare = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, "");
+const compare = (a: string, b: string) => collator.compare(bare(a), bare(b));
 const animeOf = ({ theme: { anime } }: Row) => anime.titleFr ?? anime.title;
 const byAnime = (a: Row, b: Row) => compare(animeOf(a), animeOf(b)) || a.theme.sequence - b.theme.sequence;
 const byTitle = (a: Row, b: Row) => compare(a.theme.song.title, b.theme.song.title) || byAnime(a, b);
