@@ -75,7 +75,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-tight) var(--space-base);
-    align-items: end;
+    align-items: center;
     padding: var(--space-card-pad);
     background: var(--color-card);
     border: 1px solid var(--color-hairline);
@@ -96,25 +96,6 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font: inherit;
-  }
-
-  .field {
-    display: grid;
-    gap: 0.2rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--color-ink);
-  }
-
-  .field select {
-    min-height: var(--control);
-    padding: 0.4rem 0.5rem;
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--radius-control);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    font: inherit;
-    font-size: 0.9rem;
   }
 
   .filters [aria-expanded="true"] {
@@ -236,6 +217,7 @@
 
   /* The whole row is the button; its corners follow the card's at both ends of the list. */
   .row {
+    border-radius: inherit;
     width: 100%;
     text-align: left;
     /* sideways is the row's, up and down the page's */
@@ -267,12 +249,13 @@
     background: var(--color-card);
   }
 
-  .item:first-child .row {
+  /* The corners of the card, at both ends of the list: the row has them, and the player once it is open. */
+  .item:first-child {
     border-start-start-radius: calc(var(--radius-card) - 1px);
     border-start-end-radius: calc(var(--radius-card) - 1px);
   }
 
-  .item:last-child .row {
+  .item:last-child {
     border-end-start-radius: calc(var(--radius-card) - 1px);
     border-end-end-radius: calc(var(--radius-card) - 1px);
   }

@@ -10,6 +10,7 @@ import { REPORT_LABELS } from "../reports/labels";
 import { Segmented } from "../settings/Segmented";
 import { useSettings } from "../settings/useSettings";
 import buttons from "../ui/buttons.module.css";
+import { Select } from "../ui/Select";
 import { useGlide } from "../ui/useGlide";
 import { usePageTitle } from "../ui/usePageTitle";
 import { useYtData } from "../youtubeMusic/useYtData";
@@ -21,6 +22,26 @@ import { ListRow } from "./ListRow";
 import { useListView } from "./useListView";
 
 const PLAYERS = ["Alex", "Ami"];
+type Options<K extends keyof Filters> = readonly { value: Filters[K] & string; label: string }[];
+const ALL = { value: "all", label: "Tous" } as const;
+const ALL_F = { value: "all", label: "Toutes" } as const;
+const SORT_OPTIONS: Options<"sort"> = [
+  { value: "popularity", label: "Popularité" },
+  { value: "anime", label: "Anime" },
+  { value: "year", label: "Année" },
+  { value: "tier", label: "Tier" },
+  { value: "recent", label: "Récents" },
+];
+const MUSIC_OPTIONS: Options<"music"> = [
+  ALL,
+  { value: "bookmarked", label: "Signets" },
+  { value: "synced", label: "Dans la playlist" },
+];
+const REPORT_OPTIONS: Options<"report"> = [
+  ALL,
+  { value: "any", label: "Signalés" },
+  ...REPORT_TYPES.map((t) => ({ value: t, label: REPORT_LABELS[t].short })),
+];
 const STATUS_OPTIONS: readonly { value: Filters["status"]; label: string }[] = [
   { value: "all", label: "Tous" },
   { value: "todo", label: "À classer" },
@@ -230,16 +251,13 @@ export function ListPage() {
           value={f.status}
           onChange={(v) => setF((c) => ({ ...c, status: v, tier: "all" }))}
         />
-        <label className={styles.field}>
-          Tri
-          <select value={f.sort} onChange={(e) => set("sort", e.target.value as Filters["sort"])}>
-            <option value="popularity">Popularité</option>
-            <option value="anime">Anime</option>
-            <option value="year">Année</option>
-            <option value="tier">Tier</option>
-            <option value="recent">Récents</option>
-          </select>
-        </label>
+        <Select
+          label="Tri"
+          labelled="inside"
+          options={SORT_OPTIONS}
+          value={f.sort}
+          onChange={(v) => set("sort", v)}
+        />
         <button
           type="button"
           className={buttons.tool}
@@ -252,72 +270,43 @@ export function ListPage() {
         {moreOpen && (
           <div id={moreId} className={styles.more}>
             <div>
-              <label className={styles.field}>
-                Vu par
-                <select value={f.seen} onChange={(e) => set("seen", e.target.value)}>
-                  <option value="all">Tous</option>
-                  {PLAYERS.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                  <option value="none">Personne</option>
-                </select>
-              </label>
-              <label className={styles.field}>
-                Années
-                <select
-                  value={String(f.decade)}
-                  onChange={(e) => set("decade", e.target.value === "all" ? "all" : Number(e.target.value))}
-                >
-                  <option value="all">Toutes</option>
-                  {decades.map((d) => (
-                    <option key={d} value={d}>
-                      {d}s
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select
+                label="Vu par"
+                options={[
+                  ALL,
+                  ...PLAYERS.map((p) => ({ value: p, label: p })),
+                  { value: "none", label: "Personne" },
+                ]}
+                value={f.seen}
+                onChange={(v) => set("seen", v)}
+              />
+              <Select
+                label="Années"
+                options={[ALL_F, ...decades.map((d) => ({ value: String(d), label: `${d}s` }))]}
+                value={String(f.decade)}
+                onChange={(v) => set("decade", v === "all" ? "all" : Number(v))}
+              />
               {waves.length > 1 && (
-                <label className={styles.field}>
-                  Vague
-                  <select
-                    value={String(f.wave)}
-                    onChange={(e) => set("wave", e.target.value === "all" ? "all" : Number(e.target.value))}
-                  >
-                    <option value="all">Toutes</option>
-                    {waves.map((w) => (
-                      <option key={w} value={w}>
-                        {w}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <Select
+                  label="Vague"
+                  options={[ALL_F, ...waves.map((w) => ({ value: String(w), label: String(w) }))]}
+                  value={String(f.wave)}
+                  onChange={(v) => set("wave", v === "all" ? "all" : Number(v))}
+                />
               )}
-              <label className={styles.field}>
-                Musique
-                <select value={f.music} onChange={(e) => set("music", e.target.value as Filters["music"])}>
-                  <option value="all">Tous</option>
-                  <option value="bookmarked">Signets</option>
-                  <option value="synced">Dans la playlist</option>
-                </select>
-              </label>
+              <Select
+                label="Musique"
+                options={MUSIC_OPTIONS}
+                value={f.music}
+                onChange={(v) => set("music", v)}
+              />
               {anyReport && (
-                <label className={styles.field}>
-                  Signalement
-                  <select
-                    value={f.report}
-                    onChange={(e) => set("report", e.target.value as Filters["report"])}
-                  >
-                    <option value="all">Tous</option>
-                    <option value="any">Signalés</option>
-                    {REPORT_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {REPORT_LABELS[t].short}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <Select
+                  label="Signalement"
+                  options={REPORT_OPTIONS}
+                  value={f.report}
+                  onChange={(v) => set("report", v)}
+                />
               )}
             </div>
           </div>

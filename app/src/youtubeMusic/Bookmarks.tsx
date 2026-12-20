@@ -4,6 +4,7 @@ import type { TierDef } from "../domain/tiers";
 import { Segmented } from "../settings/Segmented";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
+import { Select } from "../ui/Select";
 import { useGlide } from "../ui/useGlide";
 import type { YouTubeClient } from "./api";
 import { errorText, refreshPlaylists, useYtSession } from "./session";
@@ -159,18 +160,14 @@ export function Bookmarks({
             />
           </div>
           {playlists ? (
-            <select
+            <Select
+              label="Playlist"
+              labelled="hidden"
               className={styles.select}
-              aria-label="Playlist"
+              options={playlists.map((p) => ({ value: p.id, label: p.title }))}
               value={chosenTarget}
-              onChange={(e) => setTarget(e.target.value)}
-            >
-              {playlists.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
-            </select>
+              onChange={setTarget}
+            />
           ) : (
             <button type="button" className={buttons.tool} onClick={() => void connect()}>
               Choisir la playlist
