@@ -73,10 +73,11 @@ function canSkipNow(): boolean {
  * Everything is withdrawn when the card goes (page left, nothing more to rank). The YouTube fallback plays in an
  * iframe that has its own session: the browser may show that one instead.
  */
-export function useMediaSession(theme: Theme, player: Player, onSkip: () => void): void {
+export function useMediaSession(theme: Theme, player: Player, onSkip: (() => void) | null): void {
   const playing = useUi((s) => s.playing);
   const failed = useUi((s) => s.videoError);
   const skippable = useUi((s) => (!s.replay || s.review !== null) && !s.editingTiers && !s.ratingOpen);
+  const canSkip = onSkip !== null;
   const latest = useRef({ player, onSkip });
   useLayoutEffect(() => {
     latest.current = { player, onSkip };
@@ -116,12 +117,12 @@ export function useMediaSession(theme: Theme, player: Player, onSkip: () => void
   }, [failed]);
 
   useEffect(() => {
-    if (!skippable) return;
+    if (!skippable || !canSkip) return;
     setHandler("nexttrack", () => {
-      if (canSkipNow()) latest.current.onSkip();
+      if (canSkipNow()) latest.current.onSkip?.();
     });
     return () => setHandler("nexttrack", null);
-  }, [skippable]);
+  }, [skippable, canSkip]);
 
   const { time, position } = player;
   const [start, end] = player.range;

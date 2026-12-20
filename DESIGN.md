@@ -487,7 +487,10 @@ Deux `<dialog>` sur la surface du pop-up d'import : même barre (titre, croix), 
 Le contenant des GIF et vidéos (ceux des critères sont dans le projet, les autres chez Tenor) : un cadre 16:9 fond rangée, coins de 8px, média plein cadre et muet. Aucune légende visible : le libellé du média n'est que le nom accessible du cadre. Si le média échoue, il est retiré et le cadre vide reste ; un critère sans média montre le cadre vide. Le diaporama charge tous ses médias dès l'ouverture, pour que chaque diapositive arrive déjà remplie.
 
 ### Ligne de la Liste
-Toute la ligne est un seul bouton : classée, elle ouvre la partie en réécoute ; sinon, l'opening devient celui en cours (toast « « Titre » en cours » avec « Annuler »).
+Toute la ligne est un seul bouton : elle s'ouvre sur place et joue l'opening, sans quitter la Liste.
+- **Lecteur :** il prend la place de la ligne, dans la même carte : vidéo sur une moitié, titre, anime, artiste et année sur l'autre, avec « Fermer » ; empilés sur un téléphone. C'est le lecteur de la partie (mêmes commandes sur la vidéo, mêmes touches), sauf ↑ et ↓, qui font défiler la page. Un seul ouvert à la fois ; `Échap` le ferme et rend le focus à la ligne.
+- **Options :** Lecture et « Noter », les versions, une rangée de tiers en pastel pour classer ou déplacer (le sien cerclé d'encre), puis « Ouvrir dans la partie » : réécoute si l'opening est classé, sinon il devient celui en cours. Classer d'ici ne change pas l'opening en cours de la partie.
+- **Ordre tenu :** tant que le lecteur est ouvert, la liste garde son ordre, même si l'opening sort du filtre en étant classé.
 - **Repère :** en bas à droite de la vignette, une pastille de 1.35rem (coins de 4px, fond du voile des médias, icône blanche) : flèche de relecture si l'opening est classé, triangle de lecture sinon. Toujours visible, pour le doigt comme pour la souris ; l'action est dite aux lecteurs d'écran (« Réécouter », « Jouer »).
 - **États :** fond rangée au survol et à l'appui (0.15s) ; focus en anneau encre de 2px à l'intérieur de la ligne, qui suit les coins de la carte en haut et en bas de liste.
 - **Titre long :** coupé avant le numéro de l'opening, qui reste toujours lisible. L'opening en cours porte « En cours » à la place de son statut.

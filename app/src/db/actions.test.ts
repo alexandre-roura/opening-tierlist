@@ -6,10 +6,12 @@ import {
   addTier,
   deleteTier,
   ensureCurrent,
+  getCatalog,
   move,
   moveTier,
   rank,
   recolorTier,
+  redo,
   renameTier,
   setCatalog,
   skip,
@@ -83,6 +85,33 @@ describe("rank", () => {
       x.order < y.order ? -1 : 1,
     );
     expect(rows.map((r) => r.themeId)).toEqual([a, c, b]);
+  });
+});
+
+describe("rank from the Liste", () => {
+  it("another opening than the current one: ranked, the queue stays; undo and redo", async () => {
+    const current = await ensureCurrent();
+    const id = getCatalog().themes.find((t) => t.id !== current)?.id as string;
+    await db.skipped.put({ themeId: id, atRanked: 0, seq: 0 });
+    const queue = (await db.meta.get("queue"))?.value;
+    await expect(rank(id, "A")).rejects.toThrow("not the current theme");
+    await rank(id, "A", undefined, true);
+    expect((await db.placements.get(id))?.tier).toBe("A");
+    expect(await db.skipped.count()).toBe(0);
+    expect((await db.meta.get("queue"))?.value).toEqual(queue);
+    await undo();
+    expect(await db.placements.get(id)).toBeUndefined();
+    expect(await db.skipped.get(id)).toBeDefined();
+    expect((await redo())?.kind).toBe("rank");
+    expect((await db.placements.get(id))?.tier).toBe("A");
+    expect((await db.meta.get("queue"))?.value).toEqual(queue);
+  });
+
+  it("the current opening: the next one is drawn, as in the game; never a ranked one", async () => {
+    const current = (await ensureCurrent()) as string;
+    await rank(current, "A", undefined, true);
+    expect((await db.meta.get("queue"))?.value.current).not.toBe(current);
+    await expect(rank(current, "B", undefined, true)).rejects.toThrow("not the current theme");
   });
 });
 

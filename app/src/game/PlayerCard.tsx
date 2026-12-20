@@ -72,6 +72,8 @@ type Props = {
   /** Plein écran : classer sans en sortir. */
   tiers?: readonly TierDef[];
   onRank?: (tier: Tier) => void;
+  /** In the Liste: the tiers to rank it in (`tier`, its own) take the place of « Passer ». */
+  listed?: { tier: Tier | null; onClose: () => void; onGame: () => void };
 };
 
 export function PlayerCard({
@@ -86,13 +88,14 @@ export function PlayerCard({
   onBack,
   tiers,
   onRank,
+  listed,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const youtubeRef = useRef<HTMLDivElement>(null);
   const player = usePlayer(videoRef, theme, clipLen, startMode, youtubeRef, sound);
   const full = useFullscreen(screenRef, videoRef, player.onYoutube);
-  usePreloadNext(videoRef, theme.id, startMode, clipLen, !replay);
+  usePreloadNext(videoRef, theme.id, startMode, clipLen, !replay && !listed);
   const mode = useUi((s) => s.mode);
   const playing = useUi((s) => s.playing);
   const videoError = useUi((s) => s.videoError);
@@ -104,7 +107,7 @@ export function PlayerCard({
   const flagged = useFlags()?.has(theme.id) ?? false;
   const keepable = replay !== null && (reviewing || (flagged && !justMarked));
   const pass = reviewing ? () => void skipReviewed(theme.id).catch(console.error) : onSkip;
-  useMediaSession(theme, player, pass);
+  useMediaSession(theme, player, listed ? null : pass);
   const rateRef = useRef<HTMLButtonElement>(null);
   const ratingId = useId();
   const closeRating = useCallback(() => useUi.getState().setRatingOpen(false), []);
@@ -199,7 +202,11 @@ export function PlayerCard({
   // Children keep their positions in both modes (conditional slots, never a different wrapper): the same
   // <video> stays mounted, so nothing reloads or restarts.
   return (
-    <article className={floating ? `${styles.card} ${styles.floating}` : styles.card} data-drag-handle>
+    <article
+      className={`${styles.card} ${floating ? styles.floating : ""} ${listed ? styles.listed : ""}`}
+      data-drag-handle={listed ? undefined : true}
+      tabIndex={listed ? -1 : undefined}
+    >
       <div>
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users have the Lecture/Pause button */}
         {/* biome-ignore lint/a11y/noStaticElementInteractions: same */}
@@ -259,7 +266,7 @@ export function PlayerCard({
               onToggle={toggle}
               onMode={setMode}
               onSkip={replay && !reviewing ? (onBack ?? onSkip) : pass}
-              skipLabel={replay && !reviewing ? "Retour" : "Passer"}
+              skipLabel={listed || (replay && !reviewing) ? "Retour" : "Passer"}
               onBack={reviewing ? onBack : undefined}
               keepTier={keepable ? replay?.id : undefined}
               onExit={full.toggle}
@@ -309,8 +316,29 @@ export function PlayerCard({
             </button>
           </p>
         )}
-        <h1 className={styles.title}>{theme.song.title}</h1>
-        {!floating && <p className={styles.anime}>{theme.anime.titleFr ?? theme.anime.title}</p>}
+        {listed ? (
+          <div className={styles.listedHead}>
+            <h2 className={styles.title}>{theme.song.title}</h2>
+            <button type="button" className={styles.close} aria-label="Fermer" onClick={listed.onClose}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+        ) : (
+          <h1 className={styles.title}>{theme.song.title}</h1>
+        )}
+        {!floating && (
+          <p className={styles.anime}>
+            {theme.anime.titleFr ?? theme.anime.title}
+            {listed && ` ${theme.kind}${theme.sequence}`}
+          </p>
+        )}
+        {listed && (
+          <p className={styles.anime}>
+            {[[...new Set(theme.song.artists)].join(", "), theme.year].filter(Boolean).join(" · ")}
+          </p>
+        )}
         <div className={styles.tools} data-reviewing={reviewing || undefined}>
           {keepable && !floating && (
             <button
@@ -324,12 +352,12 @@ export function PlayerCard({
           <button
             type="button"
             onClick={toggle}
-            className={replay && !reviewing && !floating ? styles.wide : undefined}
+            className={listed || (replay && !reviewing && !floating) ? styles.wide : undefined}
           >
             {playing ? "Pause" : "Lecture"}
           </button>
           {/* Replaying: Retour sits in the banner, or here in the floating card (which has no banner). */}
-          {(!replay || reviewing) && (
+          {!listed && (!replay || reviewing) && (
             <button type="button" onClick={pass}>
               Passer
             </button>
@@ -363,6 +391,28 @@ export function PlayerCard({
               ))}
             </div>
           )}
+          {listed && (
+            // biome-ignore lint/a11y/useSemanticElements: same as Version
+            <div className={styles.tiers} role="group" aria-label="Classer">
+              {tiers?.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  style={{ "--c": `var(--tier-${t.color})` } as CSSProperties}
+                  aria-label={`Classer en ${t.label}`}
+                  aria-pressed={t.id === listed.tier}
+                  onClick={() => onRank?.(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {listed && (
+            <button type="button" className={styles.keep} onClick={listed.onGame}>
+              Ouvrir dans la partie
+            </button>
+          )}
         </div>
       </div>
       {rating && (
@@ -373,6 +423,7 @@ export function PlayerCard({
           onClose={closeRating}
           opener={rateRef}
           above={floating}
+          onRank={listed && onRank}
         />
       )}
     </article>

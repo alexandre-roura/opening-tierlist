@@ -37,6 +37,8 @@ const title = (page: Page) => page.locator("[data-drag-handle] h1");
 const toast = (page: Page) => page.locator('[role="status"]:not([id^="DndLiveRegion"])');
 const rows = (page: Page) => page.locator("li[data-theme-id]");
 const openList = (page: Page) => page.getByRole("link", { name: "Liste", exact: true }).click();
+/** The row being played, then the game. */
+const toGame = (page: Page) => page.getByRole("button", { name: "Ouvrir dans la partie" });
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 /** The song of a row: « Song · Artist » under the anime. */
 const songOf = async (page: Page, n: number) =>
@@ -45,6 +47,41 @@ const songOf = async (page: Page, n: number) =>
   ).split(" · ")[0] as string;
 
 test.describe("desktop", { tag: "@desktop" }, () => {
+  test("play in the list, rank, undo, move on to another row", async ({ page }) => {
+    await setup(page);
+    await openList(page);
+    const row = rows(page).nth(8);
+    const song = await songOf(page, 8);
+    await row.getByRole("button").click();
+    await expect(page).toHaveURL(/\/liste$/);
+    await expect(row.getByRole("heading", { level: 2 })).toHaveText(song);
+    const video = row.locator("video");
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+    await page.keyboard.press("Space");
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+
+    await row.getByRole("button", { name: "Classer en A" }).click();
+    await expect(toast(page)).toContainText(`« ${song} » en A`);
+    await expect(row.getByRole("button", { name: "Classer en A" })).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(row.getByRole("button", { name: "Classer en A" })).toHaveAttribute("aria-pressed", "false");
+
+    // The notes open in view, whatever the place of the row on the screen.
+    await row.getByRole("button", { name: "Noter" }).click();
+    await expect(page.getByRole("dialog", { name: "Notes" })).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+
+    // The next row opens where it was clicked, though a player closes above it.
+    const next = rows(page).nth(9);
+    await next.scrollIntoViewIfNeeded();
+    await next.getByRole("button").click();
+    await expect(page.locator("video")).toHaveCount(1);
+    await expect(next.locator("article")).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+    await expect(page.locator("video")).toHaveCount(0);
+    await expect(next.getByRole("button")).toBeFocused();
+  });
+
   test("play a row now, undo it, and back finds the list as it was", async ({ page }) => {
     await setup(page);
     const was = (await title(page).textContent()) ?? "";
@@ -53,9 +90,11 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await page.getByRole("combobox", { name: "Tri" }).selectOption("anime");
     const song = await songOf(page, 120);
     await rows(page).nth(120).scrollIntoViewIfNeeded();
+    await rows(page).nth(120).getByRole("button").click();
+    await expect(toGame(page)).toBeInViewport();
     const y = await scrollY(page);
     expect(y).toBeGreaterThan(1000);
-    await rows(page).nth(120).getByRole("button").click();
+    await toGame(page).click();
 
     await expect(page).toHaveURL(/\/partie$/);
     await expect(title(page)).toHaveText(song);
@@ -91,6 +130,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     const row = page.getByRole("button", { name: /^Réécouter/ });
     await row.focus();
     await page.keyboard.press("Enter");
+    await toGame(page).click();
     await expect(page.getByText(/^Réécoute · classé en/)).toBeVisible();
     await expect(title(page)).toHaveText(ranked);
 
@@ -98,6 +138,7 @@ test.describe("desktop", { tag: "@desktop" }, () => {
     await expect(rows(page)).toHaveCount(1);
     await expect(row).toBeFocused();
     await page.keyboard.press("Enter");
+    await toGame(page).click();
     await expect(title(page)).toHaveText(ranked);
 
     await page.reload();
@@ -120,6 +161,9 @@ test.describe("mobile", { tag: "@mobile" }, () => {
     expect(box.x + box.width).toBeLessThanOrEqual(390);
     const song = await songOf(page, 3);
     await button.tap();
+    const player = await rows(page).nth(3).locator("article").boundingBox();
+    expect((player?.x ?? 0) + (player?.width ?? 999)).toBeLessThanOrEqual(390);
+    await toGame(page).tap();
     await expect(title(page)).toHaveText(song);
     await toast(page).getByRole("button", { name: "Annuler" }).tap();
     await expect(toast(page)).toContainText("Annulé");

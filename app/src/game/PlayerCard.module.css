@@ -317,6 +317,27 @@
     outline-offset: 2px;
   }
 
+  /* In the Liste: the tiers to rank it in, its own ringed in ink. */
+  .tiers {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-tight);
+  }
+
+  .tools .tiers button {
+    flex: 1 1 2.5rem;
+    background: var(--c);
+    border-color: var(--c);
+    color: var(--color-tier-ink);
+    font-weight: 700;
+  }
+
+  .tools .tiers button[aria-pressed="true"] {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+
   /* Version: three buttons in one segmented control, on its own row. */
   .versions {
     grid-column: 1 / -1;
@@ -375,8 +396,65 @@
     grid-template-columns: 1fr 1fr 1fr;
   }
 
+  /* In the Liste: the row opened, the video on one half and the panel on the other, inside the list's own card. */
+  .card.listed {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    border: 0;
+    border-radius: inherit;
+    cursor: auto;
+    user-select: auto;
+  }
+
+  .listed > :nth-child(2) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .listed .tools {
+    margin-top: auto;
+    padding-top: var(--space-base);
+  }
+
+  .listedHead {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-base);
+  }
+
+  .listed .title {
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -0.5rem -0.5rem 0 0;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+  }
+
+  .close:hover {
+    background: var(--color-row);
+  }
+
+  .close svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
   @media (max-width: 860px) {
-    .card {
+    .card,
+    .card.listed {
       grid-template-columns: 1fr;
       gap: 0.75rem;
     }

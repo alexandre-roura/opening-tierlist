@@ -39,13 +39,15 @@ type Props = {
   opener: RefObject<HTMLElement | null>;
   /** The card floats at the bottom of the screen: the popover sits above it. */
   above?: boolean;
+  /** « Classer en X » when the opening on screen is not the game's. */
+  onRank?: (tier: TierDef["id"]) => void;
 };
 
 /**
  * « Noter »: the five criteria rated 1 to 5, their average and the tier it points to. Not modal: the video keeps
  * playing and the board stays usable. Escape, N, Fermer or a click outside close it.
  */
-export function RatingPopover({ id, themeId, tiers, onClose, opener, above = false }: Props) {
+export function RatingPopover({ id, themeId, tiers, onClose, opener, above = false, onRank }: Props) {
   const stored = useScores(themeId);
   // What was just picked shows at once, before IndexedDB answers: two quick arrow presses make two steps.
   const [picked, setPicked] = useState<Scores>({});
@@ -67,6 +69,11 @@ export function RatingPopover({ id, themeId, tiers, onClose, opener, above = fal
   const rankSuggested = () => {
     const ui = useUi.getState();
     if (!tier || ui.drag !== null || ui.editingTiers) return;
+    if (onRank) {
+      onRank(tier.id);
+      onClose();
+      return;
+    }
     const run =
       ui.replay?.themeId === themeId
         ? moveReplayed(tier.id, undefined, themeId)
@@ -81,6 +88,12 @@ export function RatingPopover({ id, themeId, tiers, onClose, opener, above = fal
     focused.current = true;
     ref.current?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus({ preventScroll: true });
   }, [loaded]);
+
+  // In the Liste the row may be at the bottom of the screen: the notes below it come into view.
+  const inList = onRank !== undefined;
+  useLayoutEffect(() => {
+    if (inList) ref.current?.scrollIntoView?.({ block: "nearest" });
+  }, [inList]);
 
   // Closing with the focus inside gives it back to « Noter ».
   useLayoutEffect(() => {

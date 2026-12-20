@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { type CSSProperties, useMemo } from "react";
+import { type CSSProperties, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { getCatalog } from "../db/actions";
 import { db, REPORT_TYPES, type ReportType } from "../db/db";
@@ -9,11 +9,13 @@ import { FLAG_ICON } from "../game/FlagButton";
 import { ReviewButton } from "../game/ReviewButton";
 import { REPORT_LABELS } from "../reports/labels";
 import { Segmented } from "../settings/Segmented";
+import { useSettings } from "../settings/useSettings";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
 import { useYtData } from "../youtubeMusic/useYtData";
 import { type Filters, filterThemes, rowsFor, type Status, tierCounts } from "./filter";
 import styles from "./ListPage.module.css";
+import { ListPlayer } from "./ListPlayer";
 import { useListView } from "./useListView";
 
 const STATUS: Record<Status, string> = { ranked: "Classé", todo: "À classer", skipped: "Passé" };
@@ -81,10 +83,24 @@ export function ListPage() {
   }, [reportRows]);
   // Sans signalement, pas de filtre (et un filtre choisi avant ne vide pas la liste).
   const anyReport = reports.size > 0;
-  const shown = useMemo(
+  const matching = useMemo(
     () => filterThemes(rows, anyReport ? f : { ...f, report: "all" }, tierIds, music, flags, reports),
     [rows, f, tierIds, music, flags, reports, anyReport],
   );
+  // The row being played. While it is open the list keeps its order: an opening just ranked neither leaves under the
+  // video nor moves (moving a <video> in the page stops it). Other filters make a new list, which may leave it out.
+  const [playing, setPlaying] = useState<string | null>(null);
+  const settings = useSettings();
+  const held = useRef<{ f: Filters; ids: string[] } | null>(null);
+  if (playing === null || held.current?.f !== f) held.current = { f, ids: matching.map((r) => r.theme.id) };
+  const heldIds = held.current.ids;
+  const shown = useMemo(() => {
+    if (playing === null) return matching;
+    const byId = new Map(rows.map((r) => [r.theme.id, r]));
+    return heldIds.flatMap((id) => byId.get(id) ?? []);
+  }, [playing, matching, rows, heldIds]);
+  if (loaded && playing !== null && !heldIds.includes(playing)) setPlaying(null);
+
   const counts = tierCounts(rows);
   const tierById = new Map((tiers ?? []).map((t) => [t.id, t]));
   const ranked = rows.filter((r) => r.status === "ranked").length;
@@ -92,7 +108,37 @@ export function ListPage() {
   const decades = [...new Set(themes.map((t) => Math.floor(t.year / 10) * 10))].sort((a, b) => a - b);
 
   const navigate = useNavigate();
-  // A ranked opening is replayed; any other one becomes the current one. One row opens once (double click).
+  // A row opens its player where it was clicked, even when another one closes above it.
+  const list = useRef<HTMLOListElement>(null);
+  const clickedAt = useRef<number | null>(null);
+  const item = (id: string) =>
+    list.current?.querySelector<HTMLElement>(`[data-theme-id="${CSS.escape(id)}"]`);
+  const play = (id: string) => {
+    clickedAt.current = item(id)?.getBoundingClientRect().top ?? null;
+    setPlaying(id);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `item` only reads the list
+  useLayoutEffect(() => {
+    const el = playing === null ? null : item(playing);
+    if (!el) return;
+    if (clickedAt.current !== null) window.scrollBy(0, el.getBoundingClientRect().top - clickedAt.current);
+    el.scrollIntoView?.({ block: "nearest" });
+    el.querySelector<HTMLElement>("article")?.focus({ preventScroll: true });
+  }, [playing]);
+  // Closed: its row gets the focus back.
+  const closing = useRef<string | null>(null);
+  const close = useCallback(() => {
+    closing.current = playing;
+    setPlaying(null);
+  }, [playing]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `item` only reads the list
+  useLayoutEffect(() => {
+    if (playing !== null || closing.current === null) return;
+    item(closing.current)?.querySelector("button")?.focus({ preventScroll: true });
+    closing.current = null;
+  }, [playing]);
+
+  // To the game: a ranked opening is replayed there; any other one becomes the current one. Once (double click).
   const open = async (id: string, status: Status) => {
     if (leaving.current) return;
     leaving.current = true;
@@ -256,16 +302,29 @@ export function ListPage() {
         {toReview.length > 0 && <ReviewButton onClick={startReview} label="Réécouter à la suite" />}
       </div>
 
-      <ol className={styles.list}>
+      <ol ref={list} className={styles.list}>
         {shown.map(({ theme: t, status, tier, placedAt }) => {
           const def = tier ? tierById.get(tier) : undefined;
+          if (t.id === playing && settings && tiers)
+            return (
+              <li key={t.id} className={styles.item} data-theme-id={t.id}>
+                <ListPlayer
+                  theme={t}
+                  tiers={tiers}
+                  tier={tier}
+                  settings={settings}
+                  onClose={close}
+                  onGame={() => open(t.id, status)}
+                />
+              </li>
+            );
           return (
             <li key={t.id} className={styles.item} data-theme-id={t.id}>
               <button
                 type="button"
                 className={styles.row}
                 data-ranked={status === "ranked" || undefined}
-                onClick={() => open(t.id, status)}
+                onClick={() => play(t.id)}
               >
                 <span className={styles.cover}>
                   <img className={styles.thumb} src={t.thumb} alt="" loading="lazy" />

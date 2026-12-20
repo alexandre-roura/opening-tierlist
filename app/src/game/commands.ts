@@ -187,6 +187,24 @@ export function startNow(themeId: string): Promise<boolean> {
   });
 }
 
+/**
+ * Ranks the opening played in the Liste at the end of `tier`, or moves it there; its own tier changes nothing. The
+ * game keeps its current opening, unless it is that one.
+ */
+export function rankListed(themeId: string, tier: Tier): Promise<boolean> {
+  return serial(async () => {
+    await ensureCurrent();
+    const song = await songOf(themeId);
+    const label = await labelOf(tier);
+    const placed = await db.placements.get(themeId);
+    if (placed?.tier === tier) return false;
+    if (placed) await move(themeId, tier, await db.placements.where("tier").equals(tier).count());
+    else await rank(themeId, tier, undefined, true);
+    ui().showToast(`« ${song} » ${placed ? "déplacé en" : "en"} ${label}`);
+    return true;
+  });
+}
+
 /** Deletes a tier (its tiles go to a neighbour) with an undoable toast. */
 export function removeTier(tier: Tier): Promise<void> {
   return serial(async () => {

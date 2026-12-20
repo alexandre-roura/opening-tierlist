@@ -171,15 +171,19 @@ function assertCurrent(queue: QueueState, themeId: string): void {
   if (queue.current !== themeId) throw new Error(`not the current theme: ${themeId}`);
 }
 
-/** Ranks the queue's current opening (throws for any other theme) and draws the next one. */
-export function rank(themeId: string, tier: Tier, index?: number): Promise<void> {
+/**
+ * Ranks the queue's current opening and draws the next one. Any other theme throws, unless `anywhere` (ranked from
+ * the Liste, must not be ranked yet): the queue then stays as it is.
+ */
+export function rank(themeId: string, tier: Tier, index?: number, anywhere = false): Promise<void> {
   // A rank is a user gesture and real data worth keeping: ask once for persistent storage.
   void askPersistentStorage();
   return db.transaction("rw", tables(), async () => {
     await assertTier(tier);
     const queueBefore = await readQueue();
-    assertCurrent(queueBefore, themeId);
     const before = (await db.placements.get(themeId)) ?? null;
+    const aside = anywhere && !before && queueBefore.current !== themeId;
+    if (!aside) assertCurrent(queueBefore, themeId);
     const skippedBefore = (await db.skipped.get(themeId)) ?? null;
     const theme = catalog.byId.get(themeId);
     const snapshot = theme ? snapshotOf(theme) : before?.snapshot;
@@ -190,13 +194,15 @@ export function rank(themeId: string, tier: Tier, index?: number): Promise<void>
     const after: Placement = { themeId, tier, order, snapshot, placedAt: at };
     await db.placements.put(after);
     await db.skipped.delete(themeId);
-    const next: QueueState = {
-      ...queueBefore,
-      lastFranchise: theme?.anime.franchise ?? queueBefore.lastFranchise,
-      draws: queueBefore.draws + 1,
-    };
-    next.current = await draw(next);
-    await db.meta.put({ key: "queue", value: next });
+    if (!aside) {
+      const next: QueueState = {
+        ...queueBefore,
+        lastFranchise: theme?.anime.franchise ?? queueBefore.lastFranchise,
+        draws: queueBefore.draws + 1,
+      };
+      next.current = await draw(next);
+      await db.meta.put({ key: "queue", value: next });
+    }
     await pushHistory({ kind: "rank", themeId, before, after, queueBefore, skippedBefore, action });
     await record({ action, at }, [{ kind: "rank", themeId, from: spotOf(before), to: spotOf(after) }]);
   });
@@ -437,7 +443,9 @@ async function canRedo({ entry, placements }: RedoEntry): Promise<boolean> {
     return now?.tier === entry.before?.tier && now?.order === entry.before?.order;
   }
   const { current } = await readQueue();
-  if (entry.kind !== "play") return current === entry.themeId;
+  if (current === entry.themeId && entry.kind !== "play") return true;
+  if (entry.kind === "skip") return false;
+  // « Play now », or ranked from the Liste: that opening was not the current one.
   const free = !(await db.placements.get(entry.themeId));
   return current === entry.queueBefore.current && free && catalog.byId.has(entry.themeId);
 }
