@@ -66,6 +66,8 @@ async function sendFile(req, res, path, extra) {
     res.writeHead(status, { ...headers, ...(range ? { "content-range": `bytes ${start}-${end}/${st.size}` } : {}), "content-length": length }).end();
     return status;
   }
+  // Le client est parti pendant la lecture du disque : pipeline lèverait une erreur et la place ne serait jamais rendue.
+  if (res.destroyed || req.socket.destroyed) return 499;
   if (streams >= MAX_STREAMS) {
     res.writeHead(503, { ...headers, "retry-after": "2", "content-length": 0 }).end();
     return 503;
@@ -77,9 +79,22 @@ async function sendFile(req, res, path, extra) {
   });
   res.sentBytes = length;
   streams++;
+  const file = createReadStream(path, { start, end });
+  // Rendue une seule fois, à la fin du fichier ou à la coupure : une réponse encore en file sur une connexion morte ne finit jamais.
+  let held = true;
+  const release = () => {
+    if (held) streams--;
+    held = false;
+    req.socket.off("close", cut);
+  };
+  const cut = () => {
+    release();
+    file.destroy();
+  };
+  req.socket.once("close", cut);
   // pipeline ferme le fichier si le client coupe, et transforme une erreur de lecture en coupure propre.
-  pipeline(createReadStream(path, { start, end }), res, (err) => {
-    streams--;
+  pipeline(file, res, (err) => {
+    release();
     if (err && err.code !== "ERR_STREAM_PREMATURE_CLOSE") console.error(`${path} : ${err.message}`);
   });
   return status;
