@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 /** A triangle cut in two halves, or two bars: the same points, so one turns into the other. */
 const SHAPES = {
-  play: ["M8 5L13.6 8.56L13.6 15.44L8 19Z", "M13.5 8.5L19 12L19 12L13.5 15.5Z"],
+  play: ["M8 5L13.6 8.56L13.6 15.44L8 19Z", "M13 8.18L19 12L19 12L13 15.82Z"],
   pause: ["M8 5L11 5L11 19L8 19Z", "M13 5L16 5L16 19L13 19Z"],
 } as const;
 
