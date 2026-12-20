@@ -144,7 +144,7 @@ describe("IntroPage", () => {
     renderIntro();
     const media = () => [...document.querySelectorAll("article img, article video")];
     const opened = media();
-    expect(opened).toHaveLength(4);
+    expect(opened).toHaveLength(5);
     await user.click(screen.getByRole("button", { name: "Diapositive 3" }));
     expect(media()).toEqual(opened);
   });

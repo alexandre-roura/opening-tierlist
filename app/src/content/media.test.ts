@@ -19,9 +19,16 @@ describe("media", () => {
     expect(CRITERIA.map((c) => c.n)).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it("kinds: image, image, image, video, none; popup media are images", () => {
-    expect(CRITERIA.map((c) => c.media?.kind ?? null)).toEqual(["image", "image", "image", "video", null]);
-    expect(all.filter((m) => m.kind === "image")).toHaveLength(5);
+  it("kinds: image, image, image, video, image; popup media are images", () => {
+    expect(CRITERIA.map((c) => c.media?.kind ?? null)).toEqual(["image", "image", "image", "video", "image"]);
+    expect(all.filter((m) => m.kind === "image")).toHaveLength(6);
+    expect(CRITERIA.map((c) => c.clip?.src ?? null)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      expect.stringMatching(/\.mp4$/),
+    ]);
   });
 
   it("the criteria's media come with the app, the popup's from Tenor", () => {

@@ -58,6 +58,9 @@ describe("build PWA", () => {
     expect(sw).not.toMatch(/\.(webm|mp4)\b/);
     const files = readdirSync(out, { recursive: true }).map(String);
     const videos = files.filter((f) => /\.(webm|mp4)$/.test(f));
-    expect(videos).toEqual([expect.stringMatching(/^assets[\\/]visuel-[\w-]+\.webm$/)]);
+    expect(videos.sort()).toEqual([
+      expect.stringMatching(/^assets[\\/]coherence-[\w-]+\.mp4$/),
+      expect.stringMatching(/^assets[\\/]visuel-[\w-]+\.webm$/),
+    ]);
   });
 });

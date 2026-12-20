@@ -17,4 +17,13 @@
     border: 0;
     pointer-events: none;
   }
+
+  .whole {
+    object-fit: contain;
+  }
+
+  .clip {
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
 }

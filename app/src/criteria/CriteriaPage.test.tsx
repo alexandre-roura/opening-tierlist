@@ -30,6 +30,6 @@ describe("CriteriaPage", () => {
 
     expect(container.querySelector('[aria-label="K-On!, le groupe qui joue"] img')).not.toBeNull();
     expect(container.querySelectorAll("video")).toHaveLength(1);
-    expect(container.querySelectorAll("img")).toHaveLength(3);
+    expect(container.querySelectorAll("img")).toHaveLength(4);
   });
 });

@@ -19,7 +19,13 @@ export function MediaFrame({ media, active, className }: Props) {
   return (
     <div className={cls} role="img" aria-label={media.label} title={media.label}>
       {active && !failed && media.kind === "image" && (
-        <img className={styles.media} src={media.src} alt="" loading="lazy" onError={fail} />
+        <img
+          className={media.whole ? `${styles.media} ${styles.whole}` : styles.media}
+          src={media.src}
+          alt=""
+          loading="lazy"
+          onError={fail}
+        />
       )}
       {active && !failed && media.kind === "video" && <LoopVideo media={media} onError={fail} />}
       {active && !failed && media.kind === "youtube" && <LoopYouTube media={media} onError={fail} />}

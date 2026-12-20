@@ -1,3 +1,5 @@
+import coherenceClip from "./assets/coherence.mp4";
+import coherence from "./assets/coherence.webp";
 import emotions from "./assets/emotions.webp";
 import musicalite from "./assets/musicalite.webp";
 import trigger from "./assets/trigger.webp";
@@ -5,13 +7,24 @@ import visuel from "./assets/visuel.webm";
 
 /** The criteria's media are in the repo (agreed on 2026-12-20); the others stay remote (Tenor). */
 export type Media =
-  | { kind: "image"; src: string; label: string }
+  /** `whole`: shown entire (a portrait image), the frame around it. */
+  | { kind: "image"; src: string; label: string; whole?: boolean }
   /** Muted YouTube clip looped from `start` to `end` (seconds) through the IFrame API. */
   | { kind: "youtube"; videoId: string; start: number; end: number; label: string }
   /** Muted video looped from `start` to `end` (seconds); no `#t=` fragment in `src`. */
   | { kind: "video"; src: string; start: number; end: number; label: string };
 
-export type Criterion = { n: 1 | 2 | 3 | 4 | 5; title: string; media: Media | null; description?: string };
+/** A whole video with its sound, looped, for the slideshow. */
+export type Clip = { src: string; label: string };
+
+/** `clip`: what the slideshow plays in place of `media`. */
+export type Criterion = {
+  n: 1 | 2 | 3 | 4 | 5;
+  title: string;
+  media: Media | null;
+  clip?: Clip;
+  description?: string;
+};
 
 /** Embed URL for the IFrame API: muted, start/end bounds, no `loop=1&playlist` (it restarts at 0). */
 export function youtubeEmbedUrl(m: { videoId: string; start: number; end: number }): string {
@@ -57,7 +70,12 @@ export const CRITERIA: readonly Criterion[] = [
       label: "Les Carnets de l'apothicaire, opening",
     },
   },
-  { n: 5, title: "La cohérence avec son anime", media: null },
+  {
+    n: 5,
+    title: "La cohérence avec son anime",
+    media: { kind: "image", src: coherence, label: "Pikachu, puis Dracaufeu", whole: true },
+    clip: { src: coherenceClip, label: "Pikachu, puis Dracaufeu" },
+  },
 ];
 
 export const POPUP_MEDIA: { never: Media; already: Media } = {

@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useReducer, useRef } from "react";
 import { useNavigate } from "react-router";
 import { MediaFrame } from "../content/MediaFrame";
+import { SoundClip } from "../content/SoundClip";
+import { DEFAULT_SOUND, type Sound } from "../player/sound";
+import { useSettings } from "../settings/useSettings";
 import buttons from "../ui/buttons.module.css";
 import { usePageTitle } from "../ui/usePageTitle";
 import styles from "./IntroPage.module.css";
@@ -32,6 +35,7 @@ function reduce(s: State, a: Action): State {
 export function IntroPage() {
   usePageTitle("Intro");
   const navigate = useNavigate();
+  const sound = useSettings()?.sound ?? DEFAULT_SOUND;
   const [{ index, leaving, done }, dispatch] = useReducer(reduce, { index: 0, leaving: null, done: false });
   const nextRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
@@ -109,7 +113,7 @@ export function IntroPage() {
                 className={`${styles.slide} ${slide.kind === "end" ? styles.end : ""} ${state}`}
                 aria-hidden={!on}
               >
-                <SlideContent slide={slide} />
+                <SlideContent slide={slide} on={on} sound={sound} />
               </article>
             );
           })}
@@ -155,7 +159,7 @@ export function IntroPage() {
   );
 }
 
-function SlideContent({ slide }: { slide: Slide }) {
+function SlideContent({ slide, on, sound }: { slide: Slide; on: boolean; sound: Sound }) {
   if (slide.kind === "end") return <h2 className={styles.title}>{slide.title}</h2>;
   if (slide.kind === "bullets") {
     return (
@@ -176,7 +180,11 @@ function SlideContent({ slide }: { slide: Slide }) {
         <span className={styles.n}>{criterion.n}.</span> {criterion.title}
       </h2>
       <div className={styles.crit}>
-        <MediaFrame media={criterion.media} active className={styles.frame} />
+        {criterion.clip ? (
+          <SoundClip clip={criterion.clip} on={on} sound={sound} className={styles.frame} />
+        ) : (
+          <MediaFrame media={criterion.media} active className={styles.frame} />
+        )}
       </div>
     </>
   );
