@@ -266,6 +266,49 @@ test.describe("floating", { tag: "@desktop" }, () => {
   });
 });
 
+test("the notes move by hand, stay on screen and reopen where they were left", { tag: "@desktop" }, async ({
+  page,
+}) => {
+  await setup(page);
+  await page.getByRole("button", { name: "Noter" }).click();
+  await settled(page);
+  const box = async () => (await notes(page).boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+  const cursor = () => notes(page).evaluate((el) => getComputedStyle(el).cursor);
+  const was = await box();
+  expect(await cursor()).toBe("grab");
+
+  const at = { x: was.x + 20, y: was.y + 20 };
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  expect(await cursor()).toBe("grabbing");
+  await page.mouse.move(at.x + 120, at.y + 60, { steps: 4 });
+  await page.mouse.up();
+  expect(await cursor()).toBe("grab");
+  const moved = await box();
+  expect(moved.x - was.x).toBeCloseTo(120, 0);
+  expect(moved.y - was.y).toBeCloseTo(60, 0);
+
+  // A score is still one click, and does not move it.
+  await score(page, "Musicalité", 2).click();
+  await expect(score(page, "Musicalité", 2)).toHaveAttribute("aria-checked", "true");
+  expect(await box()).toEqual(moved);
+
+  // Thrown out of the window: it stops at the edge.
+  await page.mouse.move(moved.x + 20, moved.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(5000, 5000, { steps: 3 });
+  await page.mouse.up();
+  const corner = await box();
+  expect(corner.x + corner.width).toBeLessThanOrEqual(1280);
+  expect(corner.y + corner.height).toBeLessThanOrEqual(800);
+
+  await page.keyboard.press("Escape");
+  await expect(notes(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Noter" }).click();
+  await settled(page);
+  expect(await box()).toEqual(corner);
+});
+
 test.describe("mobile", { tag: "@mobile" }, () => {
   test("one criterion at a time in a sheet, then the note", async ({ page }) => {
     await setup(page);

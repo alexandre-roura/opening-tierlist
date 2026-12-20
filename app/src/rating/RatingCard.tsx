@@ -4,12 +4,13 @@ import { Radar } from "./Radar";
 import styles from "./RatingCard.module.css";
 import type { LayoutProps } from "./RatingPanel";
 import { ScoreRows } from "./ScoreRows";
+import { useMovable } from "./useMovable";
 import { useNotesDialog } from "./useNotesDialog";
 import { Verdict } from "./Verdict";
 
 /**
  * Desktop: a card in the middle of the window, the radar on the left, the five rows on the right. Not modal: the
- * video keeps playing and the board around it stays usable.
+ * video keeps playing and the board around it stays usable. It moves by hand.
  */
 export function RatingCard({ id, title, rating, onClose, opener, leaving, onGone }: LayoutProps) {
   const { avg, tier, revealed, reveals } = rating;
@@ -23,8 +24,9 @@ export function RatingCard({ id, title, rating, onClose, opener, leaving, onGone
     view: `${revealed} ${avg === null}`,
   });
   useLeave(dialog.ref, leaving, onGone, { transform: "translateY(6px) scale(0.98)" });
+  const movable = useMovable(dialog.ref);
   return (
-    <div {...dialog} id={id} className={styles.card}>
+    <div {...dialog} {...movable} id={id} className={styles.card}>
       {title && <p className={styles.title}>{title}</p>}
       <div className={styles.body}>
         <Radar scores={rating.scores} draw={reveals} className={styles.radar} />
