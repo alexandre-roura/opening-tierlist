@@ -24,8 +24,8 @@
   .tier {
     display: grid;
     place-items: center;
-    min-width: 2.5rem;
-    min-height: 2.5rem;
+    min-width: var(--control);
+    min-height: var(--control);
     padding: 0 0.6rem;
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-control);
@@ -47,13 +47,6 @@
 
     .menu {
       max-width: calc(100vw - 2rem);
-    }
-  }
-
-  @media (pointer: coarse) {
-    .tier {
-      min-width: 2.75rem;
-      min-height: 2.75rem;
     }
   }
 }

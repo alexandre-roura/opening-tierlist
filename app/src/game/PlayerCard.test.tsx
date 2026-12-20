@@ -95,7 +95,10 @@ describe("PlayerCard", () => {
     const pause = vi.mocked(HTMLMediaElement.prototype.pause);
     const before = play.mock.calls.length + pause.mock.calls.length;
     fireEvent.click(screenEl, { detail: 1 });
+    // the icon answers at once, and goes when it turns out to be a double-click
+    expect(container.querySelector("[data-flash]")).not.toBeNull();
     fireEvent.click(screenEl, { detail: 2 });
+    expect(container.querySelector("[data-flash]")).toBeNull();
     fireEvent.doubleClick(screenEl, { detail: 2 });
     vi.advanceTimersByTime(DOUBLE_CLICK_MS + 10);
     expect(request).toHaveBeenCalledTimes(1);

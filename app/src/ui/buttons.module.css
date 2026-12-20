@@ -6,7 +6,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    min-height: 2.5rem;
+    min-height: var(--control);
     padding: 0.5rem 0.8rem;
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-control);

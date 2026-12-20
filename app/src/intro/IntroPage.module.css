@@ -14,11 +14,11 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: var(--control);
   }
 
   .skip {
-    min-height: 2.5rem;
+    min-height: var(--control);
     padding: 0.5rem;
     border-radius: var(--radius-control);
     color: var(--color-ink);
@@ -167,7 +167,7 @@
     display: grid;
     place-items: center;
     width: 1.5rem;
-    height: 2.5rem;
+    height: var(--control);
   }
 
   .dot::before {

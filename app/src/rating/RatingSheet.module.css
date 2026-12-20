@@ -84,7 +84,7 @@
     display: grid;
     place-items: center;
     width: 1.75rem;
-    height: 2.75rem;
+    height: var(--touch);
   }
 
   .dot::before,
@@ -192,7 +192,7 @@
   .nav button,
   .head > button,
   .ask button {
-    min-height: 2.75rem;
+    min-height: var(--touch);
   }
 
   .end {

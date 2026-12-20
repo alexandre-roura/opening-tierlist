@@ -80,7 +80,7 @@
 
   /* Bouton d'outils (DESIGN.md). */
   .tool {
-    min-height: 2.5rem;
+    min-height: var(--control);
     padding: 0.5rem 0.8rem;
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-control);
@@ -328,12 +328,6 @@
   @media (hover: none) and (pointer: coarse) {
     .choose svg {
       display: none;
-    }
-  }
-
-  @media (pointer: coarse) {
-    .tool {
-      min-height: 2.75rem;
     }
   }
 

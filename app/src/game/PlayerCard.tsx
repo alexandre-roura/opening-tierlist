@@ -18,6 +18,7 @@ import type { Sound } from "../player/sound";
 import { RatingPanel } from "../rating/RatingPanel";
 import { ReportButton } from "../reports/ReportButton";
 import { useUi } from "../state/ui";
+import { pulse } from "../ui/motion";
 import { VideoActions } from "../youtubeMusic/VideoActions";
 import { keepReplayed, skipReviewed } from "./commands";
 import { FullscreenControls } from "./FullscreenControls";
@@ -50,6 +51,8 @@ export type ReplayInfo = { id: Tier; label: string; color: TierColor };
 
 /** How long a click on the screen waits for a second one (double-click: fullscreen). */
 export const DOUBLE_CLICK_MS = 250;
+/** How long the centre icon answers a click (`click-go` in PlayerCard.module.css). */
+const FLASH_MS = 500;
 
 const VERSIONS = [
   ["intro", "Intro"],
@@ -196,15 +199,29 @@ export function PlayerCard({
 
   // A click on the screen waits for a possible second one: a double-click goes fullscreen without a pause blip.
   // At the finger, the gestures of useScreenTaps replace the click and the double-click.
+  // The icon answers at once, with what the click is about to do.
+  const [flash, setFlash] = useState<{ key: number; icon: "play" | "pause" } | null>(null);
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(null), FLASH_MS);
+    return () => clearTimeout(t);
+  }, [flash]);
   const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(clickTimer.current), []);
   const lastPointer = useRef("");
   const onScreenClick = (e: MouseEvent) => {
     if (lastPointer.current === "touch") return;
     clearTimeout(clickTimer.current);
-    if (e.detail > 1) return;
-    if (e.detail === 0) toggle();
-    else clickTimer.current = setTimeout(toggle, DOUBLE_CLICK_MS);
+    if (e.detail > 1) {
+      setFlash(null);
+      return;
+    }
+    if (e.detail === 0) {
+      toggle();
+      return;
+    }
+    if (!videoError) setFlash((f) => ({ key: (f?.key ?? 0) + 1, icon: playing ? "pause" : "play" }));
+    clickTimer.current = setTimeout(toggle, DOUBLE_CLICK_MS);
   };
   const onScreenDoubleClick = () => {
     if (lastPointer.current === "touch") return;
@@ -255,10 +272,18 @@ export function PlayerCard({
           />
           <div ref={youtubeRef} className={styles.youtube} hidden={!player.onYoutube} />
           {videoError && <p className={styles.unavailable}>Vidéo indisponible</p>}
-          {taps.shown && (
-            <span className={styles.center}>
+          {(flash || taps.shown) && (
+            <span
+              key={flash?.key}
+              className={styles.center}
+              data-flash={flash ? (taps.shown ? "stay" : "go") : undefined}
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                {playing ? <path d="M8 5h3v14H8zM13 5h3v14h-3z" /> : <path d="M8 5v14l11-7z" />}
+                {(flash ? flash.icon === "pause" : playing) ? (
+                  <path d="M8 5h3v14H8zM13 5h3v14h-3z" />
+                ) : (
+                  <path d="M8 5v14l11-7z" />
+                )}
               </svg>
             </span>
           )}
@@ -428,7 +453,10 @@ export function PlayerCard({
                   style={{ "--c": `var(--tier-${t.color})` } as CSSProperties}
                   aria-label={`Classer en ${t.label}`}
                   aria-pressed={t.id === listed.tier}
-                  onClick={() => onRank?.(t.id)}
+                  onClick={(e) => {
+                    if (t.id !== listed.tier) pulse(e.currentTarget);
+                    onRank?.(t.id);
+                  }}
                 >
                   {t.label}
                 </button>

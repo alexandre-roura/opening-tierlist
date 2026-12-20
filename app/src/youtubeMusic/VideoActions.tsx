@@ -2,6 +2,7 @@ import { type MouseEvent, type PointerEvent, type ReactNode, useEffect, useState
 import type { Theme } from "../catalog/types";
 import { FlagButton } from "../game/FlagButton";
 import { useUi } from "../state/ui";
+import { usePulse } from "../ui/motion";
 import { CLIENT_ID, preloadGis } from "./auth";
 import { PlaylistDialog } from "./PlaylistDialog";
 import { toggleBookmark, useBookmarked } from "./store";
@@ -33,6 +34,7 @@ type Props = { theme: Theme; shown: boolean; children?: ReactNode };
 export function VideoActions({ theme, shown, children }: Props) {
   const [open, setOpen] = useState(false);
   const marked = useBookmarked(theme.id);
+  const bookmarkRef = usePulse<HTMLButtonElement>(theme.id, marked);
 
   useEffect(() => preloadGis(), []);
   useEffect(() => {
@@ -64,6 +66,7 @@ export function VideoActions({ theme, shown, children }: Props) {
       <div className={styles.bar} data-shown={shown || undefined}>
         {children}
         <button
+          ref={bookmarkRef}
           type="button"
           className={styles.icon}
           aria-label={marked ? "Retirer le signet" : "Mettre en signet"}

@@ -138,7 +138,8 @@
   }
 
   .flag svg {
-    fill: none;
+    fill-opacity: 0;
+    transition: fill-opacity 0.15s var(--ease);
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
@@ -151,7 +152,7 @@
   }
 
   .flag[aria-pressed="true"] svg {
-    fill: currentColor;
+    fill-opacity: 1;
   }
 
   .group {
@@ -188,19 +189,19 @@
     margin-left: 0.25rem;
   }
 
-  /* Au doigt : des cibles d'au moins 2.75rem (44px). */
+  /* Au doigt : des cibles d'au moins --touch (44px). */
   @media (pointer: coarse) {
     .row button {
-      min-height: 2.75rem;
+      min-height: var(--touch);
     }
 
     .row .icon,
     .row .tier {
-      min-width: 2.75rem;
+      min-width: var(--touch);
     }
 
     .volume {
-      height: 2.75rem;
+      height: var(--touch);
     }
   }
 

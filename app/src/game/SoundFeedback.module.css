@@ -50,8 +50,8 @@
     bottom: 0.5rem;
     display: grid;
     place-items: end start;
-    width: 2rem;
-    height: 2rem;
+    width: var(--control);
+    height: var(--control);
     padding: 0;
     border: 0;
     border-radius: var(--radius-control);
@@ -82,10 +82,9 @@
   }
 
   @media (pointer: coarse) {
-    .muted,
     :fullscreen > .muted {
-      width: 2.75rem;
-      height: 2.75rem;
+      width: var(--touch);
+      height: var(--touch);
     }
   }
 

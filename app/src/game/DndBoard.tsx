@@ -41,6 +41,7 @@ import type { Sound } from "../player/sound";
 import { type DragInfo, useUi } from "../state/ui";
 import { menuPoint } from "../ui/inScreen";
 import { reducedMotion } from "../ui/media";
+import { ease } from "../ui/motion";
 import { moveReplayed, moveTile, rankCurrent } from "./commands";
 import styles from "./DndBoard.module.css";
 import { captureFrame, DragGhost, GHOST_MAX_W } from "./DragGhost";
@@ -56,12 +57,6 @@ export const SETTLE_MS = 600;
 export const HOLD_PX = 10;
 const SCROLL_EDGE = 60;
 const SCROLL_STEP = 12;
-const EASE_FALLBACK = "cubic-bezier(0.2, 0.8, 0.2, 1)";
-
-/** The landing glide's curve: the --ease token (tokens.css), the DESIGN.md curve if it is not set. */
-export function dropEase(): string {
-  return getComputedStyle(document.documentElement).getPropertyValue("--ease").trim() || EASE_FALLBACK;
-}
 
 // --- Sensors: the seek bar (and anything marked data-no-drag) never starts a drag ---------------------------
 
@@ -638,7 +633,7 @@ function LandingGhost({ landing }: { landing: Landing }) {
         },
         { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` },
       ],
-      { duration: DROP_MS, easing: dropEase(), fill: "forwards" },
+      { duration: DROP_MS, easing: ease(), fill: "forwards" },
     );
   }, [from, to]);
   return (

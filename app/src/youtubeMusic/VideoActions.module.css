@@ -10,8 +10,8 @@
   .icon {
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--touch);
+    height: var(--touch);
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
@@ -36,7 +36,9 @@
   .icon svg {
     width: 1.3rem;
     height: 1.3rem;
-    fill: none;
+    fill: currentColor;
+    fill-opacity: 0;
+    transition: fill-opacity 0.15s var(--ease);
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
@@ -45,7 +47,7 @@
 
   .icon svg[data-on],
   .flag[aria-pressed="true"] svg {
-    fill: currentColor;
+    fill-opacity: 1;
   }
 
   @media (hover: none) {

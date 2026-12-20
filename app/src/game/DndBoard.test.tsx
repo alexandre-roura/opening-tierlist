@@ -6,7 +6,8 @@ import { db, type Placement } from "../db/db";
 import { byOrder } from "../domain/order";
 import { DEFAULT_TIERS, type Tier } from "../domain/tiers";
 import { useUi } from "../state/ui";
-import { DndBoard, DROP_MS, dropEase, SETTLE_MS } from "./DndBoard";
+import { ease } from "../ui/motion";
+import { DndBoard, DROP_MS, SETTLE_MS } from "./DndBoard";
 import { useShortcuts } from "./useShortcuts";
 
 const cmd = vi.hoisted(() => ({
@@ -319,10 +320,10 @@ describe("DndBoard", () => {
   });
 
   it("the landing glide reads its curve from --ease, with the DESIGN.md curve as fallback", () => {
-    expect(dropEase()).toBe("cubic-bezier(0.2, 0.8, 0.2, 1)");
+    expect(ease()).toBe("cubic-bezier(0.2, 0.8, 0.2, 1)");
     document.documentElement.style.setProperty("--ease", "linear");
     try {
-      expect(dropEase()).toBe("linear");
+      expect(ease()).toBe("linear");
     } finally {
       document.documentElement.style.removeProperty("--ease");
     }

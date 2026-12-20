@@ -89,7 +89,7 @@ type UiState = {
   endReplay(opts?: { restore?: boolean }): void;
 };
 
-export const FRESH_MS = 600;
+export const FRESH_MS = 350;
 /** Heavy actions (wipe, import): their toast stays longer, to change one's mind. */
 export const LONG_TOAST_MS = 8000;
 

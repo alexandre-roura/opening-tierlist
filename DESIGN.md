@@ -335,7 +335,7 @@ Les rangées du tableau sont séparées par une bande de 2px couleur papier, pas
 
 ### Boutons d'outils
 Discrets, au contour fin, pour les actions du lecteur (Lecture/Pause, Passer, et le groupe de versions Intro / Extrait / Complet).
-- **Shape :** coins doux (6px), hauteur minimale 2.5rem pour le doigt.
+- **Shape :** coins doux (6px), hauteur minimale `--control` : 2.5rem à la souris, 44px au doigt.
 - **Default :** fond transparent, filet de 1px, texte encre en Label (600, 0.8rem).
 - **Hover :** seule la bordure passe au gris discret.
 - **Focus :** anneau encre de 2px, décalé de 2px.
@@ -360,7 +360,7 @@ Ce que `/partie` montre avant le premier opening de la soirée (dernière action
 ### Signaler
 Une action rare : un triangle d'alerte parmi les icônes sur la vidéo (à gauche des autres), visible comme elles au survol, au clavier et au toucher ; en plein écran, la même icône nue en haut à droite, centrée sur la première ligne du titre. Absente du lecteur flottant.
 - **Icône :** contour au repos, pleine (point d'exclamation en creux) quand l'opening porte un signalement, posé à la main ou par le lecteur.
-- **Menu :** trois choix (« Mauvaise vidéo », « Mauvaise version », « Mauvais extrait »), rangées de 2.5rem (2.75rem au doigt), Body small en 600, coche à droite pour un type déjà signalé. Surface carte, filet, coins de 10px, ombre « Flottant », aligné à droite sous l'icône, au premier plan (il dépasse de la vidéo sur téléphone). En plein écran : fond écran, filet clair.
+- **Menu :** trois choix (« Mauvaise vidéo », « Mauvaise version », « Mauvais extrait »), rangées de 2.5rem (44px au doigt), Body small en 600, coche à droite pour un type déjà signalé. Surface carte, filet, coins de 10px, ombre « Flottant », aligné à droite sous l'icône, au premier plan (il dépasse de la vidéo sur téléphone). En plein écran : fond écran, filet clair.
 - **Comportement :** un choix signale et ferme ; un type coché se retire. Toast avec « Annuler ». Flèches, `Échap`, clic dehors ou défilement. Les contrôles de la vidéo restent tant qu'il est ouvert.
 - **Liste :** le triangle en contour parmi les marques de la rangée ; le filtre « Signalement » n'existe que s'il y a au moins un signalement.
 - **Automatique :** une panne de fichier se signale sans toast ni message.
@@ -375,7 +375,7 @@ Comme dans un lecteur ordinaire.
 
 ### Son sur l'écran vidéo
 - **Niveau :** `M`, `↑` et `↓` montrent le niveau en haut de l'écran vidéo, centré : un haut-parleur au trait (barré à 0 %) et « 70 % » en 700 à 0.9rem, chiffres tabulaires, texte clair sur `veil`, coins de 6px. Il reste le temps des appuis puis s'efface (1s, sans fondu sous mouvement réduit). `J` et `L` reprennent l'indication « −5 s » / « +5 s » du double toucher.
-- **Son coupé :** tant que le son est coupé, un bouton haut-parleur barré reste visible en bas à gauche de la vidéo, en face de « Plein écran » et de la même taille (2rem, 2.75rem au doigt) ; un clic rétablit le son. En plein écran il passe en haut à droite. Dans le lecteur flottant du téléphone, le carré dessiné fait 1.75rem, la cible garde 2.75rem.
+- **Son coupé :** tant que le son est coupé, un bouton haut-parleur barré reste visible en bas à gauche de la vidéo, en face de « Plein écran » et de la même taille (2.5rem, 44px au doigt) ; un clic rétablit le son. En plein écran il passe en haut à droite. Dans le lecteur flottant du téléphone, le carré dessiné fait 1.75rem, la cible garde 44px.
 - **Flèches :** `↑` et `↓` règlent le volume tant que le lecteur est à sa place ou en plein écran ; quand il flotte, ou pendant l'édition des tiers, elles font défiler la page.
 
 ### Tableau de tiers (composant signature)
@@ -404,7 +404,7 @@ Comme dans un lecteur ordinaire.
 - **Glisser :** chaque case classée se reprend pour être reclassée ; elle disparaît de sa place pendant le glisser.
 - **Clic :** réécoute l'opening (voir Carte du lecteur) ; curseur main pointée. Pas en édition des tiers.
 - **Trou de dépôt :** une case fantôme à fond `oklch(0.2 0 0 / .08)` et contour pointillé de 2px `oklch(0.2 0 0 / .35)` rentré de 4px, à l'endroit exact où l'opening tombera.
-- **Arrivée :** la case posée part de 125 % et revient à sa taille (0.5s).
+- **Arrivée :** la case posée part de 112 % et revient à sa taille (0.25s).
 
 ### Menu d'un opening (case et carte du lecteur)
 Clic droit, `Maj+F10` ou appui long relâché sans bouger (un appui long suivi d'un mouvement reste un glisser). Pas en édition des tiers.
@@ -440,7 +440,11 @@ Le bouton d'outils « Modifier les tiers », à droite du titre « Tier list »,
 - **Supprimer :** passe par le toast « Tier « X » supprimé » avec « Annuler », pas par une modale.
 
 ### Mouvement
-Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.5s (arrivée d'une case). Exceptions : la chute `rebond` du diaporama (0.85s, courbes propres à chaque rebond) et la notation : ressorts `--spring` (dépasse de 4 %) et `--spring-pop` (19 %), trait `--ease-through`, révélation jusqu'à 1.65s (voir Notation). Tout mouvement est coupé quand l'utilisateur demande moins d'animations ; le diaporama et le pop-up gardent alors un fondu (0.2s à l'apparition, 0.25s entre deux diapositives).
+Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.35s (entrée d'une surface). Exceptions : la chute `rebond` du diaporama (0.85s, courbes propres à chaque rebond) et la notation : ressorts `--spring` (dépasse de 4 %) et `--spring-pop` (19 %), trait `--ease-through`, révélation jusqu'à 1.65s (voir Notation). Tout mouvement est coupé quand l'utilisateur demande moins d'animations ; le diaporama et le pop-up gardent alors un fondu (0.2s à l'apparition, 0.25s entre deux diapositives).
+
+- **Battement :** ce qu'on vient d'activer (Signet, À revoir, un tier dans le lecteur) bat une fois, 114 % puis 100 % (0.25s). Rien quand on retire, ni quand un opening arrive déjà marqué. Signet et drapeau se remplissent en fondu (0.15s).
+- **Clic sur la vidéo :** l'icône de ce qui va se passer (lecture ou pause) paraît aussitôt au centre puis s'efface (0.5s), sans attendre un éventuel double-clic, qui l'enlève.
+- **Coche :** elle se dessine en apparaissant (0.3s) : « Lien copié » et les ajouts à YouTube Music.
 
 ### Pages
 Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les critères (`/criteres`) et les paramètres (`/parametres`). Toute autre adresse ramène à l'accueil.
@@ -541,7 +545,7 @@ Ne pas inventer sans validation : les champs de saisie au-delà du champ minimal
 - **Do** garder les cases d'opening carrées, sans rayon, bord à bord, image plein cadre avec voile bas.
 - **Do** rendre toute la carte de l'opening attrapable, avec un seuil de 6px avant le glisser.
 - **Do** montrer où l'opening va tomber (trou pointillé) et proposer « Annuler » après chaque action.
-- **Do** garder des cibles d'au moins 2.5rem de haut et passer aux tailles mobiles à 860px (cases 4rem, colonne de tier 3.5rem).
+- **Do** donner la hauteur `--control` à tout ce qui se touche (2.5rem à la souris, 44px au doigt) et passer aux tailles mobiles à 860px (cases 4rem, colonne de tier 3.5rem).
 - **Do** utiliser la courbe `cubic-bezier(.2, .8, .2, 1)` (les ressorts sont réservés à la notation) et couper les animations en mouvement réduit.
 
 ### Don't:

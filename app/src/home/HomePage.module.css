@@ -34,7 +34,7 @@
   }
 
   .item {
-    min-height: 2.75rem;
+    min-height: var(--touch);
     font-size: 0.9rem;
   }
 

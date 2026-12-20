@@ -66,8 +66,8 @@
 
   /* The segmented look of the settings (Segmented): hairline outline, buttons 2px apart, ink when chosen. */
   .scale {
-    --cell: 2.5rem;
-    --cell-height: 2.5rem;
+    --cell: var(--control);
+    --cell-height: var(--control);
     --cell-hover: var(--color-row);
     --gap: 2px;
     --pad: 2px;
@@ -134,8 +134,8 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--control);
+    height: var(--control);
     border-radius: var(--radius-control);
   }
 

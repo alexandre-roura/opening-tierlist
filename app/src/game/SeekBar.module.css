@@ -33,7 +33,7 @@
     background: var(--color-hairline);
   }
 
-  /* Au doigt : la zone de toucher dépasse la barre (2.75rem de haut, 44px). */
+  /* Au doigt : la zone de toucher dépasse la barre (--touch de haut, 44px). */
   @media (pointer: coarse) {
     .track::after {
       content: "";
@@ -41,7 +41,7 @@
       left: 0;
       right: 0;
       top: 50%;
-      height: 2.75rem;
+      height: var(--touch);
       translate: 0 -50%;
     }
   }

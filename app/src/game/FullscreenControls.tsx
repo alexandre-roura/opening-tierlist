@@ -3,6 +3,7 @@ import type { Theme } from "../catalog/types";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode, Range } from "../player/clip";
 import { volumeAdjustable } from "../player/media";
+import { pulse } from "../ui/motion";
 import { FlagButton } from "./FlagButton";
 import styles from "./FullscreenControls.module.css";
 import { SeekBar } from "./SeekBar";
@@ -150,7 +151,10 @@ export function FullscreenControls(p: Props) {
                   style={{ "--c": `var(--tier-${t.color})` } as CSSProperties}
                   aria-label={`${t.id === p.keepTier ? "Garder" : "Classer"} en ${t.label}`}
                   data-keep={t.id === p.keepTier || undefined}
-                  onClick={() => p.onRank?.(t.id)}
+                  onClick={(e) => {
+                    pulse(e.currentTarget);
+                    p.onRank?.(t.id);
+                  }}
                 >
                   {t.label}
                 </button>

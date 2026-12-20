@@ -2,6 +2,7 @@ import { generate } from "lean-qr";
 import { toSvgPath } from "lean-qr/extras/svg";
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import buttons from "../ui/buttons.module.css";
+import { Check } from "../ui/Check";
 import type { Sending } from "./address";
 import styles from "./SendDialog.module.css";
 import { ShareDialog } from "./ShareDialog";
@@ -50,6 +51,7 @@ function CopyButton({ text }: { text: string }) {
   };
   return (
     <button type="button" className={buttons.tool} onClick={copy}>
+      {copied && <Check />}
       <span aria-live="polite">{copied ? "Lien copié" : "Copier le lien"}</span>
     </button>
   );

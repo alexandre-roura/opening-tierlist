@@ -3,7 +3,7 @@
   .saved {
     display: flex;
     align-items: center;
-    min-height: 2.5rem;
+    min-height: var(--control);
     font-size: 0.875rem;
     font-feature-settings: "tnum" 1;
   }

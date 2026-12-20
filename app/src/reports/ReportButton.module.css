@@ -42,7 +42,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     width: 100%;
-    min-height: 2.5rem;
+    min-height: var(--control);
     padding: 0 0.5rem 0 0.75rem;
     border-radius: var(--radius-control);
     font-size: 0.875rem;
@@ -97,12 +97,8 @@
   }
 
   @media (pointer: coarse) {
-    .item {
-      min-height: 2.75rem;
-    }
-
     .root .plain {
-      --size: 2.75rem;
+      --size: var(--touch);
     }
   }
 }

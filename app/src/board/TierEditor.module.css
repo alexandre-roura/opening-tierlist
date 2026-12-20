@@ -7,7 +7,7 @@
 
   .line {
     display: grid;
-    grid-template-columns: 2.5rem 1fr;
+    grid-template-columns: var(--control) 1fr;
     gap: var(--space-tight);
   }
 
@@ -25,7 +25,7 @@
     font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.2;
-    min-height: 2.5rem;
+    min-height: var(--control);
     color: var(--color-ink);
     cursor: pointer;
   }
@@ -42,7 +42,7 @@
   /* Text field (undecided in DESIGN.md, kept to the minimum): 1px hairline, 6px corners, ink focus ring. */
   .field {
     min-width: 0;
-    min-height: 2.5rem;
+    min-height: var(--control);
     padding: 0 0.6rem;
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-control);
@@ -65,8 +65,8 @@
 
   /* A tier's colour: the only place it shows in edit mode (the swatch designates the rank's colour). */
   .swatch {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--control);
+    height: var(--control);
     border-radius: var(--radius-control);
     background: var(--c);
     border: 1px solid var(--color-hairline);
@@ -90,7 +90,7 @@
     position: absolute;
     z-index: 25;
     display: grid;
-    grid-template-columns: repeat(5, 2.5rem);
+    grid-template-columns: repeat(5, var(--control));
     gap: var(--space-tight);
     padding: var(--space-tight);
     background: var(--color-card);

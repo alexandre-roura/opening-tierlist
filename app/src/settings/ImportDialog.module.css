@@ -39,8 +39,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--control);
+    height: var(--control);
     border-radius: var(--radius-control);
     color: var(--color-ink);
   }

@@ -43,7 +43,8 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  // À l'ouverture : connexion (fenêtre Google si besoin), playlists, et celles qui ont déjà l'opening.
+  // À l'ouverture : connexion (fenêtre Google si besoin), playlists, puis celles qui ont déjà l'opening. Les
+  // playlists déjà connues s'affichent et se cochent sans attendre.
   useEffect(() => {
     if (!open) return;
     let alive = true;
@@ -62,7 +63,9 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
           list.map((p) => p.id),
           theme,
         );
-        if (alive) setHas(present);
+        if (!alive) return;
+        setHas(present);
+        setChecked((cur) => new Set([...cur].filter((id) => !present.has(id))));
       } catch (e) {
         console.error(e);
         useUi.getState().showToast(errorText(e), false);
@@ -192,11 +195,11 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
             />
           </div>
           <div className={styles.list}>
-            {has === null ? (
+            {playlists === null ? (
               <p className={styles.empty}>Chargement…</p>
             ) : (
               shown.map((p) => {
-                const isIn = has.has(p.id);
+                const isIn = has?.has(p.id) ?? false;
                 return (
                   <label key={p.id} className={styles.row} data-in={isIn || undefined}>
                     <input
@@ -248,7 +251,7 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
             <button
               type="button"
               className={buttons.primary}
-              disabled={busy || checked.size === 0}
+              disabled={busy || has === null || checked.size === 0}
               onClick={() => void add()}
             >
               {checked.size > 1 ? `Ajouter à ${checked.size} playlists` : "Ajouter"}

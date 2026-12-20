@@ -6,6 +6,7 @@ import type { TierDef } from "../domain/tiers";
 import { Segmented } from "../settings/Segmented";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
+import { Check } from "../ui/Check";
 import { usePageTitle } from "../ui/usePageTitle";
 import type { YouTubeClient } from "./api";
 import { preloadGis } from "./auth";
@@ -234,7 +235,11 @@ export function YouTubeMusicPage() {
                 key={op.kind === "add" ? `a${op.videoId}` : `${op.kind}${op.item.itemId}`}
                 theme={op.themeId ? byId.get(op.themeId) : undefined}
                 note={op.kind === "add" ? "ajout" : op.kind === "remove" ? "retrait" : "déplacement"}
-                lead={<span aria-hidden="true">{i < done ? "✓" : "…"}</span>}
+                lead={
+                  <span className={styles.step} aria-hidden="true">
+                    {i < done ? <Check /> : "…"}
+                  </span>
+                }
               />
             ))}
           </div>

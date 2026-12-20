@@ -49,6 +49,11 @@
   --space-card-gap: 1.5rem;
   --space-section: 2.25rem;
 
+  /* What a finger presses: 44px, whatever the root size. --control: the height of buttons and fields, 2.5rem with a
+     mouse, --touch at the finger. */
+  --touch: 44px;
+  --control: 2.5rem;
+
   --shadow-float: 0 20px 40px -18px oklch(0.2 0 0 / 0.4);
   --shadow-lift: 0 24px 48px -16px oklch(0.2 0 0 / 0.45);
 
@@ -147,5 +152,11 @@
   :root {
     --tile: 4rem;
     --tier-col: 3.5rem;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: var(--touch);
   }
 }

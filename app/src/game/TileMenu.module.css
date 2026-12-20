@@ -38,7 +38,7 @@
     flex: 1 1 2.5rem;
     place-items: center;
     min-width: 0;
-    min-height: 2.5rem;
+    min-height: var(--control);
     padding: 0 0.35rem;
     border: 1px solid var(--c);
     border-radius: var(--radius-control);
@@ -137,9 +137,8 @@
   }
 
   @media (pointer: coarse) {
-    .tier,
     .item {
-      min-height: 2.75rem;
+      min-height: var(--touch);
     }
   }
 

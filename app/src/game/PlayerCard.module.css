@@ -50,6 +50,37 @@
     pointer-events: none;
   }
 
+  /* At the mouse: it answers the click, then goes, unless the controls are up. */
+  .center[data-flash="go"] {
+    animation: click-go 0.5s var(--ease) forwards;
+  }
+
+  .center[data-flash="stay"] {
+    animation: click-stay 0.2s var(--ease);
+  }
+
+  @keyframes click-go {
+    0% {
+      opacity: 0.6;
+      scale: 0.8;
+    }
+    40%,
+    60% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes click-stay {
+    from {
+      scale: 0.8;
+    }
+  }
+
   .center svg {
     width: 1.6rem;
     height: 1.6rem;
@@ -148,8 +179,8 @@
     bottom: 0.5rem;
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: var(--control);
+    height: var(--control);
     padding: 0;
     border: 0;
     border-radius: var(--radius-control);
@@ -187,26 +218,14 @@
     }
   }
 
-  /* Au doigt : des cibles d'au moins 2.75rem (44px). */
-  @media (pointer: coarse) {
-    .fullscreen {
-      width: 2.75rem;
-      height: 2.75rem;
-    }
-
-    .tools button,
-    .banner button {
-      min-height: 2.75rem;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .fullscreen,
     .video {
       transition: none;
     }
 
-    .seek {
+    .seek,
+    .center[data-flash] {
       animation: none;
     }
   }
@@ -293,7 +312,7 @@
     border-radius: var(--radius-control);
     font-size: 0.8rem;
     font-weight: 600;
-    min-height: 2.5rem;
+    min-height: var(--control);
     color: var(--color-ink);
     cursor: pointer;
   }
@@ -430,8 +449,8 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--control);
+    height: var(--control);
     margin: -0.5rem -0.5rem 0 0;
     border-radius: var(--radius-control);
     color: var(--color-ink);
