@@ -168,7 +168,7 @@ export function playSky(light: HTMLCanvasElement, front: HTMLCanvasElement): () 
       const y = (q: number) => h - (h - s.y * h) * (1 - (1 - Math.max(0, q)) ** 2.4);
       ctx.globalAlpha = 0.9;
       ctx.strokeStyle = gold;
-      ctx.lineWidth = 4 * (1.2 - p * 0.6);
+      ctx.lineWidth = 3 * (1.2 - p * 0.6);
       ctx.beginPath();
       ctx.moveTo(s.x * w, y(p - 0.06));
       ctx.lineTo(s.x * w, y(p));
@@ -266,6 +266,7 @@ export function playSky(light: HTMLCanvasElement, front: HTMLCanvasElement): () 
     // What was drawn fades instead of being cleared: the sparks leave trails.
     ctx.globalCompositeOperation = "destination-out";
     ctx.globalAlpha = 1 - 0.87 ** (dt * 60);
+    ctx.fillStyle = white;
     ctx.fillRect(0, 0, w, h);
     ctx.globalCompositeOperation = "lighter";
     ctx.lineCap = "round";
