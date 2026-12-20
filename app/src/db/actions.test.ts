@@ -15,7 +15,9 @@ import {
   renameTier,
   setCatalog,
   skip,
+  toggleFlag,
   undo,
+  unrank,
 } from "./actions";
 import { db, HISTORY_LIMIT, type PlacementEntry } from "./db";
 
@@ -112,6 +114,40 @@ describe("rank from the Liste", () => {
     await rank(current, "A", undefined, true);
     expect((await db.meta.get("queue"))?.value.current).not.toBe(current);
     await expect(rank(current, "B", undefined, true)).rejects.toThrow("not the current theme");
+  });
+});
+
+describe("unrank", () => {
+  it("back among the openings to rank, with its mark; undo and redo", async () => {
+    const id = (await ensureCurrent()) as string;
+    await rank(id, "A");
+    await toggleFlag(id);
+    const before = await db.placements.get(id);
+    expect(await unrank(id)).toBe(true);
+    expect(await db.placements.get(id)).toBeUndefined();
+    expect(await db.flags.count()).toBe(0);
+    await undo();
+    expect(await db.placements.get(id)).toEqual(before);
+    expect(await db.flags.get(id)).toBeDefined();
+    expect((await redo())?.kind).toBe("move");
+    expect(await db.placements.get(id)).toBeUndefined();
+    expect(await db.flags.count()).toBe(0);
+    expect(await unrank(id)).toBe(false);
+  });
+
+  it("everything was ranked: it is the one to rank now, and undo and redo agree", async () => {
+    let last = "";
+    for (let id = await ensureCurrent(); id; id = await ensureCurrent()) {
+      await rank(id, "A");
+      last = id;
+    }
+    const current = async () => (await db.meta.get("queue"))?.value.current;
+    await unrank(last);
+    expect(await current()).toBe(last);
+    await undo();
+    expect(await current()).toBeNull();
+    await redo();
+    expect(await current()).toBe(last);
   });
 });
 

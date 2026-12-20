@@ -243,8 +243,17 @@ export function GamePage() {
   const ifLive =
     <A extends unknown[]>(fn: (...args: A) => void) =>
     (...args: A) => {
-      if (live) fn(...args);
+      // The menu of a tile has its own keys.
+      if (live && !useUi.getState().tileMenu) fn(...args);
     };
+
+  // Escape closes the notes first; the replay ends on the next one.
+  const leave = ifLive(() => {
+    const ui = useUi.getState();
+    if (finding) closeFind();
+    else if (ui.ratingOpen) ui.setRatingOpen(false);
+    else back();
+  });
 
   useShortcuts(
     {
@@ -266,13 +275,11 @@ export function GamePage() {
       onRedo: ifLive(redoWithFeedback),
       onReplay: ifLive((id) => startReplay(id)),
       onFind: ifLive(openFind),
-      // Escape closes the notes first; the replay ends on the next one.
-      onBack: ifLive(() => {
-        const ui = useUi.getState();
-        if (finding) closeFind();
-        else if (ui.ratingOpen) ui.setRatingOpen(false);
-        else back();
-      }),
+      onBack: () => {
+        // The notes opened from a tile's menu.
+        if (useUi.getState().tileMenu) useUi.setState({ tileMenu: null });
+        else leave();
+      },
       onRate: ifLive(() => {
         const ui = useUi.getState();
         ui.setRatingOpen(!ui.ratingOpen);

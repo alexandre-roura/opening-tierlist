@@ -189,6 +189,7 @@
   }
 
   /* Drawn inside: the board clips its overflow. */
+  .tile[data-menu],
   .tile[data-replaying] {
     outline: 2px solid var(--color-ink);
     outline-offset: -2px;

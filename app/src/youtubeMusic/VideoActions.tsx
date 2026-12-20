@@ -12,7 +12,7 @@ const TOAST_MS = 4000;
 const TYPING =
   "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role=slider], [role=radiogroup], [role=menu]";
 
-async function bookmark(themeId: string): Promise<void> {
+export async function bookmark(themeId: string): Promise<void> {
   const on = await toggleBookmark(themeId);
   useUi
     .getState()

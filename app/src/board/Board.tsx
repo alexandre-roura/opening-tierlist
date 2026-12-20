@@ -22,6 +22,8 @@ type Props = {
   dnd?: boolean;
   /** A tile click replays that opening (tiles still in the catalogue only). */
   onReplay?: (themeId: string) => void;
+  /** The menu of a tile. */
+  onMenu?: (themeId: string, x: number, y: number) => void;
   /** The opening being replayed: its tile gets an ink ring. */
   replayId?: string | null;
   /** The openings marked « à revoir »: an ink corner on their tiles. */
@@ -46,6 +48,7 @@ export function Board({
   freshId,
   dnd = false,
   onReplay,
+  onMenu,
   replayId,
   flagged,
   suggestedId = null,
@@ -79,6 +82,7 @@ export function Board({
           freshId={freshId}
           dnd={dnd}
           onReplay={onReplay}
+          onMenu={onMenu}
           replayId={replayId}
           flagged={flagged}
           suggested={tier.id === suggestedId}

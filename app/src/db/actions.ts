@@ -254,6 +254,41 @@ export function move(themeId: string, tier: Tier, index: number, unflag = false)
   });
 }
 
+/** Takes `themeId` out of the tier list; the game, waiting with nothing left to rank, goes on with it. */
+async function takeOut(themeId: string): Promise<void> {
+  await db.placements.delete(themeId);
+  const queue = await readQueue();
+  if (queue.current === null)
+    await db.meta.put({ key: "queue", value: { ...queue, current: await draw(queue) } });
+}
+
+/**
+ * « Retirer du classement »: the opening goes back among those to rank, its « à revoir » mark goes, its notes stay. For
+ * the history and the journal, a move to nowhere. False when it is not ranked.
+ */
+export function unrank(themeId: string): Promise<boolean> {
+  return db.transaction("rw", tables(), async () => {
+    const queueBefore = await readQueue();
+    const before = await db.placements.get(themeId);
+    if (!before) return false;
+    await takeOut(themeId);
+    const flag = await takeFlag(themeId);
+    const { action, at } = await stamp();
+    await pushHistory({
+      kind: "move",
+      themeId,
+      before,
+      after: null,
+      queueBefore,
+      skippedBefore: null,
+      action,
+      ...flag,
+    });
+    await record({ action, at }, [{ kind: "move", themeId, from: spotOf(before), to: null }]);
+    return true;
+  });
+}
+
 /** « Garder »: a marked opening stays where it is and loses its mark. False when not ranked or not marked. */
 export function keep(themeId: string): Promise<boolean> {
   return db.transaction("rw", tables(), async () => {
@@ -485,6 +520,7 @@ export function redo(): Promise<HistoryEntry | null> {
       const before = await db.placements.get(themeId);
       await db.placements.bulkPut(placements);
       const queueBefore = await readQueue();
+      if (kind === "move" && entry.after === null) await takeOut(themeId);
       if (queue) {
         if (skipped) await db.skipped.put(skipped);
         else await db.skipped.delete(themeId);

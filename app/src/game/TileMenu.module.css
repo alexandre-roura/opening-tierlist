@@ -1,0 +1,126 @@
+@layer components {
+  .menu {
+    position: fixed;
+    inset: auto;
+    z-index: 25;
+    width: 16.5rem;
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    margin: 0;
+    padding: var(--space-tight);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-surface);
+    background: var(--color-card);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-float);
+    user-select: none;
+    animation: rise 0.15s var(--ease);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  .tiers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-tight);
+    padding-bottom: var(--space-tight);
+  }
+
+  .tier {
+    display: grid;
+    flex: 1 1 2.5rem;
+    place-items: center;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--c);
+    border-radius: var(--radius-control);
+    background: var(--c);
+    color: var(--color-tier-ink);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .tier:hover {
+    filter: brightness(1.04);
+  }
+
+  .tier[aria-checked="true"] {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+
+  .group {
+    padding-block: var(--space-tight);
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .group:last-child {
+    padding-bottom: 0;
+  }
+
+  .group:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0 0.5rem 0 0.75rem;
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .item:hover {
+    background: var(--color-row);
+  }
+
+  .item[aria-disabled="true"] {
+    background: none;
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  .tier:focus-visible,
+  .item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .item svg {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (pointer: coarse) {
+    .tier,
+    .item {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu {
+      animation: none;
+    }
+  }
+}

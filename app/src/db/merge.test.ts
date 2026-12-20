@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../catalog/catalog";
 import type { Theme } from "../catalog/types";
-import { ensureCurrent, move, rank, setCatalog, undo } from "./actions";
+import { ensureCurrent, move, rank, setCatalog, undo, unrank } from "./actions";
 import { type Backup, exportBackup, parseBackup, replaceWithBackup, restoreBackup } from "./backup";
 import { db } from "./db";
 import { mergeWithBackup } from "./merge";
@@ -65,6 +65,24 @@ describe("mergeWithBackup", () => {
 
     await restoreBackup(before);
     expect(await snapshot()).toEqual(local);
+  });
+
+  it("taken out of the tier list on one device: taken out on the other, unless ranked again since", async () => {
+    const x = await rankNext("S");
+    const shared = await snapshot();
+    await unrank(x);
+    const other = await snapshot();
+    await replaceWithBackup(shared);
+    const { result } = await mergeWithBackup(other);
+    expect(result).toMatchObject({ changed: true, removed: 1 });
+    expect(await tierOf(x)).toBeUndefined();
+
+    await replaceWithBackup(other);
+    await rank(x, "B", undefined, true);
+    const again = await snapshot();
+    await replaceWithBackup(shared);
+    await mergeWithBackup(again);
+    expect(await tierOf(x)).toBe("B");
   });
 
   it("the opening being played goes on, unless the other side ranked it", async () => {

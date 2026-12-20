@@ -28,6 +28,24 @@
     bottom: calc(100% + 0.5rem);
   }
 
+  .popover.at {
+    z-index: 25;
+  }
+
+  .title {
+    padding-bottom: var(--space-tight);
+    font-size: 0.875rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 861px) {
+    .popover.at {
+      position: fixed;
+      inset: var(--y, 0) auto auto var(--x, 0);
+    }
+  }
+
   @keyframes rise {
     from {
       opacity: 0;

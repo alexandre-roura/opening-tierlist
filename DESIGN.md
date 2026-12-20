@@ -389,6 +389,12 @@ Comme dans un lecteur ordinaire.
 - **Trou de dépôt :** une case fantôme à fond `oklch(0.2 0 0 / .08)` et contour pointillé de 2px `oklch(0.2 0 0 / .35)` rentré de 4px, à l'endroit exact où l'opening tombera.
 - **Arrivée :** la case posée part de 125 % et revient à sa taille (0.5s).
 
+### Menu d'une case
+Clic droit, `Maj+F10` ou appui long relâché sans bouger (un appui long suivi d'un mouvement reste un glisser). Pas en édition des tiers.
+- **Forme :** celle du menu « Signaler » (surface carte, filet, ombre flottante), à l'endroit du clic, toujours entier à l'écran ; la case garde un anneau d'encre tant qu'il est ouvert.
+- **Contenu :** la rangée des tiers en pastel (le sien cerclé d'encre), puis, entre filets : Réécouter, Noter, À revoir ; Monter, Descendre d'une place, Duels du tier ; Signet, Ajouter à une playlist, Signaler (ses trois choix à la place du menu) ; Retirer du classement. Une coche marque ce qui est déjà mis.
+- **Comportement :** tout ferme le menu, sauf Monter et Descendre. « Noter » ouvre la pop-up de notes au même endroit, sous le nom de l'opening, sans le jouer. « Retirer » remet l'opening parmi ceux à classer, garde ses notes, et s'annule. Les touches de la partie attendent.
+
 ### Fantôme de glisser
 - Grand au départ (capture de la vidéo, jusqu'à 360px de large, coins de 10px), il rétrécit à la taille d'une case (coins de 4px) dès qu'il survole une rangée. Transition de taille 0.28s.
 - Au lâcher, il glisse jusqu'au trou (0.2s) avant que la case n'apparaisse.

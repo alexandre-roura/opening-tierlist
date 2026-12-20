@@ -21,7 +21,7 @@ type Props = {
   fullscreen?: boolean;
 };
 
-async function report(themeId: string, type: ReportType, source?: string): Promise<void> {
+export async function report(themeId: string, type: ReportType, source?: string): Promise<void> {
   const { on, undo } = await toggleReport(themeId, type, source);
   useUi.getState().showActionToast(on ? REPORT_LABELS[type].done : "Signalement retiré", undo, TOAST_MS);
 }

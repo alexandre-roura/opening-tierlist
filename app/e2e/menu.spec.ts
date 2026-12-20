@@ -1,0 +1,110 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+// No real network, no sound: the videos never load, the menu does not need them.
+async function setup(page: Page) {
+  await page.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await page.goto("partie?mute");
+  await expect(title(page)).toBeVisible();
+  for (let n = 1; n <= 3; n++) {
+    const song = (await title(page).textContent()) ?? "";
+    await page.keyboard.press("a");
+    await expect(tiles(page, "A")).toHaveCount(n);
+    await expect(title(page)).not.toHaveText(song);
+  }
+}
+
+const title = (page: Page) => page.locator("[data-drag-handle] h1");
+const tiles = (page: Page, tier: string) => page.locator(`[data-tier="${tier}"] [data-theme-id]`);
+const idOf = (tile: Locator) => tile.getAttribute("data-theme-id");
+const inside = (el: Locator) =>
+  el.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+  });
+
+test.describe("desktop", { tag: "@desktop" }, () => {
+  test("right click: move, reorder, rate, take out, undo", async ({ page }) => {
+    await setup(page);
+    const id = await idOf(tiles(page, "A").nth(2));
+    const menu = page.getByRole("menu");
+    await tiles(page, "A").nth(2).click({ button: "right" });
+    await expect(menu).toBeVisible();
+    expect(await inside(menu)).toBe(true);
+
+    await menu.getByRole("menuitem", { name: "Monter d'une place" }).click();
+    await expect.poll(() => idOf(tiles(page, "A").nth(1))).toBe(id);
+    await menu.getByRole("menuitem", { name: "Monter d'une place" }).click();
+    await expect.poll(() => idOf(tiles(page, "A").nth(0))).toBe(id);
+    await menu.getByRole("menuitemradio", { name: "Déplacer en S" }).click();
+    await expect(menu).toBeHidden();
+    await expect(tiles(page, "S")).toHaveCount(1);
+    await expect(tiles(page, "S").first()).toBeFocused();
+
+    await page.keyboard.press("Shift+F10");
+    await expect(menu).toBeVisible();
+    await menu.getByRole("menuitem", { name: "Noter" }).click();
+    const notes = page.getByRole("dialog", { name: /^Notes de/ });
+    await expect(notes).toBeVisible();
+    expect(await inside(notes)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(notes).toBeHidden();
+
+    await tiles(page, "S").first().click({ button: "right" });
+    await menu.getByRole("menuitem", { name: "Retirer du classement" }).click();
+    await expect(tiles(page, "S")).toHaveCount(0);
+    await page.getByRole("button", { name: "Annuler" }).click();
+    await expect(tiles(page, "S")).toHaveCount(1);
+  });
+
+  test("a click elsewhere closes it; duels and replay start from it", async ({ page }) => {
+    await setup(page);
+    const menu = page.getByRole("menu");
+    await tiles(page, "A").first().click({ button: "right" });
+    await page.getByRole("heading", { name: "Tier list" }).click();
+    await expect(menu).toBeHidden();
+    await tiles(page, "A").first().click({ button: "right" });
+    await menu.getByRole("menuitem", { name: "Duels du tier A" }).click();
+    await expect(page.locator("dialog[open]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await tiles(page, "A").first().click({ button: "right" });
+    await menu.getByRole("menuitem", { name: "Réécouter" }).click();
+    await expect(tiles(page, "A").first()).toHaveAttribute("data-replaying");
+  });
+});
+
+test.describe("mobile", { tag: "@mobile" }, () => {
+  test("a long press in place opens it; a long press and a move still drags", async ({ page }) => {
+    await setup(page);
+    const menu = page.getByRole("menu");
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const centre = async (el: Locator) => {
+      await el.scrollIntoViewIfNeeded();
+      const b = await el.boundingBox();
+      if (!b) throw new Error("not on screen");
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+    const from = await centre(tiles(page, "A").first());
+    await touch("touchStart", from.x, from.y);
+    await expect(page.locator("body")).toHaveAttribute("data-dragging");
+    await touch("touchEnd");
+    await expect(menu).toBeVisible();
+    expect(await inside(menu)).toBe(true);
+    await expect(page.locator("[data-replaying]")).toHaveCount(0);
+    await menu.getByRole("menuitemradio", { name: "Déplacer en B" }).tap();
+    await expect(tiles(page, "B")).toHaveCount(1);
+    await expect(menu).toBeHidden();
+
+    const tile = await centre(tiles(page, "A").first());
+    const row = await centre(page.locator('[data-tier="B"] [data-tiles]'));
+    await touch("touchStart", tile.x, tile.y);
+    await expect(page.locator("body")).toHaveAttribute("data-dragging");
+    for (let i = 1; i <= 5; i++)
+      await touch("touchMove", tile.x + ((row.x - tile.x) * i) / 5, tile.y + ((row.y - tile.y) * i) / 5);
+    await touch("touchEnd");
+    await expect(tiles(page, "B")).toHaveCount(2);
+    await expect(menu).toBeHidden();
+  });
+});

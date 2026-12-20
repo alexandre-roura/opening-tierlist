@@ -59,6 +59,8 @@ type UiState = {
   ratingOpen: boolean;
   /** The tier whose duels are on screen, over the game: the keys are theirs. */
   duel: Tier | null;
+  /** The ranked opening whose menu is open on the board, and where it was asked for; the keys are the menu's. */
+  tileMenu: { themeId: string; x: number; y: number } | null;
   setRatingOpen(open: boolean): void;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;
@@ -104,6 +106,7 @@ export const initialUiState = {
   returning: null,
   ratingOpen: false,
   duel: null,
+  tileMenu: null,
 } satisfies Partial<UiState>;
 
 export const useUi = create<UiState>((set, get) => ({

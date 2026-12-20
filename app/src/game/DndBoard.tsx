@@ -43,12 +43,15 @@ import { moveReplayed, moveTile, rankCurrent } from "./commands";
 import styles from "./DndBoard.module.css";
 import { captureFrame, DragGhost, GHOST_MAX_W } from "./DragGhost";
 import { PlayerCard, type PlayerControls, type ReplayInfo } from "./PlayerCard";
+import { TileMenuHost } from "./TileMenu";
 import { useFloating } from "./useFloating";
 
 export const CARD_ID = "current";
 export const DROP_MS = 200;
 /** After the command, the landing ghost waits for the tile to be in `placements`, at most this long. */
 export const SETTLE_MS = 600;
+/** A tile held under the finger and let go within this distance (px): not a drag, its menu. */
+export const HOLD_PX = 10;
 const SCROLL_EDGE = 60;
 const SCROLL_STEP = 12;
 const EASE_FALLBACK = "cubic-bezier(0.2, 0.8, 0.2, 1)";
@@ -153,7 +156,7 @@ const measuring: MeasuringConfiguration = {
 const instructions: ScreenReaderInstructions = {
   draggable:
     "Pour saisir, appuyez sur Entrée. Déplacez avec les flèches, puis Entrée pour déposer, Échap pour annuler. " +
-    "Sur une case, R pour réécouter.",
+    "Sur une case, R pour réécouter, Maj+F10 pour son menu.",
 };
 
 // --- The card, as a draggable -------------------------------------------------------------------------------
@@ -399,8 +402,16 @@ export function DndBoard({
     if (tier !== d.overTier || index !== d.index) setDrag({ ...d, overTier: tier, index });
   };
 
-  const onDragEnd = (_: DragEndEvent) => {
+  const onDragEnd = ({ activatorEvent, delta }: DragEndEvent) => {
     const d = useUi.getState().drag;
+    const held = d?.kind === "tile" && activatorEvent.type === "touchstart";
+    if (held && Math.hypot(delta.x, delta.y) < HOLD_PX) {
+      const at = getEventCoordinates(activatorEvent);
+      endDrag();
+      setDrag(null);
+      if (at) useUi.setState({ tileMenu: { themeId: d.themeId, ...at } });
+      return;
+    }
     const holeRect = boardRef.current?.querySelector("[data-hole]")?.getBoundingClientRect();
     const ghostRect = ghostRef.current?.getBoundingClientRect();
     const g = ghost;
@@ -482,6 +493,10 @@ export function DndBoard({
     onScreen.current.onReplay?.(themeId);
   }, []);
 
+  const openMenu = useCallback((themeId: string, x: number, y: number) => {
+    if (!busy()) useUi.setState({ tileMenu: { themeId, x, y } });
+  }, []);
+
   const name = (id: string | number) =>
     id === CARD_ID ? (shown?.song.title ?? "") : (byId.get(String(id))?.song.title ?? String(id));
   const label = (id: string | number) => tiers.find((t) => t.id === id)?.label ?? String(id);
@@ -546,12 +561,14 @@ export function DndBoard({
           hiddenId={drag && (drag.kind === "tile" || drag.replayed) ? drag.themeId : null}
           freshId={freshId}
           onReplay={editing || !onReplay ? undefined : replayTile}
+          onMenu={editing ? undefined : openMenu}
           replayId={replay?.theme.id ?? null}
           flagged={flagged}
           suggestedId={editing ? null : suggestedId}
           pulse={editing ? null : pulse}
         />
       </div>
+      {!editing && <TileMenuHost tiers={tiers} placements={placements} byId={byId} onReplay={onReplay} />}
       {createPortal(
         <DragOverlay dropAnimation={null} style={{ pointerEvents: "none" }}>
           {ghost && (

@@ -24,6 +24,7 @@ import {
 import type { TierDef } from "../domain/tiers";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
+import { inScreen } from "../ui/inScreen";
 import { moveReplayed, rankCurrent } from "./commands";
 import styles from "./RatingPopover.module.css";
 
@@ -41,13 +42,26 @@ type Props = {
   above?: boolean;
   /** « Classer en X » when the opening on screen is not the game's. */
   onRank?: (tier: TierDef["id"]) => void;
+  /** From the menu of a tile: opens there, under the name of the opening (no player shows it). */
+  at?: { x: number; y: number };
+  title?: string;
 };
 
 /**
  * « Noter »: the five criteria rated 1 to 5, their average and the tier it points to. Not modal: the video keeps
  * playing and the board stays usable. Escape, N, Fermer or a click outside close it.
  */
-export function RatingPopover({ id, themeId, tiers, onClose, opener, above = false, onRank }: Props) {
+export function RatingPopover({
+  id,
+  themeId,
+  tiers,
+  onClose,
+  opener,
+  above = false,
+  onRank,
+  at,
+  title,
+}: Props) {
   const stored = useScores(themeId);
   // What was just picked shows at once, before IndexedDB answers: two quick arrow presses make two steps.
   const [picked, setPicked] = useState<Scores>({});
@@ -90,7 +104,16 @@ export function RatingPopover({ id, themeId, tiers, onClose, opener, above = fal
   }, [loaded]);
 
   // In the Liste the row may be at the bottom of the screen: the notes below it come into view.
-  const inList = onRank !== undefined;
+  const inList = onRank !== undefined && !at;
+  const x = at?.x;
+  const y = at?.y;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || x === undefined || y === undefined) return;
+    const { left, top } = inScreen(el, x, y);
+    el.style.setProperty("--x", left);
+    el.style.setProperty("--y", top);
+  }, [x, y]);
   useLayoutEffect(() => {
     if (inList) ref.current?.scrollIntoView?.({ block: "nearest" });
   }, [inList]);
@@ -126,12 +149,13 @@ export function RatingPopover({ id, themeId, tiers, onClose, opener, above = fal
       ref={ref}
       id={id}
       role="dialog"
-      aria-label="Notes"
-      className={above ? `${styles.popover} ${styles.above}` : styles.popover}
+      aria-label={title ? `Notes de « ${title} »` : "Notes"}
+      className={[styles.popover, above && styles.above, at && styles.at].filter(Boolean).join(" ")}
       data-no-drag
       data-own-motion=""
       onKeyDown={onKeyDown}
     >
+      {title && <p className={styles.title}>{title}</p>}
       <div className={styles.head}>
         <output className={styles.result} aria-live="polite">
           <span className={styles.avgLabel}>Moyenne</span>

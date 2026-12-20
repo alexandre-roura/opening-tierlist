@@ -23,6 +23,8 @@ type Props = {
   freshId?: string | null;
   dnd?: boolean;
   onReplay?: (themeId: string) => void;
+  /** The menu of a tile. */
+  onMenu?: (themeId: string, x: number, y: number) => void;
   replayId?: string | null;
   /** The openings marked « à revoir ». */
   flagged?: ReadonlySet<string>;
@@ -46,6 +48,7 @@ export const TierRow = memo(function TierRow({
   freshId,
   dnd,
   onReplay,
+  onMenu,
   replayId,
   flagged,
   suggested = false,
@@ -61,6 +64,7 @@ export const TierRow = memo(function TierRow({
       draggable={dnd}
       hidden={p.themeId === hiddenId}
       onReplay={onReplay}
+      onMenu={onMenu}
       replaying={p.themeId === replayId}
       flagged={flagged?.has(p.themeId)}
     />

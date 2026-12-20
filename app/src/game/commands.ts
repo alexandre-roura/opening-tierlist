@@ -11,6 +11,7 @@ import {
   skip,
   toggleFlag,
   undo,
+  unrank,
 } from "../db/actions";
 import {
   type Backup,
@@ -156,6 +157,17 @@ export function moveReplayed(tier: Tier, index?: number, expectedId?: string): P
     const id = ui().replay?.themeId;
     if (!id || (expectedId !== undefined && id !== expectedId)) return false;
     return settleReplayed(id, tier, index);
+  });
+}
+
+/** « Retirer du classement », with an undoable toast; a review goes on to the next opening. */
+export function removeRanked(themeId: string): Promise<boolean> {
+  return serial(async () => {
+    const song = await songOf(themeId);
+    if (!(await unrank(themeId))) return false;
+    ui().showToast(`« ${song} » retiré du classement`);
+    if (ui().review !== null) await nextReview(themeId);
+    return true;
   });
 }
 
