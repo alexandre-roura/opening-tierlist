@@ -22,6 +22,7 @@ function fakeClient(lists: Record<string, PlaylistItem[]> = {}) {
     ),
     addItem: vi.fn(async () => `item${++n}`),
     moveItem: vi.fn(async () => null),
+    titles: vi.fn(async () => ({ titles: [], next: null })),
     removeItem: vi.fn(async () => null),
   } satisfies YouTubeClient;
 }
@@ -104,5 +105,7 @@ describe("popup", () => {
     expect(await playlistsWith(yt, ["P1", "P2"], a)).toEqual(new Set(["P1"]));
     expect(await addToPlaylists(yt, a, "tv", ["P1", "P2"])).toEqual([{ playlistId: "P2", itemId: "item1" }]);
     expect(yt.addItem).toHaveBeenCalledWith("P2", "va");
+    // Asked for: a second time in the one that has it.
+    expect(await addToPlaylists(yt, a, "tv", ["P1"], ["P1"])).toMatchObject([{ playlistId: "P1" }]);
   });
 });

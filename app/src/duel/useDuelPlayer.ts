@@ -1,7 +1,7 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import type { Theme } from "../catalog/types";
 import { isMuteForced, LOAD_TIMEOUT_MS, noteSource, sourcesFor } from "../game/usePlayer";
-import { clipRange, type Range, shouldLoop } from "../player/clip";
+import { clipRange, type Mode, type Range, shouldLoop } from "../player/clip";
 import { largeCover } from "../player/media";
 import { YoutubeMedia } from "../player/youtube";
 
@@ -12,25 +12,27 @@ type Options = {
   /** This side plays (the other one waits, paused where it was). */
   active: boolean;
   clipLen: number;
+  /** The version of the settings: intro, extract or whole opening. */
+  startMode: Mode;
   /** The volume chosen in the game's player (0: muted). */
   volume: number;
 };
 
 /**
- * One side of a duel: an opening's extract, looping in its own <video>, with the game player's fallbacks (other
- * files, YouTube clip, audio track) but none of its state. Only the `active` side plays.
+ * One side of a duel: an opening in the version of the settings, looping in its own <video>, with the game player's
+ * fallbacks (other files, YouTube clip, audio track) but none of its state. Only the `active` side plays.
  */
 export function useDuelPlayer(
   video: RefObject<HTMLVideoElement | null>,
   youtubeHost: RefObject<HTMLDivElement | null>,
   theme: Theme | undefined,
-  { active, clipLen, volume }: Options,
+  { active, clipLen, startMode, volume }: Options,
 ) {
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [onYoutube, setOnYoutube] = useState(false);
-  const opts = useRef({ active, clipLen, volume });
-  opts.current = { active, clipLen, volume };
+  const opts = useRef({ active, clipLen, startMode, volume });
+  opts.current = { active, clipLen, startMode, volume };
   const media = useRef<HTMLVideoElement | YoutubeMedia | null>(null);
   // Set by the opening's effect: plays what is loaded, or the YouTube clip kept for when this side is asked for.
   const start = useRef<() => void>(() => {});
@@ -48,7 +50,8 @@ export function useDuelPlayer(
     const sources = sourcesFor(theme);
     const muted = isMuteForced() || opts.current.volume === 0;
     let attempt = 0;
-    let position = theme.highlight.start;
+    const mode = opts.current.startMode;
+    let position = mode === "clip" ? theme.highlight.start : 0;
     let seekPending = true;
     let youtube: YoutubeMedia | null = null;
     let waitingClip: string | null = null;
@@ -58,7 +61,7 @@ export function useDuelPlayer(
     const range = (): Range => {
       const d = media.current?.duration;
       const duration = d && Number.isFinite(d) ? d : theme.video.duration;
-      return clipRange("clip", theme.highlight.start, opts.current.clipLen, duration);
+      return clipRange(mode, theme.highlight.start, opts.current.clipLen, duration);
     };
     const play = () => {
       media.current?.play().catch(() => {});
@@ -131,7 +134,7 @@ export function useDuelPlayer(
         // Before the seek above, the element still says 0.
         if (seekPending && m === v) return;
         const r = range();
-        if (shouldLoop(position, m.currentTime, r)) m.currentTime = r[0];
+        if (mode !== "full" && shouldLoop(position, m.currentTime, r)) m.currentTime = r[0];
         position = m.currentTime;
       };
       const onEnded = () => {

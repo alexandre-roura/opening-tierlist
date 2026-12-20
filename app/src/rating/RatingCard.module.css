@@ -17,9 +17,22 @@
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-float);
     user-select: none;
+    cursor: grab;
     animation:
       card-in 0.35s var(--spring),
       rating-fade 0.14s var(--ease);
+  }
+
+  /* From the press to the release, wherever the hand goes (pointer capture). */
+  .card[data-moving] {
+    cursor: grabbing;
+  }
+
+  /* By finger too, unless the window is so low that the card scrolls. */
+  @media (min-height: 560px) {
+    .card {
+      touch-action: none;
+    }
   }
 
   .card:focus {

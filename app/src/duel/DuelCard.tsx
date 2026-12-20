@@ -1,6 +1,7 @@
 import { type Ref, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { Theme } from "../catalog/types";
 import type { Snapshot } from "../db/db";
+import type { Mode } from "../player/clip";
 import { animate } from "../ui/motion";
 import styles from "./DuelView.module.css";
 import { useDuelPlayer } from "./useDuelPlayer";
@@ -19,6 +20,7 @@ type Props = {
   /** Not in the next duel: it goes away during that moment. */
   leaves: boolean;
   clipLen: number;
+  startMode: Mode;
   volume: number;
   controls: Ref<DuelCardControls>;
   /** A click on the video of the side that waits. */
@@ -45,6 +47,7 @@ export function DuelCard({
   picked,
   leaves,
   clipLen,
+  startMode,
   volume,
   controls,
   onListen,
@@ -55,6 +58,7 @@ export function DuelCard({
   const { playing, failed, onYoutube, toggle } = useDuelPlayer(video, youtube, theme, {
     active,
     clipLen,
+    startMode,
     volume,
   });
   useImperativeHandle(controls, () => ({ toggle }), [toggle]);

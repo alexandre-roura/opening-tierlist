@@ -18,6 +18,7 @@ Mis à jour le 2026-12-20.
 
 - 2026-12-20 : mis en ligne avec l'accord d'Alexandre, depuis la branche `idees/tout` : les 16 idées validées par Alexandre, la lecture dans la Liste, le menu au clic droit (cases et carte du lecteur). À essayer sur un vrai téléphone.
 - 2026-12-20 : mis en ligne avec l'accord d'Alexandre, depuis la branche `idees/ui-audit` : propositions 1 à 12 de l'audit UI (la 8 en pastille blanche qui glisse), composant Select, battement du signet, barre de lecture refaite, correction du serveur vidéo (503 à tort). La 13 (thème sombre) est faite à part. À essayer sur un vrai téléphone et avec un vrai compte Google.
+- 2026-12-20, deuxième mise en ligne depuis `idees/ui-audit`, avec l'accord d'Alexandre : fenêtre des playlists (clics qui n'atteignent plus la vidéo, 36rem au plus, titres d'une playlist, deuxième ajout confirmé), « Version au lancement » suivie partout (réécoute et duels aussi), fenêtre de notation déplaçable sur ordinateur. Playlists testées avec un faux compte Google seulement.
 - 2026-12-20 : mis en ligne avec l'accord d'Alexandre, depuis la branche `idees/animations` : thème sombre, animations (glisser, duel, fin de la tier list avec feux d'artifice, personnages et voix, stats, lecture), accueil en constellation avec « Reprendre », ciel étoilé, tris de A à Z dans la Liste. À essayer sur un vrai téléphone.
 
 ## Prochaines étapes

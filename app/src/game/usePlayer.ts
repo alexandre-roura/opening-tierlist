@@ -335,8 +335,8 @@ export function usePlayer(
     const back = useUi.getState().returning;
     const resume = back?.themeId === th.id ? back : null;
     useUi.setState({ videoError: false, positions: resume?.positions ?? {}, returning: null });
-    // A new opening starts in the chosen version; a resume and a replay (always Extrait) keep theirs.
-    if (!resume && useUi.getState().replay?.themeId !== th.id) useUi.setState({ mode: startModeRef.current });
+    // Every opening, new or replayed, starts in the version of the settings; only a resume keeps its own.
+    if (!resume) useUi.setState({ mode: startModeRef.current });
     setDuration(undefined);
     setTime(0);
     startAt.current = resume ? resume.time : useUi.getState().mode === "clip" ? th.highlight.start : 0;

@@ -20,6 +20,15 @@ describe("youtubeClient", () => {
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer tok");
   });
 
+  it("reads the titles of a playlist fifty at a time, the artist without YouTube's « - Topic »", async () => {
+    const snippet = { title: "Kaen", videoOwnerChannelTitle: "Ziyoou-vachi - Topic", thumbnails: {} };
+    const fetchFn = vi.fn(async () => json({ nextPageToken: "p2", items: [{ id: "1", snippet }] }));
+    expect(await youtubeClient("t", fetchFn).titles("PL")).toEqual({
+      titles: [{ itemId: "1", title: "Kaen", artist: "Ziyoou-vachi", thumb: null }],
+      next: "p2",
+    });
+  });
+
   it("creates a private playlist", async () => {
     const fetchFn = vi.fn(async () => json({ id: "PLx" }));
     expect(await youtubeClient("t", fetchFn).createPlaylist()).toBe("PLx");

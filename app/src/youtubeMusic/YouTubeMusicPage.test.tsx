@@ -27,6 +27,7 @@ function client(): YouTubeClient {
     itemsOf: vi.fn(async () => []),
     addItem: vi.fn(async () => `i${++n}`),
     moveItem: vi.fn(async () => null),
+    titles: vi.fn(async () => ({ titles: [], next: null })),
     removeItem: vi.fn(async () => null),
   };
 }

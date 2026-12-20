@@ -133,19 +133,20 @@ export async function playlistsWith(
   return has;
 }
 
-/** Ajoute l'opening aux playlists ; renvoie de quoi annuler (élément par playlist). */
+/** Ajoute l'opening aux playlists (une deuxième fois à celles de `again`) ; renvoie de quoi annuler (élément par playlist). */
 export async function addToPlaylists(
   yt: YouTubeClient,
   theme: Theme,
   version: Version,
   playlistIds: readonly string[],
+  again: readonly string[] = [],
 ): Promise<{ playlistId: string; itemId: string }[]> {
   const videoId = videoFor(theme, { version }, version);
   if (!videoId) return [];
   const added: { playlistId: string; itemId: string }[] = [];
   for (const playlistId of playlistIds) {
-    // Vérifié juste avant : jamais de doublon, même si la popup est restée ouverte.
-    if ((await yt.itemsOf(playlistId, videosOf(theme))).length) continue;
+    // Vérifié juste avant : jamais de doublon sans l'avoir demandé, même si la popup est restée ouverte.
+    if (!again.includes(playlistId) && (await yt.itemsOf(playlistId, videosOf(theme))).length) continue;
     added.push({ playlistId, itemId: await yt.addItem(playlistId, videoId) });
   }
   return added;

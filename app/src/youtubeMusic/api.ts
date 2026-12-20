@@ -15,6 +15,8 @@ export const isQuota = (e: unknown): boolean =>
   e instanceof YouTubeError && /quota|rateLimit/i.test(e.reason);
 
 export type PlaylistItem = { itemId: string; videoId: string; position: number };
+/** A title of a playlist, as YouTube shows it. */
+export type PlaylistTitle = { itemId: string; title: string; artist: string; thumb: string | null };
 export type Playlist = { id: string; title: string; count: number; privacy: string };
 
 type Fetch = typeof fetch;
@@ -120,6 +122,39 @@ export function youtubeClient(
 
     async listItems(playlistId: string): Promise<PlaylistItem[]> {
       return (await pages<RawItem>("playlistItems", { part: "snippet", playlistId })).map(toItem);
+    },
+
+    /** Cinquante titres de la playlist à partir de `pageToken`, et de quoi lire la suite (une lecture). */
+    async titles(
+      playlistId: string,
+      pageToken = "",
+    ): Promise<{ titles: PlaylistTitle[]; next: string | null }> {
+      const r = await call<{
+        nextPageToken?: string;
+        items?: {
+          id: string;
+          snippet: {
+            title: string;
+            videoOwnerChannelTitle?: string;
+            thumbnails?: Record<string, { url: string }>;
+          };
+        }[];
+      }>("GET", "playlistItems", {
+        part: "snippet",
+        playlistId,
+        maxResults: "50",
+        ...(pageToken ? { pageToken } : {}),
+      });
+      return {
+        titles: (r.items ?? []).map(({ id, snippet: s }) => ({
+          itemId: id,
+          title: s.title,
+          // YouTube Music's own channels are named « Artist - Topic ».
+          artist: (s.videoOwnerChannelTitle ?? "").replace(/ - Topic$/, ""),
+          thumb: (s.thumbnails?.medium ?? s.thumbnails?.default)?.url ?? null,
+        })),
+        next: r.nextPageToken ?? null,
+      };
     },
 
     /** Les éléments de la playlist qui sont l'une de ces vidéos (une lecture par vidéo). */

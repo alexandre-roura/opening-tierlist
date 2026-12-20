@@ -3,7 +3,7 @@
     margin: auto;
     padding: 0;
     width: min(32rem, calc(100% - 1.5rem));
-    max-height: calc(100dvh - 1.5rem);
+    max-height: min(36rem, 100dvh - 1.5rem);
     background: var(--color-card);
     color: var(--color-ink);
     border: 1px solid var(--color-hairline);
@@ -70,6 +70,18 @@
     color: var(--color-ink);
   }
 
+  .close svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  .close:disabled {
+    visibility: hidden;
+  }
+
   .close:hover {
     background: var(--color-row);
   }
@@ -90,23 +102,61 @@
     min-height: 6rem;
   }
 
-  .row {
+  .row,
+  .title {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.7rem 1rem;
     border-bottom: 1px solid var(--color-hairline);
-    cursor: pointer;
-    transition: color 0.15s var(--ease);
   }
 
-  .row:last-child {
+  .row {
+    padding-right: 1rem;
+  }
+
+  .list ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .title {
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .title .thumb {
+    background: var(--color-row);
+  }
+
+  .row:last-child,
+  .title:last-child {
     border-bottom: 0;
   }
 
-  .row[data-in] {
-    cursor: default;
-    color: var(--color-mute);
+  /* The whole row but its arrow ticks the box. */
+  .pick {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.7rem 0.75rem 0.7rem 1rem;
+    cursor: pointer;
+  }
+
+  .confirm {
+    width: min(24rem, calc(100% - 1.5rem));
+  }
+
+  .ask {
+    padding: 1.25rem 1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .end {
+    height: 1px;
   }
 
   .check {
