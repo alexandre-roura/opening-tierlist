@@ -21,6 +21,8 @@ export type Clip = { src: string; label: string };
 export type Criterion = {
   n: 1 | 2 | 3 | 4 | 5;
   title: string;
+  /** The name used while rating (« Musicalité »). */
+  short: string;
   media: Media | null;
   clip?: Clip;
   description?: string;
@@ -35,6 +37,7 @@ export const CRITERIA: readonly Criterion[] = [
   {
     n: 1,
     title: "La musicalité",
+    short: "Musicalité",
     media: {
       kind: "image",
       src: musicalite,
@@ -44,6 +47,7 @@ export const CRITERIA: readonly Criterion[] = [
   {
     n: 2,
     title: "Les émotions",
+    short: "Émotions",
     media: {
       kind: "image",
       src: emotions,
@@ -53,6 +57,7 @@ export const CRITERIA: readonly Criterion[] = [
   {
     n: 3,
     title: "Le trigger, l'intro",
+    short: "Trigger",
     media: {
       kind: "image",
       src: trigger,
@@ -62,6 +67,7 @@ export const CRITERIA: readonly Criterion[] = [
   {
     n: 4,
     title: "Le visuel",
+    short: "Visuel",
     media: {
       kind: "video",
       src: visuel,
@@ -73,6 +79,7 @@ export const CRITERIA: readonly Criterion[] = [
   {
     n: 5,
     title: "La cohérence avec son anime",
+    short: "Cohérence",
     media: { kind: "image", src: coherence, label: "Pikachu, puis Dracaufeu", whole: true },
     clip: { src: coherenceClip, label: "Pikachu, puis Dracaufeu" },
   },

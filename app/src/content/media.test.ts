@@ -17,6 +17,13 @@ describe("media", () => {
       "La cohérence avec son anime",
     ]);
     expect(CRITERIA.map((c) => c.n)).toEqual([1, 2, 3, 4, 5]);
+    expect(CRITERIA.map((c) => c.short)).toEqual([
+      "Musicalité",
+      "Émotions",
+      "Trigger",
+      "Visuel",
+      "Cohérence",
+    ]);
   });
 
   it("kinds: image, image, image, video, image; popup media are images", () => {

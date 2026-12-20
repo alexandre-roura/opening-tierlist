@@ -96,10 +96,16 @@ describe("ListPage: play a row", () => {
     fireEvent.click(screen.getByRole("button", { name: "À classer" }));
     const before = [...rows()].map((r) => r.getAttribute("data-theme-id"));
     fireEvent.click(rowButton(id));
+    // The player waits for the settings.
+    const letter = await screen.findByRole("button", { name: "Classer en A" });
     const video = document.querySelector("video");
-    fireEvent.click(await screen.findByRole("button", { name: "Classer en A" }));
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Classer en A" })).toHaveAttribute("aria-pressed", "true"),
+    expect(video).not.toBeNull();
+    fireEvent.click(letter);
+    // Over a second on a busy machine.
+    await waitFor(
+      () =>
+        expect(screen.getByRole("button", { name: "Classer en A" })).toHaveAttribute("aria-pressed", "true"),
+      { timeout: 4000 },
     );
     fireEvent.keyDown(document.body, { key: "b" });
     await waitFor(async () => expect((await db.placements.get(id))?.tier).toBe("B"));

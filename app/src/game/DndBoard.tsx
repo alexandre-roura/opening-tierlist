@@ -40,6 +40,7 @@ import type { Mode } from "../player/clip";
 import type { Sound } from "../player/sound";
 import { type DragInfo, useUi } from "../state/ui";
 import { menuPoint } from "../ui/inScreen";
+import { reducedMotion } from "../ui/media";
 import { moveReplayed, moveTile, rankCurrent } from "./commands";
 import styles from "./DndBoard.module.css";
 import { captureFrame, DragGhost, GHOST_MAX_W } from "./DragGhost";
@@ -109,9 +110,6 @@ export class GuardedKeyboardSensor extends KeyboardSensor {
 }
 
 // --- Helpers ------------------------------------------------------------------------------------------------
-
-const reducedMotion = () =>
-  typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Ghost = {
   kind: DragInfo["kind"];
@@ -198,8 +196,10 @@ function DraggableCard({
       style={{ opacity: lifted ? 0.35 : undefined }}
       aria-keyshortcuts={onMenu ? "Shift+F10" : undefined}
       onContextMenu={(e) => {
-        // The notes, the playlists and the reports, opened from the card, are not the card.
-        if (!onMenu || (e.target as Element).closest("dialog, [role=dialog], [role=menu]")) return;
+        // The notes, the playlists and the reports, opened from the card, are not the card: nor what they portal.
+        const on = e.target as Element;
+        if (!onMenu || !e.currentTarget.contains(on) || on.closest("dialog, [role=dialog], [role=menu]"))
+          return;
         e.preventDefault();
         const { x, y } = menuPoint(e);
         onMenu(theme.id, x, y, true);
@@ -238,7 +238,7 @@ type Props = {
   onBack?: () => void;
   /** The tier the notes of the opening on screen point to: its letter is marked. */
   suggestedId?: Tier | null;
-  /** The suggested letter pulses once (a complete note); `n` restarts it. Never ranks. */
+  /** The suggested letter pulses once (the note is revealed); `n` restarts it. Never ranks. */
   pulse?: { tier: Tier; n: number } | null;
 };
 

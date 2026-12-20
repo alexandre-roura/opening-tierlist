@@ -155,11 +155,12 @@ describe("TileMenu", () => {
     fireEvent.click(within(notes).getAllByRole("radio", { name: "5" })[0] as HTMLElement);
     await waitFor(async () => expect((await db.ratings.get(id))?.scores).toEqual({ 1: 5 }));
     fireEvent.keyDown(document.body, { key: "b" });
+    fireEvent.click(within(notes).getByRole("button", { name: "Afficher la note" }));
     fireEvent.click(await within(notes).findByRole("button", { name: "Classer en S" }));
     await waitFor(() => expect(order("S")).toEqual([id]));
     expect(order("B")).toEqual([]);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(playing as string);
-    expect(screen.queryByRole("dialog", { name: /Notes/ })).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: /Notes/ })).toBeNull());
   });
 
   it("offers nothing that would do nothing", async () => {
@@ -191,7 +192,7 @@ describe("TileMenu", () => {
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Classer en C" }));
     await waitFor(() => expect(order("C")).toHaveLength(1));
     expect(screen.queryByRole("menu")).toBeNull();
-    expect(screen.getByRole("heading", { level: 1 })).not.toHaveTextContent(song);
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).not.toHaveTextContent(song));
   });
 
   it("on a replayed opening: moves it or takes it out, which goes back to the game", async () => {

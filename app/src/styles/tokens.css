@@ -24,6 +24,11 @@
   --color-veil: oklch(0 0 0 / 0.78);
   --color-on-media: oklch(1 0 0);
   --color-on-media-dim: oklch(1 0 0 / 0.3);
+  /* Frosted panel over the video (the notes in fullscreen): its fill, its border and quiet buttons. */
+  --color-glass: oklch(0 0 0 / 0.55);
+  --color-glass-line: oklch(1 0 0 / 0.14);
+  /* The light that crosses the tier's pastille when the note is revealed. */
+  --color-glint: oklch(1 0 0 / 0.65);
   --color-hole-fill: oklch(0.2 0 0 / 0.08);
   --color-hole-line: oklch(0.2 0 0 / 0.35);
   --color-toast-action: oklch(1 0 0 / 0.14);
@@ -48,6 +53,18 @@
   --shadow-lift: 0 24px 48px -16px oklch(0.2 0 0 / 0.45);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The notes' moves: a light spring (4 % past the mark), a livelier one for the tier's pastille (19 %: 0.4 → 1.12
+     → 1), and a steady stroke for the radar's outline. The springs are real ones where linear() exists (below). */
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --spring-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-through: cubic-bezier(0.45, 0.05, 0.25, 1);
+
+  /* The reveal of the note, one beat after the other: the outline draws itself (from 0), the pastille lands, the
+     average counts (COUNT_DELAY_MS, the same), then « Classer en X ». The board's ring beats as the pastille lands. */
+  --reveal-draw: 0.8s;
+  --reveal-pastille: 0.35s;
+  --reveal-average: 0.55s;
+  --reveal-rank: 0.95s;
   --tile: 5.5rem;
   --tier-col: 5.5rem;
 
@@ -57,6 +74,73 @@
   --float-video-mobile: 7.5rem;
   --float-pad: 0.5rem;
   --float-h-mobile: calc(var(--float-video-mobile) * 9 / 16 + 2 * var(--float-pad) + 2px);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(
+      0,
+      0.04,
+      0.139,
+      0.268,
+      0.408,
+      0.543,
+      0.666,
+      0.771,
+      0.857,
+      0.924,
+      0.973,
+      1.007,
+      1.029,
+      1.041,
+      1.046,
+      1.045,
+      1.042,
+      1.036,
+      1.03,
+      1.023,
+      1.017,
+      1.012,
+      1.008,
+      1.005,
+      1.002,
+      1,
+      0.999,
+      0.998,
+      1
+    );
+    --spring-pop: linear(
+      0,
+      0.093,
+      0.31,
+      0.571,
+      0.815,
+      1.006,
+      1.13,
+      1.188,
+      1.193,
+      1.163,
+      1.116,
+      1.064,
+      1.02,
+      0.988,
+      0.969,
+      0.962,
+      0.964,
+      0.971,
+      0.981,
+      0.991,
+      0.999,
+      1.004,
+      1.007,
+      1.008,
+      1.007,
+      1.005,
+      1.003,
+      1.001,
+      1
+    );
+  }
 }
 
 @media (max-width: 860px) {

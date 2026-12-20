@@ -14,7 +14,7 @@ export type ShortcutHandlers = {
   onReplay?(themeId: string): void;
   /** Escape: back to the game from a replay (or closes the ratings first: the page decides). */
   onBack?(): void;
-  /** N: opens or closes the ratings popover. */
+  /** N: opens or closes the notes. */
   onRate?(): void;
   /** M: mutes, or gives the sound back. */
   onMute?(): void;
@@ -40,6 +40,9 @@ const OWNS_UP_DOWN = `${OWNS_LETTERS}, [role=radiogroup]`;
 // focus came from the keyboard. Focus left by a mouse click (tier letter, card) must not swallow Space.
 const OWNS_SPACE = "button, a[href], [role=button], [aria-roledescription]";
 
+// The notes: digits and letters typed there never rank, → never skips.
+const NOTES = "[data-notes]";
+
 /** Like :focus-visible (which jsdom lacks): true after Tab, false after any pointer press. */
 let keyboardFocus = false;
 
@@ -47,8 +50,8 @@ let keyboardFocus = false;
  * Global keyboard shortcuts: 1–9 rank in the tier at that position, a letter in the tier with that one-letter
  * label (see tierFromKey), Space play/pause, I intro, F clip/full, N ratings, V « à revoir », / search, → skip,
  * Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or Ctrl+Y redo, R on a focused tile replay it, Escape back from a replay, M mute,
- * J / L ±5 s, ↑ / ↓ volume. While the tiers are being edited, ranking, skipping and replay keys are off (Escape then
- * leaves the edit mode), and ↑ / ↓ scroll the page.
+ * J / L ±5 s, ↑ / ↓ volume. In the notes, ranking, skipping, search and replay keys are off. So they are while the
+ * tiers are being edited (Escape then leaves the edit mode, and ↑ / ↓ scroll the page).
  */
 export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef[]): void {
   const ref = useRef(handlers);
@@ -128,8 +131,9 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         return;
       }
       const editing = useUi.getState().editingTiers;
+      const inNotes = target?.closest(NOTES) != null;
       if (e.key === "ArrowRight") {
-        if (editing) return;
+        if (editing || inNotes) return;
         e.preventDefault();
         if (!e.repeat) h.onSkip();
         return;
@@ -156,7 +160,7 @@ export function useShortcuts(handlers: ShortcutHandlers, tiers: readonly TierDef
         h.onFlag?.();
         return;
       }
-      if (editing) return;
+      if (editing || inNotes) return;
       // By character: Maj+: on AZERTY. Kept from Firefox's own quick find.
       if (e.key === "/") {
         e.preventDefault();

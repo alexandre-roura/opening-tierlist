@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useState } from "react";
 import type { Theme } from "../catalog/types";
 import type { Tier, TierDef } from "../domain/tiers";
 import type { Mode, Range } from "../player/clip";
@@ -41,6 +41,10 @@ type Props = {
   onRank?: (tier: Tier) => void;
   /** Commandes rares, en haut à droite. */
   actions?: ReactNode;
+  /** « Noter » : ouvre ou ferme les notes, à côté de la vidéo. */
+  rating?: boolean;
+  onRate?: () => void;
+  rateRef?: Ref<HTMLButtonElement>;
 };
 
 /**
@@ -108,6 +112,19 @@ export function FullscreenControls(p: Props) {
               </button>
             ))}
           </div>
+          {p.onRate && (
+            <button
+              ref={p.rateRef}
+              type="button"
+              className={styles.rate}
+              aria-expanded={p.rating ?? false}
+              aria-haspopup="dialog"
+              aria-keyshortcuts="N"
+              onClick={p.onRate}
+            >
+              Noter
+            </button>
+          )}
           {canVolume && (
             <input
               className={styles.volume}

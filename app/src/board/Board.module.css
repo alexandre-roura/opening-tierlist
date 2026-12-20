@@ -40,7 +40,9 @@
   /* A rank button (an opening is on screen): set-back dashed ring on hover, solid for keyboard focus, both inside
      the cell (the board clips its overflow) and away from the edge ring of the suggested tier. */
   button.label {
-    transition: transform 0.1s var(--ease);
+    transition:
+      transform 0.1s var(--ease),
+      box-shadow 0.2s var(--ease);
   }
 
   button.label:hover {
@@ -60,16 +62,18 @@
   /* The tier the notes suggest: a ring in tier ink inside the cell, like the replayed tile's. */
   .label[data-suggested] {
     box-shadow: inset 0 0 0 2px var(--color-tier-ink);
+    /* with the pastille of the notes */
+    transition-delay: 0s, var(--reveal-pastille);
   }
 
-  /* A complete note: the suggested letter's ring beats twice (0.8s), then settles back. Two identical keyframes,
-     swapped by data-pulse, restart it. Never ranks anything. */
+  /* The note is revealed: the suggested letter's ring beats twice (0.8s) as the pastille lands, then settles back.
+     Two identical keyframes, swapped by data-pulse, restart it. Never ranks anything. */
   .label[data-pulse="odd"] {
-    animation: verdict-odd 0.8s var(--ease);
+    animation: verdict-odd 0.8s calc(var(--reveal-pastille) + 0.1s) var(--ease);
   }
 
   .label[data-pulse="even"] {
-    animation: verdict-even 0.8s var(--ease);
+    animation: verdict-even 0.8s calc(var(--reveal-pastille) + 0.1s) var(--ease);
   }
 
   @keyframes verdict-odd {

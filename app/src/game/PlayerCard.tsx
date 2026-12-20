@@ -15,6 +15,7 @@ import type { Tier, TierColor, TierDef } from "../domain/tiers";
 import type { Mode } from "../player/clip";
 import { volumeAdjustable } from "../player/media";
 import type { Sound } from "../player/sound";
+import { RatingPanel } from "../rating/RatingPanel";
 import { ReportButton } from "../reports/ReportButton";
 import { useUi } from "../state/ui";
 import { VideoActions } from "../youtubeMusic/VideoActions";
@@ -22,7 +23,6 @@ import { keepReplayed, skipReviewed } from "./commands";
 import { FullscreenControls } from "./FullscreenControls";
 import styles from "./PlayerCard.module.css";
 import { usePreloadNext } from "./preload";
-import { RatingPopover } from "./RatingPopover";
 import { SeekBar } from "./SeekBar";
 import { MutedButton, useVolumeHint, VolumeHint } from "./SoundFeedback";
 import { useMediaSession } from "./useMediaSession";
@@ -111,13 +111,33 @@ export function PlayerCard({
   const pass = reviewing ? () => void skipReviewed(theme.id).catch(console.error) : onSkip;
   useMediaSession(theme, player, listed ? null : pass);
   const rateRef = useRef<HTMLButtonElement>(null);
+  const fullRateRef = useRef<HTMLButtonElement>(null);
   const ratingId = useId();
   const closeRating = useCallback(() => useUi.getState().setRatingOpen(false), []);
   // The notes belong to the opening on screen: another one (ranked, skipped, replayed) closes them, and so does
-  // leaving the page. They follow the card when it floats (above it then).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again (and closes) for each new opening
-  useEffect(() => closeRating, [theme.id, closeRating]);
+  // leaving the page, entering or leaving fullscreen (there, Escape does both at once).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs again (and closes) for each of them
+  useEffect(() => closeRating, [theme.id, full.active, closeRating]);
   const rating = ratingOpen;
+  // Closed, the notes stay the time to play their way out, on the opening they were about. Not from one layout to
+  // the other (fullscreen).
+  const [notes, setNotes] = useState<{ themeId: string; full: boolean } | null>(null);
+  if (rating && (notes?.themeId !== theme.id || notes.full !== full.active))
+    setNotes({ themeId: theme.id, full: full.active });
+  const ratingPanel = notes?.full === full.active && (
+    <RatingPanel
+      key={notes.themeId}
+      id={ratingId}
+      themeId={notes.themeId}
+      tiers={tiers ?? []}
+      onClose={closeRating}
+      onRank={listed && onRank}
+      opener={full.active ? fullRateRef : rateRef}
+      fullscreen={full.active}
+      leaving={!rating}
+      onGone={() => setNotes(null)}
+    />
+  );
 
   const { toggle, setMode, position, seekBy, stepVolume, toggleMute, volume } = player;
   // « Signaler » ouvert : les contrôles de la vidéo ne s'effacent pas.
@@ -276,8 +296,12 @@ export function PlayerCard({
               tiers={tiers}
               onRank={onRank}
               actions={report}
+              rating={rating}
+              onRate={() => useUi.getState().setRatingOpen(!rating)}
+              rateRef={fullRateRef}
             />
           )}
+          {full.active && ratingPanel}
           {player.volume === 0 && <MutedButton floating={floating} onUnmute={switchSound} />}
           {!floating && !full.active && full.available && (
             <button
@@ -418,17 +442,7 @@ export function PlayerCard({
           )}
         </div>
       </div>
-      {rating && (
-        <RatingPopover
-          id={ratingId}
-          themeId={theme.id}
-          tiers={tiers ?? []}
-          onClose={closeRating}
-          opener={rateRef}
-          above={floating}
-          onRank={listed && onRank}
-        />
-      )}
+      {!full.active && ratingPanel}
     </article>
   );
 }

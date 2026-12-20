@@ -13,6 +13,7 @@ import type { Theme } from "../catalog/types";
 import { type Placement, REPORT_TYPES } from "../db/db";
 import { useFlags, useReportsOf } from "../db/hooks";
 import type { Tier, TierDef } from "../domain/tiers";
+import { RatingPanel } from "../rating/RatingPanel";
 import { REPORT_LABELS } from "../reports/labels";
 import { report } from "../reports/ReportButton";
 import { useUi } from "../state/ui";
@@ -22,7 +23,6 @@ import { PlaylistDialog } from "../youtubeMusic/PlaylistDialog";
 import { useBookmarked } from "../youtubeMusic/store";
 import { bookmark } from "../youtubeMusic/VideoActions";
 import { moveTile, removeRanked, toggleReview } from "./commands";
-import { RatingPopover } from "./RatingPopover";
 import styles from "./TileMenu.module.css";
 
 const tileOf = (id: string) =>
@@ -129,6 +129,8 @@ type Props = {
 
 function TileMenu({ x, y, id, song, card, placement, theme, tiers, row, onReplay }: Props) {
   const [view, setView] = useState<"menu" | "report" | "notes" | "playlist">("menu");
+  /** The notes play their way out. */
+  const [leaving, setLeaving] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(card ? cardOf() : tileOf(id));
   const fromReport = useRef(false);
@@ -195,14 +197,15 @@ function TileMenu({ x, y, id, song, card, placement, theme, tiers, row, onReplay
 
   if (view === "notes") {
     return (
-      <RatingPopover
+      <RatingPanel
         id={notesId}
         themeId={id}
         title={song}
-        at={{ x, y }}
         tiers={tiers}
         opener={opener}
-        onClose={close}
+        leaving={leaving}
+        onClose={() => setLeaving(true)}
+        onGone={close}
         onRank={(to) => void rankIn(to)?.catch(console.error)}
       />
     );

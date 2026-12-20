@@ -55,7 +55,7 @@ type UiState = {
   markedHere: string | null;
   /** Set by `endReplay`, consumed by the player when it loads the current opening back. */
   returning: Resume | null;
-  /** « Noter »: the ratings popover of the opening on screen is open. */
+  /** « Noter »: the notes of the opening on screen are open. */
   ratingOpen: boolean;
   /** The tier whose duels are on screen, over the game: the keys are theirs. */
   duel: Tier | null;
@@ -64,6 +64,8 @@ type UiState = {
    * The keys are the menu's.
    */
   tileMenu: { themeId: string; x: number; y: number; card?: boolean } | null;
+  /** « Afficher la note »: the opening whose note is shown although some criteria have no score. */
+  noteShownFor: string | null;
   setRatingOpen(open: boolean): void;
   setMode(m: Mode): void;
   showToast(text: string, undoable?: boolean): void;
@@ -110,6 +112,7 @@ export const initialUiState = {
   ratingOpen: false,
   duel: null,
   tileMenu: null,
+  noteShownFor: null,
 } satisfies Partial<UiState>;
 
 export const useUi = create<UiState>((set, get) => ({

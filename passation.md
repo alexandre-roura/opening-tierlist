@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 2026-12-14.
+Mis à jour le 2026-12-20.
 
 ## État
 
@@ -9,15 +9,17 @@ Mis à jour le 2026-12-14.
 - Miroir : 200/200 fichiers dans `D:/OpeningTierlist/media`, 1080p quand AnimeThemes l'a ; pour les récents sans 1080p, version YouTube 1080p de même durée (`server/youtube.mjs`, choix relus à la main, `--skip=` pour refuser un choix).
 - Vignettes : tirées des vidéos du miroir (image la plus représentative des 8 s du moment fort), `catalog/thumbs/`, par le pipeline (`--thumbs-from D:/OpeningTierlist/media`).
 - **Vague 2** le 2026-12-14 : 150 OP (350 au total), vague 1 figée (`frozenWaves: [1]`, octets inchangés, vignettes et vidéos comprises). Plafonds de franchise cumulés sur les vagues, une même chanson jamais reprise dans sa franchise. 75 % de franchises vues. Rapport `catalog/reports/wave-2.md`. Miroir 350/350. Pas encore jouée.
-- Ajouté ce jour : écran Liste, pop-up de notation par critères (touche N, moyenne, tier suggéré qui pulse, bouton « Classer en … »), fondu entre openings, préchargement du suivant, menu partout, corrections des audits (`docs/audits/`).
+- Ajouté ce jour : écran Liste, notation par critères (touche N), fondu entre openings, préchargement du suivant, menu partout, corrections des audits (`docs/audits/`).
 - 2026-12-14 : gestes tactiles du lecteur (`app/src/game/useScreenTaps.ts`), en ligne. À essayer sur un vrai téléphone (iPhone : le plein écran natif de la vidéo garde les gestes d'iOS).
+
+- Branche locale `idees/tout` (2026-12-20) : les 16 idées validées par Alexandre, la lecture dans la Liste, le menu au clic droit (cases et carte du lecteur), avec la notation radar de `main` fusionnée dedans. Pas fusionnée dans `main`, pas en ligne : attend l'accord d'Alexandre.
 
 ## Prochaines étapes
 
 0. YouTube Music v2 (2026-12-14, maquettes 1, 2, 3, 6A, 7, 8 validées par Alexandre ; 4 et 5 sans avis, faites) : page Musique, aperçu, signets, popup playlists depuis le lecteur, versions 1 min 30 / complète (183 openings sur 350 ont leur chanson complète, les autres gardent 1 min 30). À tester par Alexandre ; maquettes : https://claude.ai/artifact/E4KyDaXQsQCRM9ebeQ9kt9.
 
-1. Faire confirmer par Alexandre les choix de la notation : notes de 1 à 5, égalité vers le meilleur tier, « Tout effacer » garde les notes.
-3. Idées de `docs/audits/2026-12-13-idees.md` : **aucune validée** par Alexandre, ne rien implémenter sans son accord.
+1. Notation « radar » : validée par Alexandre et mise en ligne le 2026-12-20 (remplace la pop-up de notes). À essayer sur un vrai téléphone (balayage, fluidité). Réglages qu'il n'a pas commentés : « Tout effacer » garde les notes ; « Sans note » retire une note déjà donnée ; les notes se ferment en entrant ou en sortant du plein écran. Dans le dossier principal, `main` local est en retard et `passation.md` y a une modification non commitée (ancienne étape 1, remplacée par cette ligne) : `node server/release.mjs origin/main` évite d'y toucher.
+3. Idées de `docs/audits/2026-12-13-idees.md` : 16 validées par Alexandre le 2026-12-19 et faites (3, 4, 5, 8, 9, 10, 11, 12, 14, 18, 19, 20, 25, 26, 27, 28, branche `idees/tout`) ; ne rien implémenter des autres sans son accord.
 4. Liste MAL de l'ami : marche à suivre en tête de `pipeline/seen.yaml` (`mal: <pseudo>` sous Ami, `--reset-wave` de la vague 2 tant qu'elle n'est pas jouée, scripts `server/`, puis `--thumbs-from`). La vague 1 étant figée, son `seenBy` ne comptera pas l'ami (l'écran Liste filtre dessus) ; solution proposée, pas faite : une option `--refresh-seen` qui ne réécrit que `seenBy` des vagues figées (ids et sélection intacts), à valider par Alexandre puisqu'elle change des octets de la vague 1.
 5. Vague 3 (150 OP, 500 au total) : `frozenWaves: [1, 2]`, monter `caps` naruto et one-piece à 15, puis la marche de `pipeline/README.md`. Relire l'essai `server/youtube.mjs --dry` ET les fichiers téléchargés (le vrai passage peut choisir une autre vidéo que l'essai) ; passer `--skip=` avec tous les refus déjà faits (voir memory.md).
 

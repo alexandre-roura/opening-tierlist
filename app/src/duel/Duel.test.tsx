@@ -127,7 +127,7 @@ describe("duels", () => {
     expect(gameVideo()?.paused).toBe(false);
     await openDuels();
     expect(gameVideo()?.paused).toBe(true);
-    expect(videos().map((v) => v.paused)).toEqual([false, true]);
+    await waitFor(() => expect(videos().map((v) => v.paused)).toEqual([false, true]));
     fireEvent.click(within(view()).getByRole("button", { name: "Lecture : Song b" }));
     expect(videos().map((v) => v.paused)).toEqual([true, false]);
     fireEvent.keyDown(view(), { key: " " });
