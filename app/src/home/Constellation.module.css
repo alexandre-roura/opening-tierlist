@@ -38,8 +38,8 @@
     border-radius: 50%;
     background: var(--color-tile-fallback);
     box-shadow:
-      0 0 0 1.5px color-mix(in oklch, var(--color-ink) 55%, transparent),
-      0 0 22px color-mix(in oklch, var(--color-ink) 22%, transparent);
+      0 0 0 2.5px color-mix(in oklch, var(--color-ink) 55%, transparent),
+      0 0 36px color-mix(in oklch, var(--color-ink) 22%, transparent);
     animation: light 0.8s var(--wait) var(--spring-pop) backwards;
   }
 

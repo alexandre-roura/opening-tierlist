@@ -9,23 +9,27 @@ import {
 } from "react";
 import { getCatalog } from "../db/actions";
 import type { Placement } from "../db/db";
-import { followMouse } from "../sky/stars";
+import { followMouse } from "../sky/mouse";
 import { PHONE, reducedMotion, useMediaQuery } from "../ui/media";
-import { type Bubble, bubblesOf, linksOf, placeBubbles, type Spot } from "./bubbles";
+import { type Box, type Bubble, bubblesOf, linksOf, placeBubbles, type Spot } from "./bubbles";
 import styles from "./Constellation.module.css";
+import { type Body, bubbleAt, LIT_SCALE, noLight, stepLight, stepSwarm } from "./swarm";
 
 const MAX = 60;
 const MAX_PHONE = 18;
-/** Now and then one of them lights up, and grows. */
-const LIT_EVERY_S = 3.6;
-const LIT_S = 3;
-const LIT_GROWTH = 0.9;
-
 /** Bigger with each ranked opening of the anime, smaller as the sky fills up. */
 function sizeOf({ count }: Bubble, total: number, phone: boolean): number {
   const crowd = Math.max(0.75, 1.15 - total / 150);
   return (50 + 9 * Math.min(count - 1, 4)) * crowd * (phone ? 0.85 : 1);
 }
+
+/** Where the card is when it does not lean (useTilt). */
+const boxOf = (el: HTMLElement): Box => ({
+  left: el.offsetLeft,
+  top: el.offsetTop,
+  right: el.offsetLeft + el.offsetWidth,
+  bottom: el.offsetTop + el.offsetHeight,
+});
 
 type Props = { placements: readonly Placement[]; card: RefObject<HTMLElement | null> };
 
@@ -42,8 +46,8 @@ export function Constellation({ placements, card }: Props) {
 
   useLayoutEffect(() => {
     const place = () => {
-      const box = card.current?.getBoundingClientRect();
-      if (!box) return;
+      if (!card.current) return;
+      const box = boxOf(card.current);
       const sizes = bubbles.map((b) => sizeOf(b, bubbles.length, phone));
       setSpots(placeBubbles(sizes, innerWidth, innerHeight, box));
     };
@@ -63,44 +67,82 @@ export function Constellation({ placements, card }: Props) {
     sky.width = innerWidth * ratio;
     sky.height = innerHeight * ratio;
     const links = linksOf(spots, Math.max(innerWidth, innerHeight) * 0.3);
+    const alive = spots.flatMap((spot, i) => (spot ? [i] : []));
+    const room = {
+      width: innerWidth,
+      height: innerHeight,
+      card: card.current ? boxOf(card.current) : { left: 0, top: 0, right: 0, bottom: 0 },
+    };
+    const bodies: Body[] = spots.map((s) => ({
+      x: s?.x ?? 0,
+      y: s?.y ?? 0,
+      vx: 0,
+      vy: 0,
+      scale: 1,
+      grow: 0,
+    }));
     const mouse = followMouse();
+    let light = { ...noLight(), since: performance.now() / 1000 };
     let raf = 0;
-    let lit = -1;
-    let litAt = performance.now() / 1000;
+    let last = performance.now();
 
     const draw = (now: number) => {
       const s = now / 1000;
-      mouse.step();
-      if (!calm && s - litAt > LIT_EVERY_S) {
-        lit = Math.floor(Math.random() * spots.length);
-        litAt = s;
-      }
-      const at = spots.map((spot, i) => {
+      const dt = Math.min(0.032, Math.max(0, now - last) / 1000);
+      last = now;
+      mouse.step(dt);
+      const homes = spots.map((spot, i) => {
         if (!spot) return null;
         const near = spot.size / 60;
         const sway = calm ? 0 : 7;
-        const x = spot.x + Math.sin(s * 0.22 + i * 2.4) * sway - mouse.at.x * near * 34;
-        const y = spot.y + Math.cos(s * 0.19 + i * 2.4) * sway - mouse.at.y * near * 26;
-        const glow = i === lit ? Math.sin(Math.min(1, (s - litAt) / LIT_S) * Math.PI) : 0;
+        return {
+          x: spot.x + Math.sin(s * 0.22 + i * 2.4) * sway - mouse.at.x * near * 38,
+          y: spot.y + Math.cos(s * 0.19 + i * 2.4) * sway - mouse.at.y * near * 30,
+        };
+      });
+      // The bubble under the mouse takes the light, which then leaves from there.
+      const under = calm ? -1 : bubbleAt(mouse.point, spots, bodies);
+      if (under >= 0) light = { ...noLight(), on: under, since: s };
+      else if (!calm) light = stepLight(light, s, links, alive, Math.random);
+      stepSwarm(bodies, spots, homes, light.on, calm ? null : mouse.point, room, dt);
+
+      bodies.forEach((b, i) => {
         const el = els[i];
-        if (el) {
-          el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(1 + glow * LIT_GROWTH).toFixed(3)})`;
-          el.style.zIndex = i === lit ? "1" : "";
-        }
-        return { x, y };
+        if (!el) return;
+        // Laid out at its biggest, then shrunk: sharp at every size.
+        el.style.transform = `translate(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px) scale(${(b.scale / LIT_SCALE).toFixed(4)})`;
+        el.style.zIndex = b.scale > 1.02 ? "1" : "";
       });
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, innerWidth, innerHeight);
-      ctx.strokeStyle = getComputedStyle(sky).color;
-      ctx.globalAlpha = 0.28;
-      ctx.beginPath();
+      const color = getComputedStyle(sky).color;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
       for (const [i, j] of links) {
-        const [a, b] = [at[i], at[j]];
+        const [a, b] = [bodies[i], bodies[j]];
         if (!a || !b) continue;
+        // The links of the lit bubble light up as it grows.
+        const lit = Math.max(0, Math.max(a.scale, b.scale) - 1) / (LIT_SCALE - 1);
+        ctx.globalAlpha = 0.26 + 0.5 * Math.min(1, lit);
+        ctx.lineWidth = 1 + 0.6 * Math.min(1, lit);
+        ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
+        ctx.stroke();
       }
-      ctx.stroke();
+      const [from, to] = [bodies[light.from], bodies[light.to]];
+      if (from && to) {
+        // The light on its way, a short trail behind it.
+        for (let k = 0; k < 8; k += 1) {
+          const part = light.part - k * 0.035;
+          if (part < 0) break;
+          const eased = part * part * (3 - 2 * part);
+          ctx.globalAlpha = 0.95 * (1 - k / 8);
+          ctx.beginPath();
+          ctx.arc(from.x + (to.x - from.x) * eased, from.y + (to.y - from.y) * eased, 3.4 - k * 0.35, 0, 7);
+          ctx.fill();
+        }
+      }
       if (!calm) raf = requestAnimationFrame(draw);
     };
     draw(performance.now());
@@ -108,7 +150,7 @@ export function Constellation({ placements, card }: Props) {
       cancelAnimationFrame(raf);
       mouse.stop();
     };
-  }, [spots]);
+  }, [spots, card]);
 
   return (
     <div className={styles.constellation} aria-hidden="true" data-constellation>
@@ -122,7 +164,10 @@ export function Constellation({ placements, card }: Props) {
               className={styles.bubble}
               hidden={!spot}
               style={
-                { "--size": `${spot?.size ?? 0}px`, "--wait": `${Math.min(i * 25, 900)}ms` } as CSSProperties
+                {
+                  "--size": `${(spot?.size ?? 0) * LIT_SCALE}px`,
+                  "--wait": `${Math.min(i * 25, 900)}ms`,
+                } as CSSProperties
               }
             >
               <img src={b.thumb} alt="" draggable={false} />

@@ -6,6 +6,7 @@ import { usePageTitle } from "../ui/usePageTitle";
 import { Constellation } from "./Constellation";
 import styles from "./HomePage.module.css";
 import { StartDialog } from "./StartDialog";
+import { useTilt } from "./useTilt";
 
 const TITLE = "Tier list Openings";
 /** The letters fall once per visit, not at every return to this page. */
@@ -42,6 +43,7 @@ export function HomePage() {
   // Opens on every click, even with a game in progress (decision 1).
   const [asking, setAsking] = useState(false);
   const card = useRef<HTMLElement>(null);
+  useTilt(card);
   const placements = usePlacements();
   const started = placements !== undefined && placements.length > 0;
 

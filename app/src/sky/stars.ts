@@ -1,3 +1,5 @@
+import { followMouse } from "./mouse";
+
 /** One star for this many px². */
 const AREA = 3400;
 /** Behind a page that plays a video, the sky must cost next to nothing. */
@@ -29,25 +31,9 @@ export function makeStars(width: number, height: number): Star[] {
   }));
 }
 
-/** Where the mouse is, from -0.5 to 0.5 on each side, followed with a lag. Still at the finger. */
-export function followMouse(): { at: { x: number; y: number }; step: () => void; stop: () => void } {
-  const goal = { x: 0, y: 0 };
-  const at = { x: 0, y: 0 };
-  const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    goal.x = e.clientX / innerWidth - 0.5;
-    goal.y = e.clientY / innerHeight - 0.5;
-  };
-  addEventListener("pointermove", onMove);
-  return {
-    at,
-    step: () => {
-      at.x += (goal.x - at.x) * 0.04;
-      at.y += (goal.y - at.y) * 0.04;
-    },
-    stop: () => removeEventListener("pointermove", onMove),
-  };
-}
+/** Around the mouse, the stars shine, and the nearest ones are joined to it: a constellation that follows it. */
+const REACH = 170;
+const JOINED = 5;
 
 type Options = {
   /** Drawn once, nothing moves. */
@@ -78,19 +64,36 @@ export function playStars(canvas: HTMLCanvasElement, { calm, quiet }: Options): 
     const color = getComputedStyle(canvas).color;
     ctx.fillStyle = color;
     const { x: mx, y: my } = mouse.at;
+    const around: { x: number; y: number; d: number }[] = [];
     for (const s of stars) {
+      // The nearer, the more it slides: the sky gets its depth from there.
+      const slide = 10 + s.near ** 2 * 60;
+      const x = s.x - mx * slide;
+      const y = s.y - my * slide;
+      const d = mouse.point && !quiet ? Math.hypot(x - mouse.point.x, y - mouse.point.y) : REACH;
+      const lit = Math.max(0, 1 - d / REACH);
+      if (lit > 0 && s.near > 0.25) around.push({ x, y, d });
       const glow = calm ? 0.8 : 0.5 + 0.5 * Math.sin(s.phase + (now / 1000) * s.speed);
-      const x = s.x - mx * s.near * 22;
-      const y = s.y - my * s.near * 22;
-      ctx.globalAlpha = 0.22 + 0.66 * glow * (0.45 + s.near * 0.55);
+      ctx.globalAlpha = Math.min(1, 0.22 + 0.66 * glow * (0.45 + s.near * 0.55) + lit * 0.5);
       ctx.beginPath();
       if (s.near > 0.92) {
         for (let i = 0; i < 8; i += 1) {
-          const r = (5 + 6 * glow) * (i % 2 ? 0.16 : 1);
+          const r = (5 + 6 * glow + 4 * lit) * (i % 2 ? 0.16 : 1);
           ctx.lineTo(x + Math.cos((i * Math.PI) / 4) * r, y + Math.sin((i * Math.PI) / 4) * r);
         }
-      } else ctx.arc(x, y, 0.7 + s.near ** 2 * 1.7, 0, Math.PI * 2);
+      } else ctx.arc(x, y, 0.7 + s.near ** 2 * 1.7 + lit * 0.9, 0, Math.PI * 2);
       ctx.fill();
+    }
+    if (mouse.point) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      for (const { x, y, d } of around.sort((a, b) => a.d - b.d).slice(0, JOINED)) {
+        ctx.globalAlpha = 0.55 * (1 - d / REACH);
+        ctx.beginPath();
+        ctx.moveTo(mouse.point.x, mouse.point.y);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
     }
     if (calm || quiet) return;
     if (!shot && now > nextShot)
@@ -129,8 +132,8 @@ export function playStars(canvas: HTMLCanvasElement, { calm, quiet }: Options): 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (quiet && now - last < QUIET_FRAME_MS - 4) return;
+    if (!quiet) mouse.step(Math.min(0.05, (now - last) / 1000));
     last = now;
-    if (!quiet) mouse.step();
     draw(now);
   };
   resize();
