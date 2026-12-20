@@ -119,7 +119,6 @@ export function ListPage() {
   const counts = tierCounts(rows);
   const tierById = new Map((tiers ?? []).map((t) => [t.id, t]));
   const ranked = rows.filter((r) => r.status === "ranked").length;
-  const waves = [...new Set(themes.map((t) => t.wave))].sort((a, b) => a - b);
   const decades = [...new Set(themes.map((t) => Math.floor(t.year / 10) * 10))].sort((a, b) => a - b);
 
   const navigate = useNavigate();
@@ -287,14 +286,6 @@ export function ListPage() {
                 value={String(f.decade)}
                 onChange={(v) => set("decade", v === "all" ? "all" : Number(v))}
               />
-              {waves.length > 1 && (
-                <Select
-                  label="Vague"
-                  options={[ALL_F, ...waves.map((w) => ({ value: String(w), label: String(w) }))]}
-                  value={String(f.wave)}
-                  onChange={(v) => set("wave", v === "all" ? "all" : Number(v))}
-                />
-              )}
               <Select
                 label="Musique"
                 options={MUSIC_OPTIONS}
