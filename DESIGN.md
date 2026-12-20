@@ -462,7 +462,9 @@ Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce
 ### Pages
 Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les critères (`/criteres`) et les paramètres (`/parametres`). Toute autre adresse ramène à l'accueil.
 
-**Accueil.** Une carte-titre centrée dans l'écran (fond carte, filet, coins de 12px, 16:9, jusqu'à 52rem ; sur mobile, hauteur libre d'au moins 26rem). Dedans, centrés : « Tier list Openings » (700, de 2.5 à 4.25rem, approche -0.03em) puis le menu en colonne de 18rem, écart 0.5rem : « Commencer la Tier list » en bouton principal, « Liste », « Critères » et « Paramètres » en boutons d'outils de 2.75rem. Pas d'en-tête, pas de compteur, aucun autre texte.
+**Accueil.** Une carte-titre centrée dans l'écran (fond carte à 50 %, filet à 70 %, coins de 12px, 16:9, jusqu'à 52rem ; sur mobile, hauteur libre d'au moins 26rem). Dedans, centrés : « Tier list Openings » (700, de 2.5 à 4.25rem, approche -0.03em) puis le menu en colonne de 18rem, écart 0.5rem : « Commencer la Tier list » en bouton principal (« Reprendre » dès qu'un opening est classé : droit à la partie, sans l'écran de reprise), « Liste », « Critères » et « Paramètres » en boutons d'outils de 2.75rem. Pas d'en-tête, pas de compteur, aucun autre texte. Autour, la constellation (`home/Constellation`) : une bulle ronde par anime classé (toutes saisons réunies), à l'image de son opening le mieux classé, plus grande à chaque opening de plus, reliée à ses deux voisines ; 60 au plus (18 sur téléphone), les mieux classés, jamais sous la carte ; de temps en temps, l'une grandit. Rien de classé : le ciel seul.
+
+**Ciel étoilé.** Derrière toutes les pages (`sky/StarSky`), de petites étoiles couleur d'encre scintillent sur le papier. Entières sur l'accueil, avec une étoile filante de temps en temps ; à 50 % et moins fluides ailleurs. Immobiles en mouvement réduit.
 
 **En-tête des pages.** La partie, la Liste, Critères et Paramètres ont le même en-tête avec, à droite, le menu « Partie · Liste · Critères · Paramètres » : libellés en encre (Label), filet au survol, contour encre de 1px sur la page en cours. L'accueil et l'intro n'en ont pas (décision d'Alexandre du 2026-12-13 : le même menu partout). « Openings », à gauche, ramène toujours à l'accueil. Sous 560px, le nom passe au-dessus du menu.
 
@@ -478,7 +480,7 @@ Cinq routes : l'accueil (`/`), l'intro (`/intro`), la partie (`/partie`), les cr
 - **Peu de données :** une section sans matière n'est pas montrée. Sans aucun classement : « Aucun opening classé » et « Lancer la partie » en bouton d'outils.
 
 ### Bouton principal
-L'inversion encre du toast, désormais établie comme bouton. Réservé aux trois commandes qui lancent la partie, jamais deux sur le même écran : « Commencer la Tier list » (accueil), « Lancer la partie » (dernière diapositive) et « Reprendre » (écran de reprise).
+L'inversion encre du toast, désormais établie comme bouton. Réservé aux trois commandes qui lancent la partie, jamais deux sur le même écran : « Commencer la Tier list » ou « Reprendre » (accueil), « Lancer la partie » (dernière diapositive) et « Reprendre » (écran de reprise).
 - **Style :** fond encre, texte papier, 700 à 1rem, coins de 10px, hauteur minimale 3rem, marge interne 0.7rem 1.4rem.
 - **Hover :** fond encre survolée. **Appui :** échelle 0.98 (0.15s).
 - Partout ailleurs, le bouton d'outils reste le bouton par défaut.
