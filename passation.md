@@ -1,6 +1,6 @@
 # Passation
 
-Mis à jour le 2026-12-19.
+Mis à jour le 2026-12-20.
 
 ## État
 
@@ -16,7 +16,7 @@ Mis à jour le 2026-12-19.
 
 0. YouTube Music v2 (2026-12-14, maquettes 1, 2, 3, 6A, 7, 8 validées par Alexandre ; 4 et 5 sans avis, faites) : page Musique, aperçu, signets, popup playlists depuis le lecteur, versions 1 min 30 / complète (183 openings sur 350 ont leur chanson complète, les autres gardent 1 min 30). À tester par Alexandre ; maquettes : https://claude.ai/artifact/E4KyDaXQsQCRM9ebeQ9kt9.
 
-1. Notation « radar » (2026-12-19) : codée sur la branche `notation-radar` (worktree `../opening-tierlist-notation`, rien de poussé), remplace la pop-up de notes qu'Alexandre n'aimait pas. Animations et fluidité reprises le même jour à sa demande (ressorts, sorties animées, balayage sur téléphone). À essayer par lui (`npx vite --port 5183` dans `app/` du worktree), ajuster, puis fusionner dans `main`, pousser et lancer `node server/release.mjs` seulement avec son accord. Choix à confirmer : notes de 1 à 5 et égalité vers le meilleur tier ; « Tout effacer » garde les notes ; « Sans note » retire une note déjà donnée ; les notes se ferment en entrant ou en sortant du plein écran. Le `passation.md` modifié non commité du dossier principal (étape 1, maquettes) est remplacé par cette ligne.
+1. Notation « radar » : validée par Alexandre et mise en ligne le 2026-12-20 (remplace la pop-up de notes). À essayer sur un vrai téléphone (balayage, fluidité). Réglages qu'il n'a pas commentés : « Tout effacer » garde les notes ; « Sans note » retire une note déjà donnée ; les notes se ferment en entrant ou en sortant du plein écran. Dans le dossier principal, `main` local est en retard et `passation.md` y a une modification non commitée (ancienne étape 1, remplacée par cette ligne) : `node server/release.mjs origin/main` évite d'y toucher.
 3. Idées de `docs/audits/2026-12-13-idees.md` : **aucune validée** par Alexandre, ne rien implémenter sans son accord.
 4. Liste MAL de l'ami : marche à suivre en tête de `pipeline/seen.yaml` (`mal: <pseudo>` sous Ami, `--reset-wave` de la vague 2 tant qu'elle n'est pas jouée, scripts `server/`, puis `--thumbs-from`). La vague 1 étant figée, son `seenBy` ne comptera pas l'ami (l'écran Liste filtre dessus) ; solution proposée, pas faite : une option `--refresh-seen` qui ne réécrit que `seenBy` des vagues figées (ids et sélection intacts), à valider par Alexandre puisqu'elle change des octets de la vague 1.
 5. Vague 3 (150 OP, 500 au total) : `frozenWaves: [1, 2]`, monter `caps` naruto et one-piece à 15, puis la marche de `pipeline/README.md`. Relire l'essai `server/youtube.mjs --dry` ET les fichiers téléchargés (le vrai passage peut choisir une autre vidéo que l'essai) ; passer `--skip=` avec tous les refus déjà faits (voir memory.md).
