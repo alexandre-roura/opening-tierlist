@@ -367,10 +367,11 @@ Une action rare : un triangle d'alerte parmi les icônes sur la vidéo (à gauch
 
 ### Barre de lecture
 Comme dans un lecteur ordinaire.
-- **Piste :** 4px, pilule, couleur filet ; passe à 6px au survol ou pendant qu'on cherche. Zone cliquable de 1.25rem de haut.
+- **Piste :** 4px, pilule, couleur filet ; passe à 8px au survol ou pendant qu'on cherche (0.15s). Zone à viser de 2rem de haut (44px au doigt).
 - **Remplissage :** encre, même épaisseur.
-- **Curseur :** disque encre de 12px, invisible au repos, apparaît (mise à l'échelle 0,15s) au survol, au focus et pendant qu'on cherche.
-- **Temps :** aucun texte visible ; la barre annonce le temps écoulé et la durée aux lecteurs d'écran (`aria-valuetext`). En extrait, la barre couvre la fenêtre de l'extrait ; en complet, toute la vidéo. Chaque version garde sa position.
+- **Curseur :** poignée verticale encre de 4 × 18px, centrée sur la barre, invisible au repos, se déplie (0.15s) au survol, au focus et pendant qu'on cherche.
+- **Temps visé :** au survol et pendant qu'on cherche, au-dessus du pointeur, en 0.8rem sur le voile des médias ; tenu dans la largeur de la barre.
+- **Temps :** la barre annonce le temps écoulé et la durée aux lecteurs d'écran (`aria-valuetext`). En extrait, la barre couvre la fenêtre de l'extrait ; en complet, toute la vidéo. Chaque version garde sa position.
 - **Clavier :** flèches gauche/droite par pas de 5 s.
 
 ### Son sur l'écran vidéo
@@ -443,7 +444,7 @@ Le bouton d'outils « Modifier les tiers », à droite du titre « Tier list »,
 ### Mouvement
 Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce. Durées entre 0.15s (micro-états) et 0.35s (entrée d'une surface). Exceptions : la chute `rebond` du diaporama (0.85s, courbes propres à chaque rebond) et la notation : ressorts `--spring` (dépasse de 4 %) et `--spring-pop` (19 %), trait `--ease-through`, révélation jusqu'à 1.65s (voir Notation). Tout mouvement est coupé quand l'utilisateur demande moins d'animations ; le diaporama et le pop-up gardent alors un fondu (0.2s à l'apparition, 0.25s entre deux diapositives).
 
-- **Battement :** ce qu'on vient d'activer (Signet, À revoir, un tier dans le lecteur) bat une fois, 114 % puis 100 % (0.25s). Rien quand on retire, ni quand un opening arrive déjà marqué. Signet et drapeau se remplissent en fondu (0.15s).
+- **Battement :** ce qu'on vient d'activer (Signet, À revoir, un tier dans le lecteur) bat une fois, 116 % puis 100 % (0.32s, courbe douce aux deux bouts : `--ease` sur tout le battement ferait un saut). C'est l'icône qui bat, pas son disque. Rien quand on retire, ni quand un opening arrive déjà marqué. Signet et drapeau se remplissent en fondu (0.2s).
 - **Clic sur la vidéo :** l'icône de ce qui va se passer (lecture ou pause) paraît aussitôt au centre puis s'efface (0.5s), sans attendre un éventuel double-clic, qui l'enlève.
 - **Coche :** elle se dessine en apparaissant (0.3s) : « Lien copié » et les ajouts à YouTube Music.
 
