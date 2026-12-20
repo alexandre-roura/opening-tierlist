@@ -12,8 +12,8 @@ Mis à jour le 2026-12-20.
 - Ajouté ce jour : écran Liste, notation par critères (touche N), fondu entre openings, préchargement du suivant, menu partout, corrections des audits (`docs/audits/`).
 - 2026-12-14 : gestes tactiles du lecteur (`app/src/game/useScreenTaps.ts`), en ligne. À essayer sur un vrai téléphone (iPhone : le plein écran natif de la vidéo garde les gestes d'iOS).
 
-- Branche locale `idees/tout` (2026-12-20) : les 16 idées validées par Alexandre, la lecture dans la Liste, le menu au clic droit (cases et carte du lecteur), avec la notation radar de `main` fusionnée dedans. Pas fusionnée dans `main`, pas en ligne : attend l'accord d'Alexandre.
-- Branche locale `idees/ui-audit` (2026-12-20), partie de `idees/tout` : propositions 1 à 7 et 9 à 12 de l'audit UI, validées par Alexandre. Pas fusionnée, pas en ligne. La 8 (version choisie sur une pastille blanche qui glisse) est faite aussi, choisie par Alexandre sur maquette ; la 13 (thème sombre) est faite à part. La branche porte aussi, dans un commit séparé (41dab85), la correction du serveur vidéo qui répondait 503 à tout après 24 demandes coupées trop tôt : à reprendre sur `main`, puis relancer le serveur, avec l'accord d'Alexandre.
+- 2026-12-20 : mis en ligne avec l'accord d'Alexandre, depuis la branche `idees/tout` : les 16 idées validées par Alexandre, la lecture dans la Liste, le menu au clic droit (cases et carte du lecteur). À essayer sur un vrai téléphone.
+- 2026-12-20 : mis en ligne avec l'accord d'Alexandre, depuis la branche `idees/ui-audit` : propositions 1 à 12 de l'audit UI (la 8 en pastille blanche qui glisse), composant Select, battement du signet, barre de lecture refaite, correction du serveur vidéo (503 à tort). La 13 (thème sombre) est faite à part. À essayer sur un vrai téléphone et avec un vrai compte Google.
 
 ## Prochaines étapes
 
