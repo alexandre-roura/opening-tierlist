@@ -85,13 +85,13 @@ test.describe("desktop", { tag: "@desktop" }, () => {
         () => document.querySelector<HTMLVideoElement>("[data-drag-handle] video")?.currentTime ?? 0,
       );
     await expect.poll(() => playing(page)).toEqual([true, false, false]);
-    // At its clip already, not still loading: opening the duel then leaves its time alone. An element that has loaded
-    // nothing yet already answers the time asked for, so its frames are looked at too.
+    // At its clip already, not still loading: opening the duel then leaves its time alone. The previous opening plays
+    // on while it fades out (data-fade): not that one.
     await expect
       .poll(() =>
         page.evaluate(() => {
           const v = document.querySelector<HTMLVideoElement>("[data-drag-handle] video");
-          return v !== null && v.readyState >= 2 && !v.seeking && v.currentTime > 0;
+          return !!v && !v.dataset.fade && v.readyState >= 2 && !v.seeking && v.currentTime > 0;
         }),
       )
       .toBe(true);
