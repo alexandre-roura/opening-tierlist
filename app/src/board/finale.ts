@@ -1,6 +1,8 @@
 import { reducedMotion } from "../ui/media";
 import { pulse } from "../ui/motion";
+import { mirrorClip } from "./clip";
 import { playParty, preloadParty } from "./party";
+import party from "./party.module.css";
 
 /** The board empties first, as the page goes down to its last line. */
 const EMPTY_MS = 450;
@@ -14,12 +16,6 @@ const LAND_MS = 520;
 /** Comes down fast, squashes a touch, settles. */
 const DROP = "cubic-bezier(0.3, 1.3, 0.5, 1)";
 const STOPS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
-
-/** The party, and the top 1 in the player: the first opening of the first tier, as a click on its tile. */
-function celebrate(board: Element, stickers: HTMLImageElement[]): void {
-  playParty(stickers, board);
-  board.querySelector<HTMLElement>("[data-theme-id][data-replayable]")?.click();
-}
 
 type Piece = { el: Element; y: number; x: number; tier: number; letter: boolean };
 
@@ -40,13 +36,32 @@ function piecesOf(rows: Element[]): Piece[] {
 }
 
 /**
- * Everything is ranked: the board empties, then builds itself again line by line, from the last tier up to the first,
- * whose letter beats before the fireworks. The page climbs along when the board is taller than it; any gesture
- * completes the board at once.
+ * Everything is ranked: the top 1 starts in the player, its clip filling the background, while the board empties and
+ * builds itself again line by line, from the last tier up to the first, whose letter beats before the party. The page
+ * climbs along when the board is taller than it. Any gesture completes the board at once; Escape stops there.
  */
 export function playFinale(board: Element): void {
   if (reducedMotion() || typeof board.animate !== "function") return;
   const stickers = preloadParty();
+  const html = document.documentElement;
+  const clip = document.createElement("canvas");
+  clip.className = party.behind as string;
+  clip.setAttribute("aria-hidden", "true");
+  document.body.append(clip);
+  html.dataset.finale = "";
+  const stopClip = mirrorClip(clip);
+  const over = () => {
+    stopClip();
+    clip.remove();
+    delete html.dataset.finale;
+  };
+  // The first opening of the first tier, as a click on its tile.
+  board.querySelector<HTMLElement>("[data-theme-id][data-replayable]")?.click();
+  // Its card takes its room above the board before anything is measured.
+  requestAnimationFrame(() => requestAnimationFrame(() => rebuild(board, stickers, over)));
+}
+
+function rebuild(board: Element, stickers: HTMLImageElement[], over: () => void): void {
   const rows = [...board.querySelectorAll("[data-tier]")];
   const first = rows[0]?.firstElementChild;
   const pieces = piecesOf(rows);
@@ -86,19 +101,23 @@ export function playFinale(board: Element): void {
   let raf = 0;
   let next = 0;
   let y = bottom;
-  const finish = (complete: boolean) => {
+  const finish = (complete: boolean, celebrate = true) => {
     cancelAnimationFrame(raf);
     for (const type of STOPS) removeEventListener(type, stop);
     // Back to the page's own styles, where every piece is in place.
     for (const a of [...emptied, ...built]) a.cancel();
     if (complete && bottom > 0 && board.isConnected) scrollTo({ top: 0, behavior: "smooth" });
-    // The page was left meanwhile: nothing to celebrate there.
-    if (!board.isConnected) return;
+    // The page was left meanwhile, or Escape: nothing to celebrate.
+    if (!board.isConnected || !celebrate) {
+      over();
+      return;
+    }
     if (first) pulse(first);
-    // Not on the gesture that has just cut it short: it would end this too.
-    setTimeout(() => board.isConnected && celebrate(board, stickers), 60);
+    // Not on the gesture that has just cut it short: it would end this too. The night then covers the clip behind.
+    setTimeout(() => board.isConnected && playParty(stickers, board), 60);
+    setTimeout(over, 1200);
   };
-  const stop = () => finish(false);
+  const stop = (e: Event) => finish(false, !(e instanceof KeyboardEvent && e.key === "Escape"));
   for (const type of STOPS) addEventListener(type, stop, { passive: true });
   raf = requestAnimationFrame(function step(now) {
     const t = now - start;

@@ -1,14 +1,18 @@
 import styles from "./party.module.css";
+import { type Body, dangle, fall, speedFor } from "./tumble";
 
-/** Without being touched, the characters go back down after this long. One put somewhere stays there. */
+/** Without being touched, the characters go back down after this long. */
 const IDLE_MS = 30_000;
 /** Further than this, the press is a drag and not a tap. */
 const SLOP_PX = 6;
 /** This many hits in a row send it flying. */
 const KO_HITS = 5;
 const COMBO_MS = 900;
-const SVG = "http://www.w3.org/2000/svg";
+/** The speed of a throw is the gesture's over its last moments. */
+const THROW_MS = 90;
+const MAX_THROW = 3200;
 const SNAP = "cubic-bezier(0.3, 1.5, 0.5, 1)";
+const SVG = "http://www.w3.org/2000/svg";
 
 /** A cartoon impact where it was hit. */
 function impact(root: Element, x: number, y: number, big: boolean): void {
@@ -55,32 +59,43 @@ function knock(img: HTMLImageElement, side: number): void {
   );
 }
 
-/** Sent flying over the top, spinning; it falls back where it was and squashes on landing. */
-function launch(img: HTMLImageElement, side: number): Animation {
-  for (const a of img.getAnimations()) a.cancel();
-  const up = -(img.getBoundingClientRect().bottom + 60);
-  return img.animate(
+/** Flattened by its landing, more or less. */
+function squash(img: HTMLImageElement, speed: number): void {
+  const k = Math.min(0.35, speed / 5000);
+  img.animate(
     [
-      { translate: "0 0", rotate: "0deg", scale: "1 1" },
-      { translate: `${side * 90}px ${up}px`, rotate: `${side * 900}deg`, scale: "1 1", offset: 0.42 },
-      { translate: `0 ${up}px`, rotate: `${side * 1080}deg`, scale: "1 1", offset: 0.6, easing: "ease-in" },
-      { translate: "0 0", rotate: `${side * 1080}deg`, scale: "1.25 0.7", offset: 0.84 },
-      { translate: "0 -14px", rotate: `${side * 1080}deg`, scale: "0.95 1.08", offset: 0.92 },
-      { translate: "0 0", rotate: `${side * 1080}deg`, scale: "1 1" },
+      { scale: `${1 + k} ${1 - k}` },
+      { scale: `${1 - k * 0.35} ${1 + k * 0.4}`, offset: 0.5 },
+      { scale: "1 1" },
     ],
-    { duration: 1700 },
+    { duration: 300, easing: "ease-out" },
   );
 }
 
-type Held = { id: number; x: number; y: number; fromX: number; fromY: number; moved: boolean };
+type Held = {
+  id: number;
+  x: number;
+  y: number;
+  fromX: number;
+  fromY: number;
+  moved: boolean;
+  /** The last moments of the gesture. */
+  trail: { x: number; y: number; t: number }[];
+};
 
 /**
- * The dancing characters, standing on the bottom edge. A tap hits one (five quick ones send it flying, and it falls
- * back into place); dragged, it stays where it is put, and goes for good past an edge. Returns what sends them away.
+ * The dancing characters, standing on the bottom edge. A tap hits one (`onHit`; five quick ones send it flying).
+ * Dragged, it dangles from the hand; let go, it flies on, bounces off the sides and falls back on its feet. Returns
+ * what sends them all away.
  */
-export function gather(root: HTMLElement, images: HTMLImageElement[], onEmpty: () => void): () => void {
+export function gather(
+  root: HTMLElement,
+  images: HTMLImageElement[],
+  { onHit, onEmpty }: { onHit: (voice: number, out: boolean) => void; onEmpty: () => void },
+): () => void {
   const here = new Set<HTMLElement>();
   let touched = performance.now();
+  let top = 1;
 
   const leave = (el: HTMLElement) => {
     if (!here.delete(el)) return;
@@ -112,25 +127,51 @@ export function gather(root: HTMLElement, images: HTMLImageElement[], onEmpty: (
       { duration: 700, delay: i * 130, easing: SNAP, fill: "backwards" },
     );
 
-    let x = 0;
-    let y = 0;
+    let body: Body = { x: 0, y: 0, angle: 0, vx: 0, vy: 0, spin: 0 };
     let held: Held | null = null;
     let hits = 0;
     let lastHit = 0;
     let side = 1;
-    let lean = 0;
-    let goal = 0;
     let raf = 0;
+    let last = 0;
     const place = () => {
-      el.style.transform = `translate(-50%, 0) translate(${x}px, ${y}px) rotate(${lean.toFixed(2)}deg)`;
+      el.style.transform = `translate(-50%, 0) translate(${body.x.toFixed(1)}px, ${body.y.toFixed(1)}px) rotate(${body.angle.toFixed(2)}deg)`;
     };
     place();
-    // Held, it leans with the gesture; let go, it straightens up.
-    const swing = () => {
-      lean += (goal - lean) * 0.18;
-      goal *= 0.86;
+
+    /** The speed of the gesture over its last moments, in px/s. */
+    const speed = (h: Held) => {
+      const now = performance.now();
+      h.trail = h.trail.filter((p) => now - p.t < THROW_MS);
+      const [a, b] = [h.trail[0], h.trail.at(-1)];
+      if (!a || !b || b.t - a.t < 8) return { vx: 0, vy: 0 };
+      const cap = (v: number) => Math.max(-MAX_THROW, Math.min(MAX_THROW, (v * 1000) / (b.t - a.t)));
+      return { vx: cap(b.x - a.x), vy: cap(b.y - a.y) };
+    };
+    const step = (now: number) => {
+      const dt = Math.min(32, Math.max(1, now - last)) / 1000;
+      last = now;
+      if (held?.moved) {
+        body = dangle(body, speed(held).vx, dt);
+      } else {
+        const home = ((i + 0.5) / images.length) * innerWidth;
+        const half = el.offsetWidth / 2;
+        const next = fall(body, [half - home, innerWidth - half - home], dt);
+        body = next.body;
+        if (next.hit > 0) squash(img, next.hit);
+        if (next.still) {
+          raf = 0;
+          place();
+          return;
+        }
+      }
       place();
-      raf = held?.moved || Math.abs(lean) > 0.1 ? requestAnimationFrame(swing) : 0;
+      raf = el.isConnected ? requestAnimationFrame(step) : 0;
+    };
+    const move = () => {
+      if (raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(step);
     };
 
     const hit = (e: PointerEvent) => {
@@ -143,22 +184,25 @@ export function gather(root: HTMLElement, images: HTMLImageElement[], onEmpty: (
       side = Math.abs(off) > r.width * 0.12 ? Math.sign(off) : -side;
       const out = hits >= KO_HITS;
       impact(root, e.clientX, e.clientY, out);
-      if (!out) {
-        knock(img, side);
-        return;
-      }
-      hits = 0;
-      el.style.pointerEvents = "none";
-      launch(img, side).onfinish = () => {
-        if (here.has(el)) el.style.pointerEvents = "";
-      };
+      onHit(i, out);
+      if (out) {
+        // Over the top of the screen, spinning.
+        hits = 0;
+        body = { ...body, vx: side * 220, vy: -speedFor(innerHeight + body.y + 60), spin: side * 900 };
+        move();
+      } else if (body.y < 0) {
+        // Caught in the air: it goes up again.
+        body = { ...body, vx: side * 320, vy: -speedFor(220), spin: side * 420 };
+        move();
+      } else knock(img, side);
     };
 
     el.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || held) return;
       e.preventDefault();
       touched = performance.now();
-      held = { id: e.pointerId, x: e.clientX, y: e.clientY, fromX: x, fromY: y, moved: false };
+      const { x, y } = body;
+      held = { id: e.pointerId, x: e.clientX, y: e.clientY, fromX: x, fromY: y, moved: false, trail: [] };
       el.setPointerCapture(e.pointerId);
     });
     el.addEventListener("pointermove", (e) => {
@@ -168,39 +212,35 @@ export function gather(root: HTMLElement, images: HTMLImageElement[], onEmpty: (
       if (!held.moved) {
         if (Math.hypot(dx, dy) < SLOP_PX) return;
         held.moved = true;
+        // Caught in the air, it comes to the hand from where it is now.
+        held.fromX = body.x;
+        held.fromY = body.y;
+        held.x = e.clientX;
+        held.y = e.clientY;
         // In front of the others from now on.
         top += 1;
         el.style.zIndex = String(top);
         el.dataset.held = "";
-        if (!raf) raf = requestAnimationFrame(swing);
+        move();
+        return;
       }
-      goal = Math.max(-28, Math.min(28, goal + (held.fromX + dx - x) * 0.9));
-      x = held.fromX + dx;
-      y = held.fromY + dy;
-      place();
+      held.trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      // The floor holds.
+      body = { ...body, x: held.fromX + dx, y: Math.min(0, held.fromY + dy) };
     });
     const release = (e: PointerEvent) => {
       if (held?.id !== e.pointerId) return;
-      const { moved } = held;
+      const h = held;
       held = null;
       touched = performance.now();
-      if (!moved) {
+      if (!h.moved) {
         if (e.type === "pointerup") hit(e);
         return;
       }
       delete el.dataset.held;
-      el.dataset.placed = "";
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-      if (cx < 0 || cx > innerWidth || cy < 0 || cy > innerHeight) {
-        leave(el);
-        return;
-      }
-      img.animate([{ scale: "1.14 0.84" }, { scale: "0.95 1.07", offset: 0.45 }, { scale: "1 1" }], {
-        duration: 340,
-        easing: "ease-out",
-      });
+      const { vx, vy } = speed(h);
+      body = { ...body, vx, vy, spin: body.spin + vx * 0.25 };
+      move();
     };
     el.addEventListener("pointerup", release);
     el.addEventListener("pointercancel", release);
@@ -210,11 +250,9 @@ export function gather(root: HTMLElement, images: HTMLImageElement[], onEmpty: (
     onEmpty();
     return () => {};
   }
-  let top = 1;
   const idle = setInterval(() => {
     if (here.size === 0 || !root.isConnected) clearInterval(idle);
-    else if (performance.now() - touched >= IDLE_MS)
-      for (const el of here) if (el.dataset.placed === undefined) leave(el);
+    else if (performance.now() - touched >= IDLE_MS) for (const el of here) leave(el);
   }, 1000);
   return () => {
     clearInterval(idle);

@@ -17,9 +17,42 @@
     animation: fall 1s var(--ease);
   }
 
-  /* The video is the one thing the night leaves lit: the top 1 plays in it. */
-  :global(html[data-night] [data-frame]) {
-    z-index: 29;
+  /* The clip of the top 1: behind the board while it is rebuilt, then across the night sky. */
+  .behind,
+  .clip {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s var(--ease);
+  }
+
+  .behind {
+    z-index: -1;
+  }
+
+  .behind[data-on] {
+    opacity: 0.6;
+  }
+
+  .clip[data-on] {
+    opacity: 0.45;
+    transition: none;
+  }
+
+  /* It shows through the board; the small player would be the same picture twice. */
+  :global(html[data-finale] [data-board]) {
+    background: color-mix(in oklch, var(--color-row) 35%, transparent);
+  }
+
+  :global(html[data-finale] [data-tier]) {
+    border-color: transparent;
+  }
+
+  :global(html[data-finale] [data-floating-card]) {
+    visibility: hidden;
   }
 
   .sky {
@@ -53,7 +86,7 @@
     touch-action: none;
     user-select: none;
     -webkit-touch-callout: none;
-    transform-origin: 50% 30%;
+    transform-origin: 50% 40%;
   }
 
   .character[data-held] {
