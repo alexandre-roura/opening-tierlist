@@ -44,6 +44,8 @@ const VOICES: readonly (readonly [string, string])[] = [
 ];
 /** The silence VOICEVOX leaves before the voice: skipped, so that it answers the tap. */
 const LEAD_S = 0.12;
+/** Played faster, so higher: about five semitones up. */
+const PITCH = 1.33;
 
 const loaded = new Map<string, HTMLAudioElement>();
 
@@ -54,6 +56,9 @@ export function preloadVoices(): void {
     const [host, name] = id.split("/");
     const audio = new Audio(`https://${host}.tts.quest/v1/data/${name}/audio.mp3`);
     audio.preload = "auto";
+    audio.preservesPitch = false;
+    audio.defaultPlaybackRate = PITCH;
+    audio.playbackRate = PITCH;
     loaded.set(id, audio);
   }
 }
