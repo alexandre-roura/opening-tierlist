@@ -15,6 +15,12 @@ const LAND_MS = 520;
 const DROP = "cubic-bezier(0.3, 1.3, 0.5, 1)";
 const STOPS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
 
+/** The party, and the top 1 in the player: the first opening of the first tier, as a click on its tile. */
+function celebrate(board: Element, stickers: HTMLImageElement[]): void {
+  playParty(stickers, board);
+  board.querySelector<HTMLElement>("[data-theme-id][data-replayable]")?.click();
+}
+
 type Piece = { el: Element; y: number; x: number; tier: number; letter: boolean };
 
 /** The letters and tiles in the order they come back: from the last line up, left to right. */
@@ -90,7 +96,7 @@ export function playFinale(board: Element): void {
     if (!board.isConnected) return;
     if (first) pulse(first);
     // Not on the gesture that has just cut it short: it would end this too.
-    setTimeout(() => board.isConnected && playParty(stickers), 60);
+    setTimeout(() => board.isConnected && celebrate(board, stickers), 60);
   };
   const stop = () => finish(false);
   for (const type of STOPS) addEventListener(type, stop, { passive: true });

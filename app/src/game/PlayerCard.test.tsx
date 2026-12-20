@@ -96,11 +96,9 @@ describe("PlayerCard", () => {
     const calls = () => play.mock.calls.length + pause.mock.calls.length;
     const before = calls();
     fireEvent.click(screenEl, { detail: 1 });
-    // playback and the icon answer at once, and are taken back when it turns out to be a double-click
+    // playback answers at once, and is taken back when it turns out to be a double-click
     expect(calls()).toBe(before + 1);
-    expect(container.querySelector("[data-flash]")).not.toBeNull();
     fireEvent.click(screenEl, { detail: 2 });
-    expect(container.querySelector("[data-flash]")).toBeNull();
     fireEvent.doubleClick(screenEl, { detail: 2 });
     expect(request).toHaveBeenCalledTimes(1);
     expect(calls()).toBe(before + 2);

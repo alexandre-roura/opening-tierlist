@@ -50,9 +50,6 @@ export type PlayerControls = {
 /** Replaying an already ranked opening: the tier it sits in, read live (rename, recolour, move). */
 export type ReplayInfo = { id: Tier; label: string; color: TierColor };
 
-/** How long the centre icon answers a click (`click-go` in PlayerCard.module.css). */
-const FLASH_MS = 500;
-
 const VERSIONS = [
   ["intro", "Intro"],
   ["clip", "Extrait"],
@@ -198,20 +195,10 @@ export function PlayerCard({
 
   // A click on the screen plays or pauses at once; the second one of a double-click takes it back, for fullscreen.
   // At the finger, the gestures of useScreenTaps replace the click and the double-click.
-  const [flash, setFlash] = useState<{ key: number; icon: "play" | "pause" } | null>(null);
-  useEffect(() => {
-    if (!flash) return;
-    const t = setTimeout(() => setFlash(null), FLASH_MS);
-    return () => clearTimeout(t);
-  }, [flash]);
   const lastPointer = useRef("");
   const onScreenClick = (e: MouseEvent) => {
     if (lastPointer.current === "touch") return;
-    if (e.detail > 2) return;
-    toggle();
-    if (e.detail === 2) setFlash(null);
-    else if (e.detail === 1 && !videoError)
-      setFlash((f) => ({ key: (f?.key ?? 0) + 1, icon: playing ? "pause" : "play" }));
+    if (e.detail <= 2) toggle();
   };
   const onScreenDoubleClick = () => {
     if (lastPointer.current === "touch") return;
@@ -262,13 +249,9 @@ export function PlayerCard({
           />
           <div ref={youtubeRef} className={styles.youtube} hidden={!player.onYoutube} />
           {videoError && <p className={styles.unavailable}>Vidéo indisponible</p>}
-          {(flash || taps.shown) && (
-            <span
-              key={flash?.key}
-              className={styles.center}
-              data-flash={flash ? (taps.shown ? "stay" : "go") : undefined}
-            >
-              <PlayPause icon={flash ? flash.icon : playing ? "pause" : "play"} />
+          {taps.shown && (
+            <span className={styles.center}>
+              <PlayPause icon={playing ? "pause" : "play"} />
             </span>
           )}
           {taps.seek && (

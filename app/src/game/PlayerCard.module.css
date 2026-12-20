@@ -50,37 +50,6 @@
     pointer-events: none;
   }
 
-  /* At the mouse: it answers the click, then goes, unless the controls are up. */
-  .center[data-flash="go"] {
-    animation: click-go 0.5s var(--ease) forwards;
-  }
-
-  .center[data-flash="stay"] {
-    animation: click-stay 0.2s var(--ease);
-  }
-
-  @keyframes click-go {
-    0% {
-      opacity: 0.6;
-      scale: 0.8;
-    }
-    40%,
-    60% {
-      opacity: 1;
-      scale: 1;
-    }
-    100% {
-      opacity: 0;
-      scale: 1;
-    }
-  }
-
-  @keyframes click-stay {
-    from {
-      scale: 0.8;
-    }
-  }
-
   .center svg {
     width: 1.6rem;
     height: 1.6rem;
@@ -224,8 +193,7 @@
       transition: none;
     }
 
-    .seek,
-    .center[data-flash] {
+    .seek {
       animation: none;
     }
   }

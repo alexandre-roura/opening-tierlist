@@ -1,16 +1,25 @@
 @layer components {
-  /* Over everything, and never in the way of a click. */
+  /* Over the page, under the undo toast; only the characters catch the pointer. */
   .party {
     position: fixed;
     inset: 0;
-    z-index: 28;
+    z-index: 29;
     overflow: hidden;
     pointer-events: none;
-    transition: opacity 0.35s var(--ease);
   }
 
-  .party[data-over] {
-    opacity: 0;
+  .night {
+    position: fixed;
+    inset: 0;
+    z-index: 28;
+    pointer-events: none;
+    background: var(--color-night);
+    animation: fall 1s var(--ease);
+  }
+
+  /* The video is the one thing the night leaves lit: the top 1 plays in it. */
+  :global(html[data-night] [data-frame]) {
+    z-index: 29;
   }
 
   .sky {
@@ -20,42 +29,60 @@
     height: 100%;
   }
 
-  /* They pop up from the bottom edge one after the other, dance, then go back down. */
-  .crowd {
-    position: absolute;
-    inset: auto 0 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-evenly;
-    padding: 0 clamp(0.5rem, 5vw, 5rem);
+  .night,
+  .sky {
+    transition: opacity 0.9s var(--ease);
   }
 
-  .crowd img {
-    height: clamp(6rem, 17vh, 10rem);
+  .night[data-day],
+  .sky[data-day] {
+    opacity: 0;
+  }
+
+  @keyframes fall {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .character {
+    position: absolute;
+    bottom: 0;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transform-origin: 50% 30%;
+  }
+
+  .character[data-held] {
+    cursor: grabbing;
+  }
+
+  .character img {
+    display: block;
+    height: clamp(6.5rem, 18vh, 11rem);
     width: auto;
+    max-width: none;
+    transform-origin: 50% 90%;
     /* A sticker's white edge, so that they stand out from the tiles. */
     filter: drop-shadow(2px 0 0 var(--color-on-media)) drop-shadow(-2px 0 0 var(--color-on-media))
       drop-shadow(0 -2px 0 var(--color-on-media));
-    animation:
-      pop 0.7s calc(var(--n) * 0.13s) cubic-bezier(0.3, 1.5, 0.5, 1) both,
-      leave 0.45s calc(var(--stay) + var(--n) * 0.07s) cubic-bezier(0.6, 0, 0.9, 0.4) forwards;
   }
 
-  @keyframes pop {
-    from {
-      transform: translateY(105%) rotate(var(--lean));
-    }
+  .impact {
+    position: absolute;
+    z-index: 1000;
+    width: 6rem;
+    height: 6rem;
+    margin: -3rem 0 0 -3rem;
   }
 
-  @keyframes leave {
-    to {
-      translate: 0 110%;
-    }
-  }
-
-  @media (max-width: 860px) {
-    .crowd img:nth-child(n + 4) {
-      display: none;
-    }
+  .impact polygon {
+    fill: var(--spark-yellow);
+    stroke: var(--color-on-media);
+    stroke-width: 5;
+    stroke-linejoin: round;
   }
 }

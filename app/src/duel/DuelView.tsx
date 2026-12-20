@@ -19,7 +19,7 @@ import { DuelCard, type DuelCardControls, type Side } from "./DuelCard";
 import styles from "./DuelView.module.css";
 
 /** How long the choice stays on screen (the cards that go have left by then) before the next duel. */
-export const PICK_MS = 520;
+export const PICK_MS = 750;
 
 type Props = {
   tier: TierDef;

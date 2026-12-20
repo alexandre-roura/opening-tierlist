@@ -112,6 +112,13 @@ export function DuelCard({
           </button>
         )}
       </div>
+      {picked === side && (
+        <span className={styles.kept}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        </span>
+      )}
       <div className={styles.names}>
         <h3 className={styles.song}>{song}</h3>
         <p className={styles.anime}>{anime}</p>
