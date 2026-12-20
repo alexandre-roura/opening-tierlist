@@ -71,6 +71,13 @@
     color: var(--color-tier-ink);
   }
 
+  .tierChip[aria-pressed="true"] {
+    border-color: var(--c);
+    box-shadow: none;
+    outline: 2px solid var(--color-tier-ink);
+    outline-offset: -5px;
+  }
+
   .filters {
     display: flex;
     flex-wrap: wrap;

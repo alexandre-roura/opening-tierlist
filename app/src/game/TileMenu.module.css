@@ -53,8 +53,8 @@
   }
 
   .tier[aria-checked="true"] {
-    border-color: var(--color-ink);
-    box-shadow: inset 0 0 0 1px var(--color-ink);
+    outline: 2px solid var(--color-tier-ink);
+    outline-offset: -5px;
   }
 
   .group {
