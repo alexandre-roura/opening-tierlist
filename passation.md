@@ -12,7 +12,7 @@ Mis à jour le 2026-12-20.
 - Ajouté ce jour : écran Liste, notation par critères (touche N), fondu entre openings, préchargement du suivant, menu partout, corrections des audits (`docs/audits/`).
 - 2026-12-14 : gestes tactiles du lecteur (`app/src/game/useScreenTaps.ts`), en ligne. À essayer sur un vrai téléphone (iPhone : le plein écran natif de la vidéo garde les gestes d'iOS).
 
-- Branche locale `idees/tout` (2026-12-20) : les 16 idées validées par Alexandre, la lecture dans la Liste, le menu au clic droit (cases et carte du lecteur), avec la notation radar de `main` fusionnée dedans. Pas fusionnée dans `main`, pas en ligne : attend l'accord d'Alexandre.
+- 2026-12-20 : mis en ligne avec l'accord d'Alexandre, depuis la branche `idees/tout` : les 16 idées validées par Alexandre, la lecture dans la Liste, le menu au clic droit (cases et carte du lecteur). À essayer sur un vrai téléphone.
 
 ## Prochaines étapes
 
