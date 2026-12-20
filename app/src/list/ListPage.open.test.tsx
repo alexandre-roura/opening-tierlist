@@ -122,7 +122,7 @@ describe("ListPage: play a row", () => {
     renderApp();
     await waitFor(() => expect(rowButton(id)).toHaveTextContent("À classer"));
     fireEvent.click(rowButton(id));
-    expect(document.querySelector("video")).not.toBeNull();
+    await waitFor(() => expect(document.querySelector("video")).not.toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Passés" }));
     await waitFor(() => expect(document.querySelector("video")).toBeNull());
   });

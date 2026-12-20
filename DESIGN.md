@@ -373,10 +373,11 @@ Une action rare : un triangle d'alerte parmi les icônes sur la vidéo (à gauch
 
 ### Barre de lecture
 Comme dans un lecteur ordinaire.
-- **Piste :** 4px, pilule, couleur filet ; passe à 6px au survol ou pendant qu'on cherche. Zone cliquable de 1.25rem de haut.
+- **Piste :** 4px, pilule, couleur filet ; passe à 8px au survol ou pendant qu'on cherche (0.15s). Zone à viser de 2rem de haut (44px au doigt).
 - **Remplissage :** encre, même épaisseur.
-- **Curseur :** disque encre de 12px, invisible au repos, apparaît (mise à l'échelle 0,15s) au survol, au focus et pendant qu'on cherche.
-- **Temps :** aucun texte visible ; la barre annonce le temps écoulé et la durée aux lecteurs d'écran (`aria-valuetext`). En extrait, la barre couvre la fenêtre de l'extrait ; en complet, toute la vidéo. Chaque version garde sa position.
+- **Curseur :** poignée verticale encre de 4 × 18px, centrée sur la barre, invisible au repos, se déplie (0.15s) au survol, au focus et pendant qu'on cherche.
+- **Temps visé :** au survol et pendant qu'on cherche, au-dessus du pointeur, en 0.8rem sur le voile des médias ; tenu dans la largeur de la barre.
+- **Temps :** la barre annonce le temps écoulé et la durée aux lecteurs d'écran (`aria-valuetext`). En extrait, la barre couvre la fenêtre de l'extrait ; en complet, toute la vidéo. Chaque version garde sa position.
 - **Clavier :** flèches gauche/droite par pas de 5 s.
 
 ### Son sur l'écran vidéo
@@ -455,7 +456,7 @@ Une seule courbe, `cubic-bezier(.2, .8, .2, 1)` : départ rapide, arrivée douce
 - **Accueil :** les lettres du titre tombent en place avec le rebond du diaporama, une fois par visite.
 - **Stats :** les barres poussent et leurs nombres comptent (0.8s), les pastilles glissent depuis le premier tier jusqu'à leur moyenne (0.9s), chaque section quand elle arrive à l'écran.
 - **Lecture et pause :** le triangle et les deux barres se transforment l'un en l'autre (0.3s).
-- **Battement :** ce qu'on vient d'activer (Signet, À revoir, un tier dans le lecteur) bat une fois, 114 % puis 100 % (0.25s). Rien quand on retire, ni quand un opening arrive déjà marqué. Signet et drapeau se remplissent en fondu (0.15s).
+- **Battement :** ce qu'on vient d'activer (Signet, À revoir, un tier dans le lecteur) bat une fois, 116 % puis 100 % (0.32s, courbe douce aux deux bouts : `--ease` sur tout le battement ferait un saut). C'est l'icône qui bat, pas son disque. Rien quand on retire, ni quand un opening arrive déjà marqué. Signet et drapeau se remplissent en fondu (0.2s).
 - **Clic sur la vidéo :** exactement comme Espace : lecture ou pause aussitôt, sans icône qui passe au centre. Le deuxième clic d'un double-clic l'annule avant de passer en plein écran.
 - **Coche :** elle se dessine en apparaissant (0.3s) : « Lien copié » et les ajouts à YouTube Music.
 
@@ -501,7 +502,7 @@ Plein écran sur fond papier, sans en-tête.
 - **Commandes :** `→` ou un clic sur la scène avance, `←` recule, `Échap` et « Passer l'intro » vont à la partie, comme la fin du diaporama. « Diapositive N sur 7 » n'existe que pour les lecteurs d'écran.
 
 ### Liste de réglages et groupe segmenté
-- **Paramètres :** titre de page, puis trois sections (Partie, Tiers, Sauvegarde) titrées en Title, chacune dans une carte (fond carte, filet, coins de 12px). Une rangée par réglage, séparée par un filet : libellé en encre (600) à gauche, commande à droite ; sous 560px, la commande passe sous le libellé. Aucune description sous les libellés.
+- **Paramètres :** titre de page, puis trois sections (Partie, Tiers, Sauvegarde), et « Crédits » en dernier (les voix VOICEVOX, crédit obligatoire), titrées en Title, chacune dans une carte (fond carte, filet, coins de 12px). Une rangée par réglage, séparée par un filet : libellé en encre (600) à gauche, commande à droite ; sous 560px, la commande passe sous le libellé. Aucune description sous les libellés.
 - **Groupe segmenté :** un contour filet de 6px autour de boutons collés (écart 2px), Label en encre, fond rangée au survol, choix en cours en fond encre et texte papier (`aria-pressed`). Sert à « Durée de l'extrait » (15, 20, 25, 30 s) et « Version au lancement » (Intro, Extrait, Complet).
 - **Sauvegarde automatique (Chrome et Edge sur ordinateur ; ailleurs, rien ne s'affiche) :** sans fichier, une rangée « Nouveau fichier » et « Fichier existant ». Avec un fichier, une rangée « Arrêter », puis le nom du fichier et l'heure du dernier enregistrement (0.875rem, chiffres tabulaires), à la hauteur des autres rangées. En pause, le libellé devient « Sauvegarde automatique en pause », l'heure se lit « Dernière sauvegarde à … » et une rangée donne la cause et sa commande (« Reprendre », « Importer le fichier » / « Remplacer le fichier », « Réessayer »). Dans le menu, un point encre de 0.4rem en haut à droite de « Paramètres », hors du flux : rien d'autre hors de cette page.
 - **Actions :** boutons d'outils (« Revoir l'intro », « Modifier les tiers », « Exporter », « Importer », « Tout effacer », ce dernier en encre comme les autres). « Tout effacer » et l'import passent par le toast avec « Annuler », affiché 8 s ; un fichier refusé donne « Fichier non reconnu », sans « Annuler ».

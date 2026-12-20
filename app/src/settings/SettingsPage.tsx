@@ -1,6 +1,7 @@
 import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AutosaveRows } from "../autosave/AutosaveRows";
+import { VOICE_CREDIT } from "../board/voices";
 import { type Backup, backupFileName, exportBackup, parseBackup } from "../db/backup";
 import { db } from "../db/db";
 import { useTiers } from "../db/hooks";
@@ -173,6 +174,14 @@ export function SettingsPage() {
           <button type="button" className={buttons.tool} onClick={() => wipeTierList().catch(console.error)}>
             Tout effacer
           </button>
+        </Row>
+      </Section>
+
+      <Section title="Crédits">
+        <Row label="Voix">
+          <span className={styles.credit}>
+            VOICEVOX : <span lang="ja">{VOICE_CREDIT.join("、")}</span>
+          </span>
         </Row>
       </Section>
 

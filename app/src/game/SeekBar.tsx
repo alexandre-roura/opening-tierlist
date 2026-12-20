@@ -1,4 +1,4 @@
-import type { KeyboardEvent, PointerEvent } from "react";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useState } from "react";
 import { type Range, toFrac } from "../player/clip";
 import styles from "./SeekBar.module.css";
 
@@ -17,9 +17,22 @@ export function SeekBar({ range, time, onSeek }: Props) {
   const elapsed = Math.min(total, Math.max(0, time - a));
   const p = toFrac(time, range);
 
-  const seekFromPointer = (e: PointerEvent<HTMLDivElement>) => {
+  /** Where the pointer aims, from 0 to 1. */
+  const [aim, setAim] = useState<number | null>(null);
+
+  const fracAt = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    if (r.width > 0) onSeek((e.clientX - r.left) / r.width);
+    return r.width > 0 ? Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) : null;
+  };
+  const point = (e: PointerEvent<HTMLDivElement>, seek: boolean) => {
+    const at = fracAt(e);
+    setAim(at);
+    if (seek && at !== null) onSeek(at);
+  };
+  const release = (e: PointerEvent<HTMLDivElement>) => {
+    delete e.currentTarget.dataset.active;
+    // A finger that lifts aims no more; a mouse still does.
+    if (e.pointerType !== "mouse") setAim(null);
   };
 
   return (
@@ -30,26 +43,22 @@ export function SeekBar({ range, time, onSeek }: Props) {
         tabIndex={0}
         aria-label="Position dans la vidéo"
         aria-keyshortcuts="J L"
-        title="Reculer (J), avancer (L)"
         aria-valuemin={0}
         aria-valuemax={Math.round(total)}
         aria-valuenow={Math.round(elapsed)}
         aria-valuetext={`${fmt(elapsed)} sur ${fmt(total)}`}
-        style={{ "--p": p } as React.CSSProperties}
+        style={{ "--p": p, "--aim": aim ?? 0 } as CSSProperties}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture?.(e.pointerId);
           e.currentTarget.dataset.active = "true";
-          seekFromPointer(e);
+          point(e, true);
         }}
-        onPointerMove={(e) => {
-          if (e.currentTarget.dataset.active) seekFromPointer(e);
+        onPointerMove={(e) => point(e, !!e.currentTarget.dataset.active)}
+        onPointerLeave={(e) => {
+          if (!e.currentTarget.dataset.active) setAim(null);
         }}
-        onPointerUp={(e) => {
-          delete e.currentTarget.dataset.active;
-        }}
-        onPointerCancel={(e) => {
-          delete e.currentTarget.dataset.active;
-        }}
+        onPointerUp={release}
+        onPointerCancel={release}
         onKeyDown={(e: KeyboardEvent) => {
           if (e.key === "ArrowRight") onSeek(toFrac(time + STEP, range));
           else if (e.key === "ArrowLeft") onSeek(toFrac(time - STEP, range));
@@ -59,6 +68,11 @@ export function SeekBar({ range, time, onSeek }: Props) {
       >
         <span className={styles.fill} />
         <span className={styles.knob} />
+        {aim !== null && (
+          <span className={styles.aim} aria-hidden="true">
+            {fmt(aim * total)}
+          </span>
+        )}
       </div>
       <span className={styles.time} aria-hidden="true">
         {fmt(elapsed)} / {fmt(total)}

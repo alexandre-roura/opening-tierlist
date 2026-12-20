@@ -43,6 +43,11 @@
     overflow-wrap: anywhere;
   }
 
+  .credit {
+    max-width: 24rem;
+    text-wrap: balance;
+  }
+
   .acts {
     display: flex;
     flex-wrap: wrap;
