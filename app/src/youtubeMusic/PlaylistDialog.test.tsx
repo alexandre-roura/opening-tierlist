@@ -3,25 +3,27 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "../catalog/types";
 import { db } from "../db/db";
 import { useUi } from "../state/ui";
-import type { YouTubeClient } from "./api";
 import { PlaylistDialog } from "./PlaylistDialog";
 import { useYtSession } from "./session";
 import { getBookmarks } from "./store";
 import { VideoActions } from "./VideoActions";
 
-const fake = vi.hoisted(() => ({ client: null as unknown }));
+const fake = vi.hoisted(() => ({ client: null as unknown, clients: {} as Record<string, unknown> }));
 vi.mock("./session", async (orig) => {
   const real = await orig<typeof import("./session")>();
   return {
     ...real,
-    connect: vi.fn(async () => fake.client as YouTubeClient),
-    refreshPlaylists: vi.fn(async () => {
-      const list = [
-        { id: "P1", title: "Openings S/A", count: 38, privacy: "private" },
-        { id: "P2", title: "Voiture", count: 112, privacy: "private" },
-        { id: "P3", title: "Chill", count: 41, privacy: "private" },
-      ];
-      real.useYtSession.getState().setPlaylists(list);
+    connect: vi.fn(async (account?: string) => (account && fake.clients[account]) ?? fake.client),
+    refreshPlaylists: vi.fn(async (yt: { account: string }) => {
+      const list =
+        yt.account === "B"
+          ? [{ id: "Q1", title: "Sport", count: 5, privacy: "private" }]
+          : [
+              { id: "P1", title: "Openings S/A", count: 38, privacy: "private" },
+              { id: "P2", title: "Voiture", count: 112, privacy: "private" },
+              { id: "P3", title: "Chill", count: 41, privacy: "private" },
+            ];
+      real.useYtSession.getState().setPlaylists(yt.account, list);
       return list;
     }),
   };
@@ -35,8 +37,9 @@ const theme = {
   video: { url: "u", youtube: "tv", youtubeFull: "full" },
 } as Theme;
 
-function client() {
+function client(account = "A") {
   return {
+    account,
     itemsOf: vi.fn(async (id: string, videos: readonly string[]) =>
       id === "P3" && videos.includes("full") ? [{ itemId: "x", videoId: "full", position: 0 }] : [],
     ),
@@ -54,8 +57,10 @@ beforeEach(async () => {
   await db.delete();
   await db.open();
   useUi.setState({ toast: null });
-  useYtSession.setState({ playlists: null });
+  localStorage.clear();
+  useYtSession.setState({ accounts: [{ id: "A", title: "Alex", email: null, grant: null }], playlists: {} });
   fake.client = client();
+  fake.clients = {};
 });
 
 describe("PlaylistDialog", () => {
@@ -89,7 +94,7 @@ describe("PlaylistDialog", () => {
       await wait;
       return id === "P3" ? [{ itemId: "x", videoId: "full", position: 0 }] : [];
     });
-    useYtSession.setState({ playlists: [{ id: "P3", title: "Chill", count: 3, privacy: "private" }] });
+    useYtSession.setState({ playlists: { A: [{ id: "P3", title: "Chill", count: 3, privacy: "private" }] } });
     render(<PlaylistDialog theme={theme} open onClose={() => {}} />);
     const chill = screen.getByRole("checkbox", { name: /Chill/ });
     fireEvent.click(chill);
@@ -164,6 +169,35 @@ describe("PlaylistDialog", () => {
     for (let i = 0; i < 3; i++) rerender(<PlaylistDialog theme={theme} open onClose={() => {}} />);
     expect(await screen.findByRole("checkbox", { name: /Voiture/ })).toBeChecked();
     expect(yt.itemsOf).toHaveBeenCalledTimes(reads);
+  });
+});
+
+describe("PlaylistDialog: two Google accounts", () => {
+  it("switches account, lists its playlists and adds with it; remembers account and playlist", async () => {
+    useYtSession.setState({
+      accounts: [
+        { id: "A", title: "Alex", email: null, grant: null },
+        { id: "B", title: "Yanik", email: null, grant: null },
+      ],
+    });
+    const b = client("B");
+    fake.clients = { B: b };
+    const onClose = vi.fn();
+    const { rerender } = render(<PlaylistDialog theme={theme} open onClose={onClose} />);
+    await screen.findByText("Déjà dedans");
+    fireEvent.click(screen.getByRole("button", { name: "Yanik" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Sport/ }));
+    expect(screen.queryByRole("checkbox", { name: /Voiture/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 });
+    expect(b.addItem.mock.calls).toEqual([["Q1", "tv"]]);
+    expect((fake.client as ReturnType<typeof client>).addItem).not.toHaveBeenCalled();
+
+    // Rouverte : même compte, même playlist cochée, le bouton Ajouter prêt.
+    rerender(<PlaylistDialog theme={theme} open={false} onClose={onClose} />);
+    rerender(<PlaylistDialog theme={theme} open onClose={onClose} />);
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: /Sport/ })).toBeChecked());
+    expect(screen.getByRole("button", { name: "Yanik" })).toHaveAttribute("aria-pressed", "true");
   });
 });
 

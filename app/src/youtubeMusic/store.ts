@@ -18,6 +18,8 @@ export type YtOptions = {
   removeDemoted: boolean;
   /** Montre l'aperçu avant chaque synchro. */
   alwaysPreview: boolean;
+  /** Chaîne du compte Google de la synchro (sinon le premier connecté). */
+  account?: string;
 };
 /** Choix d'un opening : sa version, ou une vidéo collée à la main. */
 export type Track = { version?: Version; custom?: string };
@@ -63,6 +65,7 @@ export function readOptions(value: unknown): YtOptions {
     autoSync: v.autoSync === true,
     removeDemoted: v.removeDemoted !== false,
     alwaysPreview: v.alwaysPreview !== false,
+    ...(typeof v.account === "string" ? { account: v.account } : {}),
   };
 }
 

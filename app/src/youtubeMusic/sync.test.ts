@@ -12,7 +12,7 @@ const themes = [theme("a", "va", "fa"), theme("b", "vb"), theme("c", "vc"), them
 function fakeClient(lists: Record<string, PlaylistItem[]> = {}) {
   let n = 0;
   return {
-    channelTitle: vi.fn(async () => "Alex"),
+    myChannel: vi.fn(async () => ({ id: "UC1", title: "Alex" })),
     myPlaylists: vi.fn(async () => []),
     playlistExists: vi.fn(async (id: string) => id in lists),
     createPlaylist: vi.fn(async (title?: string) => `PL-${title}`),

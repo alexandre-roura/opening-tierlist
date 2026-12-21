@@ -9,8 +9,8 @@ import { applyPlan, buildPlan } from "./sync";
 export const AUTO_SYNC_MS = 8000;
 
 /**
- * « Après chaque classement » : la playlist suit la partie, sans fenêtre ni toast, seulement si Google est déjà
- * connecté (jeton encore valide). Sinon rien : « Synchroniser » rattrapera.
+ * « Après chaque classement » : la playlist suit la partie, sans fenêtre ni toast, seulement si le compte de la synchro
+ * est déjà connecté (jeton encore valide, même après un rechargement). Sinon rien : « Synchroniser » rattrapera.
  */
 export function AutoSync() {
   const placements = usePlacements();
@@ -25,8 +25,9 @@ export function AutoSync() {
     }
     const timer = setTimeout(() => {
       void (async () => {
-        if (!(await getOptions()).autoSync) return;
-        const yt = silentClient();
+        const options = await getOptions();
+        if (!options.autoSync) return;
+        const yt = silentClient(options.account);
         if (!yt) return;
         await applyPlan(yt, await buildPlan(yt, getCatalog().themes), () => true);
       })().catch(console.error);

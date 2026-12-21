@@ -29,7 +29,7 @@ async function setup(page: Page) {
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
     const path = url.pathname.split("/").pop();
     if (path === "channels")
-      return route.fulfill({ headers, json: { items: [{ snippet: { title: "Moi" } }] } });
+      return route.fulfill({ headers, json: { items: [{ id: "UC1", snippet: { title: "Moi" } }] } });
     if (path === "playlists") {
       const items = Array.from({ length: 35 }, (_, i) => ({
         id: `P${i}`,

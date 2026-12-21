@@ -6,8 +6,7 @@ import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
 import { Select } from "../ui/Select";
 import { useGlide } from "../ui/useGlide";
-import type { YouTubeClient } from "./api";
-import { errorText, refreshPlaylists, useYtSession } from "./session";
+import { connect, errorText, refreshPlaylists, syncAccount, useYtSession } from "./session";
 import { setTrack, type Version, videoFor, videosOf } from "./store";
 import type { YtData } from "./useYtData";
 import { SongRow } from "./YouTubeMusicPage";
@@ -19,17 +18,14 @@ const VERSIONS: { value: Version; label: string }[] = [
 ];
 
 /** Les signets : cocher, choisir la version et la playlist, ajouter d'un coup (sans doublon). */
-export function Bookmarks({
-  data,
-  client,
-}: {
-  data: YtData;
-  tierById: ReadonlyMap<string, TierDef>;
-  client(): Promise<YouTubeClient>;
-}) {
+export function Bookmarks({ data }: { data: YtData; tierById: ReadonlyMap<string, TierDef> }) {
   const { byId } = getCatalog();
-  const playlists = useYtSession((s) => s.playlists);
-  const account = useYtSession((s) => s.account);
+  const accounts = useYtSession((s) => s.accounts);
+  const [accountChoice, setAccountChoice] = useState<string>("");
+  const account = accounts.find((a) => a.id === accountChoice) ?? syncAccount(accounts, data.options.account);
+  const accountId = account?.id;
+  const playlists = useYtSession((s) => (accountId ? (s.playlists[accountId] ?? null) : null));
+  const client = () => connect(accountId);
   const ids = useMemo(
     () =>
       Object.entries(data.bookmarks)
@@ -52,7 +48,7 @@ export function Bookmarks({
   // Ce qui est déjà dans la playlist choisie (une version ou l'autre), relu à chaque changement de cible.
   // biome-ignore lint/correctness/useExhaustiveDependencies: idsKey stands for ids
   useEffect(() => {
-    if (!chosenTarget || !account) return;
+    if (!chosenTarget || !accountId) return;
     let alive = true;
     void (async () => {
       try {
@@ -71,7 +67,7 @@ export function Bookmarks({
     return () => {
       alive = false;
     };
-  }, [chosenTarget, account, idsKey]);
+  }, [chosenTarget, accountId, idsKey]);
 
   const shown = onlyNew ? ids.filter((id) => !present.has(id)) : ids;
   // Added, they leave « Pas encore dans la playlist ».
@@ -83,7 +79,7 @@ export function Bookmarks({
   const versionOf = (id: string): Version => data.tracks[id]?.version ?? data.options.version;
   const allOn = selected.length === selectable.length;
 
-  const connect = async () => {
+  const choosePlaylist = async () => {
     try {
       await refreshPlaylists(await client());
     } catch (e) {
@@ -159,6 +155,26 @@ export function Bookmarks({
               onChange={(version) => void Promise.all(selected.map((id) => setTrack(id, { version })))}
             />
           </div>
+          {accounts.length > 1 && (
+            <Select
+              label="Compte"
+              labelled="hidden"
+              className={styles.select}
+              options={accounts.map((a) => ({ value: a.id, label: a.title }))}
+              value={accountId ?? ""}
+              onChange={(id) => {
+                setAccountChoice(id);
+                setTarget("");
+                setPresent(new Set());
+                void connect(id)
+                  .then(refreshPlaylists)
+                  .catch((e: unknown) => {
+                    console.error(e);
+                    useUi.getState().showToast(errorText(e), false);
+                  });
+              }}
+            />
+          )}
           {playlists ? (
             <Select
               label="Playlist"
@@ -169,7 +185,7 @@ export function Bookmarks({
               onChange={setTarget}
             />
           ) : (
-            <button type="button" className={buttons.tool} onClick={() => void connect()}>
+            <button type="button" className={buttons.tool} onClick={() => void choosePlaylist()}>
               Choisir la playlist
             </button>
           )}

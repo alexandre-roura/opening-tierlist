@@ -1,6 +1,6 @@
 # YouTube Music
 
-Tout se passe dans le navigateur : Google Identity Services (modèle « token »), jeton d'une heure gardé en mémoire, portée `https://www.googleapis.com/auth/youtube`. Pas de serveur, pas de secret. Code : `app/src/youtubeMusic/`.
+Tout se passe dans le navigateur : Google Identity Services (modèle « token »), jeton d'une heure gardé dans le navigateur (localStorage, survit au rechargement), portées `https://www.googleapis.com/auth/youtube` et `userinfo.email`. Pas de serveur, pas de secret. Code : `app/src/youtubeMusic/`.
 
 ## Ce que fait l'app (v2, maquettes validées le 2026-12-14)
 
@@ -9,7 +9,8 @@ Tout se passe dans le navigateur : Google Identity Services (modèle « token »
 - **Lecteur** : en haut à droite de la vidéo, Signet (touches Maj+M) et Ajouter à une playlist (touche P). La popup liste toutes les playlists du compte ; celles qui ont déjà l'opening (dans une version ou l'autre) portent « Déjà dedans » et peuvent le recevoir une deuxième fois, après confirmation ; « Nouvelle playlist ». La flèche d'une playlist montre ses titres à la place de la liste (50 à la fois, une lecture chacune) ; Retour ou Échap revient à la liste, cases gardées. Hauteur : 36rem au plus. « Ajouter » passe à « Ajout… » pendant l'envoi, puis à « Ajouté » avec la coche (0.9 s) ; la fenêtre se ferme et le toast le redit, avec « Annuler ». Une erreur s'affiche dans la fenêtre, qui reste ouverte.
 - **Signets** : dans la page Musique, à cocher et ajouter d'un coup à une playlist choisie, sans doublon.
 - **Liste** : icônes Signet et Playlist, filtre « Musique ».
-- **Synchro auto** : 8 s après le dernier classement, seulement si Google est déjà connecté (jeton valide), sans fenêtre ni toast.
+- **Synchro auto** : 8 s après le dernier classement, seulement si le compte de la synchro a un jeton valide, sans fenêtre ni toast.
+- **Plusieurs comptes Google** (2026-12-21) : chaque compte connecté reste listé après un rechargement (`opening-tierlist.yt.accounts` dans localStorage, jamais dans la sauvegarde). Jeton expiré (1 h) : au clic suivant, la fenêtre Google s'ouvre avec l'e-mail du compte (`login_hint`) et se referme seule. Popup : ligne « Compte » (un bouton par compte, « + Compte »), le dernier compte et ses playlists cochées reviennent cochés (`opening-tierlist.yt.last`), Ajouter prend le focus. Page Musique : section « Comptes Google » (nouvelle playlist, déconnexion, « Synchro sur » = `ytOptions.account`, « + Connecter un compte Google »). Signets : choix du compte. Chaque compte doit être utilisateur test du projet Google Cloud tant que l'écran de consentement est en mode Test.
 
 ## Règles
 

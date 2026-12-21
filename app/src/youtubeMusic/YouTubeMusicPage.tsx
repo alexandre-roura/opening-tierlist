@@ -8,12 +8,19 @@ import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
 import { Check } from "../ui/Check";
 import { usePageTitle } from "../ui/usePageTitle";
-import type { YouTubeClient } from "./api";
+import { Accounts } from "./Accounts";
 import { preloadGis } from "./auth";
 import { Bookmarks } from "./Bookmarks";
 import { type Op, opsCost, targets, wanted } from "./plan";
 import { Switch } from "./Switch";
-import { connect, disconnect, errorText, refreshPlaylists, useYtSession } from "./session";
+import {
+  type AccountClient,
+  connect,
+  errorText,
+  refreshPlaylists,
+  syncAccount,
+  useYtSession,
+} from "./session";
 import { QUOTA_LIMIT, setOptions, setTrack, type Version } from "./store";
 import {
   type ApplyResult,
@@ -55,7 +62,7 @@ const when = (at: number) =>
   new Intl.DateTimeFormat("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(at);
 const toast = (text: string) => useUi.getState().showToast(text, false);
 
-function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
+export function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className={styles.row}>
       <span className={styles.label}>{label}</span>
@@ -64,7 +71,7 @@ function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <h2 className={styles.section}>{title}</h2>
@@ -119,10 +126,10 @@ export function YouTubeMusicPage() {
   const data = useYtData();
   const tiers = useTiers();
   const placements = usePlacements();
-  const account = useYtSession((s) => s.account);
+  const accounts = useYtSession((s) => s.accounts);
   const [view, setView] = useState<View>({ kind: "home" });
   const [busy, setBusy] = useState(false);
-  const yt = useRef<YouTubeClient | null>(null);
+  const yt = useRef<AccountClient | null>(null);
   const stop = useRef<AbortController | null>(null);
   useEffect(() => preloadGis(), []);
 
@@ -141,10 +148,11 @@ export function YouTubeMusicPage() {
   if (!data || !tiers || !options) return <main className={styles.page} />;
 
   const slots = targets(tiers, options);
+  const account = syncAccount(accounts, options.account);
   const firstPlaylist = slots.map((s) => data.playlists[s.slot]).find(Boolean);
 
   const client = async () => {
-    yt.current = await connect();
+    yt.current = await connect(account?.id);
     return yt.current;
   };
 
@@ -163,7 +171,7 @@ export function YouTubeMusicPage() {
     }
   };
 
-  const run = async (c: YouTubeClient, plans: PlanResult[], keep: (slot: string, op: Op) => boolean) => {
+  const run = async (c: AccountClient, plans: PlanResult[], keep: (slot: string, op: Op) => boolean) => {
     const controller = new AbortController();
     stop.current = controller;
     const log: Op[] = [];
@@ -315,7 +323,7 @@ export function YouTubeMusicPage() {
           <span className={`${styles.small} ${styles.meta}`}>
             <span>{plural(inPlaylist.length, "titre")}</span>
             <span>Privée</span>
-            <span>{account ?? "Google non connecté"}</span>
+            <span>{account?.title ?? "Google non connecté"}</span>
           </span>
           {last && (
             <span className={styles.small}>
@@ -420,7 +428,9 @@ export function YouTubeMusicPage() {
         </Row>
       </Section>
 
-      <Bookmarks data={data} tierById={tierById} client={client} />
+      <Accounts syncId={account?.id} />
+
+      <Bookmarks data={data} tierById={tierById} />
 
       {data.history.length > 0 && (
         <Section title="Historique">
@@ -439,14 +449,6 @@ export function YouTubeMusicPage() {
             </Row>
           ))}
         </Section>
-      )}
-
-      {account && (
-        <div className={styles.acts} style={{ justifyContent: "flex-start" }}>
-          <button type="button" className={buttons.tool} onClick={() => void disconnect()}>
-            Se déconnecter de Google
-          </button>
-        </div>
       )}
     </main>
   );

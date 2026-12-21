@@ -5,10 +5,18 @@ import { Segmented } from "../settings/Segmented";
 import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
 import { Check } from "../ui/Check";
-import type { Playlist, YouTubeClient } from "./api";
+import { loadLast, saveLast } from "./accounts";
+import type { Playlist } from "./api";
 import styles from "./PlaylistDialog.module.css";
 import { PlaylistTitles } from "./PlaylistTitles";
-import { connect, errorText, refreshPlaylists, useYtSession } from "./session";
+import {
+  type AccountClient,
+  addAccount,
+  connect,
+  errorText,
+  refreshPlaylists,
+  useYtSession,
+} from "./session";
 import { getOptions, type Version } from "./store";
 import { addToPlaylists, playlistsWith } from "./sync";
 
@@ -65,8 +73,10 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
   // Le lecteur se redessine sans cesse avec un nouvel `onClose` : hors des dépendances, sinon tout se relit en boucle.
   const close = useRef(onClose);
   close.current = onClose;
-  const playlists = useYtSession((s) => s.playlists);
-  const [yt, setYt] = useState<YouTubeClient | null>(null);
+  const accounts = useYtSession((s) => s.accounts);
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const playlists = useYtSession((s) => (accountId ? (s.playlists[accountId] ?? null) : null));
+  const [yt, setYt] = useState<AccountClient | null>(null);
   const [has, setHas] = useState<Set<string> | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [version, setVersion] = useState<Version>("tv");
@@ -82,6 +92,9 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
   const [looked, setLooked] = useState<Playlist | null>(null);
   const [asking, setAsking] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
+  /** One number per account load: a slow answer for the previous account is dropped. */
+  const loading = useRef(0);
   const place = useRef({ scroll: 0, height: 0 });
   const both = !!(theme.video.youtube && theme.video.youtubeFull);
 
@@ -92,41 +105,65 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  // À l'ouverture : connexion (fenêtre Google si besoin), playlists, puis celles qui ont déjà l'opening. Les
-  // playlists déjà connues s'affichent et se cochent sans attendre.
-  useEffect(() => {
-    if (!open) return;
-    let alive = true;
-    visit.current += 1;
-    setAdded(false);
+  /**
+   * Connexion au compte (fenêtre Google si son jeton a expiré, « add » : un compte de plus), ses playlists, puis
+   * celles qui ont déjà l'opening. Les playlists déjà connues s'affichent sans attendre ; celles cochées la dernière
+   * fois avec ce compte se recochent (sauf si l'opening y est déjà).
+   */
+  const load = async (target: string | "add" | undefined, first: boolean) => {
+    const seq = ++loading.current;
     setError(null);
     setHas(null);
     setChecked(new Set());
     setNaming(null);
     setLooked(null);
-    setAsking(false);
-    void getOptions().then((o) => alive && setVersion(o.version));
-    void (async () => {
-      try {
-        const c = await connect();
-        if (!alive) return;
-        setYt(c);
-        const list = await refreshPlaylists(c);
-        const present = await playlistsWith(
-          c,
-          list.map((p) => p.id),
-          theme,
-        );
-        if (!alive) return;
-        setHas(present);
-      } catch (e) {
-        console.error(e);
-        useUi.getState().showToast(errorText(e), false);
-        if (alive) close.current();
+    setYt(null);
+    if (target && target !== "add") setAccountId(target);
+    try {
+      const c = target === "add" ? await addAccount() : await connect(target);
+      if (seq !== loading.current) return;
+      setAccountId(c.account);
+      setYt(c);
+      saveLast({ account: c.account });
+      const list = await refreshPlaylists(c);
+      const present = await playlistsWith(
+        c,
+        list.map((p) => p.id),
+        theme,
+      );
+      if (seq !== loading.current) return;
+      setHas(present);
+      const again = (loadLast().playlists?.[c.account] ?? []).filter(
+        (id) => list.some((p) => p.id === id) && !present.has(id),
+      );
+      if (again.length) {
+        setChecked(new Set(again));
+        requestAnimationFrame(() => addRef.current?.focus());
       }
-    })();
+    } catch (e) {
+      console.error(e);
+      if (seq !== loading.current) return;
+      if (first) {
+        useUi.getState().showToast(errorText(e), false);
+        close.current();
+      } else setError(errorText(e));
+    }
+  };
+  const loadRef = useRef(load);
+  loadRef.current = load;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another opening reloads what holds it
+  useEffect(() => {
+    if (!open) return;
+    visit.current += 1;
+    setAdded(false);
+    setAsking(false);
+    void getOptions().then((o) => setVersion(o.version));
+    const last = loadLast().account;
+    const known = useYtSession.getState().accounts;
+    void loadRef.current(known.some((a) => a.id === last) ? last : known[0]?.id, true);
     return () => {
-      alive = false;
+      loading.current += 1;
     };
   }, [open, theme]);
 
@@ -180,6 +217,7 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
     setError(null);
     setBusy(true);
     try {
+      saveLast({ playlists: { [yt.account]: [...checked] } });
       const done = await addToPlaylists(
         yt,
         theme,
@@ -262,6 +300,29 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
             <PlaylistTitles yt={yt} playlist={looked} height={place.current.height} onBack={unlook} />
           ) : (
             <>
+              <div className={styles.line}>
+                <span className={`${styles.label} ${styles.grow}`}>Compte</span>
+                {accounts.length > 1 ? (
+                  <Segmented<string>
+                    label="Compte"
+                    options={accounts.map((a) => ({ value: a.id, label: a.title }))}
+                    value={accountId ?? undefined}
+                    onChange={(id) => {
+                      if (id !== accountId) void load(id, false);
+                    }}
+                  />
+                ) : (
+                  <span className={styles.small}>{accounts[0]?.title ?? "…"}</span>
+                )}
+                <button
+                  type="button"
+                  className={buttons.tool}
+                  title="Connecter un autre compte Google"
+                  onClick={() => void load("add", false)}
+                >
+                  + Compte
+                </button>
+              </div>
               {both && (
                 <div className={styles.line}>
                   <span className={`${styles.label} ${styles.grow}`}>Version</span>
@@ -288,7 +349,7 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
               </div>
               <div ref={listRef} className={styles.list}>
                 {playlists === null ? (
-                  <p className={styles.empty}>Chargement…</p>
+                  <p className={styles.empty}>{error ? "" : "Chargement…"}</p>
                 ) : (
                   shown.map((p) => {
                     const isIn = has?.has(p.id) ?? false;
@@ -360,6 +421,7 @@ export function PlaylistDialog({ theme, open, onClose }: Props) {
                 )}
                 <span className={styles.grow} />
                 <button
+                  ref={addRef}
                   type="button"
                   className={`${buttons.primary} ${styles.add}`}
                   aria-live="polite"

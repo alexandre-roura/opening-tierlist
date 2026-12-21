@@ -74,13 +74,14 @@ export function youtubeClient(
   });
 
   return {
-    /** Le nom de la chaîne du compte connecté. */
-    async channelTitle(): Promise<string | null> {
-      const r = await call<{ items?: { snippet: { title: string } }[] }>("GET", "channels", {
+    /** La chaîne du compte connecté (son id et son nom). */
+    async myChannel(): Promise<{ id: string; title: string } | null> {
+      const r = await call<{ items?: { id: string; snippet: { title: string } }[] }>("GET", "channels", {
         part: "snippet",
         mine: "true",
       });
-      return r.items?.[0]?.snippet.title ?? null;
+      const c = r.items?.[0];
+      return c?.id ? { id: c.id, title: c.snippet.title } : null;
     },
 
     /** Toutes les playlists du compte. */

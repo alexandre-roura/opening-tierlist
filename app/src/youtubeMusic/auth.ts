@@ -1,5 +1,5 @@
 /** Google Identity Services, token model: a short-lived access token from a Google popup, no server, no secret. */
-type TokenResponse = { access_token?: string; error?: string };
+type TokenResponse = { access_token?: string; expires_in?: number | string; error?: string };
 type TokenClient = { requestAccessToken(overrides?: { prompt?: string }): void };
 type Gis = {
   accounts: {
@@ -7,6 +7,7 @@ type Gis = {
       initTokenClient(config: {
         client_id: string;
         scope: string;
+        login_hint?: string;
         callback: (r: TokenResponse) => void;
         error_callback?: (e: { type?: string }) => void;
       }): TokenClient;
@@ -23,6 +24,8 @@ declare global {
 const GIS_SRC = "https://accounts.google.com/gsi/client";
 /** Adds to and removes from the user's playlists; nothing else of the account. */
 export const SCOPE = "https://www.googleapis.com/auth/youtube";
+/** Plus l'e-mail du compte : la reconnexion le choisit d'office, sans fenêtre de choix. */
+const SCOPES = `${SCOPE} https://www.googleapis.com/auth/userinfo.email`;
 
 /**
  * OAuth client (« Application Web ») of Alexandre's Google Cloud project. Not a secret: it only works from the
@@ -57,43 +60,49 @@ function loadGis(): Promise<Gis> {
   return script;
 }
 
-let cached: { token: string; until: number } | null = null;
+/** Un jeton Google et sa fin de validité (ms). */
+export type Grant = { token: string; until: number };
 
-/** An access token, from memory while it is valid, else from the Google popup (must follow a click). */
-export async function getToken(clientId = CLIENT_ID): Promise<string> {
-  if (cached && cached.until > Date.now()) return cached.token;
+/** Google's tokens last an hour (`expires_in`); kept five minutes less. */
+const MARGIN_MS = 5 * 60_000;
+
+/**
+ * Un jeton d'accès par la fenêtre Google (à appeler depuis un clic). `hint` (l'e-mail d'un compte déjà connecté) le
+ * choisit d'office : Google referme alors la fenêtre seul. `choose` montre le choix du compte (ajouter un compte).
+ */
+export async function requestToken(
+  opts: { hint?: string; choose?: boolean } = {},
+  clientId = CLIENT_ID,
+): Promise<Grant> {
   const gis = await loadGis();
-  return new Promise<string>((resolve, reject) => {
+  return new Promise<Grant>((resolve, reject) => {
     const client = gis.accounts.oauth2.initTokenClient({
       client_id: clientId,
-      scope: SCOPE,
+      scope: SCOPES,
+      ...(opts.hint ? { login_hint: opts.hint } : {}),
       callback: (r) => {
         if (!r.access_token) return reject(new AuthError(r.error ?? "denied"));
-        // Google's tokens last an hour; kept a little less.
-        cached = { token: r.access_token, until: Date.now() + 50 * 60_000 };
-        resolve(r.access_token);
+        const seconds = Number(r.expires_in) || 3600;
+        resolve({ token: r.access_token, until: Date.now() + seconds * 1000 - MARGIN_MS });
       },
       error_callback: (e) => reject(new AuthError(e.type ?? "popup")),
     });
-    client.requestAccessToken();
+    client.requestAccessToken({ prompt: opts.choose ? "select_account" : "" });
   });
 }
 
-/** The token if one is still valid, without any popup (automatic sync). */
-export function cachedToken(): string | null {
-  return cached && cached.until > Date.now() ? cached.token : null;
+/** L'e-mail du compte Google du jeton (sert à le reconnaître à la reconnexion) ; null si Google ne le donne pas. */
+export async function fetchEmail(token: string, fetchFn: typeof fetch = fetch): Promise<string | null> {
+  const res = await fetchFn("https://www.googleapis.com/oauth2/v3/userinfo", {
+    headers: { Authorization: `Bearer ${token}` },
+  }).catch(() => null);
+  if (!res?.ok) return null;
+  const json = (await res.json().catch(() => null)) as { email?: string } | null;
+  return json?.email ?? null;
 }
 
-/** Forgets the token (rejected by YouTube: expired or revoked). */
-export function dropToken(): void {
-  cached = null;
-}
-
-/** « Se déconnecter de Google » : the token is revoked at Google, then forgotten. */
-export async function signOut(): Promise<void> {
-  const token = cached?.token;
-  cached = null;
-  if (!token) return;
+/** « Se déconnecter » : le jeton est révoqué chez Google. */
+export async function revoke(token: string): Promise<void> {
   await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`, {
     method: "POST",
   }).catch(() => {});

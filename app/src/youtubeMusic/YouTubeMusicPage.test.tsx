@@ -16,10 +16,11 @@ vi.mock("./session", async (orig) => ({
   refreshPlaylists: vi.fn(async () => []),
 }));
 
-function client(): YouTubeClient {
+function client(): YouTubeClient & { account: string } {
   let n = 0;
   return {
-    channelTitle: vi.fn(async () => "Alex"),
+    account: "A",
+    myChannel: vi.fn(async () => ({ id: "UC1", title: "Alex" })),
     myPlaylists: vi.fn(async () => []),
     playlistExists: vi.fn(async () => false),
     createPlaylist: vi.fn(async () => "PLnew"),
@@ -92,8 +93,8 @@ describe("YouTubeMusicPage", () => {
     const yt = fake.client as ReturnType<typeof client>;
     const session = await import("./session");
     session.useYtSession.setState({
-      account: "Alex",
-      playlists: [{ id: "P1", title: "Ma liste", count: 3, privacy: "private" }],
+      accounts: [{ id: "A", title: "Alex", email: null, grant: null }],
+      playlists: { A: [{ id: "P1", title: "Ma liste", count: 3, privacy: "private" }] },
     });
     renderPage();
     expect(await screen.findByRole("heading", { name: "Signets · 2" })).toBeInTheDocument();
