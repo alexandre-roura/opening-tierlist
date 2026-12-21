@@ -12,6 +12,8 @@ vi.setConfig({ testTimeout: 20_000 });
 beforeEach(async () => {
   await db.delete();
   await db.open();
+  // Every opening, whoever saw its series: these tests pick theirs anywhere in the catalogue.
+  await db.settings.put({ key: "unseen", value: "all" });
   sessionStorage.clear();
 });
 
@@ -31,6 +33,26 @@ describe("ListPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Liste" })).toBeInTheDocument();
     await waitFor(() => expect(rows()).toHaveLength(total));
     expect(document.title).toBe("Liste · Openings");
+  });
+
+  it("« Classiques seulement »: series nobody saw leave the list, unless classic or ranked", async () => {
+    await db.settings.put({ key: "unseen", value: "classics" });
+    const { byId, themes } = getCatalog();
+    const left = themes.filter((t) => !t.classic && !t.franchiseSeenBy?.length);
+    const [ranked, gone] = left;
+    if (!ranked || !gone || !byId.get("CowboyBebop-OP1")?.classic) throw new Error("catalogue inattendu");
+    await db.placements.put({
+      themeId: ranked.id,
+      tier: "B",
+      order: "a0",
+      snapshot: { song: ranked.song.title, anime: ranked.anime.title, thumb: ranked.thumb },
+    });
+    renderPage();
+    await waitFor(() => expect(rows()).toHaveLength(themes.length - left.length + 1));
+    const shown = (id: string) => document.querySelector(`[data-theme-id="${id}"]`) !== null;
+    expect(shown(ranked.id)).toBe(true);
+    expect(shown(gone.id)).toBe(false);
+    expect(shown("CowboyBebop-OP1")).toBe(true);
   });
 
   it("shows one catalogue: no wave anywhere", async () => {

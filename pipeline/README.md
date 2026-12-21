@@ -32,6 +32,9 @@ franchise est exclue ; il n'a pas de `video.url`, et `server/youtube.mjs` télé
 Score : `yt` et `at` (vues YouTube et playlists AnimeThemes) mesurent l'opening et pèsent 95 % ; `al` et `mal` mesurent l'anime.
 `unseenSeasonMinViews` : vues exigées d'une saison que personne n'a vue dans une franchise vue (les OP forcés passent quand même).
 Openings marqués `nsfw` chez AnimeThemes : gardés, avec leur version sans nudité quand elle existe.
+`classics` : openings (id) ou franchises gardés par le réglage « Séries non vues : Classiques seulement » de l'app ; chaque opening
+porte `franchiseSeenBy` (joueurs qui ont vu une saison de sa franchise) et `classic`. Après un changement de `classics`,
+`npm run annotate` remet ces deux champs à jour sans rien reconstruire (une entrée qui ne désigne rien arrête la commande).
 `minSeenBy` : nombre minimal d'openings que chaque joueur connaît. `retire` : ids publiés retirés, jamais repris ensuite.
 
 Cache : la liste MAL est refaite après 1 h, AniList, Jikan et AnimeThemes après 7 jours ; les vues YouTube ne périment pas.

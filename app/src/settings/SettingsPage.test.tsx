@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renameTier } from "../db/actions";
@@ -81,6 +81,19 @@ describe("SettingsPage", () => {
     await screen.findByRole("group", { name: "Version au lancement" });
     fireEvent.click(screen.getByRole("button", { name: "Complet" }));
     await waitFor(async () => expect((await settings()).startMode).toBe("full"));
+  });
+
+  it("unseen series: « Classiques seulement » by default, « Toutes » saves", async () => {
+    renderPage();
+    const group = await screen.findByRole("group", { name: "Séries non vues" });
+    await waitFor(() =>
+      expect(within(group).getByRole("button", { name: "Classiques seulement" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      ),
+    );
+    fireEvent.click(within(group).getByRole("button", { name: "Toutes" }));
+    await waitFor(async () => expect((await settings()).unseen).toBe("all"));
   });
 
   it("tier names", async () => {

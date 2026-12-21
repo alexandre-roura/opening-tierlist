@@ -9,7 +9,12 @@ const PIXEL = Buffer.from(
   "base64",
 );
 const THEMES = JSON.parse(readFileSync(new URL("../../catalog/catalog.json", import.meta.url), "utf8"))
-  .themes as Array<{ id: string; video: { url: string; alternates?: string[] } }>;
+  .themes as Array<{
+  id: string;
+  video: { url: string; alternates?: string[] };
+  classic?: true;
+  franchiseSeenBy?: string[];
+}>;
 
 /** `broken`: the only video file that answers 404. */
 async function block(page: Page, broken?: string) {
@@ -130,7 +135,8 @@ test.describe("desktop", { tag: "@desktop" }, () => {
   });
 
   test("a broken file is reported on its own, silently", async ({ page }) => {
-    const theme = THEMES.find((t) => t.video.alternates?.length);
+    // One the queue may draw with « Séries non vues : Classiques seulement », the default.
+    const theme = THEMES.find((t) => t.video.alternates?.length && (t.classic || t.franchiseSeenBy?.length));
     if (!theme) throw new Error("aucun opening avec un autre fichier");
     await block(page, theme.video.url);
     await page.goto("parametres");

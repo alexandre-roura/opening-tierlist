@@ -1,5 +1,5 @@
 import { type RefObject, useEffect } from "react";
-import { getCatalog } from "../db/actions";
+import { getCatalog, queueThemes } from "../db/actions";
 import { db } from "../db/db";
 import { upcomingIds } from "../domain/queue";
 import { clipRange, type Mode } from "../player/clip";
@@ -75,17 +75,18 @@ export function hasHeadroom(v: HTMLVideoElement | null): boolean {
 const savesData = () => (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
 async function upcomingFor(themeId: string): Promise<string[]> {
-  const [queue, placements, skipped] = await Promise.all([
+  const [queue, placements, skipped, themes] = await Promise.all([
     db.meta.get("queue"),
     db.placements.toArray(),
     db.skipped.toArray(),
+    queueThemes(),
   ]);
   const state = queue?.value;
   // Only the queue's current opening has a next one (a replayed opening goes back to it).
   if (!state || state.current !== themeId) return [];
   const placedIds = new Set(placements.map((p) => p.themeId));
   return upcomingIds({
-    themes: getCatalog().themes,
+    themes,
     placedIds,
     skipped,
     rankedCount: placements.length,

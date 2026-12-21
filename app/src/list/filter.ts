@@ -47,15 +47,19 @@ export function rowsFor(
   themes: Theme[],
   placements: Array<{ themeId: string; tier: Tier; placedAt?: number }>,
   skipped: Array<{ themeId: string }>,
+  /** Réglage « Séries non vues » : un opening classé reste là où il est classé. */
+  inPool: (t: Theme) => boolean = () => true,
 ): Row[] {
   const placementOf = new Map(placements.map((p) => [p.themeId, p]));
   const skippedIds = new Set(skipped.map((s) => s.themeId));
-  return themes.map((theme) => {
-    const placement = placementOf.get(theme.id);
-    const tier = placement?.tier ?? null;
-    const status: Status = tier ? "ranked" : skippedIds.has(theme.id) ? "skipped" : "todo";
-    return { theme, status, tier, placedAt: placement?.placedAt ?? null };
-  });
+  return themes
+    .filter((t) => placementOf.has(t.id) || inPool(t))
+    .map((theme) => {
+      const placement = placementOf.get(theme.id);
+      const tier = placement?.tier ?? null;
+      const status: Status = tier ? "ranked" : skippedIds.has(theme.id) ? "skipped" : "todo";
+      return { theme, status, tier, placedAt: placement?.placedAt ?? null };
+    });
 }
 
 /** Minuscules sans accents ni ponctuation, pour chercher « gintâma » ou « re:zero ». */

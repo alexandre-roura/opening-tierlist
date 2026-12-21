@@ -12,6 +12,8 @@ const scrollTo = vi.fn();
 beforeEach(async () => {
   await db.delete();
   await db.open();
+  // Every opening, whoever saw its series: these tests pick theirs anywhere in the catalogue.
+  await db.settings.put({ key: "unseen", value: "all" });
   sessionStorage.clear();
   useUi.setState({ toast: null });
   scrollTo.mockReset();

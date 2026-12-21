@@ -8,8 +8,9 @@ beforeEach(async () => {
 });
 
 describe("readSettings", () => {
-  it("defaults when empty", () => {
+  it("defaults when empty: unseen series, classics only", () => {
     expect(readSettings([])).toEqual(DEFAULT_SETTINGS);
+    expect(DEFAULT_SETTINGS.unseen).toBe("classics");
   });
 
   it("keeps valid values", () => {
@@ -17,8 +18,9 @@ describe("readSettings", () => {
       readSettings([
         { key: "clipLen", value: 15 },
         { key: "startMode", value: "intro" },
+        { key: "unseen", value: "all" },
       ]),
-    ).toEqual({ ...DEFAULT_SETTINGS, clipLen: 15, startMode: "intro" });
+    ).toEqual({ ...DEFAULT_SETTINGS, clipLen: 15, startMode: "intro", unseen: "all" });
   });
 
   it("invalid values fall back", () => {
@@ -27,6 +29,7 @@ describe("readSettings", () => {
         { key: "clipLen", value: 17 },
         { key: "startMode", value: "loud" },
         { key: "sound", value: { volume: 7, muted: 1 } },
+        { key: "unseen", value: "some" },
         { key: "other", value: 1 },
       ]),
     ).toEqual(DEFAULT_SETTINGS);

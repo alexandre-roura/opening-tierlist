@@ -35,6 +35,8 @@ export type Curation = {
   highlight: Record<string, number>;
   retire: string[];
   aliases: Record<string, string>;
+  /** Openings (id) ou franchises gardés par l'option « Classiques seulement » même si personne n'a vu la série. */
+  classics: string[];
   /** Vagues jouées (figées) : `--reset-wave` les refuse. */
   frozenWaves: number[];
 };
@@ -139,6 +141,7 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
     "retire",
     "aliases",
     "frozenWaves",
+    "classics",
   ]);
   const weights = { ...DEFAULT_WEIGHTS, ...record(file, "weights", doc.weights, isNum) };
   checkKeys(file, weights, Object.keys(DEFAULT_WEIGHTS));
@@ -171,6 +174,7 @@ export function parseCuration(text: string, file = "curation.yaml"): Curation {
     retire: strList(file, "retire", doc.retire),
     aliases: record(file, "aliases", doc.aliases, isStr),
     frozenWaves: numList(file, "frozenWaves", doc.frozenWaves),
+    classics: strList(file, "classics", doc.classics),
   };
 }
 

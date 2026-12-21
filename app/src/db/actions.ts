@@ -1,8 +1,10 @@
 import { loadCatalog, resolveId } from "../catalog/catalog";
+import { poolFilter } from "../catalog/pool";
 import type { Theme } from "../catalog/types";
 import { byOrder, keyAt } from "../domain/order";
 import { pickNext, type QueueState, type SkipEntry } from "../domain/queue";
 import { cleanLabel, isTierColor, MAX_TIERS, type Tier, type TierColor, type TierDef } from "../domain/tiers";
+import { readSettings } from "../settings/settings";
 import {
   db,
   type FlagRow,
@@ -29,6 +31,7 @@ export function getCatalog(): ReturnType<typeof loadCatalog> {
 
 const tables = () => [
   db.placements,
+  db.settings,
   db.history,
   db.skipped,
   db.meta,
@@ -49,10 +52,16 @@ async function readQueue(): Promise<QueueState> {
   return row.value;
 }
 
+/** The openings the queue may draw: the setting « Séries non vues » leaves some out. */
+export async function queueThemes(): Promise<Theme[]> {
+  const { unseen } = readSettings(await db.settings.toArray());
+  return catalog.themes.filter(poolFilter(catalog.themes, unseen));
+}
+
 async function draw(state: QueueState): Promise<string | null> {
   const placements = await db.placements.toArray();
   return pickNext({
-    themes: catalog.themes,
+    themes: await queueThemes(),
     placedIds: new Set(placements.map((p) => p.themeId)),
     skipped: await db.skipped.toArray(),
     rankedCount: placements.length,
@@ -156,7 +165,8 @@ export function ensureCurrent(): Promise<string | null> {
       await writeRedo([]);
 
     const placed = state.current ? await db.placements.get(state.current) : undefined;
-    if (state.current === null || placed || !byId.has(state.current)) {
+    const left = state.current !== null && !(await queueThemes()).some((t) => t.id === state.current);
+    if (state.current === null || placed || !byId.has(state.current) || left) {
       state = { ...state, current: await draw(state) };
     }
     if (!stored || JSON.stringify(stored) !== JSON.stringify(state)) {

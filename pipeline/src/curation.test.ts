@@ -30,6 +30,15 @@ aliases: { Old-OP2: New-OP2 }
     expect(c.aliases["Old-OP2"]).toBe("New-OP2");
   });
 
+  it("reads the classics", () => {
+    expect(parseCuration("").classics).toEqual([]);
+    expect(parseCuration("classics: [cowboy-bebop, Toradora-OP1]").classics).toEqual([
+      "cowboy-bebop",
+      "Toradora-OP1",
+    ]);
+    expect(() => parseCuration("classics: { a: 1 }")).toThrow(/classics/);
+  });
+
   it("reads frozen waves", () => {
     expect(parseCuration("").frozenWaves).toEqual([]);
     expect(parseCuration("frozenWaves: [1, 2]").frozenWaves).toEqual([1, 2]);

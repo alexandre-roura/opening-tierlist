@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { type CSSProperties, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { poolFilter } from "../catalog/pool";
 import { getCatalog } from "../db/actions";
 import { db, REPORT_TYPES, type ReportType } from "../db/db";
 import { useFlags, usePlacements, useQueueState, useReports, useTiers } from "../db/hooks";
@@ -59,7 +60,9 @@ export function ListPage() {
   const currentId = useQueueState()?.current;
   const yt = useYtData();
   const flags = useFlags();
+  const settings = useSettings();
   const loaded =
+    settings !== undefined &&
     placements !== undefined &&
     tiers !== undefined &&
     skipped !== undefined &&
@@ -71,7 +74,11 @@ export function ListPage() {
   const f = useMemo<Filters>(() => (tierGone ? { ...filters, tier: "all" } : filters), [filters, tierGone]);
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((cur) => ({ ...cur, [k]: v }));
 
-  const rows = useMemo(() => rowsFor(themes, placements ?? [], skipped ?? []), [themes, placements, skipped]);
+  const unseen = settings?.unseen;
+  const rows = useMemo(
+    () => rowsFor(themes, placements ?? [], skipped ?? [], poolFilter(themes, unseen ?? "all")),
+    [themes, placements, skipped, unseen],
+  );
   const tierIds = useMemo(() => (tiers ?? []).map((t) => t.id), [tiers]);
   const music = useMemo(
     () => ({ bookmarked: new Set(Object.keys(yt?.bookmarks ?? {})), synced: new Set(yt?.synced ?? []) }),
@@ -93,7 +100,6 @@ export function ListPage() {
   // video nor moves (moving a <video> in the page stops it). Other filters make a new list, which may leave it out.
   const list = useRef<HTMLOListElement>(null);
   const [playing, setPlaying] = useState<string | null>(null);
-  const settings = useSettings();
   const held = useRef<{ f: Filters; ids: string[] } | null>(null);
   if (playing === null || held.current?.f !== f) held.current = { f, ids: matching.map((r) => r.theme.id) };
   const heldIds = held.current.ids;
