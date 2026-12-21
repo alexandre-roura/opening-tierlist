@@ -296,3 +296,91 @@ retire:
   - SouseiNoOnmyouji-OP4
   - TensuraS3-OP1
 aliases: {}
+
+# Classiques : gardés par l'option « Séries non vues : Classiques seulement » de l'app même si ni Alex ni Yanik n'a vu
+# la série (Alexandre, 2026-12-21 : « sauf les classiques, Cowboy Bebop, DB GT, Evangelion, GTO, Yu Yu Hakusho… »).
+# Un id d'opening ou une franchise (toutes ses saisons). Après un changement : `npm run annotate`.
+classics:
+  # Demandés ou remis à la main par Alexandre (audit du 2026-12-20).
+  - ShingekiNoKyojin-OP1
+  - kill-la-kill
+  - gto
+  - sailor-moon
+  - digimon
+  - slam-dunk
+  - saint-seiya
+  - DragonBallGT-OP1
+  - lucky-star
+  - the-melancholy-of-haruhi-suzumiya
+  - durarara
+  - mobile-suit-gundam
+  - ClannadAfterStory-OP1
+  - fist-of-the-north-star
+  - yu-yu-hakusho
+  - rurouni-kenshin
+  - cardcaptor-sakura
+  - ghost-in-the-shell
+  - city-hunter
+  - darling-in-the-franxx
+  - elfen-lied
+  - shaman-king
+  - high-school-of-the-dead
+  - yu-gi-oh
+  - pokemon
+  - trigun
+  - toradora
+  - detective-conan
+  - captain-tsubasa
+  - revolutionary-girl-utena
+  - vision-of-escaflowne
+  - macross-frontier
+  - eureka-seven
+  - berserk
+  - hellsing
+  - claymore
+  - ouran-high-school-host-club
+  - azumanga-daioh
+  - spice-and-wolf
+  - mushi-shi
+  - ergo-proxy
+  - bokurano
+  - CatsEye-OP1
+  - urusei-yatsura
+  - ranma-1-2
+  - shakugan-no-shana
+  - Bakemonogatari-OP4
+  - CodeGeassR2-OP1
+  # Grands classiques, ou openings très connus (vues YouTube très élevées).
+  - cowboy-bebop
+  - neon-genesis-evangelion
+  - serial-experiments-lain
+  - samurai-champloo
+  - initial-d-1st-stage
+  - nana
+  - k-on
+  - bocchi-the-rock
+  - your-lie-in-april
+  - puella-magi-madoka-magica
+  - anohana
+  - steins-gate
+  - PsychoPass-OP1
+  - fate-zero
+  - ToaruKagakuNoRailgun-OP1
+  - when-they-cry
+  - the-future-diary
+  - nichijou
+  - HunterHunter-OP1
+  - parasyte-the-maxim
+  - KekkaiSensen-OP1
+  - OshiNoKo-OP1
+  - OshiNoKoS2-OP1
+  - TokyoRevengers-OP1
+  - NoragamiAragoto-OP1
+  - MashleS2-OP1
+  - erased
+  - air
+  - GuiltyCrown-OP2
+  - MekakucityActors-OP1
+  - MahoukaKoukouNoRettousei-OP1
+  - KoutetsujouNoKabaneri-OP1v2
+  - KobayashiSanChiNoMaidDragon-OP1

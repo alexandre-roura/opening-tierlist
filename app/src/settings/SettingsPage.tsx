@@ -2,6 +2,7 @@ import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AutosaveRows } from "../autosave/AutosaveRows";
 import { VOICE_CREDIT } from "../board/voices";
+import type { UnseenSeries } from "../catalog/pool";
 import { type Backup, backupFileName, exportBackup, parseBackup } from "../db/backup";
 import { db } from "../db/db";
 import { useTiers } from "../db/hooks";
@@ -24,6 +25,10 @@ const MODE_OPTIONS: { value: Mode; label: string }[] = [
   { value: "intro", label: "Intro" },
   { value: "clip", label: "Extrait" },
   { value: "full", label: "Complet" },
+];
+const UNSEEN_OPTIONS: { value: UnseenSeries; label: string }[] = [
+  { value: "all", label: "Toutes" },
+  { value: "classics", label: "Classiques seulement" },
 ];
 
 function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
@@ -117,6 +122,14 @@ export function SettingsPage() {
             options={MODE_OPTIONS}
             value={settings?.startMode}
             onChange={(m) => saveSetting("startMode", m).catch(console.error)}
+          />
+        </Row>
+        <Row label="Séries non vues">
+          <Segmented<UnseenSeries>
+            label="Séries non vues"
+            options={UNSEEN_OPTIONS}
+            value={settings?.unseen}
+            onChange={(u) => saveSetting("unseen", u).catch(console.error)}
           />
         </Row>
         <Row label="L'intro">

@@ -79,6 +79,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -149,7 +152,8 @@
         "youtubeViews": 25475372,
         "score": 0.7719
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Ajin-OP1",
@@ -190,6 +194,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -228,6 +235,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -265,6 +275,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -338,6 +351,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -372,7 +388,8 @@
         "youtubeViews": 38572479,
         "score": 0.8303
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Another-OP1",
@@ -409,6 +426,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -493,6 +513,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -539,6 +563,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -579,6 +607,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -622,6 +654,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -697,6 +732,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -733,6 +771,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -808,6 +849,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -842,7 +886,8 @@
         "youtubeViews": 1918147,
         "score": 0.6432
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Bakemonogatari-OP4",
@@ -879,7 +924,8 @@
         "youtubeViews": 4135780,
         "score": 0.6995
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Bakuman-OP1",
@@ -917,6 +963,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -956,6 +1005,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -1035,6 +1087,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -1073,7 +1128,10 @@
         "youtubeViews": 10829299,
         "score": 0.7554
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "Beelzebub-OP1",
@@ -1108,6 +1166,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -1144,7 +1205,8 @@
         "youtubeViews": 1759783,
         "score": 0.6533
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "BishounenTanteidan-OP1",
@@ -1221,6 +1283,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -1260,6 +1325,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -1302,6 +1370,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -1340,6 +1411,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -1383,6 +1458,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -1420,6 +1499,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -1455,6 +1538,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -1498,6 +1585,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -1539,6 +1630,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -1576,6 +1671,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -1615,6 +1713,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -1651,6 +1752,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -1690,6 +1794,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -1726,6 +1833,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -1765,6 +1875,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -1801,6 +1914,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -1839,6 +1955,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -1875,6 +1994,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -1915,6 +2037,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -2068,7 +2193,8 @@
         "youtubeViews": 6027696,
         "score": 0.7456
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "BokuDakeGaInaiMachi-OP1",
@@ -2107,7 +2233,8 @@
         "youtubeViews": 29144782,
         "score": 0.8329
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "BokuNoHeroAcademia-OP1",
@@ -2147,6 +2274,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -2191,6 +2322,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -2230,6 +2365,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -2274,6 +2413,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -2314,6 +2457,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -2358,6 +2505,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -2399,6 +2550,10 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -2434,7 +2589,8 @@
         "youtubeViews": 3945666,
         "score": 0.6755
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Bokuyaba-OP1",
@@ -2474,6 +2630,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -2510,6 +2669,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -2616,7 +2778,8 @@
         "youtubeViews": 1526511,
         "score": 0.5787
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "CardcaptorSakura-OP3",
@@ -2651,7 +2814,8 @@
         "youtubeViews": 2587312,
         "score": 0.6467
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "CatsEye-OP1",
@@ -2683,7 +2847,8 @@
         "youtubeViews": 6044045,
         "score": 0.6515
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "ChainsawMan-OP1",
@@ -2725,6 +2890,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -2762,6 +2931,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -2842,6 +3015,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -2879,6 +3055,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -2918,6 +3097,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -2955,6 +3137,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -2990,7 +3175,8 @@
         "youtubeViews": 1569250,
         "score": 0.6135
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "ClannadAfterStory-OP1",
@@ -3025,7 +3211,8 @@
         "youtubeViews": 76864,
         "score": 0.5108
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Claymore-OP1",
@@ -3059,7 +3246,8 @@
         "youtubeViews": 3846357,
         "score": 0.6682
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "CodeGeass-OP1",
@@ -3098,6 +3286,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -3139,6 +3330,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -3177,6 +3371,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -3214,7 +3411,11 @@
       "wave": 1,
       "seenBy": [
         "Alex"
-      ]
+      ],
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "CodeGeassR2-OP2",
@@ -3255,6 +3456,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -3289,7 +3493,8 @@
         "youtubeViews": 28691371,
         "score": 0.8157
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "CyberpunkEdgerunners-OP1",
@@ -3325,6 +3530,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -3368,6 +3577,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -3406,6 +3619,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -3440,6 +3657,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -3476,6 +3696,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -3516,7 +3739,10 @@
         "youtubeViews": 626634,
         "score": 0.559
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Yanik"
+      ]
     },
     {
       "id": "DarlingInTheFranXX-OP1",
@@ -3555,7 +3781,8 @@
         "youtubeViews": 15162403,
         "score": 0.7826
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "DateALiveS3-OP1",
@@ -3669,6 +3896,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -3708,6 +3939,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -3745,6 +3980,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -3781,7 +4019,8 @@
         "youtubeViews": 1347147,
         "score": 0.6083
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "DevilmanCrybaby-OP1",
@@ -3816,6 +4055,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -3855,6 +4098,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -3892,6 +4138,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -3928,6 +4177,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -3967,6 +4219,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -4002,7 +4257,8 @@
         "youtubeViews": 20960201,
         "score": 0.7696
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "DomesticNaKanojo-OP1",
@@ -4044,6 +4300,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -4083,6 +4342,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -4125,6 +4387,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -4161,7 +4426,10 @@
         "youtubeViews": 9299699,
         "score": 0.7299
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "DragonBallGT-OP1",
@@ -4196,7 +4464,11 @@
         "youtubeViews": 3473062,
         "score": 0.6849
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "DragonBallKai-OP1",
@@ -4234,7 +4506,10 @@
         "youtubeViews": 5373216,
         "score": 0.6885
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "DragonBallSuper-OP1",
@@ -4275,6 +4550,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -4309,6 +4587,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -4348,7 +4629,10 @@
         "youtubeViews": 15259917,
         "score": 0.7779
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "DragonBallZ-OP2",
@@ -4383,7 +4667,10 @@
         "youtubeViews": 8489139,
         "score": 0.716
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "DrStone-OP1",
@@ -4423,6 +4710,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -4467,6 +4758,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -4505,7 +4800,11 @@
         "youtubeViews": 12153891,
         "score": 0.7653
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
+      ]
     },
     {
       "id": "DrStoneS4-OP1",
@@ -4539,7 +4838,11 @@
         "youtubeViews": 9097073,
         "score": 0.726
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
+      ]
     },
     {
       "id": "DumbbellNanKiloMoteru-OP1",
@@ -4648,7 +4951,8 @@
         "youtubeViews": 15662267,
         "score": 0.7849
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Durarara-OP2",
@@ -4682,7 +4986,8 @@
         "youtubeViews": 10675182,
         "score": 0.7523
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Eizouken-OP1",
@@ -4754,7 +5059,12 @@
       "seenBy": [
         "Alex",
         "Yanik"
-      ]
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "classic": true
     },
     {
       "id": "EnenNoShouboutai-OP1",
@@ -4794,6 +5104,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -4835,6 +5148,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -4867,7 +5183,8 @@
         "youtubeViews": 4459545,
         "score": 0.7039
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "EromangaSensei-OP1",
@@ -4910,6 +5227,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -4944,7 +5264,8 @@
         "youtubeViews": 8088207,
         "score": 0.7276
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "FairyTail-OP1",
@@ -4978,6 +5299,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -5014,6 +5338,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -5048,6 +5375,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -5085,6 +5415,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -5121,6 +5454,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -5156,6 +5492,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -5195,6 +5534,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -5233,6 +5575,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -5270,6 +5615,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -5392,7 +5740,11 @@
       "wave": 1,
       "seenBy": [
         "Alex"
-      ]
+      ],
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "FateStayNightUBWS2-OP1",
@@ -5430,7 +5782,11 @@
       "wave": 1,
       "seenBy": [
         "Alex"
-      ]
+      ],
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "FateStrangeFake-OP1",
@@ -5506,7 +5862,11 @@
         "youtubeViews": 34039508,
         "score": 0.8283
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "FateZeroS2-OP1",
@@ -5540,7 +5900,11 @@
         "youtubeViews": 15330863,
         "score": 0.781
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "FugouKeiji-OP1",
@@ -5614,6 +5978,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -5651,6 +6018,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -5687,6 +6057,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -5726,6 +6099,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -5764,6 +6140,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -5801,6 +6180,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -5876,6 +6258,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -6020,7 +6405,8 @@
         "youtubeViews": 38133255,
         "score": 0.7936
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Gintama-OP1",
@@ -6057,6 +6443,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -6092,6 +6481,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -6131,6 +6523,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -6168,6 +6563,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -6207,6 +6605,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -6244,7 +6645,10 @@
         "youtubeViews": 11648182,
         "score": 0.7307
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "GintamaPororiHen-OP1",
@@ -6281,7 +6685,10 @@
         "youtubeViews": 16164837,
         "score": 0.7309
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "GintamaS3-OP4",
@@ -6321,7 +6728,10 @@
         "youtubeViews": 17590363,
         "score": 0.7241
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "GoblinSlayer-OP1",
@@ -6434,6 +6844,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -6475,6 +6888,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -6511,6 +6927,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -6549,6 +6968,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -6595,6 +7017,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -6638,6 +7063,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -6710,7 +7138,8 @@
         "youtubeViews": 42678541,
         "score": 0.8187
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "GreatTeacherOnizuka-OP2",
@@ -6745,7 +7174,8 @@
         "youtubeViews": 11015602,
         "score": 0.7334
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "GuiltyCrown-OP2",
@@ -6783,7 +7213,8 @@
         "youtubeViews": 7481335,
         "score": 0.7323
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "GuiltyCrown-OP3",
@@ -6855,7 +7286,11 @@
         "youtubeViews": 5178265,
         "score": 0.6824
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "GundamGquuuuuux-OP1",
@@ -6889,7 +7324,11 @@
         "youtubeViews": 43504580,
         "score": 0.7735
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "GundamIBO-OP1",
@@ -6923,7 +7362,11 @@
         "youtubeViews": 43296045,
         "score": 0.8059
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "GundamSeed-OP1",
@@ -6958,7 +7401,11 @@
         "youtubeViews": 3308208,
         "score": 0.6442
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "GundamTheWitchFromMercury-OP1",
@@ -6997,7 +7444,11 @@
         "youtubeViews": 1683532,
         "score": 0.6169
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "Haikyuu-OP1",
@@ -7035,6 +7486,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -7071,6 +7525,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -7113,6 +7570,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -7152,6 +7612,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -7193,6 +7656,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -7230,6 +7696,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -7269,6 +7738,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -7304,6 +7776,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -7343,6 +7818,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -7378,6 +7856,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -7489,7 +7970,8 @@
         "youtubeViews": 1712814,
         "score": 0.6444
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Higehiro-OP1",
@@ -7563,6 +8045,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -7604,6 +8090,10 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -7644,6 +8134,10 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -7679,6 +8173,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -7720,7 +8218,11 @@
       "wave": 1,
       "seenBy": [
         "Alex"
-      ]
+      ],
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "Higurashi-OP1",
@@ -7755,7 +8257,8 @@
         "youtubeViews": 12183324,
         "score": 0.7648
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "HimesamaGoumonS2-OP1",
@@ -7831,6 +8334,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -7866,7 +8372,8 @@
         "youtubeViews": 6675892,
         "score": 0.6784
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Horimiya-OP1",
@@ -7973,7 +8480,8 @@
         "youtubeViews": 9793198,
         "score": 0.7217
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "HunterHunter2011-OP1",
@@ -8015,6 +8523,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8051,6 +8563,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -8086,7 +8601,8 @@
         "youtubeViews": 12104149,
         "score": 0.7261
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "InitialDThirdStage-OP1",
@@ -8121,7 +8637,8 @@
         "youtubeViews": 32973231,
         "score": 0.7447
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Inuyashiki-OP1",
@@ -8275,6 +8792,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8312,6 +8833,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -8356,6 +8881,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8397,6 +8926,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8436,6 +8969,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8470,6 +9007,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -8514,6 +9055,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8551,6 +9096,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -8596,6 +9145,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8638,6 +9191,10 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8676,6 +9233,10 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8720,6 +9281,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8761,6 +9326,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8800,6 +9369,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -8845,6 +9418,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8881,6 +9458,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -8925,6 +9506,10 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -8966,6 +9551,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
         "Yanik"
       ]
     },
@@ -9009,6 +9598,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
         "Yanik"
       ]
     },
@@ -9084,6 +9677,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -9120,6 +9716,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -9163,6 +9762,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -9202,6 +9805,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -9244,6 +9851,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -9282,6 +9892,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -9316,6 +9929,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -9393,6 +10009,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -9429,6 +10048,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -9469,6 +10091,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -9506,6 +10131,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -9545,6 +10173,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -9583,6 +10214,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -9625,6 +10259,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -9659,7 +10296,11 @@
         "youtubeViews": 83210943,
         "score": 0.8676
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "KekkaiSensenAndBeyond-OP1",
@@ -9700,6 +10341,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -9735,7 +10379,8 @@
         "youtubeViews": 3399681,
         "score": 0.7069
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "KillLaKill-OP2",
@@ -9769,7 +10414,8 @@
         "youtubeViews": 11984900,
         "score": 0.7639
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "KimetsuNoYaiba-OP1",
@@ -9814,6 +10460,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -9852,6 +10502,10 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -9893,6 +10547,10 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -9930,6 +10588,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -9971,6 +10633,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
         "Yanik"
       ]
     },
@@ -10042,6 +10708,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -10076,7 +10745,8 @@
         "youtubeViews": 26988422,
         "score": 0.8287
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "KimiUso-OP2",
@@ -10113,7 +10783,8 @@
         "youtubeViews": 3938873,
         "score": 0.6973
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "KingdomS3-OP1",
@@ -10150,6 +10821,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -10192,6 +10866,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -10226,7 +10903,8 @@
         "youtubeViews": 59704355,
         "score": 0.8593
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Kiznaiver-OP1",
@@ -10303,7 +10981,8 @@
         "youtubeViews": 9394772,
         "score": 0.7581
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "KobayashiSanChiNoMaidDragonS2-OP1",
@@ -10419,6 +11098,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -10458,7 +11140,8 @@
         "youtubeViews": 7281857,
         "score": 0.7343
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Konosuba-OP1",
@@ -10495,6 +11178,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -10535,6 +11222,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -10572,6 +11263,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
         "Yanik"
       ]
     },
@@ -10612,7 +11307,8 @@
         "youtubeViews": 3229519,
         "score": 0.6799
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "KOnS2-OP2",
@@ -10650,7 +11346,8 @@
         "youtubeViews": 5929604,
         "score": 0.6968
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "KoutetsujouNoKabaneri-OP1v2",
@@ -10687,7 +11384,8 @@
         "youtubeViews": 26401904,
         "score": 0.7752
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "KumoDesuGaNaniKa-OP2",
@@ -10761,6 +11459,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -10801,6 +11502,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -10839,6 +11543,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -10875,6 +11582,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -10913,6 +11623,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -10955,6 +11668,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -10990,7 +11706,10 @@
         "youtubeViews": 9914909,
         "score": 0.7151
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "KuroshitsujiS2-OP1",
@@ -11025,7 +11744,10 @@
         "youtubeViews": 12463809,
         "score": 0.7264
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "KusuriyaNoHitorigoto-OP1",
@@ -11065,6 +11787,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -11106,6 +11831,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -11146,6 +11874,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -11256,7 +11987,8 @@
         "youtubeViews": 1313894,
         "score": 0.6486
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "LycorisRecoil-OP1",
@@ -11330,7 +12062,8 @@
         "youtubeViews": 7084924,
         "score": 0.6688
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "MadeInAbyss-OP2",
@@ -11374,6 +12107,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -11410,6 +12146,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -11452,6 +12191,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -11489,7 +12231,8 @@
         "youtubeViews": 16554875,
         "score": 0.7952
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "MagiKingdomOfMagic-OP2",
@@ -11526,6 +12269,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -11567,6 +12313,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -11601,7 +12350,8 @@
         "youtubeViews": 35709299,
         "score": 0.8067
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "MahoukaKoukouNoRettousei-OP2",
@@ -11753,6 +12503,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -11791,7 +12544,11 @@
         "youtubeViews": 546968429,
         "score": 0.9554
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Yanik"
+      ],
+      "classic": true
     },
     {
       "id": "Medalist-OP1",
@@ -11861,7 +12618,8 @@
         "youtubeViews": 49051153,
         "score": 0.805
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "MierukoChan-OP1",
@@ -11901,6 +12659,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -11935,7 +12696,8 @@
         "youtubeViews": 39125865,
         "score": 0.8378
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "MiraiNikki-OP2",
@@ -11970,7 +12732,8 @@
         "youtubeViews": 12283925,
         "score": 0.7476
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "MobPsycho100-OP1",
@@ -12011,6 +12774,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -12055,6 +12821,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -12092,6 +12861,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -12167,6 +12939,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -12202,7 +12977,8 @@
         "youtubeViews": 3437106,
         "score": 0.6787
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "MushokuTenseiS2-OP1",
@@ -12241,6 +13017,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -12282,6 +13061,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -12314,7 +13096,8 @@
         "youtubeViews": 11418396,
         "score": 0.7423
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "NanatsuNoTaizai-OP1",
@@ -12353,6 +13136,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -12389,6 +13176,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -12433,6 +13224,10 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -12474,6 +13269,10 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -12513,6 +13312,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
         "Yanik"
       ]
     },
@@ -12556,6 +13359,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -12590,6 +13397,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -12628,6 +13438,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -12661,6 +13474,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -12702,6 +13518,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -12736,6 +13555,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -12772,6 +13594,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -12811,6 +13636,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -12849,6 +13677,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -12886,6 +13717,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -12921,6 +13755,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -12959,6 +13796,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -12994,6 +13834,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -13032,6 +13875,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13069,6 +13915,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13104,6 +13953,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -13142,6 +13994,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13178,6 +14033,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13212,7 +14070,8 @@
         "youtubeViews": 20324449,
         "score": 0.822
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "NHKNiYoukoso-OP1",
@@ -13282,7 +14141,8 @@
         "youtubeViews": 12705908,
         "score": 0.7684
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "NieRAutomata-OP1",
@@ -13426,6 +14286,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13501,7 +14364,8 @@
         "youtubeViews": 219189414,
         "score": 0.9259
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "OddTaxi-OP1",
@@ -13581,6 +14445,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13619,6 +14486,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -13661,6 +14531,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13696,6 +14569,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -13733,6 +14609,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13768,6 +14647,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -13810,6 +14692,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13846,6 +14731,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13881,6 +14769,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -13920,6 +14811,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -13955,6 +14849,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -13997,6 +14894,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -14034,6 +14934,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -14073,6 +14976,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -14111,6 +15017,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -14153,6 +15062,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -14201,6 +15114,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -14241,6 +15158,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -14276,7 +15197,8 @@
         "youtubeViews": 1129868,
         "score": 0.6424
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "OshiNoKo-OP1",
@@ -14314,7 +15236,8 @@
         "youtubeViews": 100731171,
         "score": 0.9012
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "OshiNoKoS2-OP1",
@@ -14351,7 +15274,8 @@
         "youtubeViews": 83793113,
         "score": 0.8722
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "OshiNoKoS3-OP2",
@@ -14425,6 +15349,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -14460,7 +15387,8 @@
         "youtubeViews": 2050506,
         "score": 0.6647
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "OusamaRanking-OP1",
@@ -14499,6 +15427,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -14543,6 +15475,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -14580,6 +15516,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -14623,6 +15563,10 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -14660,7 +15604,11 @@
         "youtubeViews": 27763592,
         "score": 0.7977
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
+      ]
     },
     {
       "id": "OwariNoSeraph-OP1",
@@ -14734,6 +15682,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -14771,6 +15722,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -14806,7 +15760,11 @@
       "wave": 1,
       "seenBy": [
         "Alex"
-      ]
+      ],
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "PsychoPass-OP1",
@@ -14841,7 +15799,8 @@
         "youtubeViews": 15388872,
         "score": 0.7841
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "PsychoPassS2-OP1",
@@ -14944,7 +15903,8 @@
         "youtubeViews": 6088094,
         "score": 0.6842
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "ReCreators-OP1",
@@ -15089,6 +16049,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -15125,6 +16088,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -15166,6 +16132,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -15205,6 +16174,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -15248,6 +16220,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -15289,6 +16264,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -15325,7 +16303,8 @@
         "youtubeViews": 8017078,
         "score": 0.7123
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "SailorMoon-OP1",
@@ -15361,7 +16340,8 @@
         "youtubeViews": 10054044,
         "score": 0.7286
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "SaintSeiya-OP1",
@@ -15393,7 +16373,8 @@
         "youtubeViews": 241623,
         "score": 0.5255
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "SakamotoDays-OP1",
@@ -15429,6 +16410,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -15469,6 +16454,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -15507,7 +16496,8 @@
         "youtubeViews": 13002274,
         "score": 0.7693
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Sankarea-OP1",
@@ -15544,6 +16534,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -15579,7 +16572,10 @@
         "youtubeViews": 805508,
         "score": 0.5697
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Yanik"
+      ]
     },
     {
       "id": "SerialExperimentsLain-OP1",
@@ -15613,7 +16609,8 @@
         "youtubeViews": 64912704,
         "score": 0.8642
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "ShadowGarden-OP1",
@@ -15686,7 +16683,8 @@
         "youtubeViews": 1333606,
         "score": 0.6251
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "ShamanKing-OP1",
@@ -15721,7 +16719,8 @@
         "youtubeViews": 9275115,
         "score": 0.7112
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "ShangrilaFrontier-OP1",
@@ -15865,6 +16864,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -15904,6 +16906,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -15984,7 +16989,12 @@
       "seenBy": [
         "Alex",
         "Yanik"
-      ]
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "classic": true
     },
     {
       "id": "ShingekiNoKyojin-OP2",
@@ -16021,6 +17031,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -16066,6 +17080,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -16106,6 +17124,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -16149,6 +17171,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -16186,6 +17212,10 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -16224,6 +17254,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -16260,6 +17293,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -16294,6 +17330,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -16337,6 +17376,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -16378,6 +17420,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -16413,7 +17458,8 @@
         "youtubeViews": 3264969,
         "score": 0.6757
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "ShuumatsuNoWalkure-OP1",
@@ -16447,6 +17493,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -16485,6 +17534,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -16554,7 +17606,8 @@
         "youtubeViews": 4002234,
         "score": 0.6717
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "SoloLeveling-OP1",
@@ -16591,6 +17644,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -16632,6 +17689,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -16669,6 +17730,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -16708,6 +17772,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -16743,6 +17810,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -16786,6 +17856,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -16827,6 +17900,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -16864,6 +17940,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -16905,6 +17984,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -16941,6 +18023,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -16982,6 +18067,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -17019,6 +18107,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -17061,7 +18152,11 @@
       "wave": 1,
       "seenBy": [
         "Alex"
-      ]
+      ],
+      "franchiseSeenBy": [
+        "Alex"
+      ],
+      "classic": true
     },
     {
       "id": "SteinsGateZero-OP1",
@@ -17103,6 +18198,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -17174,7 +18272,8 @@
         "youtubeViews": 3240524,
         "score": 0.682
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "SuzumiyaHaruhiNoYuuutsu2009-OP1",
@@ -17209,7 +18308,8 @@
         "youtubeViews": 9082281,
         "score": 0.7394
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "SwordArtOnline-OP1",
@@ -17245,6 +18345,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -17285,6 +18388,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -17328,6 +18434,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -17368,7 +18477,10 @@
         "youtubeViews": 31074367,
         "score": 0.8036
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "SwordArtOnlineS2-OP1",
@@ -17404,6 +18516,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -17445,6 +18560,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -17521,6 +18639,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -17558,6 +18679,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -17600,6 +18724,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -17674,7 +18801,8 @@
         "youtubeViews": 1087580,
         "score": 0.6038
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Tensura-OP1",
@@ -17714,6 +18842,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -17751,7 +18882,10 @@
         "youtubeViews": 27712561,
         "score": 0.798
       },
-      "wave": 1
+      "wave": 1,
+      "franchiseSeenBy": [
+        "Alex"
+      ]
     },
     {
       "id": "TheGodOfHighSchool-OP1",
@@ -17791,6 +18925,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -17826,7 +18963,8 @@
         "youtubeViews": 33639009,
         "score": 0.8097
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "ToaruKagakuNoRailgunS-OP1",
@@ -17972,6 +19110,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -18011,6 +19153,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
         "Yanik"
       ]
     },
@@ -18053,6 +19199,10 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -18090,7 +19240,8 @@
         "youtubeViews": 190516976,
         "score": 0.9081
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "TokyoRevengersS3-OP1",
@@ -18167,6 +19318,9 @@
       "wave": 1,
       "seenBy": [
         "Alex"
+      ],
+      "franchiseSeenBy": [
+        "Alex"
       ]
     },
     {
@@ -18207,6 +19361,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -18249,6 +19406,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -18285,7 +19445,8 @@
         "youtubeViews": 187926,
         "score": 0.5661
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Toradora-OP2",
@@ -18320,7 +19481,8 @@
         "youtubeViews": 1690253,
         "score": 0.6582
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "Trigun-OP1",
@@ -18352,7 +19514,8 @@
         "youtubeViews": 756044,
         "score": 0.604
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "TrinitySeven-OP1",
@@ -18457,7 +19620,8 @@
         "youtubeViews": 692313,
         "score": 0.5576
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "UruseiYatsura2022-OP1",
@@ -18499,6 +19663,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -18538,6 +19705,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -18581,6 +19752,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -18620,6 +19795,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex",
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Alex",
         "Yanik"
       ]
@@ -18662,6 +19841,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -18856,6 +20038,10 @@
       "seenBy": [
         "Alex",
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
+        "Yanik"
       ]
     },
     {
@@ -18897,6 +20083,10 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Alex",
         "Yanik"
       ]
     },
@@ -18971,6 +20161,9 @@
       "wave": 1,
       "seenBy": [
         "Yanik"
+      ],
+      "franchiseSeenBy": [
+        "Yanik"
       ]
     },
     {
@@ -19007,6 +20200,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Yanik"
+      ],
+      "franchiseSeenBy": [
         "Yanik"
       ]
     },
@@ -19190,7 +20386,8 @@
         "youtubeViews": 3137304,
         "score": 0.6765
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "YuriOnIce-OP1",
@@ -19229,6 +20426,9 @@
       },
       "wave": 1,
       "seenBy": [
+        "Alex"
+      ],
+      "franchiseSeenBy": [
         "Alex"
       ]
     },
@@ -19303,7 +20503,8 @@
         "youtubeViews": 2963156,
         "score": 0.6855
       },
-      "wave": 1
+      "wave": 1,
+      "classic": true
     },
     {
       "id": "ZankyouNoTerror-OP1",

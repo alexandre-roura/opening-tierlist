@@ -60,6 +60,45 @@ beforeEach(async () => {
   setCatalog(loadCatalog(fixture()));
 });
 
+describe("unseen series", () => {
+  // T00–T03 seen, T04 classic, the rest from series nobody saw.
+  const marked = (): Catalog => ({
+    ...fixture(),
+    themes: ids.map((id, i) =>
+      i < 4
+        ? { ...theme(id), franchiseSeenBy: ["Alex"] }
+        : i === 4
+          ? { ...theme(id), classic: true }
+          : theme(id),
+    ),
+  });
+  const kept = new Set(ids.slice(0, 5));
+
+  it("« Classiques seulement » (the default): the queue never draws the others", async () => {
+    setCatalog(loadCatalog(marked()));
+    const drawn: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const cur = (await ensureCurrent()) as string;
+      drawn.push(cur);
+      await rank(cur, "B");
+    }
+    expect(new Set(drawn)).toEqual(kept);
+    expect(await ensureCurrent()).toBeNull();
+  });
+
+  it("an opening left out by the setting is drawn again; « Toutes » brings the others back", async () => {
+    setCatalog(loadCatalog(marked()));
+    await db.settings.put({ key: "unseen", value: "all" });
+    await db.meta.put({
+      key: "queue",
+      value: { seed: 1, draws: 0, current: "T09-OP1", lastFranchise: null },
+    });
+    expect(await ensureCurrent()).toBe("T09-OP1");
+    await db.settings.put({ key: "unseen", value: "classics" });
+    expect(kept.has((await ensureCurrent()) as string)).toBe(true);
+  });
+});
+
 describe("rank", () => {
   it("appends at end of tier and advances queue", async () => {
     const cur = (await ensureCurrent()) as string;

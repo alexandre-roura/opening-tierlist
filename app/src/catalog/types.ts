@@ -24,7 +24,12 @@ export type Theme = {
   popularity: { anilist: number; youtubeViews?: number; score: number };
   /** Lot de construction du pipeline : jamais montré ni utilisé par l'app. */
   wave: number;
+  /** Joueurs qui ont vu cette saison. */
   seenBy?: string[];
+  /** Joueurs qui ont vu au moins une saison de la franchise. */
+  franchiseSeenBy?: string[];
+  /** Classique : gardé même si personne n'a vu la série (`classics` de pipeline/curation.yaml). */
+  classic?: true;
 };
 
 export type Catalog = {

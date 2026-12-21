@@ -86,6 +86,22 @@ describe("buildWave", () => {
     expect(res.audit.find((a) => a.id === "Beta-OP1")).toMatchObject({ picked: true, seenBy: ["Alex"] });
   });
 
+  it("writes who saw the franchise and the classics", async () => {
+    const s1 = { ...anime(2, "Beta", 500, 22), relations: [{ type: "SEQUEL", anilistId: 3 }] };
+    const src = sources({
+      popularAnime: async () => [anime(1, "Alpha", 1000, 11), s1, anime(3, "Beta 2", 100, 33)],
+      animeByMalIds: async () => [s1],
+      themesByAnilistIds: async () => [op("Alpha-OP1", 1), op("Alpha-OP2", 1, 2), op("BetaS2-OP1", 3)],
+    });
+    const res = await buildWave(empty, parseCuration("classics: [Alpha-OP2]"), seen, src, opts);
+    const by = new Map(res.catalog.themes.map((t) => [t.id, t]));
+    expect(by.get("BetaS2-OP1")).toMatchObject({ franchiseSeenBy: ["Alex"] });
+    expect(by.get("BetaS2-OP1")?.seenBy).toBeUndefined();
+    expect(by.get("Alpha-OP1")?.franchiseSeenBy).toBeUndefined();
+    expect(by.get("Alpha-OP1")?.classic).toBeUndefined();
+    expect(by.get("Alpha-OP2")?.classic).toBe(true);
+  });
+
   it("keeps published ids of the wave being rebuilt", async () => {
     const res1 = await buildWave(empty, parseCuration(""), seen, sources(), { ...opts, size: 4 });
     const gamma = res1.catalog.themes.find((t) => t.id === "Gamma-OP1");

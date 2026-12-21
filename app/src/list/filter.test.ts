@@ -53,6 +53,14 @@ describe("rowsFor", () => {
       ["Frieren-OP1", "todo", null],
     ]);
   });
+
+  it("leaves out what the setting « Séries non vues » leaves out, unless it is ranked", () => {
+    const only = (t: { id: string }) => t.id === "Frieren-OP1";
+    expect(rowsFor(themes, placements, skipped, only).map((r) => r.theme.id)).toEqual([
+      "Gintama-OP1",
+      "Frieren-OP1",
+    ]);
+  });
 });
 
 describe("filterThemes", () => {

@@ -40,6 +40,7 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - `seenShare` est passé de 0,75 à 0,65 (2026-12-20, mon choix, signalé à Alexandre) : les classiques sont surtout des animes non vus.
 - Choix par défaut, pas confirmés par Alexandre (2026-12-19) : au moins 40 openings sur 150 connus de l'ami (133 sur 500), openings de films gardés.
 - Touches du son (2026-12-19, idée 5 demandée par Alexandre) : `M` coupe le son ; le signet, qui avait `M`, passe à `Maj+M`. `J` et `L` sont au lecteur, jamais à un tier.
+- Séries non vues (2026-12-21, Alexandre : « pour ne pas faire trop d'openings qu'on ne connaît pas », « sauf les classiques ») : réglage « Séries non vues », « Classiques seulement » par défaut. Sortent de la partie et de la Liste les openings d'une franchise dont ni Alex ni Yanik n'a vu une saison, sauf `classics` de `curation.yaml` ; un opening classé reste affiché. Liste des classiques : ses demandes de l'audit du 20/12 plus mon choix des grands classiques, à valider par lui.
 
 ## Constats techniques
 
@@ -53,6 +54,7 @@ Faits durables, à compléter quand on en apprend un. Chaque ligne dit d'où vie
 - Un opening écrit à la main peut n'exister en 1080p qu'en H.264 (Pokémon français) : `server/youtube.mjs` le réencode en VP9. Ne pas lancer les tests de l'app pendant des téléchargements : vitest perd des fichiers de test faute de processus (« Failed to start forks worker »).
 - AnimeThemes a des noms de fichier avec « & » (`JojoNoKimyouNaBoukenS7Stage2&3-OP1`) : l'id écrit « And ».
 
+- `franchiseSeenBy` du catalogue (2026-12-21) : posé la première fois depuis l'audit de la dernière construction (`.cache/wave-1-audit.json` du worktree `catalogue-500`, « Ami » lu « Yanik »), car une saison vue hors du catalogue (un Gundam, Seihantai S1) ne se voit pas dans `seenBy`. `npm run annotate` garde ces valeurs et y ajoute les `seenBy` du catalogue ; une construction les recalcule depuis les sources.
 - Liste MAL : `https://myanimelist.net/animelist/<pseudo>/load.json?status=7&offset=N` répond sans clé, 300 entrées par page. Statuts : 1 en cours, 2 terminé, 3 en pause, 4 abandonné, 6 prévu. « Vu » = 1, 2, 3, 4. (2026-12-13 : 291 entrées pour yokhinta.)
 - Jikan (`api.jikan.moe`) ne répondait pas le 2026-12-13 ; son endpoint de liste utilisateur n'est de toute façon plus fiable. Il sert seulement de repli.
 - `api.animethemes.moe` renvoyait 503 (panne côté serveur) le 2026-12-13 vers 14 h 40 UTC. Le pipeline a un cache disque et des reprises.

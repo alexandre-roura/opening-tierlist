@@ -1,3 +1,4 @@
+import { annotateThemes, catalogFranchiseSeen, unknownClassics } from "./classics.ts";
 import type { Curation, Seen } from "./curation.ts";
 import { groupFranchises, missingRelatives } from "./franchise.ts";
 import { resolveHighlight } from "./highlight.ts";
@@ -512,6 +513,23 @@ export async function buildWave(
     ...t,
     popularity: { ...t.popularity, score: Math.round((finalScores[i] as number) * 10_000) / 10_000 },
   }));
+  // Qui a vu une saison de la franchise, et les classiques : l'option « Séries non vues » de l'app.
+  const franchiseSeen = new Map<string, Set<string>>();
+  for (const a of animes.values()) {
+    const f = franchiseOf.get(a.anilistId);
+    if (f) for (const name of seenBy(a)) franchiseSeen.set(f, (franchiseSeen.get(f) ?? new Set()).add(name));
+  }
+  const players = seen.players.map((p) => p.name);
+  const fromCatalog = catalogFranchiseSeen(catalog.themes, players);
+  catalog.themes = annotateThemes(catalog.themes, {
+    franchiseSeenBy: (t) => {
+      const known = new Set([...fromCatalog(t), ...(franchiseSeen.get(t.anime.franchise) ?? [])]);
+      return players.filter((n) => known.has(n));
+    },
+    classics: curation.classics,
+  });
+  const strayClassics = unknownClassics(catalog.themes, curation.classics);
+  if (strayClassics.length) log(`classics inconnus (curation.yaml) : ${strayClassics.join(", ")}`);
   const thumbFallbacks = src.thumbs ? [...thumbs.values()].filter((t) => t.fallback).map((t) => t.id) : [];
   const seenTotals: BuildResult["seenTotals"] = {};
   for (const p of seen.players) {
