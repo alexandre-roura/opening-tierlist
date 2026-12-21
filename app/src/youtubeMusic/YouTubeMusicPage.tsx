@@ -8,7 +8,7 @@ import { useUi } from "../state/ui";
 import buttons from "../ui/buttons.module.css";
 import { Check } from "../ui/Check";
 import { usePageTitle } from "../ui/usePageTitle";
-import { Accounts } from "./Accounts";
+import { Accounts } from "./AccountsPanel";
 import { preloadGis } from "./auth";
 import { Bookmarks } from "./Bookmarks";
 import { type Op, opsCost, targets, wanted } from "./plan";
